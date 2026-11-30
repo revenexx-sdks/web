@@ -5,7 +5,7 @@
 List the documents filed against a transaction
 
 ```javascript
-import { Client, DocumentsRegister, DocumentsDocumentsListSource, Visibility } from "@revenexx/sdk";
+import { Client, DocumentsRegister, DocumentsDocumentsListSource, Visibility, DocumentTrashedMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -38,6 +38,13 @@ const result = await documentsRegister.documentsDocumentsList({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
+    deletedAt: '2026-01-01T12:00:00Z', // optional
+    deletedBy: 'ops@example.test', // optional
+    deletedById: '', // optional
+    trashBatch: '', // optional
+    purgeAt: '2026-01-01T12:00:00Z', // optional
+    purgeBlockedReason: '', // optional
+    trashed: DocumentTrashedMode.Exclude, // optional
     limit: 50, // optional
     offset: 0, // optional
     order: 'created_at.desc' // optional
@@ -100,9 +107,53 @@ const result = await documentsRegister.documentsDocumentsCreate({
 console.log(result);
 ```
 
+## documents-documents-empty-trash
+
+Delete every document in the trash for good
+
+```javascript
+import { Client, DocumentsRegister } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const documentsRegister = new DocumentsRegister(client);
+
+const result = await documentsRegister.documentsDocumentsEmptyTrash({
+    data: {}
+});
+
+console.log(result);
+```
+
+## documents-documents-purge
+
+Delete for good what outlived the trash retention
+
+```javascript
+import { Client, DocumentsRegister } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const documentsRegister = new DocumentsRegister(client);
+
+const result = await documentsRegister.documentsDocumentsPurge({
+    data: {}
+});
+
+console.log(result);
+```
+
 ## documents-documents-delete
 
-Remove one document from the register
+Move one document to the trash, or delete a trashed one for good
 
 ```javascript
 import { Client, DocumentsRegister } from "@revenexx/sdk";
@@ -215,6 +266,28 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsLink({
+    id: ''
+});
+
+console.log(result);
+```
+
+## documents-documents-restore
+
+Take one document back out of the trash
+
+```javascript
+import { Client, DocumentsRegister } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const documentsRegister = new DocumentsRegister(client);
+
+const result = await documentsRegister.documentsDocumentsRestore({
     id: ''
 });
 

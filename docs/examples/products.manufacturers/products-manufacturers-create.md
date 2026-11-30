@@ -14,6 +14,9 @@ const result = await productsManufacturers.productsManufacturersCreate({
     country: 'DE',
     name: 'Paul Horn',
     active: true, // optional
+    aliases: [
+        "F-tronic GmbH"
+    ], // optional
     city: 'Tübingen', // optional
     deletedAt: '2026-01-01T12:00:00Z', // optional
     deletedBy: 'merchant@example.com', // optional

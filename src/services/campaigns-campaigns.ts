@@ -3,10 +3,12 @@ import { RevenexxException, Client, type Payload, UploadProgress } from '../clie
 import type { Models } from '../models';
 
 import { Trashed } from '../enums/trashed';
+import { AttributionModel } from '../enums/attribution-model';
 import { GoalMetric } from '../enums/goal-metric';
 import { CampaignsCampaignsCreateStatus } from '../enums/campaigns-campaigns-create-status';
 import { AssetApp } from '../enums/asset-app';
-import { Model } from '../enums/model';
+import { CampaignsCampaignsPerformanceModel } from '../enums/campaigns-campaigns-performance-model';
+import { Lang } from '../enums/lang';
 
 export class CampaignsCampaigns {
     client: Client;
@@ -16,7 +18,7 @@ export class CampaignsCampaigns {
     }
 
     /**
-     * Every campaign of this tenant. Filter `?effective_state=running` for what runs now, `?utm_campaign=` to resolve the campaign a tracked landing names.
+     * Every campaign of this tenant. Filter `?effective_state=running` for what runs now, `?utm_campaign=` to resolve the campaign a tracked landing names, `?audience_id=` for the campaigns that speak to an audience (its „Wo verwendet“): every campaign naming it among its `audience_ids`, with the usual paging, total and other filters, and `audience_id` echoed in `filter`. A version without this filter refuses it with 400 `unknown_filter`.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -28,18 +30,27 @@ export class CampaignsCampaigns {
      * @param {string} params.description - Keep only rows whose `description` equals this.
      * @param {string} params.status - Keep only rows whose `status` equals this.
      * @param {string} params.effectiveState - Keep only rows whose `effective_state` equals this.
+     * @param {string} params.startMissed - Keep only rows whose `start_missed` equals this.
      * @param {string} params.ownerId - Keep only rows whose `owner_id` equals this.
+     * @param {string} params.firstAudienceId - Keep only rows whose `first_audience_id` equals this.
      * @param {string} params.utmCampaign - Keep only rows whose `utm_campaign` equals this.
      * @param {string} params.goalMetric - Keep only rows whose `goal_metric` equals this.
      * @param {string} params.currency - Keep only rows whose `currency` equals this.
+     * @param {string} params.attributionModel - Keep only rows whose `attribution_model` equals this.
+     * @param {string} params.compareCampaignId - Keep only rows whose `compare_campaign_id` equals this.
      * @param {string} params.ordersCount - Keep only rows whose `orders_count` equals this.
      * @param {string} params.externalId - Keep only rows whose `external_id` equals this.
+     * @param {string} params.deletedBy - Keep only rows whose `deleted_by` equals this.
+     * @param {string} params.deletedById - Keep only rows whose `deleted_by_id` equals this.
+     * @param {string} params.trashBatch - Keep only rows whose `trash_batch` equals this.
+     * @param {string} params.purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
+     * @param {string} params.audienceId - Keep only the campaigns that name this audience among their `audience_ids`. Echoed in `filter`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    campaignsCampaignsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, ownerId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, ordersCount?: string, externalId?: string }): Promise<{}>;
+    campaignsCampaignsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string }): Promise<{}>;
     /**
-     * Every campaign of this tenant. Filter `?effective_state=running` for what runs now, `?utm_campaign=` to resolve the campaign a tracked landing names.
+     * Every campaign of this tenant. Filter `?effective_state=running` for what runs now, `?utm_campaign=` to resolve the campaign a tracked landing names, `?audience_id=` for the campaigns that speak to an audience (its „Wo verwendet“): every campaign naming it among its `audience_ids`, with the usual paging, total and other filters, and `audience_id` echoed in `filter`. A version without this filter refuses it with 400 `unknown_filter`.
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
@@ -51,25 +62,34 @@ export class CampaignsCampaigns {
      * @param {string} description - Keep only rows whose `description` equals this.
      * @param {string} status - Keep only rows whose `status` equals this.
      * @param {string} effectiveState - Keep only rows whose `effective_state` equals this.
+     * @param {string} startMissed - Keep only rows whose `start_missed` equals this.
      * @param {string} ownerId - Keep only rows whose `owner_id` equals this.
+     * @param {string} firstAudienceId - Keep only rows whose `first_audience_id` equals this.
      * @param {string} utmCampaign - Keep only rows whose `utm_campaign` equals this.
      * @param {string} goalMetric - Keep only rows whose `goal_metric` equals this.
      * @param {string} currency - Keep only rows whose `currency` equals this.
+     * @param {string} attributionModel - Keep only rows whose `attribution_model` equals this.
+     * @param {string} compareCampaignId - Keep only rows whose `compare_campaign_id` equals this.
      * @param {string} ordersCount - Keep only rows whose `orders_count` equals this.
      * @param {string} externalId - Keep only rows whose `external_id` equals this.
+     * @param {string} deletedBy - Keep only rows whose `deleted_by` equals this.
+     * @param {string} deletedById - Keep only rows whose `deleted_by_id` equals this.
+     * @param {string} trashBatch - Keep only rows whose `trash_batch` equals this.
+     * @param {string} purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
+     * @param {string} audienceId - Keep only the campaigns that name this audience among their `audience_ids`. Echoed in `filter`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, ownerId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, ordersCount?: string, externalId?: string): Promise<{}>;
+    campaignsCampaignsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string): Promise<{}>;
     campaignsCampaignsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, ownerId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, ordersCount?: string, externalId?: string } | number,
-        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string } | number,
+        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, ownerId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, ordersCount?: string, externalId?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, ownerId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, ordersCount?: string, externalId?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -82,12 +102,21 @@ export class CampaignsCampaigns {
                 description: rest[6] as string,
                 status: rest[7] as string,
                 effectiveState: rest[8] as string,
-                ownerId: rest[9] as string,
-                utmCampaign: rest[10] as string,
-                goalMetric: rest[11] as string,
-                currency: rest[12] as string,
-                ordersCount: rest[13] as string,
-                externalId: rest[14] as string            
+                startMissed: rest[9] as string,
+                ownerId: rest[10] as string,
+                firstAudienceId: rest[11] as string,
+                utmCampaign: rest[12] as string,
+                goalMetric: rest[13] as string,
+                currency: rest[14] as string,
+                attributionModel: rest[15] as string,
+                compareCampaignId: rest[16] as string,
+                ordersCount: rest[17] as string,
+                externalId: rest[18] as string,
+                deletedBy: rest[19] as string,
+                deletedById: rest[20] as string,
+                trashBatch: rest[21] as string,
+                purgeBlockedReason: rest[22] as string,
+                audienceId: rest[23] as string            
             };
         }
         
@@ -101,12 +130,21 @@ export class CampaignsCampaigns {
         const description = params.description;
         const status = params.status;
         const effectiveState = params.effectiveState;
+        const startMissed = params.startMissed;
         const ownerId = params.ownerId;
+        const firstAudienceId = params.firstAudienceId;
         const utmCampaign = params.utmCampaign;
         const goalMetric = params.goalMetric;
         const currency = params.currency;
+        const attributionModel = params.attributionModel;
+        const compareCampaignId = params.compareCampaignId;
         const ordersCount = params.ordersCount;
         const externalId = params.externalId;
+        const deletedBy = params.deletedBy;
+        const deletedById = params.deletedById;
+        const trashBatch = params.trashBatch;
+        const purgeBlockedReason = params.purgeBlockedReason;
+        const audienceId = params.audienceId;
 
 
         const apiPath = '/v1/campaigns/campaigns';
@@ -141,8 +179,14 @@ export class CampaignsCampaigns {
         if (typeof effectiveState !== 'undefined') {
             apiPayload['effective_state'] = effectiveState;
         }
+        if (typeof startMissed !== 'undefined') {
+            apiPayload['start_missed'] = startMissed;
+        }
         if (typeof ownerId !== 'undefined') {
             apiPayload['owner_id'] = ownerId;
+        }
+        if (typeof firstAudienceId !== 'undefined') {
+            apiPayload['first_audience_id'] = firstAudienceId;
         }
         if (typeof utmCampaign !== 'undefined') {
             apiPayload['utm_campaign'] = utmCampaign;
@@ -153,11 +197,32 @@ export class CampaignsCampaigns {
         if (typeof currency !== 'undefined') {
             apiPayload['currency'] = currency;
         }
+        if (typeof attributionModel !== 'undefined') {
+            apiPayload['attribution_model'] = attributionModel;
+        }
+        if (typeof compareCampaignId !== 'undefined') {
+            apiPayload['compare_campaign_id'] = compareCampaignId;
+        }
         if (typeof ordersCount !== 'undefined') {
             apiPayload['orders_count'] = ordersCount;
         }
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
+        }
+        if (typeof deletedBy !== 'undefined') {
+            apiPayload['deleted_by'] = deletedBy;
+        }
+        if (typeof deletedById !== 'undefined') {
+            apiPayload['deleted_by_id'] = deletedById;
+        }
+        if (typeof trashBatch !== 'undefined') {
+            apiPayload['trash_batch'] = trashBatch;
+        }
+        if (typeof purgeBlockedReason !== 'undefined') {
+            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
+        }
+        if (typeof audienceId !== 'undefined') {
+            apiPayload['audience_id'] = audienceId;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -174,8 +239,11 @@ export class CampaignsCampaigns {
 
     /**
      *
-     * @param {string} params.code - The short identifier a marketer recognises the campaign by. Unique per tenant.
      * @param {string} params.name - What the campaign is called, e.g. Black Week 2026.
+     * @param {AttributionModel} params.attributionModel - The attribution model this campaign is judged by: first_touch, last_touch, linear or time_decay. Empty means the tenant default. The mirrored figures and a performance read without `?model=` follow it.
+     * @param {any} params.audienceIds - The audiences the campaign speaks to, as a list of audience ids of the audiences app, all of equal rank. Duplicates are dropped and an empty list is stored as null. Its reach is read in `GET /campaigns/campaigns/{id}/workspace`, and mails, automations and promotions created from the campaign start with them.
+     * @param {string} params.code - The short identifier a marketer recognises the campaign by. Unique per tenant. Made from the name when a create leaves it out (`Frühjahrsaktion 2027` becomes `FRUEHJAHRSAKTION-2027`, then `-2`, `-3` while taken); an update that empties it makes it again.
+     * @param {string} params.compareCampaignId - The campaign this one is compared with in its results, e.g. last year's edition. Empty means the latest campaign that ended before this one started.
      * @param {string} params.currency - The currency the budget and the revenue figures are stated in.
      * @param {string} params.description - What the campaign is for, in the marketer own words.
      * @param {string} params.endsAt - When the window closes. Empty means open-ended. Never before `starts_at`.
@@ -194,11 +262,14 @@ export class CampaignsCampaigns {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Campaign>}
      */
-    campaignsCampaignsCreate(params: { code: string, name: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string }): Promise<Models.Campaign>;
+    campaignsCampaignsCreate(params: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string }): Promise<Models.Campaign>;
     /**
      *
-     * @param {string} code - The short identifier a marketer recognises the campaign by. Unique per tenant.
      * @param {string} name - What the campaign is called, e.g. Black Week 2026.
+     * @param {AttributionModel} attributionModel - The attribution model this campaign is judged by: first_touch, last_touch, linear or time_decay. Empty means the tenant default. The mirrored figures and a performance read without `?model=` follow it.
+     * @param {any} audienceIds - The audiences the campaign speaks to, as a list of audience ids of the audiences app, all of equal rank. Duplicates are dropped and an empty list is stored as null. Its reach is read in `GET /campaigns/campaigns/{id}/workspace`, and mails, automations and promotions created from the campaign start with them.
+     * @param {string} code - The short identifier a marketer recognises the campaign by. Unique per tenant. Made from the name when a create leaves it out (`Frühjahrsaktion 2027` becomes `FRUEHJAHRSAKTION-2027`, then `-2`, `-3` while taken); an update that empties it makes it again.
+     * @param {string} compareCampaignId - The campaign this one is compared with in its results, e.g. last year's edition. Empty means the latest campaign that ended before this one started.
      * @param {string} currency - The currency the budget and the revenue figures are stated in.
      * @param {string} description - What the campaign is for, in the marketer own words.
      * @param {string} endsAt - When the window closes. Empty means open-ended. Never before `starts_at`.
@@ -218,39 +289,45 @@ export class CampaignsCampaigns {
      * @returns {Promise<Models.Campaign>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsCreate(code: string, name: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string): Promise<Models.Campaign>;
+    campaignsCampaignsCreate(name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string): Promise<Models.Campaign>;
     campaignsCampaignsCreate(
-        paramsOrFirst: { code: string, name: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?]    
+        paramsOrFirst: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string } | string,
+        ...rest: [(AttributionModel)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?]    
     ): Promise<Models.Campaign> {
-        let params: { code: string, name: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+        let params: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+            params = (paramsOrFirst || {}) as { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
         } else {
             params = {
-                code: paramsOrFirst as string,
-                name: rest[0] as string,
-                currency: rest[1] as string,
-                description: rest[2] as string,
-                endsAt: rest[3] as string,
-                externalId: rest[4] as string,
-                externalRefs: rest[5] as any,
-                goalMetric: rest[6] as GoalMetric,
-                goalValue: rest[7] as number,
-                metadata: rest[8] as any,
-                ownerId: rest[9] as string,
-                sourceData: rest[10] as any,
-                sourceSyncedAt: rest[11] as string,
-                startsAt: rest[12] as string,
-                status: rest[13] as CampaignsCampaignsCreateStatus,
-                tags: rest[14] as any,
-                utmCampaign: rest[15] as string            
+                name: paramsOrFirst as string,
+                attributionModel: rest[0] as AttributionModel,
+                audienceIds: rest[1] as any,
+                code: rest[2] as string,
+                compareCampaignId: rest[3] as string,
+                currency: rest[4] as string,
+                description: rest[5] as string,
+                endsAt: rest[6] as string,
+                externalId: rest[7] as string,
+                externalRefs: rest[8] as any,
+                goalMetric: rest[9] as GoalMetric,
+                goalValue: rest[10] as number,
+                metadata: rest[11] as any,
+                ownerId: rest[12] as string,
+                sourceData: rest[13] as any,
+                sourceSyncedAt: rest[14] as string,
+                startsAt: rest[15] as string,
+                status: rest[16] as CampaignsCampaignsCreateStatus,
+                tags: rest[17] as any,
+                utmCampaign: rest[18] as string            
             };
         }
         
-        const code = params.code;
         const name = params.name;
+        const attributionModel = params.attributionModel;
+        const audienceIds = params.audienceIds;
+        const code = params.code;
+        const compareCampaignId = params.compareCampaignId;
         const currency = params.currency;
         const description = params.description;
         const endsAt = params.endsAt;
@@ -267,17 +344,23 @@ export class CampaignsCampaigns {
         const tags = params.tags;
         const utmCampaign = params.utmCampaign;
 
-        if (typeof code === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "code"');
-        }
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
         const apiPath = '/v1/campaigns/campaigns';
         const apiPayload: Payload = {};
+        if (typeof attributionModel !== 'undefined') {
+            apiPayload['attribution_model'] = attributionModel;
+        }
+        if (typeof audienceIds !== 'undefined') {
+            apiPayload['audience_ids'] = audienceIds;
+        }
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
+        }
+        if (typeof compareCampaignId !== 'undefined') {
+            apiPayload['compare_campaign_id'] = compareCampaignId;
         }
         if (typeof currency !== 'undefined') {
             apiPayload['currency'] = currency;
@@ -368,9 +451,9 @@ export class CampaignsCampaigns {
      * What the nightly purge does, callable by hand: every campaign in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    campaignsCampaignsPurge(): Promise<{}> {
+    campaignsCampaignsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/campaigns/campaigns/trash/purge';
         const apiPayload: Payload = {};
@@ -392,21 +475,21 @@ export class CampaignsCampaigns {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    campaignsCampaignsDelete(params: { id: string }): Promise<{}>;
+    campaignsCampaignsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the campaign into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A campaign with attribution facts or touches is refused (`trash_blocked`, blocker `campaign_in_use`) — archive it instead; one still holding assets is not deleted for good (`delete_blocked`, blocker `campaign_has_assets`). A DELETE on a campaign already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsDelete(id: string): Promise<{}>;
+    campaignsCampaignsDelete(id: string): Promise<Models.TrashDeleteResult>;
     campaignsCampaignsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -490,7 +573,10 @@ export class CampaignsCampaigns {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
-     * @param {string} params.code - The short identifier a marketer recognises the campaign by. Unique per tenant.
+     * @param {AttributionModel} params.attributionModel - The attribution model this campaign is judged by: first_touch, last_touch, linear or time_decay. Empty means the tenant default. The mirrored figures and a performance read without `?model=` follow it.
+     * @param {any} params.audienceIds - The audiences the campaign speaks to, as a list of audience ids of the audiences app, all of equal rank. Duplicates are dropped and an empty list is stored as null. Its reach is read in `GET /campaigns/campaigns/{id}/workspace`, and mails, automations and promotions created from the campaign start with them.
+     * @param {string} params.code - The short identifier a marketer recognises the campaign by. Unique per tenant. Made from the name when a create leaves it out (`Frühjahrsaktion 2027` becomes `FRUEHJAHRSAKTION-2027`, then `-2`, `-3` while taken); an update that empties it makes it again.
+     * @param {string} params.compareCampaignId - The campaign this one is compared with in its results, e.g. last year's edition. Empty means the latest campaign that ended before this one started.
      * @param {string} params.currency - The currency the budget and the revenue figures are stated in.
      * @param {string} params.description - What the campaign is for, in the marketer own words.
      * @param {string} params.endsAt - When the window closes. Empty means open-ended. Never before `starts_at`.
@@ -510,11 +596,14 @@ export class CampaignsCampaigns {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Campaign>}
      */
-    campaignsCampaignsUpdate(params: { id: string, code?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string }): Promise<Models.Campaign>;
+    campaignsCampaignsUpdate(params: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string }): Promise<Models.Campaign>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
-     * @param {string} code - The short identifier a marketer recognises the campaign by. Unique per tenant.
+     * @param {AttributionModel} attributionModel - The attribution model this campaign is judged by: first_touch, last_touch, linear or time_decay. Empty means the tenant default. The mirrored figures and a performance read without `?model=` follow it.
+     * @param {any} audienceIds - The audiences the campaign speaks to, as a list of audience ids of the audiences app, all of equal rank. Duplicates are dropped and an empty list is stored as null. Its reach is read in `GET /campaigns/campaigns/{id}/workspace`, and mails, automations and promotions created from the campaign start with them.
+     * @param {string} code - The short identifier a marketer recognises the campaign by. Unique per tenant. Made from the name when a create leaves it out (`Frühjahrsaktion 2027` becomes `FRUEHJAHRSAKTION-2027`, then `-2`, `-3` while taken); an update that empties it makes it again.
+     * @param {string} compareCampaignId - The campaign this one is compared with in its results, e.g. last year's edition. Empty means the latest campaign that ended before this one started.
      * @param {string} currency - The currency the budget and the revenue figures are stated in.
      * @param {string} description - What the campaign is for, in the marketer own words.
      * @param {string} endsAt - When the window closes. Empty means open-ended. Never before `starts_at`.
@@ -535,40 +624,46 @@ export class CampaignsCampaigns {
      * @returns {Promise<Models.Campaign>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsUpdate(id: string, code?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string): Promise<Models.Campaign>;
+    campaignsCampaignsUpdate(id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string): Promise<Models.Campaign>;
     campaignsCampaignsUpdate(
-        paramsOrFirst: { id: string, code?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?]    
+        paramsOrFirst: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string } | string,
+        ...rest: [(AttributionModel)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?]    
     ): Promise<Models.Campaign> {
-        let params: { id: string, code?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+        let params: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+            params = (paramsOrFirst || {}) as { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                code: rest[0] as string,
-                currency: rest[1] as string,
-                description: rest[2] as string,
-                endsAt: rest[3] as string,
-                externalId: rest[4] as string,
-                externalRefs: rest[5] as any,
-                goalMetric: rest[6] as GoalMetric,
-                goalValue: rest[7] as number,
-                metadata: rest[8] as any,
-                name: rest[9] as string,
-                ownerId: rest[10] as string,
-                sourceData: rest[11] as any,
-                sourceSyncedAt: rest[12] as string,
-                startsAt: rest[13] as string,
-                status: rest[14] as CampaignsCampaignsCreateStatus,
-                tags: rest[15] as any,
-                utmCampaign: rest[16] as string            
+                attributionModel: rest[0] as AttributionModel,
+                audienceIds: rest[1] as any,
+                code: rest[2] as string,
+                compareCampaignId: rest[3] as string,
+                currency: rest[4] as string,
+                description: rest[5] as string,
+                endsAt: rest[6] as string,
+                externalId: rest[7] as string,
+                externalRefs: rest[8] as any,
+                goalMetric: rest[9] as GoalMetric,
+                goalValue: rest[10] as number,
+                metadata: rest[11] as any,
+                name: rest[12] as string,
+                ownerId: rest[13] as string,
+                sourceData: rest[14] as any,
+                sourceSyncedAt: rest[15] as string,
+                startsAt: rest[16] as string,
+                status: rest[17] as CampaignsCampaignsCreateStatus,
+                tags: rest[18] as any,
+                utmCampaign: rest[19] as string            
             };
         }
         
         const id = params.id;
+        const attributionModel = params.attributionModel;
+        const audienceIds = params.audienceIds;
         const code = params.code;
+        const compareCampaignId = params.compareCampaignId;
         const currency = params.currency;
         const description = params.description;
         const endsAt = params.endsAt;
@@ -592,8 +687,17 @@ export class CampaignsCampaigns {
 
         const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof attributionModel !== 'undefined') {
+            apiPayload['attribution_model'] = attributionModel;
+        }
+        if (typeof audienceIds !== 'undefined') {
+            apiPayload['audience_ids'] = audienceIds;
+        }
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
+        }
+        if (typeof compareCampaignId !== 'undefined') {
+            apiPayload['compare_campaign_id'] = compareCampaignId;
         }
         if (typeof currency !== 'undefined') {
             apiPayload['currency'] = currency;
@@ -788,6 +892,69 @@ export class CampaignsCampaigns {
     }
 
     /**
+     * Reads promotions, mailings, journeys and forms filtered by `campaign_ref` and makes the asset rows follow them: an asset that names this campaign gets a row (moved here from another campaign if needed), a row whose asset no longer names it is released. Pages and ad campaigns are untouched. Idempotent; the hourly `sweep-attribution` run does the same for every campaign that is not archived. An app that did not answer is `false` in `sources` and changes nothing.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {object} params.data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignCollectResult>}
+     */
+    campaignsCampaignsCollect(params: { id: string, data: object }): Promise<Models.CampaignCollectResult>;
+    /**
+     * Reads promotions, mailings, journeys and forms filtered by `campaign_ref` and makes the asset rows follow them: an asset that names this campaign gets a row (moved here from another campaign if needed), a row whose asset no longer names it is released. Pages and ad campaigns are untouched. Idempotent; the hourly `sweep-attribution` run does the same for every campaign that is not archived. An app that did not answer is `false` in `sources` and changes nothing.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {object} data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignCollectResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    campaignsCampaignsCollect(id: string, data: object): Promise<Models.CampaignCollectResult>;
+    campaignsCampaignsCollect(
+        paramsOrFirst: { id: string, data: object } | string,
+        ...rest: [(object)?]    
+    ): Promise<Models.CampaignCollectResult> {
+        let params: { id: string, data: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, data: object };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                data: rest[0] as object            
+            };
+        }
+        
+        const id = params.id;
+        const data = params.data;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/campaigns/campaigns/{id}/collect'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Clears the campaign_ref on the asset, if it still names this campaign, and removes the asset row.
      *
      * @param {string} params.id - The row id, as it came back from the list.
@@ -803,9 +970,9 @@ export class CampaignsCampaigns {
      * @param {string} params.pageId - Shorthand for a page.
      * @param {string} params.promotionId - Shorthand for a promotion.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignAssetDetached>}
      */
-    campaignsCampaignsDetach(params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string }): Promise<{}>;
+    campaignsCampaignsDetach(params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string }): Promise<Models.CampaignAssetDetached>;
     /**
      * Clears the campaign_ref on the asset, if it still names this campaign, and removes the asset row.
      *
@@ -822,14 +989,14 @@ export class CampaignsCampaigns {
      * @param {string} pageId - Shorthand for a page.
      * @param {string} promotionId - Shorthand for a promotion.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignAssetDetached>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsDetach(id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string): Promise<{}>;
+    campaignsCampaignsDetach(id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string): Promise<Models.CampaignAssetDetached>;
     campaignsCampaignsDetach(
         paramsOrFirst: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string } | string,
         ...rest: [(string)?, (AssetApp)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.CampaignAssetDetached> {
         let params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -927,9 +1094,9 @@ export class CampaignsCampaigns {
      * @param {string} params.source - Overrides the default source.
      * @param {string} params.term - A paid search term.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignLink>}
      */
-    campaignsCampaignsLinks(params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string }): Promise<{}>;
+    campaignsCampaignsLinks(params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string }): Promise<Models.CampaignLink>;
     /**
      * Adds utm_source (default from the settings), utm_medium, utm_campaign and optionally utm_content and utm_term to a URL, replacing UTM values it already carried. A campaign without a UTM value gets its code slug the first time.
      *
@@ -940,14 +1107,14 @@ export class CampaignsCampaigns {
      * @param {string} source - Overrides the default source.
      * @param {string} term - A paid search term.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignLink>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsLinks(id: string, medium: string, url: string, content?: string, source?: string, term?: string): Promise<{}>;
+    campaignsCampaignsLinks(id: string, medium: string, url: string, content?: string, source?: string, term?: string): Promise<Models.CampaignLink>;
     campaignsCampaignsLinks(
         paramsOrFirst: { id: string, medium: string, url: string, content?: string, source?: string, term?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.CampaignLink> {
         let params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1012,36 +1179,36 @@ export class CampaignsCampaigns {
     }
 
     /**
-     * Revenue and orders under the chosen model, returns netted out; redemptions, clicks, impressions, subscriptions and leads; goal progress; budget planned and spent with return on ad spend; the same figures per attached asset. `results`, `goal_rows`, `budget_rows` and `asset_rows` carry the same figures as rows of label and value, worded and formatted in the caller language (Accept-Language; German unless English is asked for); `days` carries clicks, redemptions, sign-ups and credited orders per day.
+     * Revenue and orders under the chosen model (first touch, last touch, linear or time decay; the campaign own model, else the tenant default), returns netted out; the same under every model in `by_model`; redemptions, clicks, impressions, subscriptions and leads; goal progress; budget planned and spent with return on ad spend; the same figures per attached asset, a form with its submissions and a page with its views instead of revenue (`metric`, `count`), listed after the revenue ranking. `results`, `goal_rows`, `budget_rows` and `asset_rows` carry the same figures as rows of label and value, worded and formatted in the caller language (Accept-Language; German unless English is asked for); `days` carries clicks, redemptions, sign-ups and credited orders per day.
      *
      * @param {string} params.id - The row id, as it came back from the list.
-     * @param {Model} params.model - Attribution model. Defaults to the tenant setting.
+     * @param {CampaignsCampaignsPerformanceModel} params.model - Attribution model. Defaults to the campaign own model, else the tenant setting.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignPerformance>}
      */
-    campaignsCampaignsPerformance(params: { id: string, model?: Model }): Promise<{}>;
+    campaignsCampaignsPerformance(params: { id: string, model?: CampaignsCampaignsPerformanceModel }): Promise<Models.CampaignPerformance>;
     /**
-     * Revenue and orders under the chosen model, returns netted out; redemptions, clicks, impressions, subscriptions and leads; goal progress; budget planned and spent with return on ad spend; the same figures per attached asset. `results`, `goal_rows`, `budget_rows` and `asset_rows` carry the same figures as rows of label and value, worded and formatted in the caller language (Accept-Language; German unless English is asked for); `days` carries clicks, redemptions, sign-ups and credited orders per day.
+     * Revenue and orders under the chosen model (first touch, last touch, linear or time decay; the campaign own model, else the tenant default), returns netted out; the same under every model in `by_model`; redemptions, clicks, impressions, subscriptions and leads; goal progress; budget planned and spent with return on ad spend; the same figures per attached asset, a form with its submissions and a page with its views instead of revenue (`metric`, `count`), listed after the revenue ranking. `results`, `goal_rows`, `budget_rows` and `asset_rows` carry the same figures as rows of label and value, worded and formatted in the caller language (Accept-Language; German unless English is asked for); `days` carries clicks, redemptions, sign-ups and credited orders per day.
      *
      * @param {string} id - The row id, as it came back from the list.
-     * @param {Model} model - Attribution model. Defaults to the tenant setting.
+     * @param {CampaignsCampaignsPerformanceModel} model - Attribution model. Defaults to the campaign own model, else the tenant setting.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignPerformance>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsPerformance(id: string, model?: Model): Promise<{}>;
+    campaignsCampaignsPerformance(id: string, model?: CampaignsCampaignsPerformanceModel): Promise<Models.CampaignPerformance>;
     campaignsCampaignsPerformance(
-        paramsOrFirst: { id: string, model?: Model } | string,
-        ...rest: [(Model)?]    
-    ): Promise<{}> {
-        let params: { id: string, model?: Model };
+        paramsOrFirst: { id: string, model?: CampaignsCampaignsPerformanceModel } | string,
+        ...rest: [(CampaignsCampaignsPerformanceModel)?]    
+    ): Promise<Models.CampaignPerformance> {
+        let params: { id: string, model?: CampaignsCampaignsPerformanceModel };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, model?: Model };
+            params = (paramsOrFirst || {}) as { id: string, model?: CampaignsCampaignsPerformanceModel };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                model: rest[0] as Model            
+                model: rest[0] as CampaignsCampaignsPerformanceModel            
             };
         }
         
@@ -1115,6 +1282,189 @@ export class CampaignsCampaigns {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Revenue with goal progress and pace (`on_track`, `behind`; `reached`, `missed` once ended), compared with the campaign named in `compare_campaign_id`, else the latest one that ended before this one started — over the same number of days while this one runs, as a whole afterwards. Orders and the average order. Revenue per euro of budget, with how much of the spend the ads app booked. `channels` is what brought the most: each attached mail, automation and promotion, the ad campaigns together with their costs and what came back per euro, and revenue through links and the shop, the most revenue first; after them each attached form with its submissions and each page with its views (`metric`, `count`), outside the revenue ranking — never as 0 €. `view` names the way revenue is counted in one plain sentence, with the other ways and their revenue. Before the start `started` is false and the rows are empty. `headline_rows`, `channel_rows` and `view_rows` carry the same as rows worded in the caller language.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {CampaignsCampaignsPerformanceModel} params.model - The way revenue is counted. Defaults to the campaign own, else the tenant setting.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignResults>}
+     */
+    campaignsCampaignsResults(params: { id: string, model?: CampaignsCampaignsPerformanceModel }): Promise<Models.CampaignResults>;
+    /**
+     * Revenue with goal progress and pace (`on_track`, `behind`; `reached`, `missed` once ended), compared with the campaign named in `compare_campaign_id`, else the latest one that ended before this one started — over the same number of days while this one runs, as a whole afterwards. Orders and the average order. Revenue per euro of budget, with how much of the spend the ads app booked. `channels` is what brought the most: each attached mail, automation and promotion, the ad campaigns together with their costs and what came back per euro, and revenue through links and the shop, the most revenue first; after them each attached form with its submissions and each page with its views (`metric`, `count`), outside the revenue ranking — never as 0 €. `view` names the way revenue is counted in one plain sentence, with the other ways and their revenue. Before the start `started` is false and the rows are empty. `headline_rows`, `channel_rows` and `view_rows` carry the same as rows worded in the caller language.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {CampaignsCampaignsPerformanceModel} model - The way revenue is counted. Defaults to the campaign own, else the tenant setting.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignResults>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    campaignsCampaignsResults(id: string, model?: CampaignsCampaignsPerformanceModel): Promise<Models.CampaignResults>;
+    campaignsCampaignsResults(
+        paramsOrFirst: { id: string, model?: CampaignsCampaignsPerformanceModel } | string,
+        ...rest: [(CampaignsCampaignsPerformanceModel)?]    
+    ): Promise<Models.CampaignResults> {
+        let params: { id: string, model?: CampaignsCampaignsPerformanceModel };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, model?: CampaignsCampaignsPerformanceModel };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                model: rest[0] as CampaignsCampaignsPerformanceModel            
+            };
+        }
+        
+        const id = params.id;
+        const model = params.model;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/campaigns/campaigns/{id}/results'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof model !== 'undefined') {
+            apiPayload['model'] = model;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The campaign as a workspace. `steps` are goal, audience, channels, schedule and result, each `done`, `current` (the first with a gap), `open`, `blocked` (nobody reachable, an app did not answer, a missed start) or `pending` (the result before the start) with a value, a hint and the tab it opens; `next` is the next step with one button, `ready` and `items` the readiness check. `open_points` lists every gap in step order, `next_step` is the first, `can_start` says there is none. `audience` is the reach of the campaign audiences: the union of their members without duplicates, `reachable` counting only members the audiences app marks as allowed to receive marketing; `null` when the audiences app did not answer, `exact: false` when one audience was too large to read whole. `channels` lists every mail, automation, promotion and form that names the campaign in its own app (attached here or not), every page attached here and every ad campaign the ads app maps to it, each with its date and a state (`ready`, `open`, `running`, `done`, `unknown`); a draft mail is judged by the mailings app own check (at most ten per read). Ad rows carry the spend the ads app booked. `prefill` is what a channel created from the campaign starts with. `step_rows`, `open_rows`, `audience_rows` and `channel_rows` carry the same as rows worded in the caller language (Accept-Language; German unless English is asked for). Writes nothing.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignWorkspace>}
+     */
+    campaignsCampaignsWorkspace(params: { id: string }): Promise<Models.CampaignWorkspace>;
+    /**
+     * The campaign as a workspace. `steps` are goal, audience, channels, schedule and result, each `done`, `current` (the first with a gap), `open`, `blocked` (nobody reachable, an app did not answer, a missed start) or `pending` (the result before the start) with a value, a hint and the tab it opens; `next` is the next step with one button, `ready` and `items` the readiness check. `open_points` lists every gap in step order, `next_step` is the first, `can_start` says there is none. `audience` is the reach of the campaign audiences: the union of their members without duplicates, `reachable` counting only members the audiences app marks as allowed to receive marketing; `null` when the audiences app did not answer, `exact: false` when one audience was too large to read whole. `channels` lists every mail, automation, promotion and form that names the campaign in its own app (attached here or not), every page attached here and every ad campaign the ads app maps to it, each with its date and a state (`ready`, `open`, `running`, `done`, `unknown`); a draft mail is judged by the mailings app own check (at most ten per read). Ad rows carry the spend the ads app booked. `prefill` is what a channel created from the campaign starts with. `step_rows`, `open_rows`, `audience_rows` and `channel_rows` carry the same as rows worded in the caller language (Accept-Language; German unless English is asked for). Writes nothing.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignWorkspace>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    campaignsCampaignsWorkspace(id: string): Promise<Models.CampaignWorkspace>;
+    campaignsCampaignsWorkspace(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.CampaignWorkspace> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/campaigns/campaigns/{id}/workspace'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit marketing start page „Was steht an?“: the campaigns running now (with how many start in the window) and those that ended this month (with how many reached their goal) as KPIs; a draft whose window has opened and tasks past their due date as attention; campaign starts and ends and due tasks in the window as upcoming. States are read against now. Archived and trashed campaigns are left out. Plain strings in the language of `lang` or Accept-Language.
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise (de unless en).
+     * @param {string} params.from - Start of the start page window; today by default.
+     * @param {string} params.to - End of the start page window, the whole day; 14 days after today by default.
+     * @param {string} params.market - Only campaigns in this market, or in no market.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignSummary>}
+     */
+    campaignsCampaignsSummary(params?: { lang?: Lang, from?: string, to?: string, market?: string }): Promise<Models.CampaignSummary>;
+    /**
+     * For the Cockpit marketing start page „Was steht an?“: the campaigns running now (with how many start in the window) and those that ended this month (with how many reached their goal) as KPIs; a draft whose window has opened and tasks past their due date as attention; campaign starts and ends and due tasks in the window as upcoming. States are read against now. Archived and trashed campaigns are left out. Plain strings in the language of `lang` or Accept-Language.
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise (de unless en).
+     * @param {string} from - Start of the start page window; today by default.
+     * @param {string} to - End of the start page window, the whole day; 14 days after today by default.
+     * @param {string} market - Only campaigns in this market, or in no market.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CampaignSummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    campaignsCampaignsSummary(lang?: Lang, from?: string, to?: string, market?: string): Promise<Models.CampaignSummary>;
+    campaignsCampaignsSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string, market?: string } | Lang,
+        ...rest: [(string)?, (string)?, (string)?]    
+    ): Promise<Models.CampaignSummary> {
+        let params: { lang?: Lang, from?: string, to?: string, market?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst || 'market' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string, market?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string,
+                market: rest[2] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+        const market = params.market;
+
+
+        const apiPath = '/v1/campaigns/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        if (typeof market !== 'undefined') {
+            apiPayload['market'] = market;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

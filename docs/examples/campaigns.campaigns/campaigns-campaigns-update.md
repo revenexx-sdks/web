@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CampaignsCampaigns, GoalMetric, CampaignsCampaignsCreateStatus } from "@revenexx/sdk";
+import { Client, CampaignsCampaigns, AttributionModel, GoalMetric, CampaignsCampaignsCreateStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,10 @@ const campaignsCampaigns = new CampaignsCampaigns(client);
 
 const result = await campaignsCampaigns.campaignsCampaignsUpdate({
     id: '',
+    attributionModel: AttributionModel.FirstTouch, // optional
+    audienceIds: null, // optional
     code: '', // optional
+    compareCampaignId: '', // optional
     currency: '', // optional
     description: '', // optional
     endsAt: '2026-01-01T12:00:00Z', // optional

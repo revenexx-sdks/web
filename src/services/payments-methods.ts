@@ -112,73 +112,79 @@ export class PaymentsMethods {
      * @param {string} params.code - The machine name of the method, unique per tenant and lower case by convention ('invoice', 'prepayment', 'card', 'paypal'). It is the string the checkout asks for, the string every payment stores, and therefore the one value here that cannot be changed freely: renaming it would leave the ledger naming something that no longer exists, so it is refused with 409 for as long as any payment names it. Required on create.
      * @param {string} params.name - Operator-facing name, in the language the merchant administers in. What a buyer sees comes from `labels`. Required on create.
      * @param {string[]} params.countries - Allowed ISO 3166-1 alpha-2 country codes, compared upper-cased against the buyer country. null or an empty list means unrestricted — the invoice method this app seeds is restricted to DE, which is why an eligibility call without a country sees it excluded.
-     * @param {string} params.description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's.
+     * @param {string} params.description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's. The fallback for every language `descriptions` does not carry.
+     * @param {object} params.descriptions - The buyer-facing `description` per language, keyed by language tag, like `labels` is for the name. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained. A storefront reads its own language and falls back to the plain `description` when that language has none; null means only the plain one was written.
      * @param {boolean} params.enabled - A disabled method is never eligible and never reaches a checkout. This is the switch an operator wants: deleting a method the ledger still names — or renaming its `code` — is refused with 409. Defaults to false, so a half-configured method cannot reach a checkout by accident.
      * @param {number} params.feeAmount - The surcharge this method costs the buyer, read as an amount or as a percentage depending on `fee_type`. Never negative — a discount for paying a certain way is not expressible here. Defaults to 0.
      * @param {string} params.feeCurrency - ISO 4217 code this method is configured in: the currency of a fixed fee, and the one `min_order_value` and `max_order_value` are read in (ADR-0106 D5a). Stamped from the market’s `default_currency` when a method is created naming none, and stored upper case — an order in another currency is not offered this method. Defaults to EUR, and lower case is accepted here exactly as the handlers accept it.
      * @param {PaymentFeeType} params.feeType - How `fee_amount` applies: 'none' (no surcharge), 'fixed' (that many units of `fee_currency`) or 'percent' (that share of the order amount). Defaults to 'none'.
      * @param {PaymentMethodKind} params.kind - Who moves the money. 'self_managed' — invoice, prepayment — means the merchant fulfils and reconciles it outside any PSP, and such a payment authorizes the moment it is created. 'psp' means a configured provider authorizes, captures and refunds it. Defaults to 'self_managed'; 'psp' needs a 'provider' to transact.
-     * @param {object} params.labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Free jsonb: the database constrains neither the tags nor the values, so a client reads the tag it wants and falls back to `en`.
+     * @param {object} params.labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained, so a client reads the tag it wants and falls back to `en`.
      * @param {number} params.maxOrderValue - Largest order amount this method may be used for — the usual credit-risk cap on invoice and prepayment. null means no upper bound. Read in this method’s `fee_currency` — see `min_order_value` for why a differing order currency filters the method out instead.
      * @param {object} params.metadata - Free-form merchant data carried on the configuration. This app never reads it — it is storage for the integrations that do (an ERP key for the method, a ledger account, a display hint).
      * @param {number} params.minOrderValue - Smallest order amount this method may be used for — the usual guard against paying a €5 order by invoice. null means no lower bound. Read in this method’s `fee_currency`, not in the order’s (ADR-0106 D5a): a method is configured for the money it charges in, and an order in another currency is not offered the method at all rather than compared against a threshold it is not denominated in.
      * @param {number} params.position - Sort order at checkout, ascending — the merchant's preferred payment method first. Defaults to 0.
      * @param {string} params.provider - The PSP code this method transacts through, from GET /payments/providers/catalog. Only meaningful for kind 'psp'; a PSP method that names none falls back to the tenant's `default_provider` setting. Must be a code GET /payments/providers/catalog carries.
      * @param {string} params.providerMethod - The provider's own payment-method id ('card', 'paypal', 'sepa_debit') — what the driver is told to charge. Copied onto every payment created with this method as `metadata.provider_method`.
+     * @param {string[]} params.segments - Customer segment codes the method is limited to (RAD-518): it is offered and paid with only when the buyer's organization is a member of at least one of them. null or an empty list means every buyer. A buyer without an organization — a guest, a private buyer — is never offered a segment-limited method. Codes are matched exactly against the segments the customers app keeps; one nobody holds admits nobody. A write refuses anything but a list of at most 50 non-empty codes of at most 100 characters with 400 `invalid_segments`, and stores each code once, trimmed.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PaymentMethod>}
      */
-    paymentsMethodsCreate(params: { code: string, name: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string }): Promise<Models.PaymentMethod>;
+    paymentsMethodsCreate(params: { code: string, name: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string, segments?: string[] }): Promise<Models.PaymentMethod>;
     /**
      * Adds a line a checkout can offer. A create cannot omit `code` and `name`; every other column is optional or defaulted by the database. Two rows of this tenant may not share `code` — that is the 409. Two defaults are worth knowing before the first call: `enabled` is false, so a new method reaches no checkout until it is switched on, and `kind` is 'self_managed' — a card or wallet method needs `kind: "psp"` plus a `provider` the catalog carries, or it falls back to the tenant's `default_provider` at payment time and fails there if none is set. The `code` is the value every payment, every checkout and every ERP will name this method by from now on, and once a single payment has been made under it a rename is refused with 409: choose it once.
      *
      * @param {string} code - The machine name of the method, unique per tenant and lower case by convention ('invoice', 'prepayment', 'card', 'paypal'). It is the string the checkout asks for, the string every payment stores, and therefore the one value here that cannot be changed freely: renaming it would leave the ledger naming something that no longer exists, so it is refused with 409 for as long as any payment names it. Required on create.
      * @param {string} name - Operator-facing name, in the language the merchant administers in. What a buyer sees comes from `labels`. Required on create.
      * @param {string[]} countries - Allowed ISO 3166-1 alpha-2 country codes, compared upper-cased against the buyer country. null or an empty list means unrestricted — the invoice method this app seeds is restricted to DE, which is why an eligibility call without a country sees it excluded.
-     * @param {string} description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's.
+     * @param {string} description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's. The fallback for every language `descriptions` does not carry.
+     * @param {object} descriptions - The buyer-facing `description` per language, keyed by language tag, like `labels` is for the name. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained. A storefront reads its own language and falls back to the plain `description` when that language has none; null means only the plain one was written.
      * @param {boolean} enabled - A disabled method is never eligible and never reaches a checkout. This is the switch an operator wants: deleting a method the ledger still names — or renaming its `code` — is refused with 409. Defaults to false, so a half-configured method cannot reach a checkout by accident.
      * @param {number} feeAmount - The surcharge this method costs the buyer, read as an amount or as a percentage depending on `fee_type`. Never negative — a discount for paying a certain way is not expressible here. Defaults to 0.
      * @param {string} feeCurrency - ISO 4217 code this method is configured in: the currency of a fixed fee, and the one `min_order_value` and `max_order_value` are read in (ADR-0106 D5a). Stamped from the market’s `default_currency` when a method is created naming none, and stored upper case — an order in another currency is not offered this method. Defaults to EUR, and lower case is accepted here exactly as the handlers accept it.
      * @param {PaymentFeeType} feeType - How `fee_amount` applies: 'none' (no surcharge), 'fixed' (that many units of `fee_currency`) or 'percent' (that share of the order amount). Defaults to 'none'.
      * @param {PaymentMethodKind} kind - Who moves the money. 'self_managed' — invoice, prepayment — means the merchant fulfils and reconciles it outside any PSP, and such a payment authorizes the moment it is created. 'psp' means a configured provider authorizes, captures and refunds it. Defaults to 'self_managed'; 'psp' needs a 'provider' to transact.
-     * @param {object} labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Free jsonb: the database constrains neither the tags nor the values, so a client reads the tag it wants and falls back to `en`.
+     * @param {object} labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained, so a client reads the tag it wants and falls back to `en`.
      * @param {number} maxOrderValue - Largest order amount this method may be used for — the usual credit-risk cap on invoice and prepayment. null means no upper bound. Read in this method’s `fee_currency` — see `min_order_value` for why a differing order currency filters the method out instead.
      * @param {object} metadata - Free-form merchant data carried on the configuration. This app never reads it — it is storage for the integrations that do (an ERP key for the method, a ledger account, a display hint).
      * @param {number} minOrderValue - Smallest order amount this method may be used for — the usual guard against paying a €5 order by invoice. null means no lower bound. Read in this method’s `fee_currency`, not in the order’s (ADR-0106 D5a): a method is configured for the money it charges in, and an order in another currency is not offered the method at all rather than compared against a threshold it is not denominated in.
      * @param {number} position - Sort order at checkout, ascending — the merchant's preferred payment method first. Defaults to 0.
      * @param {string} provider - The PSP code this method transacts through, from GET /payments/providers/catalog. Only meaningful for kind 'psp'; a PSP method that names none falls back to the tenant's `default_provider` setting. Must be a code GET /payments/providers/catalog carries.
      * @param {string} providerMethod - The provider's own payment-method id ('card', 'paypal', 'sepa_debit') — what the driver is told to charge. Copied onto every payment created with this method as `metadata.provider_method`.
+     * @param {string[]} segments - Customer segment codes the method is limited to (RAD-518): it is offered and paid with only when the buyer's organization is a member of at least one of them. null or an empty list means every buyer. A buyer without an organization — a guest, a private buyer — is never offered a segment-limited method. Codes are matched exactly against the segments the customers app keeps; one nobody holds admits nobody. A write refuses anything but a list of at most 50 non-empty codes of at most 100 characters with 400 `invalid_segments`, and stores each code once, trimmed.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PaymentMethod>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    paymentsMethodsCreate(code: string, name: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string): Promise<Models.PaymentMethod>;
+    paymentsMethodsCreate(code: string, name: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string, segments?: string[]): Promise<Models.PaymentMethod>;
     paymentsMethodsCreate(
-        paramsOrFirst: { code: string, name: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string } | string,
-        ...rest: [(string)?, (string[])?, (string)?, (boolean)?, (number)?, (string)?, (PaymentFeeType)?, (PaymentMethodKind)?, (object)?, (number)?, (object)?, (number)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string, segments?: string[] } | string,
+        ...rest: [(string)?, (string[])?, (string)?, (object)?, (boolean)?, (number)?, (string)?, (PaymentFeeType)?, (PaymentMethodKind)?, (object)?, (number)?, (object)?, (number)?, (number)?, (string)?, (string)?, (string[])?]    
     ): Promise<Models.PaymentMethod> {
-        let params: { code: string, name: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string };
+        let params: { code: string, name: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string, segments?: string[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, position?: number, provider?: string, providerMethod?: string, segments?: string[] };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 name: rest[0] as string,
                 countries: rest[1] as string[],
                 description: rest[2] as string,
-                enabled: rest[3] as boolean,
-                feeAmount: rest[4] as number,
-                feeCurrency: rest[5] as string,
-                feeType: rest[6] as PaymentFeeType,
-                kind: rest[7] as PaymentMethodKind,
-                labels: rest[8] as object,
-                maxOrderValue: rest[9] as number,
-                metadata: rest[10] as object,
-                minOrderValue: rest[11] as number,
-                position: rest[12] as number,
-                provider: rest[13] as string,
-                providerMethod: rest[14] as string            
+                descriptions: rest[3] as object,
+                enabled: rest[4] as boolean,
+                feeAmount: rest[5] as number,
+                feeCurrency: rest[6] as string,
+                feeType: rest[7] as PaymentFeeType,
+                kind: rest[8] as PaymentMethodKind,
+                labels: rest[9] as object,
+                maxOrderValue: rest[10] as number,
+                metadata: rest[11] as object,
+                minOrderValue: rest[12] as number,
+                position: rest[13] as number,
+                provider: rest[14] as string,
+                providerMethod: rest[15] as string,
+                segments: rest[16] as string[]            
             };
         }
         
@@ -186,6 +192,7 @@ export class PaymentsMethods {
         const name = params.name;
         const countries = params.countries;
         const description = params.description;
+        const descriptions = params.descriptions;
         const enabled = params.enabled;
         const feeAmount = params.feeAmount;
         const feeCurrency = params.feeCurrency;
@@ -198,6 +205,7 @@ export class PaymentsMethods {
         const position = params.position;
         const provider = params.provider;
         const providerMethod = params.providerMethod;
+        const segments = params.segments;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -216,6 +224,9 @@ export class PaymentsMethods {
         }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
+        }
+        if (typeof descriptions !== 'undefined') {
+            apiPayload['descriptions'] = descriptions;
         }
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -256,6 +267,76 @@ export class PaymentsMethods {
         if (typeof providerMethod !== 'undefined') {
             apiPayload['provider_method'] = providerMethod;
         }
+        if (typeof segments !== 'undefined') {
+            apiPayload['segments'] = segments;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Tenants seeded on 5.1.0 to 5.1.2 carry each seeded method's plain `description` copied into `descriptions.de` (and into `en` for card). A language line wins over the plain one, so editing the plain description changed nothing in that language's shop. This removes every `descriptions` language whose line is exactly the method's `description`, and writes `descriptions: null` when none is left; a shop shows the same text afterwards, from the fallback. A line that differs by a single character is the merchant's and is kept. Dry-run by default — reports what it would remove and changes nothing until apply:true. `limit` methods a run in id order; `after` continues from the `next` of the previous run. Idempotent: a method without a copy is never written, not even its `updated_at`, so a second run reports 0.
+     *
+     * @param {string} params.after - Continue after this method id — the `next` a previous run answered. Left out, the scan starts at the first method.
+     * @param {boolean} params.apply - Write the change. Defaults to false, which reports what WOULD be removed and touches nothing.
+     * @param {number} params.limit - How many methods to scan, in id order. Defaults to 200, capped at 500.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    paymentsMethodsCleanup(params?: { after?: string, apply?: boolean, limit?: number }): Promise<{}>;
+    /**
+     * Tenants seeded on 5.1.0 to 5.1.2 carry each seeded method's plain `description` copied into `descriptions.de` (and into `en` for card). A language line wins over the plain one, so editing the plain description changed nothing in that language's shop. This removes every `descriptions` language whose line is exactly the method's `description`, and writes `descriptions: null` when none is left; a shop shows the same text afterwards, from the fallback. A line that differs by a single character is the merchant's and is kept. Dry-run by default — reports what it would remove and changes nothing until apply:true. `limit` methods a run in id order; `after` continues from the `next` of the previous run. Idempotent: a method without a copy is never written, not even its `updated_at`, so a second run reports 0.
+     *
+     * @param {string} after - Continue after this method id — the `next` a previous run answered. Left out, the scan starts at the first method.
+     * @param {boolean} apply - Write the change. Defaults to false, which reports what WOULD be removed and touches nothing.
+     * @param {number} limit - How many methods to scan, in id order. Defaults to 200, capped at 500.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    paymentsMethodsCleanup(after?: string, apply?: boolean, limit?: number): Promise<{}>;
+    paymentsMethodsCleanup(
+        paramsOrFirst?: { after?: string, apply?: boolean, limit?: number } | string,
+        ...rest: [(boolean)?, (number)?]    
+    ): Promise<{}> {
+        let params: { after?: string, apply?: boolean, limit?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { after?: string, apply?: boolean, limit?: number };
+        } else {
+            params = {
+                after: paramsOrFirst as string,
+                apply: rest[0] as boolean,
+                limit: rest[1] as number            
+            };
+        }
+        
+        const after = params.after;
+        const apply = params.apply;
+        const limit = params.limit;
+
+
+        const apiPath = '/v1/payments/methods/cleanup';
+        const apiPayload: Payload = {};
+        if (typeof after !== 'undefined') {
+            apiPayload['after'] = after;
+        }
+        if (typeof apply !== 'undefined') {
+            apiPayload['apply'] = apply;
+        }
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -294,45 +375,49 @@ export class PaymentsMethods {
     }
 
     /**
-     * The checkout's question — "what can THIS buyer pay with?" — answered server-side before any PSP is involved, so the storefront never renders a method the create would then refuse with 422. It evaluates the buyer context against every configured method: disabled, a country outside `countries`, a currency other than the method's own `fee_currency`, an amount outside `min_order_value`/`max_order_value`. The currency dimension is ADR-0106 D5a: a method is configured for the money it charges in, its two thresholds are read in that currency, and an order in another one is filtered out rather than compared against a bound it is not denominated in. It is reported before the thresholds, because a merchant told "amount below minimum 10" about a CHF order against a EUR method goes looking at the wrong number. Each eligible method carries the currency its own fee is in, never the order's. Restriction dimensions are ANDed and entries within one are ORed, and an empty dimension means unrestricted. Eligible methods come back sorted by `position` with their fee already computed for this amount; everything else lands in `excluded` with the reason in words, which is what makes a support question answerable. It reads only — nothing is written and no provider is called. Two things it does NOT check: whether the method's PSP is configured and enabled (a method whose provider is switched off is still offered here and fails at POST /payments — a provider a method names can no longer be deleted, which closes the other half of the same gap), and anything about the buyer beyond country and amount. A context that matches nothing is 200 with an empty `methods` list, never 404.
+     * The checkout's question — "what can THIS buyer pay with?" — answered server-side before any PSP is involved, so the storefront never renders a method the create would then refuse with 422. It evaluates the buyer context against every configured method: disabled, a country outside `countries`, a currency other than the method's own `fee_currency`, an amount outside `min_order_value`/`max_order_value`. The currency dimension is ADR-0106 D5a: a method is configured for the money it charges in, its two thresholds are read in that currency, and an order in another one is filtered out rather than compared against a bound it is not denominated in. It is reported before the thresholds, because a merchant told "amount below minimum 10" about a CHF order against a EUR method goes looking at the wrong number. Each eligible method carries the currency its own fee is in, never the order's. Restriction dimensions are ANDed and entries within one are ORed, and an empty dimension means unrestricted. Eligible methods come back sorted by `position` with their fee already computed for this amount; everything else lands in `excluded` with the reason in words, which is what makes a support question answerable. It reads only — nothing is written and no provider is called. Two things it does NOT check: whether the method's PSP is configured and enabled (a method whose provider is switched off is still offered here and fails at POST /payments — a provider a method names can no longer be deleted, which closes the other half of the same gap), and anything about the buyer beyond country, amount and — when `organization_id` is sent — the methods the buyer's organization may use (its `allowed_payment_methods` in the customers app; a method not on a non-empty list is excluded as `not allowed for this organization`, and an organization that cannot be read is offered every method) and the customer segments it is a member of (RAD-518: a method naming `segments` is offered only to an organization in at least one of them — excluded as `organization not in customer segments [...]`, as `only for customer segments [...], and no organization was named` without an `organization_id`, and as `customer segments [...] could not be checked` when the customers app cannot say; this one dimension fails closed, every other method stays offered). A context that matches nothing is 200 with an empty `methods` list, never 404.
      *
      * @param {number} params.amount - The order amount the order-value bounds are checked against and the percentage fees are computed from. Defaults to 0, which excludes every method carrying a minimum. Nothing is written, so the ledger's own amount bound does not apply here.
      * @param {string} params.country - The buyer's ISO 3166-1 alpha-2 country code. A method restricted to countries is excluded without it — an unknown buyer sees only the unrestricted methods, which is the safe default and not a bug.
      * @param {string} params.currency - ISO 4217 code the amount is in, echoed onto every computed fee. Defaults to EUR. This app does no conversion: the fee comes back in the currency it was asked with.
+     * @param {string} params.organizationId - The buyer's organization, as the customers app knows it (RAD-512). When the organization names a non-empty `allowed_payment_methods`, every method not on it is excluded with the reason `not allowed for this organization`; null or an empty list restricts nothing. An organization the customers app does not know or cannot be asked about is offered every method and the miss is logged — POST /payments refuses what the organization may not use. Left out, nothing is filtered by organization: guests and private buyers have none — and a method limited to customer `segments` is then not offered at all. It is also the organization whose customer segment memberships decide a segment-limited method (RAD-518); when those memberships cannot be read, only the segment-limited methods are withheld. Not a uuid: 400 `invalid_value`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    paymentsMethodsEligible(params?: { amount?: number, country?: string, currency?: string }): Promise<{}>;
+    paymentsMethodsEligible(params?: { amount?: number, country?: string, currency?: string, organizationId?: string }): Promise<{}>;
     /**
-     * The checkout's question — "what can THIS buyer pay with?" — answered server-side before any PSP is involved, so the storefront never renders a method the create would then refuse with 422. It evaluates the buyer context against every configured method: disabled, a country outside `countries`, a currency other than the method's own `fee_currency`, an amount outside `min_order_value`/`max_order_value`. The currency dimension is ADR-0106 D5a: a method is configured for the money it charges in, its two thresholds are read in that currency, and an order in another one is filtered out rather than compared against a bound it is not denominated in. It is reported before the thresholds, because a merchant told "amount below minimum 10" about a CHF order against a EUR method goes looking at the wrong number. Each eligible method carries the currency its own fee is in, never the order's. Restriction dimensions are ANDed and entries within one are ORed, and an empty dimension means unrestricted. Eligible methods come back sorted by `position` with their fee already computed for this amount; everything else lands in `excluded` with the reason in words, which is what makes a support question answerable. It reads only — nothing is written and no provider is called. Two things it does NOT check: whether the method's PSP is configured and enabled (a method whose provider is switched off is still offered here and fails at POST /payments — a provider a method names can no longer be deleted, which closes the other half of the same gap), and anything about the buyer beyond country and amount. A context that matches nothing is 200 with an empty `methods` list, never 404.
+     * The checkout's question — "what can THIS buyer pay with?" — answered server-side before any PSP is involved, so the storefront never renders a method the create would then refuse with 422. It evaluates the buyer context against every configured method: disabled, a country outside `countries`, a currency other than the method's own `fee_currency`, an amount outside `min_order_value`/`max_order_value`. The currency dimension is ADR-0106 D5a: a method is configured for the money it charges in, its two thresholds are read in that currency, and an order in another one is filtered out rather than compared against a bound it is not denominated in. It is reported before the thresholds, because a merchant told "amount below minimum 10" about a CHF order against a EUR method goes looking at the wrong number. Each eligible method carries the currency its own fee is in, never the order's. Restriction dimensions are ANDed and entries within one are ORed, and an empty dimension means unrestricted. Eligible methods come back sorted by `position` with their fee already computed for this amount; everything else lands in `excluded` with the reason in words, which is what makes a support question answerable. It reads only — nothing is written and no provider is called. Two things it does NOT check: whether the method's PSP is configured and enabled (a method whose provider is switched off is still offered here and fails at POST /payments — a provider a method names can no longer be deleted, which closes the other half of the same gap), and anything about the buyer beyond country, amount and — when `organization_id` is sent — the methods the buyer's organization may use (its `allowed_payment_methods` in the customers app; a method not on a non-empty list is excluded as `not allowed for this organization`, and an organization that cannot be read is offered every method) and the customer segments it is a member of (RAD-518: a method naming `segments` is offered only to an organization in at least one of them — excluded as `organization not in customer segments [...]`, as `only for customer segments [...], and no organization was named` without an `organization_id`, and as `customer segments [...] could not be checked` when the customers app cannot say; this one dimension fails closed, every other method stays offered). A context that matches nothing is 200 with an empty `methods` list, never 404.
      *
      * @param {number} amount - The order amount the order-value bounds are checked against and the percentage fees are computed from. Defaults to 0, which excludes every method carrying a minimum. Nothing is written, so the ledger's own amount bound does not apply here.
      * @param {string} country - The buyer's ISO 3166-1 alpha-2 country code. A method restricted to countries is excluded without it — an unknown buyer sees only the unrestricted methods, which is the safe default and not a bug.
      * @param {string} currency - ISO 4217 code the amount is in, echoed onto every computed fee. Defaults to EUR. This app does no conversion: the fee comes back in the currency it was asked with.
+     * @param {string} organizationId - The buyer's organization, as the customers app knows it (RAD-512). When the organization names a non-empty `allowed_payment_methods`, every method not on it is excluded with the reason `not allowed for this organization`; null or an empty list restricts nothing. An organization the customers app does not know or cannot be asked about is offered every method and the miss is logged — POST /payments refuses what the organization may not use. Left out, nothing is filtered by organization: guests and private buyers have none — and a method limited to customer `segments` is then not offered at all. It is also the organization whose customer segment memberships decide a segment-limited method (RAD-518); when those memberships cannot be read, only the segment-limited methods are withheld. Not a uuid: 400 `invalid_value`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    paymentsMethodsEligible(amount?: number, country?: string, currency?: string): Promise<{}>;
+    paymentsMethodsEligible(amount?: number, country?: string, currency?: string, organizationId?: string): Promise<{}>;
     paymentsMethodsEligible(
-        paramsOrFirst?: { amount?: number, country?: string, currency?: string } | number,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst?: { amount?: number, country?: string, currency?: string, organizationId?: string } | number,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { amount?: number, country?: string, currency?: string };
+        let params: { amount?: number, country?: string, currency?: string, organizationId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { amount?: number, country?: string, currency?: string };
+            params = (paramsOrFirst || {}) as { amount?: number, country?: string, currency?: string, organizationId?: string };
         } else {
             params = {
                 amount: paramsOrFirst as number,
                 country: rest[0] as string,
-                currency: rest[1] as string            
+                currency: rest[1] as string,
+                organizationId: rest[2] as string            
             };
         }
         
         const amount = params.amount;
         const country = params.country;
         const currency = params.currency;
+        const organizationId = params.organizationId;
 
 
         const apiPath = '/v1/payments/methods/eligible';
@@ -345,6 +430,9 @@ export class PaymentsMethods {
         }
         if (typeof currency !== 'undefined') {
             apiPayload['currency'] = currency;
+        }
+        if (typeof organizationId !== 'undefined') {
+            apiPayload['organization_id'] = organizationId;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -463,18 +551,19 @@ export class PaymentsMethods {
     }
 
     /**
-     * A PUT that PATCHES: only the keys in the body are written and every omitted column keeps its value, so `{"enabled": false}` is the whole request for taking a method out of checkout. A body with no writable key is refused with 400 rather than treated as a no-op. This is the route for all three things an operator changes about a method after it exists — the `enabled` switch that puts it in or out of checkout, the fee it charges (`fee_type`, `fee_amount`, `fee_currency`) and the restrictions that decide who is offered it (`countries`, `min_order_value`, `max_order_value`) — alongside its labels, description and `position`. `enabled: false` is the safe way to retire one — it disappears from POST /payments/methods/eligible immediately and stays on every payment ever made with it. The one write this route refuses is a rename of `code` while the ledger still names the old one. The three tables of this app carry no foreign keys at all: a payment names its method by `method_code` and its acquirer by `provider`, both plain text, because a payment records what happened and has to survive the configuration it was made with. So the database will not stop this — whatever the ledger still names, it goes on naming. A rename would therefore leave every recorded payment pointing at a code no configuration carries, which is the same harm DELETE on this row answers 409 for — so it answers the same 409, with the same `method_in_use` code and the same count. Renaming a method nothing has been paid with is still free, and so is every other column at any time.
+     * A PUT that PATCHES: only the keys in the body are written and every omitted column keeps its value, so `{"enabled": false}` is the whole request for taking a method out of checkout. A body with no writable key is refused with 400 rather than treated as a no-op. This is the route for all three things an operator changes about a method after it exists — the `enabled` switch that puts it in or out of checkout, the fee it charges (`fee_type`, `fee_amount`, `fee_currency`) and the restrictions that decide who is offered it (`countries`, `min_order_value`, `max_order_value`, and the customer `segments` since RAD-518) — alongside its labels, description, descriptions and `position`. `labels` and `descriptions` are written per language: the languages the body names change, every other one stays, and a language sent as null or "" is removed. `enabled: false` is the safe way to retire one — it disappears from POST /payments/methods/eligible immediately and stays on every payment ever made with it. The one write this route refuses is a rename of `code` while the ledger still names the old one. The three tables of this app carry no foreign keys at all: a payment names its method by `method_code` and its acquirer by `provider`, both plain text, because a payment records what happened and has to survive the configuration it was made with. So the database will not stop this — whatever the ledger still names, it goes on naming. A rename would therefore leave every recorded payment pointing at a code no configuration carries, which is the same harm DELETE on this row answers 409 for — so it answers the same 409, with the same `method_in_use` code and the same count. Renaming a method nothing has been paid with is still free, and so is every other column at any time.
      *
      * @param {string} params.id - The payment method configuration. A uuid — the data plane casts this segment and answers 400, not 404, for anything else.
      * @param {string} params.code - The machine name of the method, unique per tenant and lower case by convention ('invoice', 'prepayment', 'card', 'paypal'). It is the string the checkout asks for, the string every payment stores, and therefore the one value here that cannot be changed freely: renaming it would leave the ledger naming something that no longer exists, so it is refused with 409 for as long as any payment names it. Required on create.
      * @param {string[]} params.countries - Allowed ISO 3166-1 alpha-2 country codes, compared upper-cased against the buyer country. null or an empty list means unrestricted — the invoice method this app seeds is restricted to DE, which is why an eligibility call without a country sees it excluded.
-     * @param {string} params.description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's.
+     * @param {string} params.description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's. The fallback for every language `descriptions` does not carry.
+     * @param {object} params.descriptions - The buyer-facing `description` per language, keyed by language tag, like `labels` is for the name. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained. A storefront reads its own language and falls back to the plain `description` when that language has none; null means only the plain one was written. Written per language: the languages the body names are written and every other one keeps its line, so `{"en": "…"}` leaves the German line as it is. A language sent as null or "" is removed and falls back to the plain `description`; `descriptions: null` removes every language.
      * @param {boolean} params.enabled - A disabled method is never eligible and never reaches a checkout. This is the switch an operator wants: deleting a method the ledger still names — or renaming its `code` — is refused with 409. Defaults to false, so a half-configured method cannot reach a checkout by accident.
      * @param {number} params.feeAmount - The surcharge this method costs the buyer, read as an amount or as a percentage depending on `fee_type`. Never negative — a discount for paying a certain way is not expressible here. Defaults to 0.
      * @param {string} params.feeCurrency - ISO 4217 code this method is configured in: the currency of a fixed fee, and the one `min_order_value` and `max_order_value` are read in (ADR-0106 D5a). Stamped from the market’s `default_currency` when a method is created naming none, and stored upper case — an order in another currency is not offered this method. Defaults to EUR, and lower case is accepted here exactly as the handlers accept it.
      * @param {PaymentFeeType} params.feeType - How `fee_amount` applies: 'none' (no surcharge), 'fixed' (that many units of `fee_currency`) or 'percent' (that share of the order amount). Defaults to 'none'.
      * @param {PaymentMethodKind} params.kind - Who moves the money. 'self_managed' — invoice, prepayment — means the merchant fulfils and reconciles it outside any PSP, and such a payment authorizes the moment it is created. 'psp' means a configured provider authorizes, captures and refunds it. Defaults to 'self_managed'; 'psp' needs a 'provider' to transact.
-     * @param {object} params.labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Free jsonb: the database constrains neither the tags nor the values, so a client reads the tag it wants and falls back to `en`.
+     * @param {object} params.labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained, so a client reads the tag it wants and falls back to `en`. Written per language: the languages the body names are written and every other one keeps its label, so `{"en": "…"}` leaves the German label as it is. A language sent as null or "" is removed; `labels: null` removes every language.
      * @param {number} params.maxOrderValue - Largest order amount this method may be used for — the usual credit-risk cap on invoice and prepayment. null means no upper bound. Read in this method’s `fee_currency` — see `min_order_value` for why a differing order currency filters the method out instead.
      * @param {object} params.metadata - Free-form merchant data carried on the configuration. This app never reads it — it is storage for the integrations that do (an ERP key for the method, a ledger account, a display hint).
      * @param {number} params.minOrderValue - Smallest order amount this method may be used for — the usual guard against paying a €5 order by invoice. null means no lower bound. Read in this method’s `fee_currency`, not in the order’s (ADR-0106 D5a): a method is configured for the money it charges in, and an order in another currency is not offered the method at all rather than compared against a threshold it is not denominated in.
@@ -482,23 +571,25 @@ export class PaymentsMethods {
      * @param {number} params.position - Sort order at checkout, ascending — the merchant's preferred payment method first. Defaults to 0.
      * @param {string} params.provider - The PSP code this method transacts through, from GET /payments/providers/catalog. Only meaningful for kind 'psp'; a PSP method that names none falls back to the tenant's `default_provider` setting. Must be a code GET /payments/providers/catalog carries.
      * @param {string} params.providerMethod - The provider's own payment-method id ('card', 'paypal', 'sepa_debit') — what the driver is told to charge. Copied onto every payment created with this method as `metadata.provider_method`.
+     * @param {string[]} params.segments - Customer segment codes the method is limited to (RAD-518): it is offered and paid with only when the buyer's organization is a member of at least one of them. null or an empty list means every buyer. A buyer without an organization — a guest, a private buyer — is never offered a segment-limited method. Codes are matched exactly against the segments the customers app keeps; one nobody holds admits nobody. A write refuses anything but a list of at most 50 non-empty codes of at most 100 characters with 400 `invalid_segments`, and stores each code once, trimmed.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PaymentMethod>}
      */
-    paymentsMethodsUpdate(params: { id: string, code?: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string }): Promise<Models.PaymentMethod>;
+    paymentsMethodsUpdate(params: { id: string, code?: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string, segments?: string[] }): Promise<Models.PaymentMethod>;
     /**
-     * A PUT that PATCHES: only the keys in the body are written and every omitted column keeps its value, so `{"enabled": false}` is the whole request for taking a method out of checkout. A body with no writable key is refused with 400 rather than treated as a no-op. This is the route for all three things an operator changes about a method after it exists — the `enabled` switch that puts it in or out of checkout, the fee it charges (`fee_type`, `fee_amount`, `fee_currency`) and the restrictions that decide who is offered it (`countries`, `min_order_value`, `max_order_value`) — alongside its labels, description and `position`. `enabled: false` is the safe way to retire one — it disappears from POST /payments/methods/eligible immediately and stays on every payment ever made with it. The one write this route refuses is a rename of `code` while the ledger still names the old one. The three tables of this app carry no foreign keys at all: a payment names its method by `method_code` and its acquirer by `provider`, both plain text, because a payment records what happened and has to survive the configuration it was made with. So the database will not stop this — whatever the ledger still names, it goes on naming. A rename would therefore leave every recorded payment pointing at a code no configuration carries, which is the same harm DELETE on this row answers 409 for — so it answers the same 409, with the same `method_in_use` code and the same count. Renaming a method nothing has been paid with is still free, and so is every other column at any time.
+     * A PUT that PATCHES: only the keys in the body are written and every omitted column keeps its value, so `{"enabled": false}` is the whole request for taking a method out of checkout. A body with no writable key is refused with 400 rather than treated as a no-op. This is the route for all three things an operator changes about a method after it exists — the `enabled` switch that puts it in or out of checkout, the fee it charges (`fee_type`, `fee_amount`, `fee_currency`) and the restrictions that decide who is offered it (`countries`, `min_order_value`, `max_order_value`, and the customer `segments` since RAD-518) — alongside its labels, description, descriptions and `position`. `labels` and `descriptions` are written per language: the languages the body names change, every other one stays, and a language sent as null or "" is removed. `enabled: false` is the safe way to retire one — it disappears from POST /payments/methods/eligible immediately and stays on every payment ever made with it. The one write this route refuses is a rename of `code` while the ledger still names the old one. The three tables of this app carry no foreign keys at all: a payment names its method by `method_code` and its acquirer by `provider`, both plain text, because a payment records what happened and has to survive the configuration it was made with. So the database will not stop this — whatever the ledger still names, it goes on naming. A rename would therefore leave every recorded payment pointing at a code no configuration carries, which is the same harm DELETE on this row answers 409 for — so it answers the same 409, with the same `method_in_use` code and the same count. Renaming a method nothing has been paid with is still free, and so is every other column at any time.
      *
      * @param {string} id - The payment method configuration. A uuid — the data plane casts this segment and answers 400, not 404, for anything else.
      * @param {string} code - The machine name of the method, unique per tenant and lower case by convention ('invoice', 'prepayment', 'card', 'paypal'). It is the string the checkout asks for, the string every payment stores, and therefore the one value here that cannot be changed freely: renaming it would leave the ledger naming something that no longer exists, so it is refused with 409 for as long as any payment names it. Required on create.
      * @param {string[]} countries - Allowed ISO 3166-1 alpha-2 country codes, compared upper-cased against the buyer country. null or an empty list means unrestricted — the invoice method this app seeds is restricted to DE, which is why an eligibility call without a country sees it excluded.
-     * @param {string} description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's.
+     * @param {string} description - One line explaining the method where it is offered — payment terms, what happens after the order. Shown to the buyer, so it is the merchant's wording rather than the app's. The fallback for every language `descriptions` does not carry.
+     * @param {object} descriptions - The buyer-facing `description` per language, keyed by language tag, like `labels` is for the name. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained. A storefront reads its own language and falls back to the plain `description` when that language has none; null means only the plain one was written. Written per language: the languages the body names are written and every other one keeps its line, so `{"en": "…"}` leaves the German line as it is. A language sent as null or "" is removed and falls back to the plain `description`; `descriptions: null` removes every language.
      * @param {boolean} enabled - A disabled method is never eligible and never reaches a checkout. This is the switch an operator wants: deleting a method the ledger still names — or renaming its `code` — is refused with 409. Defaults to false, so a half-configured method cannot reach a checkout by accident.
      * @param {number} feeAmount - The surcharge this method costs the buyer, read as an amount or as a percentage depending on `fee_type`. Never negative — a discount for paying a certain way is not expressible here. Defaults to 0.
      * @param {string} feeCurrency - ISO 4217 code this method is configured in: the currency of a fixed fee, and the one `min_order_value` and `max_order_value` are read in (ADR-0106 D5a). Stamped from the market’s `default_currency` when a method is created naming none, and stored upper case — an order in another currency is not offered this method. Defaults to EUR, and lower case is accepted here exactly as the handlers accept it.
      * @param {PaymentFeeType} feeType - How `fee_amount` applies: 'none' (no surcharge), 'fixed' (that many units of `fee_currency`) or 'percent' (that share of the order amount). Defaults to 'none'.
      * @param {PaymentMethodKind} kind - Who moves the money. 'self_managed' — invoice, prepayment — means the merchant fulfils and reconciles it outside any PSP, and such a payment authorizes the moment it is created. 'psp' means a configured provider authorizes, captures and refunds it. Defaults to 'self_managed'; 'psp' needs a 'provider' to transact.
-     * @param {object} labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Free jsonb: the database constrains neither the tags nor the values, so a client reads the tag it wants and falls back to `en`.
+     * @param {object} labels - Buyer-facing names keyed by language tag — what a storefront shows instead of the operator-facing `name`. Each language holds one string: a write refuses any other value with 400 `invalid_locale_text`. The tags are not constrained, so a client reads the tag it wants and falls back to `en`. Written per language: the languages the body names are written and every other one keeps its label, so `{"en": "…"}` leaves the German label as it is. A language sent as null or "" is removed; `labels: null` removes every language.
      * @param {number} maxOrderValue - Largest order amount this method may be used for — the usual credit-risk cap on invoice and prepayment. null means no upper bound. Read in this method’s `fee_currency` — see `min_order_value` for why a differing order currency filters the method out instead.
      * @param {object} metadata - Free-form merchant data carried on the configuration. This app never reads it — it is storage for the integrations that do (an ERP key for the method, a ledger account, a display hint).
      * @param {number} minOrderValue - Smallest order amount this method may be used for — the usual guard against paying a €5 order by invoice. null means no lower bound. Read in this method’s `fee_currency`, not in the order’s (ADR-0106 D5a): a method is configured for the money it charges in, and an order in another currency is not offered the method at all rather than compared against a threshold it is not denominated in.
@@ -506,38 +597,41 @@ export class PaymentsMethods {
      * @param {number} position - Sort order at checkout, ascending — the merchant's preferred payment method first. Defaults to 0.
      * @param {string} provider - The PSP code this method transacts through, from GET /payments/providers/catalog. Only meaningful for kind 'psp'; a PSP method that names none falls back to the tenant's `default_provider` setting. Must be a code GET /payments/providers/catalog carries.
      * @param {string} providerMethod - The provider's own payment-method id ('card', 'paypal', 'sepa_debit') — what the driver is told to charge. Copied onto every payment created with this method as `metadata.provider_method`.
+     * @param {string[]} segments - Customer segment codes the method is limited to (RAD-518): it is offered and paid with only when the buyer's organization is a member of at least one of them. null or an empty list means every buyer. A buyer without an organization — a guest, a private buyer — is never offered a segment-limited method. Codes are matched exactly against the segments the customers app keeps; one nobody holds admits nobody. A write refuses anything but a list of at most 50 non-empty codes of at most 100 characters with 400 `invalid_segments`, and stores each code once, trimmed.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PaymentMethod>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    paymentsMethodsUpdate(id: string, code?: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string): Promise<Models.PaymentMethod>;
+    paymentsMethodsUpdate(id: string, code?: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string, segments?: string[]): Promise<Models.PaymentMethod>;
     paymentsMethodsUpdate(
-        paramsOrFirst: { id: string, code?: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string } | string,
-        ...rest: [(string)?, (string[])?, (string)?, (boolean)?, (number)?, (string)?, (PaymentFeeType)?, (PaymentMethodKind)?, (object)?, (number)?, (object)?, (number)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, code?: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string, segments?: string[] } | string,
+        ...rest: [(string)?, (string[])?, (string)?, (object)?, (boolean)?, (number)?, (string)?, (PaymentFeeType)?, (PaymentMethodKind)?, (object)?, (number)?, (object)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string[])?]    
     ): Promise<Models.PaymentMethod> {
-        let params: { id: string, code?: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string };
+        let params: { id: string, code?: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string, segments?: string[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, countries?: string[], description?: string, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string };
+            params = (paramsOrFirst || {}) as { id: string, code?: string, countries?: string[], description?: string, descriptions?: object, enabled?: boolean, feeAmount?: number, feeCurrency?: string, feeType?: PaymentFeeType, kind?: PaymentMethodKind, labels?: object, maxOrderValue?: number, metadata?: object, minOrderValue?: number, name?: string, position?: number, provider?: string, providerMethod?: string, segments?: string[] };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
                 countries: rest[1] as string[],
                 description: rest[2] as string,
-                enabled: rest[3] as boolean,
-                feeAmount: rest[4] as number,
-                feeCurrency: rest[5] as string,
-                feeType: rest[6] as PaymentFeeType,
-                kind: rest[7] as PaymentMethodKind,
-                labels: rest[8] as object,
-                maxOrderValue: rest[9] as number,
-                metadata: rest[10] as object,
-                minOrderValue: rest[11] as number,
-                name: rest[12] as string,
-                position: rest[13] as number,
-                provider: rest[14] as string,
-                providerMethod: rest[15] as string            
+                descriptions: rest[3] as object,
+                enabled: rest[4] as boolean,
+                feeAmount: rest[5] as number,
+                feeCurrency: rest[6] as string,
+                feeType: rest[7] as PaymentFeeType,
+                kind: rest[8] as PaymentMethodKind,
+                labels: rest[9] as object,
+                maxOrderValue: rest[10] as number,
+                metadata: rest[11] as object,
+                minOrderValue: rest[12] as number,
+                name: rest[13] as string,
+                position: rest[14] as number,
+                provider: rest[15] as string,
+                providerMethod: rest[16] as string,
+                segments: rest[17] as string[]            
             };
         }
         
@@ -545,6 +639,7 @@ export class PaymentsMethods {
         const code = params.code;
         const countries = params.countries;
         const description = params.description;
+        const descriptions = params.descriptions;
         const enabled = params.enabled;
         const feeAmount = params.feeAmount;
         const feeCurrency = params.feeCurrency;
@@ -558,6 +653,7 @@ export class PaymentsMethods {
         const position = params.position;
         const provider = params.provider;
         const providerMethod = params.providerMethod;
+        const segments = params.segments;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -573,6 +669,9 @@ export class PaymentsMethods {
         }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
+        }
+        if (typeof descriptions !== 'undefined') {
+            apiPayload['descriptions'] = descriptions;
         }
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -612,6 +711,9 @@ export class PaymentsMethods {
         }
         if (typeof providerMethod !== 'undefined') {
             apiPayload['provider_method'] = providerMethod;
+        }
+        if (typeof segments !== 'undefined') {
+            apiPayload['segments'] = segments;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

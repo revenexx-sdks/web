@@ -19,12 +19,15 @@ const result = await salesRepsRoster.salesRepsRepsUpdate({
         "business-central": "BC-SALESPERSON-0007",
         "crm": "CRM-88214"
     }, // optional
+    mayActForBuyers: true, // optional
     metadata: {
         "cost_center": "VT-NORD"
     }, // optional
     name: 'Sabine Vogt', // optional
     phone: '+49 921 897 214', // optional
     platformUserId: 'usr_7c19f4a2e0', // optional
+    showsEmail: false, // optional
+    showsPhone: false, // optional
     sourceData: {
         "etag": "W\/\"JzQ0O0c2\"",
         "raw": {

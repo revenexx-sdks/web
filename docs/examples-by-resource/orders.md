@@ -32,6 +32,7 @@ const result = await orders.ordersList({
     onHold: true, // optional
     holdReason: 'Credit check pending', // optional
     itemCount: 3, // optional
+    lineCount: 2, // optional
     subtotal: 149.7, // optional
     discountTotal: 7.85, // optional
     shippingTotal: 5.9, // optional
@@ -54,11 +55,61 @@ const result = await orders.ordersList({
     requestedDeliveryDate: '2026-01-01', // optional
     utmCampaign: 'herbst-2026', // optional
     campaignRef: '', // optional
+    placedByRep: 'VK-04711', // optional
+    placedByRepName: 'Anna Berger', // optional
+    placedByRepExternalId: '4711', // optional
+    importedAt: '2026-01-01T12:00:00Z', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional
     offset: 0, // optional
     order: 'created_at.desc' // optional
+});
+
+console.log(result);
+```
+
+## orders-import
+
+Import order history from a source system
+
+```javascript
+import { Client, Orders } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orders = new Orders(client);
+
+const result = await orders.ordersImport({
+    rows: [],
+    dryRun: true // optional
+});
+
+console.log(result);
+```
+
+## orders-migrations-line-count
+
+Count the lines of orders stored before line_count
+
+```javascript
+import { Client, Orders } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orders = new Orders(client);
+
+const result = await orders.ordersMigrationsLineCount({
+    cursor: '', // optional
+    limit: 200 // optional
 });
 
 console.log(result);
@@ -82,6 +133,29 @@ const orders = new Orders(client);
 const result = await orders.ordersMigrationsRequestedDeliveryDate({
     cursor: '', // optional
     limit: 500 // optional
+});
+
+console.log(result);
+```
+
+## orders-migrations-return-positions
+
+Name return positions stored without SKU and name
+
+```javascript
+import { Client, Orders } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orders = new Orders(client);
+
+const result = await orders.ordersMigrationsReturnPositions({
+    cursor: '', // optional
+    limit: 200 // optional
 });
 
 console.log(result);
@@ -320,6 +394,7 @@ const result = await orders.ordersPlace({
     contactId: '', // optional
     currency: 'EUR', // optional
     customerOrderNumber: 'PO-2026-0042', // optional
+    discounts: [], // optional
     externalId: 'SO-004711', // optional
     externalRefs: {
         "legacy_shop": "88231",
@@ -334,6 +409,7 @@ const result = await orders.ordersPlace({
         "method": "invoice",
         "status": "open"
     }, // optional
+    placedByRep: 'VK-04711', // optional
     requestedDeliveryDate: '2026-03-17', // optional
     senderCountry: 'DE', // optional
     shipping: {
@@ -393,6 +469,7 @@ const orders = new Orders(client);
 
 const result = await orders.ordersReportsCustomerRollup({
     asOf: '2026-01-01T12:00:00Z', // optional
+    contactIds: [], // optional
     cursor: '', // optional
     organizationIds: [], // optional
     statuses: [OrderStatus.Pending] // optional
@@ -496,6 +573,32 @@ const result = await orders.ordersReturnsList({
     limit: 50, // optional
     offset: 0, // optional
     order: 'created_at.desc' // optional
+});
+
+console.log(result);
+```
+
+## orders-savings
+
+Read what a customer saved with promotions
+
+```javascript
+import { Client, Orders } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orders = new Orders(client);
+
+const result = await orders.ordersSavings({
+    organizationId: '', // optional
+    contactId: '', // optional
+    from: '2026-01-01', // optional
+    to: '2027-01-01', // optional
+    reasons: 'promotion' // optional
 });
 
 console.log(result);
@@ -749,6 +852,7 @@ const orders = new Orders(client);
 const result = await orders.ordersCancel({
     id: '',
     cancelledBy: 'service-desk', // optional
+    cancelledByOther: 'Außendienst Süd', // optional
     reason: 'Customer withdrew the order' // optional
 });
 
@@ -827,6 +931,7 @@ const orders = new Orders(client);
 
 const result = await orders.ordersComplete({
     id: '',
+    checkOpen: true, // optional
     completedBy: 'service-desk' // optional
 });
 
@@ -905,6 +1010,7 @@ const result = await orders.ordersItemsCancel({
     id: '',
     positions: [],
     cancelledBy: 'service-desk', // optional
+    cancelledByOther: 'Außendienst Süd', // optional
     reason: 'Out of stock, customer agreed' // optional
 });
 

@@ -98,6 +98,7 @@ export class Punchout {
      * @param {string} params.externalId - The key this punchout account has in the system that OWNS it. An account is a partner identity, and the procurement platform on the other side knows the relationship by an id of its own — a supplier id, a vendor number, an IDS customer name. Unique per tenant where it is set, so a repeated import updates the account it wrote last time instead of adding a second one. `code` is what this shop calls the partner; this is what the partner calls itself. Null for an account an operator typed in, which is the ordinary case.
      * @param {object} params.externalRefs - Every OTHER system that knows this partner, keyed by system name — the ERP's vendor number beside the procurement platform's supplier id, because one customer commonly reaches this shop through both. `external_id` is the leading system; this is the rest, and the next one costs no column. Not something to search on: this contract publishes no column filter at all, and the store compares such a field as a whole document — look the account up by `external_id` and read this off the answer.
      * @param {string} params.fallbackContactId - 
+     * @param {string} params.frameAncestors - The sites that may show this account's visits inside a frame — the address of the procurement system or trade software that embeds the shop, as http(s) origins separated by spaces or new lines (`*.` allows one level of subdomain). The storefront answers them as the visit's `frame-ancestors`, and only for the visit. Empty — the ordinary case — means the shop opens in a window of its own and cannot be framed. Anything that is not an origin is refused.
      * @param {string} params.idsCustomerName - 
      * @param {string} params.loginToken - 
      * @param {object} params.metadata - Free-form jsonb this tenant owns, and the extension point this entity has never had — anything about the partner relationship that this app does not model, up to the day it earns a column. Nothing here is read when a visit is served: the account's own columns are what the app acts on, `source_data` is what the source said, and this is what you say.
@@ -114,7 +115,7 @@ export class Punchout {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      */
-    punchoutAccountsCreate(params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsCreate(params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
     /**
      *
      * @param {string} channelCode - 
@@ -130,6 +131,7 @@ export class Punchout {
      * @param {string} externalId - The key this punchout account has in the system that OWNS it. An account is a partner identity, and the procurement platform on the other side knows the relationship by an id of its own — a supplier id, a vendor number, an IDS customer name. Unique per tenant where it is set, so a repeated import updates the account it wrote last time instead of adding a second one. `code` is what this shop calls the partner; this is what the partner calls itself. Null for an account an operator typed in, which is the ordinary case.
      * @param {object} externalRefs - Every OTHER system that knows this partner, keyed by system name — the ERP's vendor number beside the procurement platform's supplier id, because one customer commonly reaches this shop through both. `external_id` is the leading system; this is the rest, and the next one costs no column. Not something to search on: this contract publishes no column filter at all, and the store compares such a field as a whole document — look the account up by `external_id` and read this off the answer.
      * @param {string} fallbackContactId - 
+     * @param {string} frameAncestors - The sites that may show this account's visits inside a frame — the address of the procurement system or trade software that embeds the shop, as http(s) origins separated by spaces or new lines (`*.` allows one level of subdomain). The storefront answers them as the visit's `frame-ancestors`, and only for the visit. Empty — the ordinary case — means the shop opens in a window of its own and cannot be framed. Anything that is not an origin is refused.
      * @param {string} idsCustomerName - 
      * @param {string} loginToken - 
      * @param {object} metadata - Free-form jsonb this tenant owns, and the extension point this entity has never had — anything about the partner relationship that this app does not model, up to the day it earns a column. Nothing here is read when a visit is served: the account's own columns are what the app acts on, `source_data` is what the source said, and this is what you say.
@@ -147,15 +149,15 @@ export class Punchout {
      * @returns {Promise<Models.PunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsCreate(channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsCreate(channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
     punchoutAccountsCreate(
-        paramsOrFirst: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutAccount> {
-        let params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+        let params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+            params = (paramsOrFirst || {}) as { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         } else {
             params = {
                 channelCode: paramsOrFirst as string,
@@ -171,19 +173,20 @@ export class Punchout {
                 externalId: rest[9] as string,
                 externalRefs: rest[10] as object,
                 fallbackContactId: rest[11] as string,
-                idsCustomerName: rest[12] as string,
-                loginToken: rest[13] as string,
-                metadata: rest[14] as object,
-                organizationId: rest[15] as string,
-                protocolVersion: rest[16] as string,
-                purchaseMode: rest[17] as string,
-                secureOci: rest[18] as boolean,
-                sessionTtlOverrideMinutes: rest[19] as number,
-                sharedSecret: rest[20] as string,
-                sourceData: rest[21] as object,
-                sourceSyncedAt: rest[22] as string,
-                startPageUrl: rest[23] as string,
-                unknownUserPolicy: rest[24] as string            
+                frameAncestors: rest[12] as string,
+                idsCustomerName: rest[13] as string,
+                loginToken: rest[14] as string,
+                metadata: rest[15] as object,
+                organizationId: rest[16] as string,
+                protocolVersion: rest[17] as string,
+                purchaseMode: rest[18] as string,
+                secureOci: rest[19] as boolean,
+                sessionTtlOverrideMinutes: rest[20] as number,
+                sharedSecret: rest[21] as string,
+                sourceData: rest[22] as object,
+                sourceSyncedAt: rest[23] as string,
+                startPageUrl: rest[24] as string,
+                unknownUserPolicy: rest[25] as string            
             };
         }
         
@@ -200,6 +203,7 @@ export class Punchout {
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
         const fallbackContactId = params.fallbackContactId;
+        const frameAncestors = params.frameAncestors;
         const idsCustomerName = params.idsCustomerName;
         const loginToken = params.loginToken;
         const metadata = params.metadata;
@@ -261,6 +265,9 @@ export class Punchout {
         }
         if (typeof fallbackContactId !== 'undefined') {
             apiPayload['fallback_contact_id'] = fallbackContactId;
+        }
+        if (typeof frameAncestors !== 'undefined') {
+            apiPayload['frame_ancestors'] = frameAncestors;
         }
         if (typeof idsCustomerName !== 'undefined') {
             apiPayload['ids_customer_name'] = idsCustomerName;
@@ -433,6 +440,7 @@ export class Punchout {
      * @param {string} params.externalId - The key this punchout account has in the system that OWNS it. An account is a partner identity, and the procurement platform on the other side knows the relationship by an id of its own — a supplier id, a vendor number, an IDS customer name. Unique per tenant where it is set, so a repeated import updates the account it wrote last time instead of adding a second one. `code` is what this shop calls the partner; this is what the partner calls itself. Null for an account an operator typed in, which is the ordinary case.
      * @param {object} params.externalRefs - Every OTHER system that knows this partner, keyed by system name — the ERP's vendor number beside the procurement platform's supplier id, because one customer commonly reaches this shop through both. `external_id` is the leading system; this is the rest, and the next one costs no column. Not something to search on: this contract publishes no column filter at all, and the store compares such a field as a whole document — look the account up by `external_id` and read this off the answer.
      * @param {string} params.fallbackContactId - 
+     * @param {string} params.frameAncestors - The sites that may show this account's visits inside a frame — the address of the procurement system or trade software that embeds the shop, as http(s) origins separated by spaces or new lines (`*.` allows one level of subdomain). The storefront answers them as the visit's `frame-ancestors`, and only for the visit. Empty — the ordinary case — means the shop opens in a window of its own and cannot be framed. Anything that is not an origin is refused.
      * @param {string} params.idsCustomerName - 
      * @param {string} params.loginToken - 
      * @param {object} params.metadata - Free-form jsonb this tenant owns, and the extension point this entity has never had — anything about the partner relationship that this app does not model, up to the day it earns a column. Nothing here is read when a visit is served: the account's own columns are what the app acts on, `source_data` is what the source said, and this is what you say.
@@ -451,7 +459,7 @@ export class Punchout {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      */
-    punchoutAccountsUpdate(params: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsUpdate(params: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
     /**
      *
      * @param {string} id - 
@@ -466,6 +474,7 @@ export class Punchout {
      * @param {string} externalId - The key this punchout account has in the system that OWNS it. An account is a partner identity, and the procurement platform on the other side knows the relationship by an id of its own — a supplier id, a vendor number, an IDS customer name. Unique per tenant where it is set, so a repeated import updates the account it wrote last time instead of adding a second one. `code` is what this shop calls the partner; this is what the partner calls itself. Null for an account an operator typed in, which is the ordinary case.
      * @param {object} externalRefs - Every OTHER system that knows this partner, keyed by system name — the ERP's vendor number beside the procurement platform's supplier id, because one customer commonly reaches this shop through both. `external_id` is the leading system; this is the rest, and the next one costs no column. Not something to search on: this contract publishes no column filter at all, and the store compares such a field as a whole document — look the account up by `external_id` and read this off the answer.
      * @param {string} fallbackContactId - 
+     * @param {string} frameAncestors - The sites that may show this account's visits inside a frame — the address of the procurement system or trade software that embeds the shop, as http(s) origins separated by spaces or new lines (`*.` allows one level of subdomain). The storefront answers them as the visit's `frame-ancestors`, and only for the visit. Empty — the ordinary case — means the shop opens in a window of its own and cannot be framed. Anything that is not an origin is refused.
      * @param {string} idsCustomerName - 
      * @param {string} loginToken - 
      * @param {object} metadata - Free-form jsonb this tenant owns, and the extension point this entity has never had — anything about the partner relationship that this app does not model, up to the day it earns a column. Nothing here is read when a visit is served: the account's own columns are what the app acts on, `source_data` is what the source said, and this is what you say.
@@ -485,15 +494,15 @@ export class Punchout {
      * @returns {Promise<Models.PunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsUpdate(id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsUpdate(id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
     punchoutAccountsUpdate(
-        paramsOrFirst: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutAccount> {
-        let params: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+        let params: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+            params = (paramsOrFirst || {}) as { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -508,21 +517,22 @@ export class Punchout {
                 externalId: rest[8] as string,
                 externalRefs: rest[9] as object,
                 fallbackContactId: rest[10] as string,
-                idsCustomerName: rest[11] as string,
-                loginToken: rest[12] as string,
-                metadata: rest[13] as object,
-                name: rest[14] as string,
-                organizationId: rest[15] as string,
-                protocol: rest[16] as string,
-                protocolVersion: rest[17] as string,
-                purchaseMode: rest[18] as string,
-                secureOci: rest[19] as boolean,
-                sessionTtlOverrideMinutes: rest[20] as number,
-                sharedSecret: rest[21] as string,
-                sourceData: rest[22] as object,
-                sourceSyncedAt: rest[23] as string,
-                startPageUrl: rest[24] as string,
-                unknownUserPolicy: rest[25] as string            
+                frameAncestors: rest[11] as string,
+                idsCustomerName: rest[12] as string,
+                loginToken: rest[13] as string,
+                metadata: rest[14] as object,
+                name: rest[15] as string,
+                organizationId: rest[16] as string,
+                protocol: rest[17] as string,
+                protocolVersion: rest[18] as string,
+                purchaseMode: rest[19] as string,
+                secureOci: rest[20] as boolean,
+                sessionTtlOverrideMinutes: rest[21] as number,
+                sharedSecret: rest[22] as string,
+                sourceData: rest[23] as object,
+                sourceSyncedAt: rest[24] as string,
+                startPageUrl: rest[25] as string,
+                unknownUserPolicy: rest[26] as string            
             };
         }
         
@@ -538,6 +548,7 @@ export class Punchout {
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
         const fallbackContactId = params.fallbackContactId;
+        const frameAncestors = params.frameAncestors;
         const idsCustomerName = params.idsCustomerName;
         const loginToken = params.loginToken;
         const metadata = params.metadata;
@@ -592,6 +603,9 @@ export class Punchout {
         }
         if (typeof fallbackContactId !== 'undefined') {
             apiPayload['fallback_contact_id'] = fallbackContactId;
+        }
+        if (typeof frameAncestors !== 'undefined') {
+            apiPayload['frame_ancestors'] = frameAncestors;
         }
         if (typeof idsCustomerName !== 'undefined') {
             apiPayload['ids_customer_name'] = idsCustomerName;

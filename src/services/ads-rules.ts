@@ -144,7 +144,7 @@ export class AdsRules {
      * @param {string} params.externalConversionRef - The conversion action or event name on the platform.
      * @param {number} params.fixedValue - The value when value_source is fixed.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
-     * @param {ValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`.
+     * @param {ValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      */
@@ -159,7 +159,7 @@ export class AdsRules {
      * @param {string} externalConversionRef - The conversion action or event name on the platform.
      * @param {number} fixedValue - The value when value_source is fixed.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
-     * @param {ValueSource} valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`.
+     * @param {ValueSource} valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
@@ -254,20 +254,20 @@ export class AdsRules {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedResult>}
      */
-    adsRulesDelete(params: { id: string }): Promise<{}>;
+    adsRulesDelete(params: { id: string }): Promise<Models.DeletedResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsRulesDelete(id: string): Promise<{}>;
+    adsRulesDelete(id: string): Promise<Models.DeletedResult>;
     adsRulesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeletedResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -359,7 +359,7 @@ export class AdsRules {
      * @param {number} params.fixedValue - The value when value_source is fixed.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} params.name - What the merchant calls the rule.
-     * @param {ValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`.
+     * @param {ValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      */
@@ -375,7 +375,7 @@ export class AdsRules {
      * @param {number} fixedValue - The value when value_source is fixed.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} name - What the merchant calls the rule.
-     * @param {ValueSource} valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`.
+     * @param {ValueSource} valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      * @deprecated Use the object parameter style method for a better developer experience.

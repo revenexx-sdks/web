@@ -27,11 +27,13 @@ export class CampaignsAttribution {
      * @param {string} params.market - Keep only rows whose `market` equals this.
      * @param {string} params.touchKind - Keep only rows whose `touch_kind` equals this.
      * @param {string} params.touchRef - Keep only rows whose `touch_ref` equals this.
+     * @param {string} params.variantId - Keep only rows whose `variant_id` equals this.
      * @param {string} params.isFirstTouch - Keep only rows whose `is_first_touch` equals this.
+     * @param {string} params.isLastTouch - Keep only rows whose `is_last_touch` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    campaignsAttributionList(params?: { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, isFirstTouch?: string }): Promise<{}>;
+    campaignsAttributionList(params?: { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, variantId?: string, isFirstTouch?: string, isLastTouch?: string }): Promise<{}>;
     /**
      * The ledger. Filter `?campaign_id=`, `?order_id=`, `?is_last_touch=true`. Read-only: facts are written from orders, redemptions and touches.
      *
@@ -49,20 +51,22 @@ export class CampaignsAttribution {
      * @param {string} market - Keep only rows whose `market` equals this.
      * @param {string} touchKind - Keep only rows whose `touch_kind` equals this.
      * @param {string} touchRef - Keep only rows whose `touch_ref` equals this.
+     * @param {string} variantId - Keep only rows whose `variant_id` equals this.
      * @param {string} isFirstTouch - Keep only rows whose `is_first_touch` equals this.
+     * @param {string} isLastTouch - Keep only rows whose `is_last_touch` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsAttributionList(limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, isFirstTouch?: string): Promise<{}>;
+    campaignsAttributionList(limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, variantId?: string, isFirstTouch?: string, isLastTouch?: string): Promise<{}>;
     campaignsAttributionList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, isFirstTouch?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, variantId?: string, isFirstTouch?: string, isLastTouch?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, isFirstTouch?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, variantId?: string, isFirstTouch?: string, isLastTouch?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, isFirstTouch?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, factKey?: string, campaignId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, currency?: string, market?: string, touchKind?: string, touchRef?: string, variantId?: string, isFirstTouch?: string, isLastTouch?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -79,7 +83,9 @@ export class CampaignsAttribution {
                 market: rest[10] as string,
                 touchKind: rest[11] as string,
                 touchRef: rest[12] as string,
-                isFirstTouch: rest[13] as string            
+                variantId: rest[13] as string,
+                isFirstTouch: rest[14] as string,
+                isLastTouch: rest[15] as string            
             };
         }
         
@@ -97,7 +103,9 @@ export class CampaignsAttribution {
         const market = params.market;
         const touchKind = params.touchKind;
         const touchRef = params.touchRef;
+        const variantId = params.variantId;
         const isFirstTouch = params.isFirstTouch;
+        const isLastTouch = params.isLastTouch;
 
 
         const apiPath = '/v1/campaigns/attribution-facts';
@@ -144,8 +152,14 @@ export class CampaignsAttribution {
         if (typeof touchRef !== 'undefined') {
             apiPayload['touch_ref'] = touchRef;
         }
+        if (typeof variantId !== 'undefined') {
+            apiPayload['variant_id'] = variantId;
+        }
         if (typeof isFirstTouch !== 'undefined') {
             apiPayload['is_first_touch'] = isFirstTouch;
+        }
+        if (typeof isLastTouch !== 'undefined') {
+            apiPayload['is_last_touch'] = isLastTouch;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -214,21 +228,21 @@ export class CampaignsAttribution {
      *
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.AttributionSweepResult>}
      */
-    campaignsAttributionSweep(params: { data: object }): Promise<{}>;
+    campaignsAttributionSweep(params: { data: object }): Promise<Models.AttributionSweepResult>;
     /**
      * The hourly schedule, callable by hand: reads committed redemptions of attached promotions and orders placed in the last 48 hours from their apps, and records facts under the same keys the event handlers use. Also moves campaigns whose window opened or closed.
      *
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.AttributionSweepResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsAttributionSweep(data: object): Promise<{}>;
+    campaignsAttributionSweep(data: object): Promise<Models.AttributionSweepResult>;
     campaignsAttributionSweep(
         paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
+    ): Promise<Models.AttributionSweepResult> {
         let params: { data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {

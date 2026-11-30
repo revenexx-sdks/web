@@ -11,7 +11,8 @@ const pages = new Pages(client);
 
 const result = await pages.pagesSettingsSitePut({
     key: '',
-    value: {}
+    value: {},
+    actor: {} // optional
 });
 
 console.log(result);

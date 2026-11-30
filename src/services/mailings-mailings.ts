@@ -3,6 +3,7 @@ import { RevenexxException, Client, type Payload, UploadProgress } from '../clie
 import type { Models } from '../models';
 
 import { Trashed } from '../enums/trashed';
+import { AbWinnerRule } from '../enums/ab-winner-rule';
 import { Starter } from '../enums/starter';
 import { TimezoneMode } from '../enums/timezone-mode';
 import { Device } from '../enums/device';
@@ -15,7 +16,7 @@ export class MailingsMailings {
     }
 
     /**
-     * Every mailing of this tenant. Filter `?folder=drafts|scheduled|sent|archived` for the four views, `?campaign_ref=` for the mailings a campaign claimed, `?state=` for one state.
+     * Every mailing of this tenant. Filter `?folder=drafts|scheduled|sent|archived` for the four views, `?campaign_ref=` for the mailings a campaign claimed, `?state=` for one state. `?sent_from=`/`?sent_to=` keep the mailings whose send started in a period, `?scheduled_from=`/`?scheduled_to=` those planned for one; a date alone is the whole day (UTC), and a period holding more than 150 mailings is refused with `period_too_wide`.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -31,12 +32,17 @@ export class MailingsMailings {
      * @param {string} params.starter - Keep only rows whose `starter` equals this.
      * @param {string} params.timezoneMode - Keep only rows whose `timezone_mode` equals this.
      * @param {string} params.duplicatedFromId - Keep only rows whose `duplicated_from_id` equals this.
+     * @param {string} params.abStatus - Keep only rows whose `ab_status` equals this.
+     * @param {string} params.sentFrom - Only mailings whose send started at or after this ISO date or timestamp (`started_at`).
+     * @param {string} params.sentTo - Only mailings whose send started at or before this ISO date (the whole day) or timestamp.
+     * @param {string} params.scheduledFrom - Only mailings planned to go out at or after this ISO date or timestamp (`send_at`).
+     * @param {string} params.scheduledTo - Only mailings planned to go out at or before this ISO date (the whole day) or timestamp.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    mailingsMailingsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string }): Promise<{}>;
+    mailingsMailingsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string }): Promise<{}>;
     /**
-     * Every mailing of this tenant. Filter `?folder=drafts|scheduled|sent|archived` for the four views, `?campaign_ref=` for the mailings a campaign claimed, `?state=` for one state.
+     * Every mailing of this tenant. Filter `?folder=drafts|scheduled|sent|archived` for the four views, `?campaign_ref=` for the mailings a campaign claimed, `?state=` for one state. `?sent_from=`/`?sent_to=` keep the mailings whose send started in a period, `?scheduled_from=`/`?scheduled_to=` those planned for one; a date alone is the whole day (UTC), and a period holding more than 150 mailings is refused with `period_too_wide`.
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
@@ -52,19 +58,24 @@ export class MailingsMailings {
      * @param {string} starter - Keep only rows whose `starter` equals this.
      * @param {string} timezoneMode - Keep only rows whose `timezone_mode` equals this.
      * @param {string} duplicatedFromId - Keep only rows whose `duplicated_from_id` equals this.
+     * @param {string} abStatus - Keep only rows whose `ab_status` equals this.
+     * @param {string} sentFrom - Only mailings whose send started at or after this ISO date or timestamp (`started_at`).
+     * @param {string} sentTo - Only mailings whose send started at or before this ISO date (the whole day) or timestamp.
+     * @param {string} scheduledFrom - Only mailings planned to go out at or after this ISO date or timestamp (`send_at`).
+     * @param {string} scheduledTo - Only mailings planned to go out at or before this ISO date (the whole day) or timestamp.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string): Promise<{}>;
+    mailingsMailingsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string): Promise<{}>;
     mailingsMailingsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string } | number,
-        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string } | number,
+        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -80,7 +91,12 @@ export class MailingsMailings {
                 templateKey: rest[9] as string,
                 starter: rest[10] as string,
                 timezoneMode: rest[11] as string,
-                duplicatedFromId: rest[12] as string            
+                duplicatedFromId: rest[12] as string,
+                abStatus: rest[13] as string,
+                sentFrom: rest[14] as string,
+                sentTo: rest[15] as string,
+                scheduledFrom: rest[16] as string,
+                scheduledTo: rest[17] as string            
             };
         }
         
@@ -98,6 +114,11 @@ export class MailingsMailings {
         const starter = params.starter;
         const timezoneMode = params.timezoneMode;
         const duplicatedFromId = params.duplicatedFromId;
+        const abStatus = params.abStatus;
+        const sentFrom = params.sentFrom;
+        const sentTo = params.sentTo;
+        const scheduledFrom = params.scheduledFrom;
+        const scheduledTo = params.scheduledTo;
 
 
         const apiPath = '/v1/mailings/mailings';
@@ -144,6 +165,21 @@ export class MailingsMailings {
         if (typeof duplicatedFromId !== 'undefined') {
             apiPayload['duplicated_from_id'] = duplicatedFromId;
         }
+        if (typeof abStatus !== 'undefined') {
+            apiPayload['ab_status'] = abStatus;
+        }
+        if (typeof sentFrom !== 'undefined') {
+            apiPayload['sent_from'] = sentFrom;
+        }
+        if (typeof sentTo !== 'undefined') {
+            apiPayload['sent_to'] = sentTo;
+        }
+        if (typeof scheduledFrom !== 'undefined') {
+            apiPayload['scheduled_from'] = scheduledFrom;
+        }
+        if (typeof scheduledTo !== 'undefined') {
+            apiPayload['scheduled_to'] = scheduledTo;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -161,6 +197,9 @@ export class MailingsMailings {
      * A new draft. The sender and its name default to the market settings when not given.
      *
      * @param {string} params.name - What the marketer calls the mailing, e.g. Black Week Newsletter. Not shown to recipients.
+     * @param {number} params.abTestShare - Percent of the audience each variant of an A/B test receives, 10 to 50. Default 20. A variant added without a share takes it; changing it moves every variant to it (refused with 400 `share_exceeded` when they would not fit into 100).
+     * @param {number} params.abWaitHours - Hours after the variants went out before the rule decides, 1 to 168. Default 4.
+     * @param {AbWinnerRule} params.abWinnerRule - How the winner of an A/B test is decided: open_rate, click_rate or revenue (per delivery, as the campaigns ledger credits each variant; needs a campaign_ref) after ab_wait_hours, or manual. Default click_rate.
      * @param {string} params.audienceId - The audiences app audience the mailing goes to.
      * @param {string} params.campaignRef - The campaign that claimed this mailing. Written by the campaigns app; filter `?campaign_ref=` to list a campaign mails.
      * @param {string} params.currency - Three-letter currency code, e.g. EUR.
@@ -182,11 +221,14 @@ export class MailingsMailings {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsCreate(params: { name: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string }): Promise<Models.Mailing>;
+    mailingsMailingsCreate(params: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string }): Promise<Models.Mailing>;
     /**
      * A new draft. The sender and its name default to the market settings when not given.
      *
      * @param {string} name - What the marketer calls the mailing, e.g. Black Week Newsletter. Not shown to recipients.
+     * @param {number} abTestShare - Percent of the audience each variant of an A/B test receives, 10 to 50. Default 20. A variant added without a share takes it; changing it moves every variant to it (refused with 400 `share_exceeded` when they would not fit into 100).
+     * @param {number} abWaitHours - Hours after the variants went out before the rule decides, 1 to 168. Default 4.
+     * @param {AbWinnerRule} abWinnerRule - How the winner of an A/B test is decided: open_rate, click_rate or revenue (per delivery, as the campaigns ledger credits each variant; needs a campaign_ref) after ab_wait_hours, or manual. Default click_rate.
      * @param {string} audienceId - The audiences app audience the mailing goes to.
      * @param {string} campaignRef - The campaign that claimed this mailing. Written by the campaigns app; filter `?campaign_ref=` to list a campaign mails.
      * @param {string} currency - Three-letter currency code, e.g. EUR.
@@ -209,40 +251,46 @@ export class MailingsMailings {
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsCreate(name: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string): Promise<Models.Mailing>;
+    mailingsMailingsCreate(name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string): Promise<Models.Mailing>;
     mailingsMailingsCreate(
-        paramsOrFirst: { name: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?]    
+        paramsOrFirst: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string } | string,
+        ...rest: [(number)?, (number)?, (AbWinnerRule)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { name: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+        let params: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+            params = (paramsOrFirst || {}) as { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
-                audienceId: rest[0] as string,
-                campaignRef: rest[1] as string,
-                currency: rest[2] as string,
-                excludeAudienceIds: rest[3] as string[],
-                graymail: rest[4] as boolean,
-                graymailSends: rest[5] as number,
-                metadata: rest[6] as any,
-                previewText: rest[7] as string,
-                replyTo: rest[8] as string,
-                sendAt: rest[9] as string,
-                sender: rest[10] as string,
-                senderName: rest[11] as string,
-                starter: rest[12] as Starter,
-                subject: rest[13] as string,
-                subscriptionType: rest[14] as string,
-                templateKey: rest[15] as string,
-                timezoneMode: rest[16] as TimezoneMode,
-                voucherBatchId: rest[17] as string            
+                abTestShare: rest[0] as number,
+                abWaitHours: rest[1] as number,
+                abWinnerRule: rest[2] as AbWinnerRule,
+                audienceId: rest[3] as string,
+                campaignRef: rest[4] as string,
+                currency: rest[5] as string,
+                excludeAudienceIds: rest[6] as string[],
+                graymail: rest[7] as boolean,
+                graymailSends: rest[8] as number,
+                metadata: rest[9] as any,
+                previewText: rest[10] as string,
+                replyTo: rest[11] as string,
+                sendAt: rest[12] as string,
+                sender: rest[13] as string,
+                senderName: rest[14] as string,
+                starter: rest[15] as Starter,
+                subject: rest[16] as string,
+                subscriptionType: rest[17] as string,
+                templateKey: rest[18] as string,
+                timezoneMode: rest[19] as TimezoneMode,
+                voucherBatchId: rest[20] as string            
             };
         }
         
         const name = params.name;
+        const abTestShare = params.abTestShare;
+        const abWaitHours = params.abWaitHours;
+        const abWinnerRule = params.abWinnerRule;
         const audienceId = params.audienceId;
         const campaignRef = params.campaignRef;
         const currency = params.currency;
@@ -268,6 +316,15 @@ export class MailingsMailings {
 
         const apiPath = '/v1/mailings/mailings';
         const apiPayload: Payload = {};
+        if (typeof abTestShare !== 'undefined') {
+            apiPayload['ab_test_share'] = abTestShare;
+        }
+        if (typeof abWaitHours !== 'undefined') {
+            apiPayload['ab_wait_hours'] = abWaitHours;
+        }
+        if (typeof abWinnerRule !== 'undefined') {
+            apiPayload['ab_winner_rule'] = abWinnerRule;
+        }
         if (typeof audienceId !== 'undefined') {
             apiPayload['audience_id'] = audienceId;
         }
@@ -366,9 +423,9 @@ export class MailingsMailings {
      * What the nightly purge does, callable by hand: every mailing in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    mailingsMailingsPurge(): Promise<{}> {
+    mailingsMailingsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/mailings/mailings/trash/purge';
         const apiPayload: Payload = {};
@@ -390,21 +447,21 @@ export class MailingsMailings {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    mailingsMailingsDelete(params: { id: string }): Promise<{}>;
+    mailingsMailingsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the mailing into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a mailing nobody received goes into the trash; a scheduled, sending or sent one is refused (`trash_blocked`, blocker `mailing_sent`) — cancel or archive it instead. A DELETE on a mailing already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsDelete(id: string): Promise<{}>;
+    mailingsMailingsDelete(id: string): Promise<Models.TrashDeleteResult>;
     mailingsMailingsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -489,6 +546,9 @@ export class MailingsMailings {
      * A draft (or a cancelled or failed mailing nobody received) changes freely. In every other state only `name`, `campaign_ref` and `metadata` change — the campaigns app claims a mailing in any state.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {number} params.abTestShare - Percent of the audience each variant of an A/B test receives, 10 to 50. Default 20. A variant added without a share takes it; changing it moves every variant to it (refused with 400 `share_exceeded` when they would not fit into 100).
+     * @param {number} params.abWaitHours - Hours after the variants went out before the rule decides, 1 to 168. Default 4.
+     * @param {AbWinnerRule} params.abWinnerRule - How the winner of an A/B test is decided: open_rate, click_rate or revenue (per delivery, as the campaigns ledger credits each variant; needs a campaign_ref) after ab_wait_hours, or manual. Default click_rate.
      * @param {string} params.audienceId - The audiences app audience the mailing goes to.
      * @param {string} params.campaignRef - The campaign that claimed this mailing. Written by the campaigns app; filter `?campaign_ref=` to list a campaign mails.
      * @param {string} params.currency - Three-letter currency code, e.g. EUR.
@@ -511,11 +571,14 @@ export class MailingsMailings {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsUpdate(params: { id: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string }): Promise<Models.Mailing>;
+    mailingsMailingsUpdate(params: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string }): Promise<Models.Mailing>;
     /**
      * A draft (or a cancelled or failed mailing nobody received) changes freely. In every other state only `name`, `campaign_ref` and `metadata` change — the campaigns app claims a mailing in any state.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {number} abTestShare - Percent of the audience each variant of an A/B test receives, 10 to 50. Default 20. A variant added without a share takes it; changing it moves every variant to it (refused with 400 `share_exceeded` when they would not fit into 100).
+     * @param {number} abWaitHours - Hours after the variants went out before the rule decides, 1 to 168. Default 4.
+     * @param {AbWinnerRule} abWinnerRule - How the winner of an A/B test is decided: open_rate, click_rate or revenue (per delivery, as the campaigns ledger credits each variant; needs a campaign_ref) after ab_wait_hours, or manual. Default click_rate.
      * @param {string} audienceId - The audiences app audience the mailing goes to.
      * @param {string} campaignRef - The campaign that claimed this mailing. Written by the campaigns app; filter `?campaign_ref=` to list a campaign mails.
      * @param {string} currency - Three-letter currency code, e.g. EUR.
@@ -539,41 +602,47 @@ export class MailingsMailings {
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsUpdate(id: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string): Promise<Models.Mailing>;
+    mailingsMailingsUpdate(id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string): Promise<Models.Mailing>;
     mailingsMailingsUpdate(
-        paramsOrFirst: { id: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?]    
+        paramsOrFirst: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string } | string,
+        ...rest: [(number)?, (number)?, (AbWinnerRule)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+        let params: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+            params = (paramsOrFirst || {}) as { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                audienceId: rest[0] as string,
-                campaignRef: rest[1] as string,
-                currency: rest[2] as string,
-                excludeAudienceIds: rest[3] as string[],
-                graymail: rest[4] as boolean,
-                graymailSends: rest[5] as number,
-                metadata: rest[6] as any,
-                name: rest[7] as string,
-                previewText: rest[8] as string,
-                replyTo: rest[9] as string,
-                sendAt: rest[10] as string,
-                sender: rest[11] as string,
-                senderName: rest[12] as string,
-                starter: rest[13] as Starter,
-                subject: rest[14] as string,
-                subscriptionType: rest[15] as string,
-                templateKey: rest[16] as string,
-                timezoneMode: rest[17] as TimezoneMode,
-                voucherBatchId: rest[18] as string            
+                abTestShare: rest[0] as number,
+                abWaitHours: rest[1] as number,
+                abWinnerRule: rest[2] as AbWinnerRule,
+                audienceId: rest[3] as string,
+                campaignRef: rest[4] as string,
+                currency: rest[5] as string,
+                excludeAudienceIds: rest[6] as string[],
+                graymail: rest[7] as boolean,
+                graymailSends: rest[8] as number,
+                metadata: rest[9] as any,
+                name: rest[10] as string,
+                previewText: rest[11] as string,
+                replyTo: rest[12] as string,
+                sendAt: rest[13] as string,
+                sender: rest[14] as string,
+                senderName: rest[15] as string,
+                starter: rest[16] as Starter,
+                subject: rest[17] as string,
+                subscriptionType: rest[18] as string,
+                templateKey: rest[19] as string,
+                timezoneMode: rest[20] as TimezoneMode,
+                voucherBatchId: rest[21] as string            
             };
         }
         
         const id = params.id;
+        const abTestShare = params.abTestShare;
+        const abWaitHours = params.abWaitHours;
+        const abWinnerRule = params.abWinnerRule;
         const audienceId = params.audienceId;
         const campaignRef = params.campaignRef;
         const currency = params.currency;
@@ -600,6 +669,15 @@ export class MailingsMailings {
 
         const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof abTestShare !== 'undefined') {
+            apiPayload['ab_test_share'] = abTestShare;
+        }
+        if (typeof abWaitHours !== 'undefined') {
+            apiPayload['ab_wait_hours'] = abWaitHours;
+        }
+        if (typeof abWinnerRule !== 'undefined') {
+            apiPayload['ab_winner_rule'] = abWinnerRule;
+        }
         if (typeof audienceId !== 'undefined') {
             apiPayload['audience_id'] = audienceId;
         }
@@ -665,6 +743,116 @@ export class MailingsMailings {
 
         return this.client.call(
             'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The counts under the test-group slider: every variant at the given share (two when the mailing has none yet), how many contacts the test group and the rest reach, as one sentence and as two parts. Reads only; the share is saved on the mailing.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {number} params.share - The share per variant in percent; default the mailing's own.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.MailingAbSplit>}
+     */
+    mailingsMailingsAbSplit(params: { id: string, share?: number }): Promise<Models.MailingAbSplit>;
+    /**
+     * The counts under the test-group slider: every variant at the given share (two when the mailing has none yet), how many contacts the test group and the rest reach, as one sentence and as two parts. Reads only; the share is saved on the mailing.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {number} share - The share per variant in percent; default the mailing's own.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.MailingAbSplit>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    mailingsMailingsAbSplit(id: string, share?: number): Promise<Models.MailingAbSplit>;
+    mailingsMailingsAbSplit(
+        paramsOrFirst: { id: string, share?: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<Models.MailingAbSplit> {
+        let params: { id: string, share?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, share?: number };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                share: rest[0] as number            
+            };
+        }
+        
+        const id = params.id;
+        const share = params.share;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/mailings/mailings/{id}/ab-split'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof share !== 'undefined') {
+            apiPayload['share'] = share;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The rule as one sentence with how many contacts each variant and the rest reach, the split of test group and rest, the variants side by side with click rate, orders and revenue so far, and whether the difference can still be chance. Worded in the caller language.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.MailingAbTestView>}
+     */
+    mailingsMailingsAbTest(params: { id: string }): Promise<Models.MailingAbTestView>;
+    /**
+     * The rule as one sentence with how many contacts each variant and the rest reach, the split of test group and rest, the variants side by side with click rate, orders and revenue so far, and whether the difference can still be chance. Worded in the caller language.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.MailingAbTestView>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    mailingsMailingsAbTest(id: string): Promise<Models.MailingAbTestView>;
+    mailingsMailingsAbTest(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.MailingAbTestView> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/mailings/mailings/{id}/ab-test'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload
@@ -796,25 +984,25 @@ export class MailingsMailings {
     }
 
     /**
-     * Every item with ok, severity (error or warning), state (ok, warning or error), its label and the problem as a sentence in the caller language (Accept-Language; German unless English is asked for), and where to put it right (action: route and label); errors first, then warnings: subject, preview text, sender, audience, subscription type, marketing template, footer address, unsubscribe link, links, image descriptions, voucher batch, send time. `ready` is true when no error stands.
+     * Every item with ok, severity (error or warning), state (ok, warning or error), its label and the problem as a sentence in the caller language (Accept-Language; German unless English is asked for), and where to put it right (action: route and label); errors first, then warnings: subject, preview text, sender, audience, subscription type, marketing template, footer address, unsubscribe link, links, image descriptions, voucher batch (only when there is something to check), send time (a warning while none is set), and the A/B variants when the mailing has any. `ready` is true when no error stands; `summary` counts what is done and open.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingChecklist>}
      */
-    mailingsMailingsChecklist(params: { id: string }): Promise<{}>;
+    mailingsMailingsChecklist(params: { id: string }): Promise<Models.MailingChecklist>;
     /**
-     * Every item with ok, severity (error or warning), state (ok, warning or error), its label and the problem as a sentence in the caller language (Accept-Language; German unless English is asked for), and where to put it right (action: route and label); errors first, then warnings: subject, preview text, sender, audience, subscription type, marketing template, footer address, unsubscribe link, links, image descriptions, voucher batch, send time. `ready` is true when no error stands.
+     * Every item with ok, severity (error or warning), state (ok, warning or error), its label and the problem as a sentence in the caller language (Accept-Language; German unless English is asked for), and where to put it right (action: route and label); errors first, then warnings: subject, preview text, sender, audience, subscription type, marketing template, footer address, unsubscribe link, links, image descriptions, voucher batch (only when there is something to check), send time (a warning while none is set), and the A/B variants when the mailing has any. `ready` is true when no error stands; `summary` counts what is done and open.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingChecklist>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsChecklist(id: string): Promise<{}>;
+    mailingsMailingsChecklist(id: string): Promise<Models.MailingChecklist>;
     mailingsMailingsChecklist(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.MailingChecklist> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -910,6 +1098,57 @@ export class MailingsMailings {
     }
 
     /**
+     * Sender name and address (the mailing's own or the default of the settings), subject and preview text as a mail client shows them before the mail is opened, and what is still missing.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.MailingInboxLine>}
+     */
+    mailingsMailingsInbox(params: { id: string }): Promise<Models.MailingInboxLine>;
+    /**
+     * Sender name and address (the mailing's own or the default of the settings), subject and preview text as a mail client shows them before the mail is opened, and what is still missing.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.MailingInboxLine>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    mailingsMailingsInbox(id: string): Promise<Models.MailingInboxLine>;
+    mailingsMailingsInbox(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.MailingInboxLine> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/mailings/mailings/{id}/inbox'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Products priced for the market named, the footer of that market, a sample voucher code. No code is drawn and nothing is sent.
      *
      * @param {string} params.id - The row id, as it came back from the list.
@@ -920,10 +1159,11 @@ export class MailingsMailings {
      * @param {string} params.lastName - 
      * @param {string} params.locale - 
      * @param {string} params.market - The market code to price and render for.
+     * @param {string} params.variantId - Render one A/B variant of this mailing.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingPreview>}
      */
-    mailingsMailingsPreview(params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string }): Promise<{}>;
+    mailingsMailingsPreview(params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string }): Promise<Models.MailingPreview>;
     /**
      * Products priced for the market named, the footer of that market, a sample voucher code. No code is drawn and nothing is sent.
      *
@@ -935,19 +1175,20 @@ export class MailingsMailings {
      * @param {string} lastName - 
      * @param {string} locale - 
      * @param {string} market - The market code to price and render for.
+     * @param {string} variantId - Render one A/B variant of this mailing.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingPreview>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsPreview(id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string): Promise<{}>;
+    mailingsMailingsPreview(id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string): Promise<Models.MailingPreview>;
     mailingsMailingsPreview(
-        paramsOrFirst: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string } | string,
-        ...rest: [(string)?, (Device)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string };
+        paramsOrFirst: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string } | string,
+        ...rest: [(string)?, (Device)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+    ): Promise<Models.MailingPreview> {
+        let params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string };
+            params = (paramsOrFirst || {}) as { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -957,7 +1198,8 @@ export class MailingsMailings {
                 firstName: rest[3] as string,
                 lastName: rest[4] as string,
                 locale: rest[5] as string,
-                market: rest[6] as string            
+                market: rest[6] as string,
+                variantId: rest[7] as string            
             };
         }
         
@@ -969,6 +1211,7 @@ export class MailingsMailings {
         const lastName = params.lastName;
         const locale = params.locale;
         const market = params.market;
+        const variantId = params.variantId;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -997,6 +1240,9 @@ export class MailingsMailings {
         if (typeof market !== 'undefined') {
             apiPayload['market'] = market;
         }
+        if (typeof variantId !== 'undefined') {
+            apiPayload['variant_id'] = variantId;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -1016,21 +1262,21 @@ export class MailingsMailings {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingReach>}
      */
-    mailingsMailingsReach(params: { id: string }): Promise<{}>;
+    mailingsMailingsReach(params: { id: string }): Promise<Models.MailingReach>;
     /**
      * The audience member and eligible counts, the excluded audiences, and at most how many addresses graymail protection would hold back. `bars` carries the same counts as rows of label and value, worded in the caller language.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingReach>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsReach(id: string): Promise<{}>;
+    mailingsMailingsReach(id: string): Promise<Models.MailingReach>;
     mailingsMailingsReach(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.MailingReach> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1194,10 +1440,11 @@ export class MailingsMailings {
      * @param {string} params.locale - 
      * @param {string} params.market - 
      * @param {string[]} params.recipients - 
+     * @param {string} params.variantId - Send one A/B variant of this mailing.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingTestResult>}
      */
-    mailingsMailingsTest(params: { id: string, locale?: string, market?: string, recipients?: string[] }): Promise<{}>;
+    mailingsMailingsTest(params: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string }): Promise<Models.MailingTestResult>;
     /**
      * At most ten addresses, from the request or the test recipients setting. Marked as a test, with a sample voucher code; counts in no figure.
      *
@@ -1205,25 +1452,27 @@ export class MailingsMailings {
      * @param {string} locale - 
      * @param {string} market - 
      * @param {string[]} recipients - 
+     * @param {string} variantId - Send one A/B variant of this mailing.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingTestResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsTest(id: string, locale?: string, market?: string, recipients?: string[]): Promise<{}>;
+    mailingsMailingsTest(id: string, locale?: string, market?: string, recipients?: string[], variantId?: string): Promise<Models.MailingTestResult>;
     mailingsMailingsTest(
-        paramsOrFirst: { id: string, locale?: string, market?: string, recipients?: string[] } | string,
-        ...rest: [(string)?, (string)?, (string[])?]    
-    ): Promise<{}> {
-        let params: { id: string, locale?: string, market?: string, recipients?: string[] };
+        paramsOrFirst: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string } | string,
+        ...rest: [(string)?, (string)?, (string[])?, (string)?]    
+    ): Promise<Models.MailingTestResult> {
+        let params: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, locale?: string, market?: string, recipients?: string[] };
+            params = (paramsOrFirst || {}) as { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 locale: rest[0] as string,
                 market: rest[1] as string,
-                recipients: rest[2] as string[]            
+                recipients: rest[2] as string[],
+                variantId: rest[3] as string            
             };
         }
         
@@ -1231,6 +1480,7 @@ export class MailingsMailings {
         const locale = params.locale;
         const market = params.market;
         const recipients = params.recipients;
+        const variantId = params.variantId;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1246,6 +1496,9 @@ export class MailingsMailings {
         }
         if (typeof recipients !== 'undefined') {
             apiPayload['recipients'] = recipients;
+        }
+        if (typeof variantId !== 'undefined') {
+            apiPayload['variant_id'] = variantId;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

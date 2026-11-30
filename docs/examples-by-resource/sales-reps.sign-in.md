@@ -1,0 +1,325 @@
+# sales-reps.sign-in
+
+## sales-reps-auth-invitation-accept
+
+Take an invitation up and set the password
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthInvitationAccept({
+    secret: '',
+    userId: 'usr_7c19f4a2e0',
+    password: '' // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-login
+
+Sign a rep in with their address and password
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthLogin({
+    email: 'jana.berger@example.com',
+    password: ''
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-logout
+
+End one of a rep's sessions
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthLogout({
+    sessionId: 'ses_5f2a91c3d7',
+    userId: 'usr_7c19f4a2e0'
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-magic-link-request
+
+Mail a rep a link that signs them in
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthMagicLinkRequest({
+    email: 'jana.berger@example.com',
+    url: 'https://reps.example.com/sign-in' // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-magic-link-confirm
+
+Sign a rep in with the mailed link
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthMagicLinkConfirm({
+    secret: '',
+    userId: 'usr_7c19f4a2e0'
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-me
+
+The rep behind a session, or 401
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthMe({
+    sessionId: 'ses_5f2a91c3d7',
+    userId: 'usr_7c19f4a2e0'
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-mfa-challenge-request
+
+Mail the second-factor code again
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthMfaChallengeRequest({
+    sessionSecret: ''
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-mfa-challenge-confirm
+
+Confirm the second-factor code
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthMfaChallengeConfirm({
+    challengeId: 'chl_19e0c4b7aa',
+    code: '',
+    sessionSecret: ''
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-otp-request
+
+Mail a rep a one-time code
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthOtpRequest({
+    email: 'jana.berger@example.com'
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-otp-confirm
+
+Sign a rep in with the mailed code
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthOtpConfirm({
+    code: '',
+    email: 'jana.berger@example.com'
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-recovery-request
+
+Mail a rep a link to set a new password
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthRecoveryRequest({
+    email: 'jana.berger@example.com',
+    url: 'https://reps.example.com/sign-in' // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-auth-recovery-confirm
+
+Set a new password with the mailed link
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsAuthRecoveryConfirm({
+    password: '',
+    secret: '',
+    userId: 'usr_7c19f4a2e0'
+});
+
+console.log(result);
+```
+
+## sales-reps-reps-identity
+
+Link or create a rep's login, mailing nothing
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsRepsIdentity({
+    id: ''
+});
+
+console.log(result);
+```
+
+## sales-reps-reps-invite
+
+Give a rep their login and mail the invitation
+
+```javascript
+import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsSignIn = new SalesRepsSignIn(client);
+
+const result = await salesRepsSignIn.salesRepsRepsInvite({
+    id: '',
+    inviter: 'Jana Berger', // optional
+    team: 'Außendienst Süd', // optional
+    url: 'https://reps.example.com/sign-in' // optional
+});
+
+console.log(result);
+```

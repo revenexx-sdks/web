@@ -10,7 +10,7 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsVocabulariesGet({
-    name: OrderlistsVocabulariesGetName.Kinds
+    name: OrderlistsVocabulariesGetName.Digeststatuses
 });
 
 console.log(result);

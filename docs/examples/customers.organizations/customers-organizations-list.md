@@ -15,6 +15,7 @@ const result = await customersOrganizations.customersOrganizationsList({
     vatId: 'DE123456789', // optional
     branche: 'Maschinenbau', // optional
     customerNumber: 'K-10042', // optional
+    claimedCustomerNumber: '10042', // optional
     status: CustomersOrganizationsListStatus.Active, // optional
     blockReason: 'Zahlungsverzug', // optional
     blockNote: '', // optional

@@ -221,20 +221,20 @@ export class AdsLinks {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedResult>}
      */
-    adsLinksDelete(params: { id: string }): Promise<{}>;
+    adsLinksDelete(params: { id: string }): Promise<Models.DeletedResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsLinksDelete(id: string): Promise<{}>;
+    adsLinksDelete(id: string): Promise<Models.DeletedResult>;
     adsLinksDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeletedResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

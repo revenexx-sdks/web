@@ -80,38 +80,46 @@ export class PagesEditor {
     /**
      * The translation is the tenant's provider's, not this app's, and a tenant that has configured none gets no translation at all. The endpoint comes from the tenant setting `translate_endpoint` (PAGES_TRANSLATE_ENDPOINT remains a fallback). The bearer token does NOT: the gateway masks every setting flagged `sensitive`, so a key stored as one could never be read back — it stays the PAGES_TRANSLATE_KEY function secret. This app does not translate anything itself; it forwards `items` and hands the answer back.
      *
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {object[]} params.items - The strings to translate. This app reads no element of the list — the provider defines the contract, and the blökkli adapter sends the fields below.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pagesEditorTranslate(params?: { items?: object[] }): Promise<{}>;
+    pagesEditorTranslate(params?: { actor?: object, items?: object[] }): Promise<{}>;
     /**
      * The translation is the tenant's provider's, not this app's, and a tenant that has configured none gets no translation at all. The endpoint comes from the tenant setting `translate_endpoint` (PAGES_TRANSLATE_ENDPOINT remains a fallback). The bearer token does NOT: the gateway masks every setting flagged `sensitive`, so a key stored as one could never be read back — it stays the PAGES_TRANSLATE_KEY function secret. This app does not translate anything itself; it forwards `items` and hands the answer back.
      *
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {object[]} items - The strings to translate. This app reads no element of the list — the provider defines the contract, and the blökkli adapter sends the fields below.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorTranslate(items?: object[]): Promise<{}>;
+    pagesEditorTranslate(actor?: object, items?: object[]): Promise<{}>;
     pagesEditorTranslate(
-        paramsOrFirst?: { items?: object[] } | object[]    
+        paramsOrFirst?: { actor?: object, items?: object[] } | object,
+        ...rest: [(object[])?]    
     ): Promise<{}> {
-        let params: { items?: object[] };
+        let params: { actor?: object, items?: object[] };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { items?: object[] };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('actor' in paramsOrFirst || 'items' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { actor?: object, items?: object[] };
         } else {
             params = {
-                items: paramsOrFirst as object[]            
+                actor: paramsOrFirst as object,
+                items: rest[0] as object[]            
             };
         }
         
+        const actor = params.actor;
         const items = params.items;
 
 
         const apiPath = '/v1/pages/editor/translate';
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof items !== 'undefined') {
             apiPayload['items'] = items;
         }
@@ -155,38 +163,46 @@ export class PagesEditor {
     /**
      * Replaces the caller's preferences wholesale — this is not a merge, so send the whole bag.
      *
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {object} params.settings - The whole preferences bag — replaced, not merged, so send all of it. Its keys vary by the editor build and this app reads none of them. Null or omitted stores `{}`, which is how a user resets their editor.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pagesEditorUserSettingsPut(params?: { settings?: object }): Promise<{}>;
+    pagesEditorUserSettingsPut(params?: { actor?: object, settings?: object }): Promise<{}>;
     /**
      * Replaces the caller's preferences wholesale — this is not a merge, so send the whole bag.
      *
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {object} settings - The whole preferences bag — replaced, not merged, so send all of it. Its keys vary by the editor build and this app reads none of them. Null or omitted stores `{}`, which is how a user resets their editor.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorUserSettingsPut(settings?: object): Promise<{}>;
+    pagesEditorUserSettingsPut(actor?: object, settings?: object): Promise<{}>;
     pagesEditorUserSettingsPut(
-        paramsOrFirst?: { settings?: object } | object    
+        paramsOrFirst?: { actor?: object, settings?: object } | object,
+        ...rest: [(object)?]    
     ): Promise<{}> {
-        let params: { settings?: object };
+        let params: { actor?: object, settings?: object };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('settings' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { settings?: object };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('actor' in paramsOrFirst || 'settings' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { actor?: object, settings?: object };
         } else {
             params = {
-                settings: paramsOrFirst as object            
+                actor: paramsOrFirst as object,
+                settings: rest[0] as object            
             };
         }
         
+        const actor = params.actor;
         const settings = params.settings;
 
 
         const apiPath = '/v1/pages/editor/user-settings';
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof settings !== 'undefined') {
             apiPayload['settings'] = settings;
         }
@@ -209,40 +225,44 @@ export class PagesEditor {
      *
      * @param {string} params.pageId - The page being edited.
      * @param {number} params.index - The position in the mutation log to materialize at. `-1` undoes everything; the last position redoes everything. Values outside the log are clamped rather than refused.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.langcode - Which language the returned state should be resolved for.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      */
-    pagesEditorHistory(params: { pageId: string, index: number, langcode?: string }): Promise<Models.MutationResponse>;
+    pagesEditorHistory(params: { pageId: string, index: number, actor?: object, langcode?: string }): Promise<Models.MutationResponse>;
     /**
      * Undo and redo. The pointer is the edit state's `current_index`, the position in the mutation log the page is materialized at, and this route is the only thing that moves it — `GET …/state?index=` looks at another position without going there. The log itself is never rewritten — only the pointer moves — so redo stays available until the next change is appended.
      *
      * @param {string} pageId - The page being edited.
      * @param {number} index - The position in the mutation log to materialize at. `-1` undoes everything; the last position redoes everything. Values outside the log are clamped rather than refused.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} langcode - Which language the returned state should be resolved for.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorHistory(pageId: string, index: number, langcode?: string): Promise<Models.MutationResponse>;
+    pagesEditorHistory(pageId: string, index: number, actor?: object, langcode?: string): Promise<Models.MutationResponse>;
     pagesEditorHistory(
-        paramsOrFirst: { pageId: string, index: number, langcode?: string } | string,
-        ...rest: [(number)?, (string)?]    
+        paramsOrFirst: { pageId: string, index: number, actor?: object, langcode?: string } | string,
+        ...rest: [(number)?, (object)?, (string)?]    
     ): Promise<Models.MutationResponse> {
-        let params: { pageId: string, index: number, langcode?: string };
+        let params: { pageId: string, index: number, actor?: object, langcode?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, index: number, langcode?: string };
+            params = (paramsOrFirst || {}) as { pageId: string, index: number, actor?: object, langcode?: string };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 index: rest[0] as number,
-                langcode: rest[1] as string            
+                actor: rest[1] as object,
+                langcode: rest[2] as string            
             };
         }
         
         const pageId = params.pageId;
         const index = params.index;
+        const actor = params.actor;
         const langcode = params.langcode;
 
         if (typeof pageId === 'undefined') {
@@ -254,6 +274,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/history'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof index !== 'undefined') {
             apiPayload['index'] = index;
         }
@@ -331,43 +354,47 @@ export class PagesEditor {
      * @param {string} params.pageId - The page being edited.
      * @param {boolean} params.enabled - Whether the entry takes part in the replay.
      * @param {number} params.index - The position in the mutation log to switch. Unknown positions answer 404.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.langcode - Which language the returned state should be resolved for.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      */
-    pagesEditorMutationStatus(params: { pageId: string, enabled: boolean, index: number, langcode?: string }): Promise<Models.MutationResponse>;
+    pagesEditorMutationStatus(params: { pageId: string, enabled: boolean, index: number, actor?: object, langcode?: string }): Promise<Models.MutationResponse>;
     /**
      * Take one change out of the replay without deleting it — "what would the page look like without this edit". The entry stays in the history and can be switched back on.
      *
      * @param {string} pageId - The page being edited.
      * @param {boolean} enabled - Whether the entry takes part in the replay.
      * @param {number} index - The position in the mutation log to switch. Unknown positions answer 404.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} langcode - Which language the returned state should be resolved for.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorMutationStatus(pageId: string, enabled: boolean, index: number, langcode?: string): Promise<Models.MutationResponse>;
+    pagesEditorMutationStatus(pageId: string, enabled: boolean, index: number, actor?: object, langcode?: string): Promise<Models.MutationResponse>;
     pagesEditorMutationStatus(
-        paramsOrFirst: { pageId: string, enabled: boolean, index: number, langcode?: string } | string,
-        ...rest: [(boolean)?, (number)?, (string)?]    
+        paramsOrFirst: { pageId: string, enabled: boolean, index: number, actor?: object, langcode?: string } | string,
+        ...rest: [(boolean)?, (number)?, (object)?, (string)?]    
     ): Promise<Models.MutationResponse> {
-        let params: { pageId: string, enabled: boolean, index: number, langcode?: string };
+        let params: { pageId: string, enabled: boolean, index: number, actor?: object, langcode?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, enabled: boolean, index: number, langcode?: string };
+            params = (paramsOrFirst || {}) as { pageId: string, enabled: boolean, index: number, actor?: object, langcode?: string };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 enabled: rest[0] as boolean,
                 index: rest[1] as number,
-                langcode: rest[2] as string            
+                actor: rest[2] as object,
+                langcode: rest[3] as string            
             };
         }
         
         const pageId = params.pageId;
         const enabled = params.enabled;
         const index = params.index;
+        const actor = params.actor;
         const langcode = params.langcode;
 
         if (typeof pageId === 'undefined') {
@@ -382,6 +409,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/mutation-status'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
         }
@@ -410,43 +440,47 @@ export class PagesEditor {
      *
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.plugin - Which kind of change this is — `add`, `move`, `delete`, `duplicate`, `update_field_value`, `update_options`, … An id this app does not implement is refused with 400 rather than stored, because the log has to replay.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.langcode - Which language the returned state should be resolved for. Not the language the change is written in — that lives in the payload.
-     * @param {object} params.payload - The arguments of that change; the keys depend on the plugin (`add` takes `{ bundle, hostEntityType, hostEntityUuid, hostField }`, `move` takes `{ uuid, preceedingUuid }`, and so on). Anything non-deterministic in it — new uuids, a library item's tree, a copied subtree — is resolved once here and stored, so replaying the log is deterministic forever.
+     * @param {object} params.payload - The arguments of that change; the keys depend on the plugin (`add` takes `{ bundle, hostEntityType, hostEntityUuid, hostField }`, `move` takes `{ uuid, preceedingUuid }`, and so on). Anything non-deterministic in it — new uuids, a library item's tree, a copied subtree, the block default an `add` without values picks up — is resolved once here and stored, so replaying the log is deterministic forever.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      */
-    pagesEditorMutate(params: { pageId: string, plugin: string, langcode?: string, payload?: object }): Promise<Models.MutationResponse>;
+    pagesEditorMutate(params: { pageId: string, plugin: string, actor?: object, langcode?: string, payload?: object }): Promise<Models.MutationResponse>;
     /**
      * The one way page CONTENT changes. Each call appends one entry to the append-only log and answers the whole re-materialized state, so a client never re-fetches. A page nobody has opened yet needs no separate call to open it: the first mutation creates the edit state and takes ownership of it, and every later one asks for that ownership, so a second person editing the same page is refused until they take it over. Appending while the pointer sits mid-history discards the redo branch, exactly as an editor expects.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} plugin - Which kind of change this is — `add`, `move`, `delete`, `duplicate`, `update_field_value`, `update_options`, … An id this app does not implement is refused with 400 rather than stored, because the log has to replay.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} langcode - Which language the returned state should be resolved for. Not the language the change is written in — that lives in the payload.
-     * @param {object} payload - The arguments of that change; the keys depend on the plugin (`add` takes `{ bundle, hostEntityType, hostEntityUuid, hostField }`, `move` takes `{ uuid, preceedingUuid }`, and so on). Anything non-deterministic in it — new uuids, a library item's tree, a copied subtree — is resolved once here and stored, so replaying the log is deterministic forever.
+     * @param {object} payload - The arguments of that change; the keys depend on the plugin (`add` takes `{ bundle, hostEntityType, hostEntityUuid, hostField }`, `move` takes `{ uuid, preceedingUuid }`, and so on). Anything non-deterministic in it — new uuids, a library item's tree, a copied subtree, the block default an `add` without values picks up — is resolved once here and stored, so replaying the log is deterministic forever.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorMutate(pageId: string, plugin: string, langcode?: string, payload?: object): Promise<Models.MutationResponse>;
+    pagesEditorMutate(pageId: string, plugin: string, actor?: object, langcode?: string, payload?: object): Promise<Models.MutationResponse>;
     pagesEditorMutate(
-        paramsOrFirst: { pageId: string, plugin: string, langcode?: string, payload?: object } | string,
-        ...rest: [(string)?, (string)?, (object)?]    
+        paramsOrFirst: { pageId: string, plugin: string, actor?: object, langcode?: string, payload?: object } | string,
+        ...rest: [(string)?, (object)?, (string)?, (object)?]    
     ): Promise<Models.MutationResponse> {
-        let params: { pageId: string, plugin: string, langcode?: string, payload?: object };
+        let params: { pageId: string, plugin: string, actor?: object, langcode?: string, payload?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, plugin: string, langcode?: string, payload?: object };
+            params = (paramsOrFirst || {}) as { pageId: string, plugin: string, actor?: object, langcode?: string, payload?: object };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 plugin: rest[0] as string,
-                langcode: rest[1] as string,
-                payload: rest[2] as object            
+                actor: rest[1] as object,
+                langcode: rest[2] as string,
+                payload: rest[3] as object            
             };
         }
         
         const pageId = params.pageId;
         const plugin = params.plugin;
+        const actor = params.actor;
         const langcode = params.langcode;
         const payload = params.payload;
 
@@ -459,6 +493,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/mutations'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof langcode !== 'undefined') {
             apiPayload['langcode'] = langcode;
         }
@@ -486,37 +523,41 @@ export class PagesEditor {
      * Mints a link that shows this page's current edit state — the UNPUBLISHED one — to somebody without an editor account. The token is the whole credential — anyone holding it sees the page — so it expires, and a new one is cheap.
      *
      * @param {string} params.pageId - The page being edited.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {number} params.ttlHours - Hours until the link expires. Defaults to 72. After that `GET /pages/delivery/preview/{token}` answers 410 rather than 404, so the holder can tell "expired" from "wrong link".
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pagesEditorPreviewGrant(params: { pageId: string, ttlHours?: number }): Promise<{}>;
+    pagesEditorPreviewGrant(params: { pageId: string, actor?: object, ttlHours?: number }): Promise<{}>;
     /**
      * Mints a link that shows this page's current edit state — the UNPUBLISHED one — to somebody without an editor account. The token is the whole credential — anyone holding it sees the page — so it expires, and a new one is cheap.
      *
      * @param {string} pageId - The page being edited.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {number} ttlHours - Hours until the link expires. Defaults to 72. After that `GET /pages/delivery/preview/{token}` answers 410 rather than 404, so the holder can tell "expired" from "wrong link".
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorPreviewGrant(pageId: string, ttlHours?: number): Promise<{}>;
+    pagesEditorPreviewGrant(pageId: string, actor?: object, ttlHours?: number): Promise<{}>;
     pagesEditorPreviewGrant(
-        paramsOrFirst: { pageId: string, ttlHours?: number } | string,
-        ...rest: [(number)?]    
+        paramsOrFirst: { pageId: string, actor?: object, ttlHours?: number } | string,
+        ...rest: [(object)?, (number)?]    
     ): Promise<{}> {
-        let params: { pageId: string, ttlHours?: number };
+        let params: { pageId: string, actor?: object, ttlHours?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, ttlHours?: number };
+            params = (paramsOrFirst || {}) as { pageId: string, actor?: object, ttlHours?: number };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
-                ttlHours: rest[0] as number            
+                actor: rest[0] as object,
+                ttlHours: rest[1] as number            
             };
         }
         
         const pageId = params.pageId;
+        const actor = params.actor;
         const ttlHours = params.ttlHours;
 
         if (typeof pageId === 'undefined') {
@@ -525,6 +566,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/preview-grant'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof ttlHours !== 'undefined') {
             apiPayload['ttlHours'] = ttlHours;
         }
@@ -546,40 +590,44 @@ export class PagesEditor {
      * Four things in one call: the mutation log is replayed into a finished block tree, that tree is snapshotted into a new revision, the page's canonical blocks are replaced by it, and the edit state is archived — so the page comes out of this with nothing unpublished and the working copy behind it closed rather than deleted. The revision is written FIRST and the canonical blocks replaced after, so a failure mid-way leaves the page recoverable. Block uuids survive, which is why comments anchored to a block outlive the publish.
      *
      * @param {string} params.pageId - The page being edited.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {boolean} params.force - Publish despite violations. Without it a page with unresolved violations answers 422 and nothing is written.
      * @param {string} params.label - What to call this publication in the page's history — "Autumn campaign" rather than a timestamp.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      */
-    pagesEditorPublish(params: { pageId: string, force?: boolean, label?: string }): Promise<Models.MutationResponse>;
+    pagesEditorPublish(params: { pageId: string, actor?: object, force?: boolean, label?: string }): Promise<Models.MutationResponse>;
     /**
      * Four things in one call: the mutation log is replayed into a finished block tree, that tree is snapshotted into a new revision, the page's canonical blocks are replaced by it, and the edit state is archived — so the page comes out of this with nothing unpublished and the working copy behind it closed rather than deleted. The revision is written FIRST and the canonical blocks replaced after, so a failure mid-way leaves the page recoverable. Block uuids survive, which is why comments anchored to a block outlive the publish.
      *
      * @param {string} pageId - The page being edited.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {boolean} force - Publish despite violations. Without it a page with unresolved violations answers 422 and nothing is written.
      * @param {string} label - What to call this publication in the page's history — "Autumn campaign" rather than a timestamp.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MutationResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorPublish(pageId: string, force?: boolean, label?: string): Promise<Models.MutationResponse>;
+    pagesEditorPublish(pageId: string, actor?: object, force?: boolean, label?: string): Promise<Models.MutationResponse>;
     pagesEditorPublish(
-        paramsOrFirst: { pageId: string, force?: boolean, label?: string } | string,
-        ...rest: [(boolean)?, (string)?]    
+        paramsOrFirst: { pageId: string, actor?: object, force?: boolean, label?: string } | string,
+        ...rest: [(object)?, (boolean)?, (string)?]    
     ): Promise<Models.MutationResponse> {
-        let params: { pageId: string, force?: boolean, label?: string };
+        let params: { pageId: string, actor?: object, force?: boolean, label?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, force?: boolean, label?: string };
+            params = (paramsOrFirst || {}) as { pageId: string, actor?: object, force?: boolean, label?: string };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
-                force: rest[0] as boolean,
-                label: rest[1] as string            
+                actor: rest[0] as object,
+                force: rest[1] as boolean,
+                label: rest[2] as string            
             };
         }
         
         const pageId = params.pageId;
+        const actor = params.actor;
         const force = params.force;
         const label = params.label;
 
@@ -589,6 +637,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/publish'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof force !== 'undefined') {
             apiPayload['force'] = force;
         }
@@ -665,37 +716,41 @@ export class PagesEditor {
      *
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.scheduledAt - The moment to publish at. Stored on the edit state and echoed back normalized to UTC.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pagesEditorSchedule(params: { pageId: string, scheduledAt: string }): Promise<{}>;
+    pagesEditorSchedule(params: { pageId: string, scheduledAt: string, actor?: object }): Promise<{}>;
     /**
      * Gated on the tenant setting `enable_scheduled_publishing`, which is off by default: nothing in the platform publishes a scheduled edit state yet, so a date accepted here would be a promise the app cannot keep. Every editor state carries `features.scheduledPublishing` so the control can be hidden rather than the refusal discovered.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} scheduledAt - The moment to publish at. Stored on the edit state and echoed back normalized to UTC.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorSchedule(pageId: string, scheduledAt: string): Promise<{}>;
+    pagesEditorSchedule(pageId: string, scheduledAt: string, actor?: object): Promise<{}>;
     pagesEditorSchedule(
-        paramsOrFirst: { pageId: string, scheduledAt: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { pageId: string, scheduledAt: string, actor?: object } | string,
+        ...rest: [(string)?, (object)?]    
     ): Promise<{}> {
-        let params: { pageId: string, scheduledAt: string };
+        let params: { pageId: string, scheduledAt: string, actor?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, scheduledAt: string };
+            params = (paramsOrFirst || {}) as { pageId: string, scheduledAt: string, actor?: object };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
-                scheduledAt: rest[0] as string            
+                scheduledAt: rest[0] as string,
+                actor: rest[1] as object            
             };
         }
         
         const pageId = params.pageId;
         const scheduledAt = params.scheduledAt;
+        const actor = params.actor;
 
         if (typeof pageId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "pageId"');
@@ -706,6 +761,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/schedule'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof scheduledAt !== 'undefined') {
             apiPayload['scheduledAt'] = scheduledAt;
         }
@@ -846,52 +904,56 @@ export class PagesEditor {
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.label - What the template is called in the picker.
      * @param {string[]} params.uuids - The blocks to serialize into the template, each with its whole subtree. They are read from the CURRENT edit state, so unpublished changes are included.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.description - A sentence about when to reach for it.
      * @param {string} params.fieldName - The field this template should be offered in. Null offers it in every field.
-     * @param {boolean} params.isDefault - Whether a new page of that type should start from this template.
+     * @param {boolean} params.isDefault - blökkli's "use as default": auto-apply this template when a block of its type is added. Only for a single-block template — true with more than one uuid answers 400. It never makes the template a page's starting point; that is `is_page_default`, set with `PATCH /pages/templates/{id}`.
      * @param {string} params.pageBundle - The page type this template should be offered on. Omit to take the current page's own type.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Template>}
+     * @returns {Promise<Models.PageTemplate>}
      */
-    pagesEditorTemplatesCreate(params: { pageId: string, label: string, uuids: string[], description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string }): Promise<Models.Template>;
+    pagesEditorTemplatesCreate(params: { pageId: string, label: string, uuids: string[], actor?: object, description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string }): Promise<Models.PageTemplate>;
     /**
      * Freezes a selection into a reusable starting point. The blocks are read out of the page's CURRENT edit state rather than out of what is published, so a template can be cut from work in progress and the uuids you send are the ones the editor is showing. Unlike making a block reusable, this COPIES: pages later made from the template are independent of it and of each other.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} label - What the template is called in the picker.
      * @param {string[]} uuids - The blocks to serialize into the template, each with its whole subtree. They are read from the CURRENT edit state, so unpublished changes are included.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} description - A sentence about when to reach for it.
      * @param {string} fieldName - The field this template should be offered in. Null offers it in every field.
-     * @param {boolean} isDefault - Whether a new page of that type should start from this template.
+     * @param {boolean} isDefault - blökkli's "use as default": auto-apply this template when a block of its type is added. Only for a single-block template — true with more than one uuid answers 400. It never makes the template a page's starting point; that is `is_page_default`, set with `PATCH /pages/templates/{id}`.
      * @param {string} pageBundle - The page type this template should be offered on. Omit to take the current page's own type.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Template>}
+     * @returns {Promise<Models.PageTemplate>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorTemplatesCreate(pageId: string, label: string, uuids: string[], description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string): Promise<Models.Template>;
+    pagesEditorTemplatesCreate(pageId: string, label: string, uuids: string[], actor?: object, description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string): Promise<Models.PageTemplate>;
     pagesEditorTemplatesCreate(
-        paramsOrFirst: { pageId: string, label: string, uuids: string[], description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string } | string,
-        ...rest: [(string)?, (string[])?, (string)?, (string)?, (boolean)?, (string)?]    
-    ): Promise<Models.Template> {
-        let params: { pageId: string, label: string, uuids: string[], description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string };
+        paramsOrFirst: { pageId: string, label: string, uuids: string[], actor?: object, description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string } | string,
+        ...rest: [(string)?, (string[])?, (object)?, (string)?, (string)?, (boolean)?, (string)?]    
+    ): Promise<Models.PageTemplate> {
+        let params: { pageId: string, label: string, uuids: string[], actor?: object, description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, label: string, uuids: string[], description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string };
+            params = (paramsOrFirst || {}) as { pageId: string, label: string, uuids: string[], actor?: object, description?: string, fieldName?: string, isDefault?: boolean, pageBundle?: string };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 label: rest[0] as string,
                 uuids: rest[1] as string[],
-                description: rest[2] as string,
-                fieldName: rest[3] as string,
-                isDefault: rest[4] as boolean,
-                pageBundle: rest[5] as string            
+                actor: rest[2] as object,
+                description: rest[3] as string,
+                fieldName: rest[4] as string,
+                isDefault: rest[5] as boolean,
+                pageBundle: rest[6] as string            
             };
         }
         
         const pageId = params.pageId;
         const label = params.label;
         const uuids = params.uuids;
+        const actor = params.actor;
         const description = params.description;
         const fieldName = params.fieldName;
         const isDefault = params.isDefault;
@@ -909,6 +971,9 @@ export class PagesEditor {
 
         const apiPath = '/v1/pages/editor/{page_id}/templates'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }

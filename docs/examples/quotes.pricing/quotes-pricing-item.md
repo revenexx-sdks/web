@@ -13,10 +13,12 @@ const result = await quotesPricing.quotesPricingItem({
     id: '',
     itemId: '',
     discountPercent: 8, // optional
+    effectiveDiscountPercent: 8, // optional
     leadTimeDays: 1, // optional
     priceReason: PriceReason.Volume, // optional
     quantity: 12, // optional
-    quotedPrice: 980 // optional
+    quotedPrice: 980, // optional
+    unitPrice: 980 // optional
 });
 
 console.log(result);

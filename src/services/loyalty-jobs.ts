@@ -15,21 +15,21 @@ export class LoyaltyJobs {
      *
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.RecalculateResult>}
      */
-    loyaltyJobsRecalculate(params: { data: object }): Promise<{}>;
+    loyaltyJobsRecalculate(params: { data: object }): Promise<Models.RecalculateResult>;
     /**
      * Credits orders of the last 48 hours, books their completed returns and cancellations, expires due points, moves agreement projections on and re-reads tiers — the same as the hourly schedule.
      *
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.RecalculateResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyJobsRecalculate(data: object): Promise<{}>;
+    loyaltyJobsRecalculate(data: object): Promise<Models.RecalculateResult>;
     loyaltyJobsRecalculate(
         paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
+    ): Promise<Models.RecalculateResult> {
         let params: { data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {

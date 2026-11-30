@@ -20,6 +20,7 @@ const result = await reviewsReviews.reviewsReviewsList({
     offset: 0, // optional
     order: 'created_at.desc', // optional
     trashed: Trashed.Exclude, // optional
+    q: '', // optional
     id: '', // optional
     productId: '', // optional
     sku: '', // optional
@@ -29,21 +30,14 @@ const result = await reviewsReviews.reviewsReviewsList({
     requestId: '', // optional
     contactId: '', // optional
     organizationId: '', // optional
-    authorFirstName: '', // optional
-    authorLastName: '', // optional
     rating: '', // optional
-    title: '', // optional
-    body: '', // optional
     locale: '', // optional
     market: '', // optional
     verifiedPurchase: '', // optional
     source: '', // optional
     state: '', // optional
-    rejectionReason: '', // optional
-    moderatedBy: '', // optional
-    merchantReply: '', // optional
-    repliedBy: '', // optional
-    externalId: '' // optional
+    externalId: '', // optional
+    trashBatch: '' // optional
 });
 
 console.log(result);
@@ -84,6 +78,29 @@ const result = await reviewsReviews.reviewsReviewsCreate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     state: ReviewsReviewsCreateState.Pending, // optional
     title: '' // optional
+});
+
+console.log(result);
+```
+
+## reviews-reviews-backfill-products
+
+Name the product on reviews written without its SKU or name
+
+```javascript
+import { Client, ReviewsReviews } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const reviewsReviews = new ReviewsReviews(client);
+
+const result = await reviewsReviews.reviewsReviewsBackfillProducts({
+    after: '', // optional
+    limit: 1 // optional
 });
 
 console.log(result);

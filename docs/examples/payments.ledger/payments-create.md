@@ -16,17 +16,21 @@ const result = await paymentsLedger.paymentsCreate({
     contactId: '', // optional
     country: 'DE', // optional
     currency: 'EUR', // optional
+    customer: {}, // optional
     externalId: 'ZAHL-4711', // optional
     externalRefs: {
         "bank_statement": "AZ-88120",
         "erp_ledger": "BEL-2026-004417"
     }, // optional
     idempotencyKey: 'checkout-2f9c41', // optional
+    instrument: {}, // optional
+    language: 'de', // optional
     metadata: {
         "order_source": "web"
     }, // optional
     orderId: '', // optional
     orderRef: 'ORD-10042', // optional
+    organizationId: '', // optional
     returnUrl: 'https://shop.example.com/checkout/return', // optional
     sourceData: {
         "etag": "W\/\"JzQ0O0c2\"",

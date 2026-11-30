@@ -96,7 +96,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. Every address this tenant holds, filterable by owner (`organization_id`, `contact_id`), by `type` and by any other column. It is how the addresses tab of a company or a person is filled; the page is `limit`/`offset`/`order`.
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). Every address this tenant holds, filterable by owner (`organization_id`, `contact_id`), by `type` and by any other column. It is how the addresses tab of a company or a person is filled; the page is `limit`/`offset`/`order`. A SALES REP is answered only the addresses of the organizations they cover (`organization_id`): an address held by a contact alone, or by an uncovered organization, is absent from a list and a 404 at its address.
      *
      * @param {string} params.id - Filter to rows whose `id` is exactly this value. Primary key of the address.
      * @param {string} params.organizationId - Filter to one owning company.
@@ -140,7 +140,7 @@ export class CustomersOrganizations {
      */
     customersAddressesList(params?: { id?: string, organizationId?: string, contactId?: string, type?: string, company?: string, name?: string, name2?: string, street?: string, street2?: string, zip?: string, city?: string, region?: string, country?: string, phone?: string, email?: string, addressLine3?: string, dependentLocality?: string, administrativeAreaCode?: string, sortingCode?: string, streetName?: string, houseNumber?: string, houseNumberAddition?: string, deliveryPointType?: DeliveryPointType, deliveryPointId?: string, languageCode?: string, script?: string, validationStatus?: ValidationStatus, validatedAt?: string, validationSource?: string, isDefault?: boolean, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. Every address this tenant holds, filterable by owner (`organization_id`, `contact_id`), by `type` and by any other column. It is how the addresses tab of a company or a person is filled; the page is `limit`/`offset`/`order`.
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). Every address this tenant holds, filterable by owner (`organization_id`, `contact_id`), by `type` and by any other column. It is how the addresses tab of a company or a person is filled; the page is `limit`/`offset`/`order`. A SALES REP is answered only the addresses of the organizations they cover (`organization_id`): an address held by a contact alone, or by an uncovered organization, is absent from a list and a 404 at its address.
      *
      * @param {string} id - Filter to rows whose `id` is exactly this value. Primary key of the address.
      * @param {string} organizationId - Filter to one owning company.
@@ -400,7 +400,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. `type` names one of this tenant's own address types — billing and shipping are seeded, and a merchant may add a works entrance or a central accounts office without a release of this app. `is_default` picks the one a checkout should preselect for that owner and that type. `country` is the only field a create cannot omit; everything else is optional or defaulted by the database. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). `type` names one of this tenant's own address types — billing and shipping are seeded, and a merchant may add a works entrance or a central accounts office without a release of this app. `is_default` picks the one a checkout should preselect for that owner and that type. `country` is the only field a create cannot omit; everything else is optional or defaulted by the database. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} params.addressLine1 - The address type's name for `street`. A body that carries any of the type's names is read in them alone: `street` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.addressLine2 - The address type's name for `street2`. A body that carries any of the type's names is read in them alone: `street2` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -410,7 +410,7 @@ export class CustomersOrganizations {
      * @param {string} params.careOf - The address type's name for `name2`. A body that carries any of the type's names is read in them alone: `name2` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.city - City or town. Null only where the country's rules do not ask for one. The address type calls it `locality`.
      * @param {string} params.company - Company line on the label. Often the owning organization's name, but not always — a delivery to a construction site carries the site.
-     * @param {string} params.contactId - Owning person — a personal address only that contact uses. Exactly one of organization_id / contact_id is set.
+     * @param {string} params.contactId - Owning person — a personal address only that contact uses. At least one of organization_id / contact_id is set; both only when the contact belongs to that organization.
      * @param {string} params.country - ISO 3166-1 alpha-2 country code, exactly two letters. Uppercase by convention; it is what shipping and tax both key off. The address type calls it `country_code`.
      * @param {string} params.countryCode - The address type's name for `country`. A body that carries any of the type's names is read in them alone: `country` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.createdAt - When the address was created. Accepted on create only from a call naming no acting contact — an operator, an import, an ERP carrying a record over with its original date. A buyer sending it, or any update changing it, is a 400 `server_owned_field`.
@@ -427,7 +427,7 @@ export class CustomersOrganizations {
      * @param {string} params.locality - The address type's name for `city`. A body that carries any of the type's names is read in them alone: `city` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.name - Recipient line on the label — the person or department the parcel is addressed to.
      * @param {string} params.name2 - The second recipient line: a department beneath a person, an attention line, a c/o. What `street2` is for the street, this is for the recipient — and it is a line of its own rather than more text in `name`, because a label prints two lines and an ERP delivers two fields. Null when there is none.
-     * @param {string} params.organizationId - Owning company — a company address, shared by everyone in it. Exactly one of organization_id / contact_id is set.
+     * @param {string} params.organizationId - Owning company — a company address, shared by everyone in it. At least one of organization_id / contact_id is set; both only when the contact belongs to this organization.
      * @param {string} params.organizationName - The address type's name for `company`. A body that carries any of the type's names is read in them alone: `company` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.phone - Phone number for the carrier to reach at this address — often a different one from the contact's own.
      * @param {string} params.postalCode - The address type's name for `zip`. A body that carries any of the type's names is read in them alone: `zip` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -448,7 +448,7 @@ export class CustomersOrganizations {
      */
     customersAddressesCreate(params?: { addressLine1?: string, addressLine2?: string, addressLine3?: string, administrativeAreaCode?: string, administrativeAreaName?: string, careOf?: string, city?: string, company?: string, contactId?: string, country?: string, countryCode?: string, createdAt?: string, deliveryPointId?: string, deliveryPointType?: DeliveryPointType, dependentLocality?: string, email?: string, externalId?: string, houseNumber?: string, houseNumberAddition?: string, isDefault?: boolean, languageCode?: string, latin?: object, locality?: string, name?: string, name2?: string, organizationId?: string, organizationName?: string, phone?: string, postalCode?: string, recipientName?: string, region?: string, script?: string, sortingCode?: string, street?: string, street2?: string, streetName?: string, type?: string, validatedAt?: string, validationSource?: string, validationStatus?: ValidationStatus, zip?: string }): Promise<Models.Address>;
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. `type` names one of this tenant's own address types — billing and shipping are seeded, and a merchant may add a works entrance or a central accounts office without a release of this app. `is_default` picks the one a checkout should preselect for that owner and that type. `country` is the only field a create cannot omit; everything else is optional or defaulted by the database. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). `type` names one of this tenant's own address types — billing and shipping are seeded, and a merchant may add a works entrance or a central accounts office without a release of this app. `is_default` picks the one a checkout should preselect for that owner and that type. `country` is the only field a create cannot omit; everything else is optional or defaulted by the database. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} addressLine1 - The address type's name for `street`. A body that carries any of the type's names is read in them alone: `street` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} addressLine2 - The address type's name for `street2`. A body that carries any of the type's names is read in them alone: `street2` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -458,7 +458,7 @@ export class CustomersOrganizations {
      * @param {string} careOf - The address type's name for `name2`. A body that carries any of the type's names is read in them alone: `name2` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} city - City or town. Null only where the country's rules do not ask for one. The address type calls it `locality`.
      * @param {string} company - Company line on the label. Often the owning organization's name, but not always — a delivery to a construction site carries the site.
-     * @param {string} contactId - Owning person — a personal address only that contact uses. Exactly one of organization_id / contact_id is set.
+     * @param {string} contactId - Owning person — a personal address only that contact uses. At least one of organization_id / contact_id is set; both only when the contact belongs to that organization.
      * @param {string} country - ISO 3166-1 alpha-2 country code, exactly two letters. Uppercase by convention; it is what shipping and tax both key off. The address type calls it `country_code`.
      * @param {string} countryCode - The address type's name for `country`. A body that carries any of the type's names is read in them alone: `country` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} createdAt - When the address was created. Accepted on create only from a call naming no acting contact — an operator, an import, an ERP carrying a record over with its original date. A buyer sending it, or any update changing it, is a 400 `server_owned_field`.
@@ -475,7 +475,7 @@ export class CustomersOrganizations {
      * @param {string} locality - The address type's name for `city`. A body that carries any of the type's names is read in them alone: `city` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} name - Recipient line on the label — the person or department the parcel is addressed to.
      * @param {string} name2 - The second recipient line: a department beneath a person, an attention line, a c/o. What `street2` is for the street, this is for the recipient — and it is a line of its own rather than more text in `name`, because a label prints two lines and an ERP delivers two fields. Null when there is none.
-     * @param {string} organizationId - Owning company — a company address, shared by everyone in it. Exactly one of organization_id / contact_id is set.
+     * @param {string} organizationId - Owning company — a company address, shared by everyone in it. At least one of organization_id / contact_id is set; both only when the contact belongs to this organization.
      * @param {string} organizationName - The address type's name for `company`. A body that carries any of the type's names is read in them alone: `company` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} phone - Phone number for the carrier to reach at this address — often a different one from the contact's own.
      * @param {string} postalCode - The address type's name for `zip`. A body that carries any of the type's names is read in them alone: `zip` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -733,7 +733,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. Removes the address. Orders already placed keep the address they were placed with; nothing in this app reaches back. Deleting one takes every `contact_points` row that points at it with it — the foreign keys decide, not this route.
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). Removes the address. Orders already placed keep the address they were placed with; nothing in this app reaches back. Deleting one takes every `contact_points` row that points at it with it — the foreign keys decide, not this route.
      *
      * @param {string} params.id - The address to delete.
      * @throws {RevenexxException}
@@ -741,7 +741,7 @@ export class CustomersOrganizations {
      */
     customersAddressesDelete(params: { id: string }): Promise<{}>;
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. Removes the address. Orders already placed keep the address they were placed with; nothing in this app reaches back. Deleting one takes every `contact_points` row that points at it with it — the foreign keys decide, not this route.
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). Removes the address. Orders already placed keep the address they were placed with; nothing in this app reaches back. Deleting one takes every `contact_points` row that points at it with it — the foreign keys decide, not this route.
      *
      * @param {string} id - The address to delete.
      * @throws {RevenexxException}
@@ -784,7 +784,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. One address by id, whichever of the two owners it hangs off.
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). One address by id, whichever of the two owners it hangs off. A SALES REP is answered only the addresses of the organizations they cover (`organization_id`): an address held by a contact alone, or by an uncovered organization, is absent from a list and a 404 at its address.
      *
      * @param {string} params.id - The address to read.
      * @throws {RevenexxException}
@@ -792,7 +792,7 @@ export class CustomersOrganizations {
      */
     customersAddressesGet(params: { id: string }): Promise<Models.Address>;
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. One address by id, whichever of the two owners it hangs off.
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). One address by id, whichever of the two owners it hangs off. A SALES REP is answered only the addresses of the organizations they cover (`organization_id`): an address held by a contact alone, or by an uncovered organization, is absent from a list and a 404 at its address.
      *
      * @param {string} id - The address to read.
      * @throws {RevenexxException}
@@ -835,7 +835,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. A partial update — send only what changes. An empty body is refused rather than answered as a no-op, so a client that built the wrong patch finds out. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). A partial update — send only what changes. An empty body is refused rather than answered as a no-op, so a client that built the wrong patch finds out; a body that only repeats the record — a read sent back unchanged — is answered 200 with the record and writes nothing. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} params.id - The address to update.
      * @param {string} params.addressLine1 - The address type's name for `street`. A body that carries any of the type's names is read in them alone: `street` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -846,7 +846,7 @@ export class CustomersOrganizations {
      * @param {string} params.careOf - The address type's name for `name2`. A body that carries any of the type's names is read in them alone: `name2` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.city - City or town. Null only where the country's rules do not ask for one. The address type calls it `locality`.
      * @param {string} params.company - Company line on the label. Often the owning organization's name, but not always — a delivery to a construction site carries the site.
-     * @param {string} params.contactId - Owning person — a personal address only that contact uses. Exactly one of organization_id / contact_id is set.
+     * @param {string} params.contactId - Owning person — a personal address only that contact uses. At least one of organization_id / contact_id is set; both only when the contact belongs to that organization.
      * @param {string} params.country - ISO 3166-1 alpha-2 country code, exactly two letters. Uppercase by convention; it is what shipping and tax both key off. The address type calls it `country_code`.
      * @param {string} params.countryCode - The address type's name for `country`. A body that carries any of the type's names is read in them alone: `country` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.deliveryPointId - The number of that delivery point: the Packstation, the PO box.
@@ -862,7 +862,7 @@ export class CustomersOrganizations {
      * @param {string} params.locality - The address type's name for `city`. A body that carries any of the type's names is read in them alone: `city` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.name - Recipient line on the label — the person or department the parcel is addressed to.
      * @param {string} params.name2 - The second recipient line: a department beneath a person, an attention line, a c/o. What `street2` is for the street, this is for the recipient — and it is a line of its own rather than more text in `name`, because a label prints two lines and an ERP delivers two fields. Null when there is none.
-     * @param {string} params.organizationId - Owning company — a company address, shared by everyone in it. Exactly one of organization_id / contact_id is set.
+     * @param {string} params.organizationId - Owning company — a company address, shared by everyone in it. At least one of organization_id / contact_id is set; both only when the contact belongs to this organization.
      * @param {string} params.organizationName - The address type's name for `company`. A body that carries any of the type's names is read in them alone: `company` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} params.phone - Phone number for the carrier to reach at this address — often a different one from the contact's own.
      * @param {string} params.postalCode - The address type's name for `zip`. A body that carries any of the type's names is read in them alone: `zip` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -883,7 +883,7 @@ export class CustomersOrganizations {
      */
     customersAddressesUpdate(params: { id: string, addressLine1?: string, addressLine2?: string, addressLine3?: string, administrativeAreaCode?: string, administrativeAreaName?: string, careOf?: string, city?: string, company?: string, contactId?: string, country?: string, countryCode?: string, deliveryPointId?: string, deliveryPointType?: DeliveryPointType, dependentLocality?: string, email?: string, externalId?: string, houseNumber?: string, houseNumberAddition?: string, isDefault?: boolean, languageCode?: string, latin?: object, locality?: string, name?: string, name2?: string, organizationId?: string, organizationName?: string, phone?: string, postalCode?: string, recipientName?: string, region?: string, script?: string, sortingCode?: string, street?: string, street2?: string, streetName?: string, type?: string, validatedAt?: string, validationSource?: string, validationStatus?: ValidationStatus, zip?: string }): Promise<Models.Address>;
     /**
-     * A postal address used for billing or for shipping, owned by exactly one of the two parties: an organization (the company address everyone in it may use) or a contact (a private one only that person uses). Both owner columns are nullable and exactly one is set — sending both, or neither, is refused. A partial update — send only what changes. An empty body is refused rather than answered as a no-op, so a client that built the wrong patch finds out. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
+     * A postal address used for billing or for shipping, owned by an organization (the company address everyone in it may use), a contact (a private one only that person uses), or both: a person's address inside their company. Both owner columns are nullable and at least one is set. Sending neither is refused (`address_owner_required`), and so is sending both when the contact belongs to another organization (`contact_not_in_organization`). A partial update — send only what changes. An empty body is refused rather than answered as a no-op, so a client that built the wrong patch finds out; a body that only repeats the record — a read sent back unchanged — is answered 200 with the record and writes nothing. Two rows of this tenant may not share `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} id - The address to update.
      * @param {string} addressLine1 - The address type's name for `street`. A body that carries any of the type's names is read in them alone: `street` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -894,7 +894,7 @@ export class CustomersOrganizations {
      * @param {string} careOf - The address type's name for `name2`. A body that carries any of the type's names is read in them alone: `name2` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} city - City or town. Null only where the country's rules do not ask for one. The address type calls it `locality`.
      * @param {string} company - Company line on the label. Often the owning organization's name, but not always — a delivery to a construction site carries the site.
-     * @param {string} contactId - Owning person — a personal address only that contact uses. Exactly one of organization_id / contact_id is set.
+     * @param {string} contactId - Owning person — a personal address only that contact uses. At least one of organization_id / contact_id is set; both only when the contact belongs to that organization.
      * @param {string} country - ISO 3166-1 alpha-2 country code, exactly two letters. Uppercase by convention; it is what shipping and tax both key off. The address type calls it `country_code`.
      * @param {string} countryCode - The address type's name for `country`. A body that carries any of the type's names is read in them alone: `country` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} deliveryPointId - The number of that delivery point: the Packstation, the PO box.
@@ -910,7 +910,7 @@ export class CustomersOrganizations {
      * @param {string} locality - The address type's name for `city`. A body that carries any of the type's names is read in them alone: `city` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} name - Recipient line on the label — the person or department the parcel is addressed to.
      * @param {string} name2 - The second recipient line: a department beneath a person, an attention line, a c/o. What `street2` is for the street, this is for the recipient — and it is a line of its own rather than more text in `name`, because a label prints two lines and an ERP delivers two fields. Null when there is none.
-     * @param {string} organizationId - Owning company — a company address, shared by everyone in it. Exactly one of organization_id / contact_id is set.
+     * @param {string} organizationId - Owning company — a company address, shared by everyone in it. At least one of organization_id / contact_id is set; both only when the contact belongs to this organization.
      * @param {string} organizationName - The address type's name for `company`. A body that carries any of the type's names is read in them alone: `company` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
      * @param {string} phone - Phone number for the carrier to reach at this address — often a different one from the contact's own.
      * @param {string} postalCode - The address type's name for `zip`. A body that carries any of the type's names is read in them alone: `zip` beside it is ignored, as are the storefront's camelCase spellings, so a record read and sent back saves unchanged.
@@ -1535,7 +1535,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * A contact point is WHERE one kind of document goes for one company: the invoice to accounts payable, the order confirmation to the buyer who placed it, the shipping notice to goods-in, the dunning letter to whoever settles it. An ERP keeps these as four separate addresses per debtor and they had nowhere to land here — the `email` of an address is the delivery's, not a document's — so these rows create a home rather than moving one. Exactly one point per company and kind is flagged as the one to use. A partial update — send only what changes. The owning company is fixed (the flag is scoped by it, so moving a point between companies would move an invariant with it) and an empty body is refused. A flag MOVES rather than switching off: send `is_primary` on the point that should take over, because a kind with points and no flag is a question with no answer. Two rows of this tenant may not share the combination of `organization_id` + `kind` (while is_primary) or `external_id` (while external_id IS NOT NULL).
+     * A contact point is WHERE one kind of document goes for one company: the invoice to accounts payable, the order confirmation to the buyer who placed it, the shipping notice to goods-in, the dunning letter to whoever settles it. An ERP keeps these as four separate addresses per debtor and they had nowhere to land here — the `email` of an address is the delivery's, not a document's — so these rows create a home rather than moving one. Exactly one point per company and kind is flagged as the one to use. A partial update — send only what changes. The owning company is fixed (the flag is scoped by it, so moving a point between companies would move an invariant with it) and an empty body is refused, while a body that only repeats the record is answered 200 with it. A flag MOVES rather than switching off: send `is_primary` on the point that should take over, because a kind with points and no flag is a question with no answer. Two rows of this tenant may not share the combination of `organization_id` + `kind` (while is_primary) or `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} params.id - The contact point to update.
      * @param {string} params.addressId - The postal address this point belongs to, for the one case an ERP has it: a mail address carried ON a delivery address, so the notice about a shipment goes to whoever receives it there. Null is the ordinary case and means the point is the company's rather than one address's. It has to be an address of the same company (or of one of its people), and deleting the address takes the point with it.
@@ -1551,7 +1551,7 @@ export class CustomersOrganizations {
      */
     customersContactPointsUpdate(params: { id: string, addressId?: string, email?: string, externalId?: string, isPrimary?: boolean, kind?: string, organizationId?: string, phone?: string, position?: number }): Promise<Models.ContactPoint>;
     /**
-     * A contact point is WHERE one kind of document goes for one company: the invoice to accounts payable, the order confirmation to the buyer who placed it, the shipping notice to goods-in, the dunning letter to whoever settles it. An ERP keeps these as four separate addresses per debtor and they had nowhere to land here — the `email` of an address is the delivery's, not a document's — so these rows create a home rather than moving one. Exactly one point per company and kind is flagged as the one to use. A partial update — send only what changes. The owning company is fixed (the flag is scoped by it, so moving a point between companies would move an invariant with it) and an empty body is refused. A flag MOVES rather than switching off: send `is_primary` on the point that should take over, because a kind with points and no flag is a question with no answer. Two rows of this tenant may not share the combination of `organization_id` + `kind` (while is_primary) or `external_id` (while external_id IS NOT NULL).
+     * A contact point is WHERE one kind of document goes for one company: the invoice to accounts payable, the order confirmation to the buyer who placed it, the shipping notice to goods-in, the dunning letter to whoever settles it. An ERP keeps these as four separate addresses per debtor and they had nowhere to land here — the `email` of an address is the delivery's, not a document's — so these rows create a home rather than moving one. Exactly one point per company and kind is flagged as the one to use. A partial update — send only what changes. The owning company is fixed (the flag is scoped by it, so moving a point between companies would move an invariant with it) and an empty body is refused, while a body that only repeats the record is answered 200 with it. A flag MOVES rather than switching off: send `is_primary` on the point that should take over, because a kind with points and no flag is a question with no answer. Two rows of this tenant may not share the combination of `organization_id` + `kind` (while is_primary) or `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} id - The contact point to update.
      * @param {string} addressId - The postal address this point belongs to, for the one case an ERP has it: a mail address carried ON a delivery address, so the notice about a shipment goes to whoever receives it there. Null is the ordinary case and means the point is the company's rather than one address's. It has to be an address of the same company (or of one of its people), and deleting the address takes the point with it.
@@ -2014,13 +2014,14 @@ export class CustomersOrganizations {
     }
 
     /**
-     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. The company list a sales or service desk works from, and the read a segment rule is written against. Every column of the table is a filter and the page is `limit`/`offset`/`order` — including the two that are constantly confused: `status` is ACCESS (active or blocked) and `lifecycle_stage` is the sales PIPELINE, so filtering the wrong one answers with the wrong companies rather than with an error.
+     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. The company list a sales or service desk works from, and the read a segment rule is written against. Every column of the table is a filter and the page is `limit`/`offset`/`order` — including the two that are constantly confused: `status` is ACCESS (active or blocked) and `lifecycle_stage` is the sales PIPELINE, so filtering the wrong one answers with the wrong companies rather than with an error. A SALES REP (a caller the rep portal asserts) is answered only the organizations they cover in sales-reps: an uncovered one is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} params.id - Filter to exactly one company. `GET /customers/organizations/{id}` is the direct form; this exists because the list honours it too.
      * @param {string} params.name - Filter by the EXACT company name — this is an equality, not a search. There is no substring or fuzzy match on this API.
      * @param {string} params.vatId - Look a company up by its VAT id — the check an integration runs before founding a duplicate.
      * @param {string} params.branche - Filter by exact industry. Free text a merchant typed, matched exactly and case-sensitively — 'Maschinenbau' does not find 'maschinenbau', and there is no substring search to fall back on.
      * @param {string} params.customerNumber - Look a company up by its ERP number — the lookup an ERP integration and a service desk both start from. Exact match; the real numbers come from the merchant, so the example here resolves nowhere.
+     * @param {string} params.claimedCustomerNumber - Filter to rows whose `claimed_customer_number` is exactly this value. The customer number the buyer SAID they already have when they registered and founded this company — a claim for the merchant to check, never a link. Written where the market's `registration_customer_number_target` is `claimed` (the default), and where it is `customer_number` but another company already holds the number. It is not `customer_number`: it is not unique, not a sign-in identifier and not what an ERP joins on, so a registration naming a number that exists neither learns so nor lands on that customer. Once the merchant has checked it, they set `customer_number` themselves. Null when the buyer named none, and for every company not founded by a registration.
      * @param {CustomersOrganizationsListStatus} params.status - Filter by status — access, not pipeline.
      * @param {string} params.blockReason - Filter to rows whose `block_reason` is exactly this value. Why the order block was set, in the words the merchant chose it in and the tenant's default language — set by POST …/block, cleared when the block is lifted. Null while the company may order.
      * @param {string} params.blockNote - Filter to rows whose `block_note` is exactly this value. What the merchant noted with the block: what happened, and when it may be lifted. Null when nothing was noted.
@@ -2054,7 +2055,7 @@ export class CustomersOrganizations {
      * @param {string} params.deletedBy - Filter to rows whose `deleted_by` is exactly this value. Who moved it to the trash, as the platform named them — an email, or `system`. Null while it is live.
      * @param {string} params.deletedById - Filter to rows whose `deleted_by_id` is exactly this value. The platform subject of whoever moved it to the trash. Kept beside the name so the person can be pseudonymised later without losing who acted. Null while it is live, and for the system.
      * @param {string} params.trashBatch - Filter to rows whose `trash_batch` is exactly this value. The trash action this record went with. An organization and the contacts it took along share one; a restore brings back exactly the records that carry it.
-     * @param {string} params.purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (90 days unless the tenant says otherwise). Null while it is live.
+     * @param {string} params.purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (30 days unless the tenant says otherwise). Null while it is live, and while the tenant has switched the automatic purge off.
      * @param {string} params.purgeBlockedReason - Filter to rows whose `purge_blocked_reason` is exactly this value. Why the purge could not delete it for good — an open order, a quote, a price list another app still holds. Null when nothing stopped it. Cleared by a restore.
      * @param {string} params.createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When this company record was created in this app. Not when the customer relationship began — an ERP import creates decade-old customers today.
      * @param {string} params.updatedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When any column of this row last changed.
@@ -2065,15 +2066,16 @@ export class CustomersOrganizations {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    customersOrganizationsList(params?: { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    customersOrganizationsList(params?: { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, claimedCustomerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
-     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. The company list a sales or service desk works from, and the read a segment rule is written against. Every column of the table is a filter and the page is `limit`/`offset`/`order` — including the two that are constantly confused: `status` is ACCESS (active or blocked) and `lifecycle_stage` is the sales PIPELINE, so filtering the wrong one answers with the wrong companies rather than with an error.
+     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. The company list a sales or service desk works from, and the read a segment rule is written against. Every column of the table is a filter and the page is `limit`/`offset`/`order` — including the two that are constantly confused: `status` is ACCESS (active or blocked) and `lifecycle_stage` is the sales PIPELINE, so filtering the wrong one answers with the wrong companies rather than with an error. A SALES REP (a caller the rep portal asserts) is answered only the organizations they cover in sales-reps: an uncovered one is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} id - Filter to exactly one company. `GET /customers/organizations/{id}` is the direct form; this exists because the list honours it too.
      * @param {string} name - Filter by the EXACT company name — this is an equality, not a search. There is no substring or fuzzy match on this API.
      * @param {string} vatId - Look a company up by its VAT id — the check an integration runs before founding a duplicate.
      * @param {string} branche - Filter by exact industry. Free text a merchant typed, matched exactly and case-sensitively — 'Maschinenbau' does not find 'maschinenbau', and there is no substring search to fall back on.
      * @param {string} customerNumber - Look a company up by its ERP number — the lookup an ERP integration and a service desk both start from. Exact match; the real numbers come from the merchant, so the example here resolves nowhere.
+     * @param {string} claimedCustomerNumber - Filter to rows whose `claimed_customer_number` is exactly this value. The customer number the buyer SAID they already have when they registered and founded this company — a claim for the merchant to check, never a link. Written where the market's `registration_customer_number_target` is `claimed` (the default), and where it is `customer_number` but another company already holds the number. It is not `customer_number`: it is not unique, not a sign-in identifier and not what an ERP joins on, so a registration naming a number that exists neither learns so nor lands on that customer. Once the merchant has checked it, they set `customer_number` themselves. Null when the buyer named none, and for every company not founded by a registration.
      * @param {CustomersOrganizationsListStatus} status - Filter by status — access, not pipeline.
      * @param {string} blockReason - Filter to rows whose `block_reason` is exactly this value. Why the order block was set, in the words the merchant chose it in and the tenant's default language — set by POST …/block, cleared when the block is lifted. Null while the company may order.
      * @param {string} blockNote - Filter to rows whose `block_note` is exactly this value. What the merchant noted with the block: what happened, and when it may be lifted. Null when nothing was noted.
@@ -2107,7 +2109,7 @@ export class CustomersOrganizations {
      * @param {string} deletedBy - Filter to rows whose `deleted_by` is exactly this value. Who moved it to the trash, as the platform named them — an email, or `system`. Null while it is live.
      * @param {string} deletedById - Filter to rows whose `deleted_by_id` is exactly this value. The platform subject of whoever moved it to the trash. Kept beside the name so the person can be pseudonymised later without losing who acted. Null while it is live, and for the system.
      * @param {string} trashBatch - Filter to rows whose `trash_batch` is exactly this value. The trash action this record went with. An organization and the contacts it took along share one; a restore brings back exactly the records that carry it.
-     * @param {string} purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (90 days unless the tenant says otherwise). Null while it is live.
+     * @param {string} purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (30 days unless the tenant says otherwise). Null while it is live, and while the tenant has switched the automatic purge off.
      * @param {string} purgeBlockedReason - Filter to rows whose `purge_blocked_reason` is exactly this value. Why the purge could not delete it for good — an open order, a quote, a price list another app still holds. Null when nothing stopped it. Cleared by a restore.
      * @param {string} createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When this company record was created in this app. Not when the customer relationship began — an ERP import creates decade-old customers today.
      * @param {string} updatedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When any column of this row last changed.
@@ -2119,15 +2121,15 @@ export class CustomersOrganizations {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersOrganizationsList(id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string): Promise<{}>;
+    customersOrganizationsList(id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, claimedCustomerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string): Promise<{}>;
     customersOrganizationsList(
-        paramsOrFirst?: { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (CustomersOrganizationsListStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (CreditLimitMode)?, (number)?, (number)?, (number)?, (number)?, (number)?, (string)?, (ShippingAdvice)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Trashed)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, claimedCustomerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (CustomersOrganizationsListStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (CreditLimitMode)?, (number)?, (number)?, (number)?, (number)?, (number)?, (string)?, (ShippingAdvice)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Trashed)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, claimedCustomerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, name?: string, vatId?: string, branche?: string, customerNumber?: string, claimedCustomerNumber?: string, status?: CustomersOrganizationsListStatus, blockReason?: string, blockNote?: string, blockedAt?: string, blockedBy?: string, lifecycleStage?: string, paymentTerms?: string, creditLimitMode?: CreditLimitMode, creditLimit?: number, balance?: number, balanceDue?: number, creditAvailable?: number, creditUtilisation?: number, priceList?: string, shippingAdvice?: ShippingAdvice, locationCode?: string, deliveryBlock?: boolean, deliveryBlockReason?: string, deliveryBlockedAt?: string, deliveryBlockedBy?: string, primaryContactId?: string, parentOrganizationId?: string, city?: string, accountManagerName?: string, revenue365d?: number, lastOrderAt?: string, externalTeamId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -2135,47 +2137,48 @@ export class CustomersOrganizations {
                 vatId: rest[1] as string,
                 branche: rest[2] as string,
                 customerNumber: rest[3] as string,
-                status: rest[4] as CustomersOrganizationsListStatus,
-                blockReason: rest[5] as string,
-                blockNote: rest[6] as string,
-                blockedAt: rest[7] as string,
-                blockedBy: rest[8] as string,
-                lifecycleStage: rest[9] as string,
-                paymentTerms: rest[10] as string,
-                creditLimitMode: rest[11] as CreditLimitMode,
-                creditLimit: rest[12] as number,
-                balance: rest[13] as number,
-                balanceDue: rest[14] as number,
-                creditAvailable: rest[15] as number,
-                creditUtilisation: rest[16] as number,
-                priceList: rest[17] as string,
-                shippingAdvice: rest[18] as ShippingAdvice,
-                locationCode: rest[19] as string,
-                deliveryBlock: rest[20] as boolean,
-                deliveryBlockReason: rest[21] as string,
-                deliveryBlockedAt: rest[22] as string,
-                deliveryBlockedBy: rest[23] as string,
-                primaryContactId: rest[24] as string,
-                parentOrganizationId: rest[25] as string,
-                city: rest[26] as string,
-                accountManagerName: rest[27] as string,
-                revenue365d: rest[28] as number,
-                lastOrderAt: rest[29] as string,
-                externalTeamId: rest[30] as string,
-                externalId: rest[31] as string,
-                sourceSyncedAt: rest[32] as string,
-                deletedAt: rest[33] as string,
-                deletedBy: rest[34] as string,
-                deletedById: rest[35] as string,
-                trashBatch: rest[36] as string,
-                purgeAt: rest[37] as string,
-                purgeBlockedReason: rest[38] as string,
-                createdAt: rest[39] as string,
-                updatedAt: rest[40] as string,
-                trashed: rest[41] as Trashed,
-                limit: rest[42] as number,
-                offset: rest[43] as number,
-                order: rest[44] as string            
+                claimedCustomerNumber: rest[4] as string,
+                status: rest[5] as CustomersOrganizationsListStatus,
+                blockReason: rest[6] as string,
+                blockNote: rest[7] as string,
+                blockedAt: rest[8] as string,
+                blockedBy: rest[9] as string,
+                lifecycleStage: rest[10] as string,
+                paymentTerms: rest[11] as string,
+                creditLimitMode: rest[12] as CreditLimitMode,
+                creditLimit: rest[13] as number,
+                balance: rest[14] as number,
+                balanceDue: rest[15] as number,
+                creditAvailable: rest[16] as number,
+                creditUtilisation: rest[17] as number,
+                priceList: rest[18] as string,
+                shippingAdvice: rest[19] as ShippingAdvice,
+                locationCode: rest[20] as string,
+                deliveryBlock: rest[21] as boolean,
+                deliveryBlockReason: rest[22] as string,
+                deliveryBlockedAt: rest[23] as string,
+                deliveryBlockedBy: rest[24] as string,
+                primaryContactId: rest[25] as string,
+                parentOrganizationId: rest[26] as string,
+                city: rest[27] as string,
+                accountManagerName: rest[28] as string,
+                revenue365d: rest[29] as number,
+                lastOrderAt: rest[30] as string,
+                externalTeamId: rest[31] as string,
+                externalId: rest[32] as string,
+                sourceSyncedAt: rest[33] as string,
+                deletedAt: rest[34] as string,
+                deletedBy: rest[35] as string,
+                deletedById: rest[36] as string,
+                trashBatch: rest[37] as string,
+                purgeAt: rest[38] as string,
+                purgeBlockedReason: rest[39] as string,
+                createdAt: rest[40] as string,
+                updatedAt: rest[41] as string,
+                trashed: rest[42] as Trashed,
+                limit: rest[43] as number,
+                offset: rest[44] as number,
+                order: rest[45] as string            
             };
         }
         
@@ -2184,6 +2187,7 @@ export class CustomersOrganizations {
         const vatId = params.vatId;
         const branche = params.branche;
         const customerNumber = params.customerNumber;
+        const claimedCustomerNumber = params.claimedCustomerNumber;
         const status = params.status;
         const blockReason = params.blockReason;
         const blockNote = params.blockNote;
@@ -2243,6 +2247,9 @@ export class CustomersOrganizations {
         }
         if (typeof customerNumber !== 'undefined') {
             apiPayload['customer_number'] = customerNumber;
+        }
+        if (typeof claimedCustomerNumber !== 'undefined') {
+            apiPayload['claimed_customer_number'] = claimedCustomerNumber;
         }
         if (typeof status !== 'undefined') {
             apiPayload['status'] = status;
@@ -2384,9 +2391,11 @@ export class CustomersOrganizations {
      * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. Registers a company as a customer. It is mirrored into platform auth as a team in the same call, so a failure of the identity service fails the create rather than leaving half a company behind. `payment_terms` and `lifecycle_stage` name values from this tenant's own sets, and a newly founded company inherits the tenant's `default_payment_terms` / `default_credit_limit` where the merchant set them. `name` is the only field a create cannot omit; everything else is optional or defaulted by the database. Two rows of this tenant may not share `customer_number` (while customer_number IS NOT NULL), `external_team_id` (while external_team_id IS NOT NULL) or `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} params.name - Legal or trading name of the COMPANY — never a person. Mirrored to the platform team, so a rename here is a rename in storefront auth too.
+     * @param {string[]} params.allowedPaymentMethods - The payment methods this company may use, as the payments app's method codes (GET /payments/methods), in the order the merchant set them, each once. Null means EVERY method the shop offers — an empty list is stored as null, because 'no method at all' is not a state a company can be in. The codes are stored as given: whether one names a method the tenant offers, and what it means, is the payments app's to decide at checkout. Merchant-owned: a buyer cannot change it. Where the tenant's `erp_leading_groups` holds `payment_methods`, only an import or an integration may change it (403 `field_erp_owned` for anybody else). Duplicates are removed. A string is read as codes separated by commas (`"novalnet,invoice"`), so an import column can set it. An entry that is not a string, or is blank, is a 400 `invalid_payment_methods`; `[]` and null both mean every method and read back as null.
      * @param {number} params.balance - What this company owes right now, in the market's currency, as its accounting system last reported it — the figure a credit limit is compared against, and the reason the limit could check nothing on its own. A COPY, never a live read: this app asks no accounting system anything, so the number is exactly as old as `source_synced_at` says and the tenant's `credit_check_max_age_hours` setting says how old is too old. Null means no source has ever reported one, which is NOT a balance of zero — reading it as nothing owed is the mistake this column exists to prevent. A negative figure is a credit balance. Written by whatever imports the accounting figures. Send `source_synced_at` with it — a balance whose age nobody knows cannot be used for a credit decision at all.
      * @param {number} params.balanceDue - How much of `balance` is already OVERDUE, in the same currency and from the same report. The difference between warning a customer and blocking one: a company at its limit with nothing overdue is buying normally, and one below its limit with an unpaid invoice from March is not. Null means no source has reported it; zero means nothing is overdue, and the two are not the same answer. Written by the same import, and null rather than 0 where the source reported nothing.
      * @param {string} params.branche - Industry / line of business, in the merchant's own words. Free text: no NACE code, no WZ number, no list to pick from — whatever somebody typed on the company. Segment rules read it, and both `?branche=` and an `eq` condition match it EXACTLY and case-sensitively, so 'Maschinenbau' and 'maschinenbau' are two different industries. Indexed, so it stays cheap to filter on.
+     * @param {string} params.claimedCustomerNumber - The customer number the buyer SAID they already have when they registered and founded this company — a claim for the merchant to check, never a link. Written where the market's `registration_customer_number_target` is `claimed` (the default), and where it is `customer_number` but another company already holds the number. It is not `customer_number`: it is not unique, not a sign-in identifier and not what an ERP joins on, so a registration naming a number that exists neither learns so nor lands on that customer. Once the merchant has checked it, they set `customer_number` themselves. Null when the buyer named none, and for every company not founded by a registration.
      * @param {string} params.createdAt - When this company record was created in this app. Not when the customer relationship began — an ERP import creates decade-old customers today. Accepted on create only from a call naming no acting contact — an operator, an import, an ERP carrying a record over with its original date. A buyer sending it, or any update changing it, is a 400 `server_owned_field`.
      * @param {number} params.creditLimit - Ceiling on open receivables in the market's currency, and one of the inputs that decide whether an order is accepted at all. Set exactly when `credit_limit_mode` is 'limited', and then above 0; null otherwise — read the mode, never the null, to know whether there is a ceiling. Required with `credit_limit_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
      * @param {CreditLimitMode} params.creditLimitMode - Whether this company buys on credit, and how far: 'unset' (nobody decided — whoever checks credit applies its own fallback), 'limited' (open receivables up to `credit_limit`) or 'unlimited' (no ceiling, by decision). The mode is the decision; the amount exists only for 'limited'. A create naming neither this nor `credit_limit` inherits the market's `default_credit_limit_mode` (and, for 'limited', `default_credit_limit`). Leaving 'limited' without sending `credit_limit` clears the amount.
@@ -2403,14 +2412,16 @@ export class CustomersOrganizations {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Organization>}
      */
-    customersOrganizationsCreate(params: { name: string, balance?: number, balanceDue?: number, branche?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string }): Promise<Models.Organization>;
+    customersOrganizationsCreate(params: { name: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string }): Promise<Models.Organization>;
     /**
      * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. Registers a company as a customer. It is mirrored into platform auth as a team in the same call, so a failure of the identity service fails the create rather than leaving half a company behind. `payment_terms` and `lifecycle_stage` name values from this tenant's own sets, and a newly founded company inherits the tenant's `default_payment_terms` / `default_credit_limit` where the merchant set them. `name` is the only field a create cannot omit; everything else is optional or defaulted by the database. Two rows of this tenant may not share `customer_number` (while customer_number IS NOT NULL), `external_team_id` (while external_team_id IS NOT NULL) or `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} name - Legal or trading name of the COMPANY — never a person. Mirrored to the platform team, so a rename here is a rename in storefront auth too.
+     * @param {string[]} allowedPaymentMethods - The payment methods this company may use, as the payments app's method codes (GET /payments/methods), in the order the merchant set them, each once. Null means EVERY method the shop offers — an empty list is stored as null, because 'no method at all' is not a state a company can be in. The codes are stored as given: whether one names a method the tenant offers, and what it means, is the payments app's to decide at checkout. Merchant-owned: a buyer cannot change it. Where the tenant's `erp_leading_groups` holds `payment_methods`, only an import or an integration may change it (403 `field_erp_owned` for anybody else). Duplicates are removed. A string is read as codes separated by commas (`"novalnet,invoice"`), so an import column can set it. An entry that is not a string, or is blank, is a 400 `invalid_payment_methods`; `[]` and null both mean every method and read back as null.
      * @param {number} balance - What this company owes right now, in the market's currency, as its accounting system last reported it — the figure a credit limit is compared against, and the reason the limit could check nothing on its own. A COPY, never a live read: this app asks no accounting system anything, so the number is exactly as old as `source_synced_at` says and the tenant's `credit_check_max_age_hours` setting says how old is too old. Null means no source has ever reported one, which is NOT a balance of zero — reading it as nothing owed is the mistake this column exists to prevent. A negative figure is a credit balance. Written by whatever imports the accounting figures. Send `source_synced_at` with it — a balance whose age nobody knows cannot be used for a credit decision at all.
      * @param {number} balanceDue - How much of `balance` is already OVERDUE, in the same currency and from the same report. The difference between warning a customer and blocking one: a company at its limit with nothing overdue is buying normally, and one below its limit with an unpaid invoice from March is not. Null means no source has reported it; zero means nothing is overdue, and the two are not the same answer. Written by the same import, and null rather than 0 where the source reported nothing.
      * @param {string} branche - Industry / line of business, in the merchant's own words. Free text: no NACE code, no WZ number, no list to pick from — whatever somebody typed on the company. Segment rules read it, and both `?branche=` and an `eq` condition match it EXACTLY and case-sensitively, so 'Maschinenbau' and 'maschinenbau' are two different industries. Indexed, so it stays cheap to filter on.
+     * @param {string} claimedCustomerNumber - The customer number the buyer SAID they already have when they registered and founded this company — a claim for the merchant to check, never a link. Written where the market's `registration_customer_number_target` is `claimed` (the default), and where it is `customer_number` but another company already holds the number. It is not `customer_number`: it is not unique, not a sign-in identifier and not what an ERP joins on, so a registration naming a number that exists neither learns so nor lands on that customer. Once the merchant has checked it, they set `customer_number` themselves. Null when the buyer named none, and for every company not founded by a registration.
      * @param {string} createdAt - When this company record was created in this app. Not when the customer relationship began — an ERP import creates decade-old customers today. Accepted on create only from a call naming no acting contact — an operator, an import, an ERP carrying a record over with its original date. A buyer sending it, or any update changing it, is a 400 `server_owned_field`.
      * @param {number} creditLimit - Ceiling on open receivables in the market's currency, and one of the inputs that decide whether an order is accepted at all. Set exactly when `credit_limit_mode` is 'limited', and then above 0; null otherwise — read the mode, never the null, to know whether there is a ceiling. Required with `credit_limit_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
      * @param {CreditLimitMode} creditLimitMode - Whether this company buys on credit, and how far: 'unset' (nobody decided — whoever checks credit applies its own fallback), 'limited' (open receivables up to `credit_limit`) or 'unlimited' (no ceiling, by decision). The mode is the decision; the amount exists only for 'limited'. A create naming neither this nor `credit_limit` inherits the market's `default_credit_limit_mode` (and, for 'limited', `default_credit_limit`). Leaving 'limited' without sending `credit_limit` clears the amount.
@@ -2428,41 +2439,45 @@ export class CustomersOrganizations {
      * @returns {Promise<Models.Organization>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersOrganizationsCreate(name: string, balance?: number, balanceDue?: number, branche?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string): Promise<Models.Organization>;
+    customersOrganizationsCreate(name: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string): Promise<Models.Organization>;
     customersOrganizationsCreate(
-        paramsOrFirst: { name: string, balance?: number, balanceDue?: number, branche?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string } | string,
-        ...rest: [(number)?, (number)?, (string)?, (string)?, (number)?, (CreditLimitMode)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (object)?, (ShippingAdvice)?, (OrganizationStatus)?, (string)?]    
+        paramsOrFirst: { name: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string } | string,
+        ...rest: [(string[])?, (number)?, (number)?, (string)?, (string)?, (string)?, (number)?, (CreditLimitMode)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (object)?, (ShippingAdvice)?, (OrganizationStatus)?, (string)?]    
     ): Promise<Models.Organization> {
-        let params: { name: string, balance?: number, balanceDue?: number, branche?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
+        let params: { name: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, balance?: number, balanceDue?: number, branche?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
+            params = (paramsOrFirst || {}) as { name: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, createdAt?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
-                balance: rest[0] as number,
-                balanceDue: rest[1] as number,
-                branche: rest[2] as string,
-                createdAt: rest[3] as string,
-                creditLimit: rest[4] as number,
-                creditLimitMode: rest[5] as CreditLimitMode,
-                customerNumber: rest[6] as string,
-                deliveryBlock: rest[7] as boolean,
-                lifecycleStage: rest[8] as string,
-                locationCode: rest[9] as string,
-                paymentTerms: rest[10] as string,
-                priceList: rest[11] as string,
-                settings: rest[12] as object,
-                shippingAdvice: rest[13] as ShippingAdvice,
-                status: rest[14] as OrganizationStatus,
-                vatId: rest[15] as string            
+                allowedPaymentMethods: rest[0] as string[],
+                balance: rest[1] as number,
+                balanceDue: rest[2] as number,
+                branche: rest[3] as string,
+                claimedCustomerNumber: rest[4] as string,
+                createdAt: rest[5] as string,
+                creditLimit: rest[6] as number,
+                creditLimitMode: rest[7] as CreditLimitMode,
+                customerNumber: rest[8] as string,
+                deliveryBlock: rest[9] as boolean,
+                lifecycleStage: rest[10] as string,
+                locationCode: rest[11] as string,
+                paymentTerms: rest[12] as string,
+                priceList: rest[13] as string,
+                settings: rest[14] as object,
+                shippingAdvice: rest[15] as ShippingAdvice,
+                status: rest[16] as OrganizationStatus,
+                vatId: rest[17] as string            
             };
         }
         
         const name = params.name;
+        const allowedPaymentMethods = params.allowedPaymentMethods;
         const balance = params.balance;
         const balanceDue = params.balanceDue;
         const branche = params.branche;
+        const claimedCustomerNumber = params.claimedCustomerNumber;
         const createdAt = params.createdAt;
         const creditLimit = params.creditLimit;
         const creditLimitMode = params.creditLimitMode;
@@ -2483,6 +2498,9 @@ export class CustomersOrganizations {
 
         const apiPath = '/v1/customers/organizations';
         const apiPayload: Payload = {};
+        if (typeof allowedPaymentMethods !== 'undefined') {
+            apiPayload['allowed_payment_methods'] = allowedPaymentMethods;
+        }
         if (typeof balance !== 'undefined') {
             apiPayload['balance'] = balance;
         }
@@ -2491,6 +2509,9 @@ export class CustomersOrganizations {
         }
         if (typeof branche !== 'undefined') {
             apiPayload['branche'] = branche;
+        }
+        if (typeof claimedCustomerNumber !== 'undefined') {
+            apiPayload['claimed_customer_number'] = claimedCustomerNumber;
         }
         if (typeof createdAt !== 'undefined') {
             apiPayload['created_at'] = createdAt;
@@ -2549,7 +2570,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * Found a business customer the way a merchant thinks of it: the company, its billing address, its main contact — invited to the shop unless told otherwise — and its responsible sales rep, in one call. The company and the person go through the same checks their plain creates run; a failure after the company exists takes everything this call founded back out. The sales rep is best effort: an unknown code or an unreachable sales-reps app founds the customer without one.
+     * Found a business customer the way a merchant thinks of it: the company, its billing address, its main contact — invited to the shop when `send_invite` is true — and its responsible sales rep, in one call. The company and the person go through the same checks their plain creates run; a failure after the company exists takes everything this call founded back out. The sales rep is best effort: an unknown code or an unreachable sales-reps app founds the customer without one.
      *
      * @param {string} params.name - The company name.
      * @param {string} params.accountManager - The responsible sales rep's code.
@@ -2567,14 +2588,15 @@ export class CustomersOrganizations {
      * @param {string} params.customerNumber - The number the customer quotes.
      * @param {string} params.lifecycleStage - A lifecycle stage code; the tenant's default when absent.
      * @param {string} params.paymentTerms - A payment terms code; the tenant's default when absent.
-     * @param {boolean} params.sendInvite - Whether the main contact is invited to the shop now. True when absent.
+     * @param {boolean} params.sendInvite - Whether the main contact is invited to the shop now. Only `true` invites; absent is false, as in the Cockpit wizard.
+     * @param {string} params.url - Where the invitation points, as `POST /customers/contacts/{contact_id}/invite` takes it: checked against the tenant's `link_origins`, the first link origin when absent. Only with `send_invite: true`.
      * @param {string} params.vatId - The VAT ID.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Organization>}
      */
-    customersOrganizationsOnboard(params: { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, vatId?: string }): Promise<Models.Organization>;
+    customersOrganizationsOnboard(params: { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, url?: string, vatId?: string }): Promise<Models.Organization>;
     /**
-     * Found a business customer the way a merchant thinks of it: the company, its billing address, its main contact — invited to the shop unless told otherwise — and its responsible sales rep, in one call. The company and the person go through the same checks their plain creates run; a failure after the company exists takes everything this call founded back out. The sales rep is best effort: an unknown code or an unreachable sales-reps app founds the customer without one.
+     * Found a business customer the way a merchant thinks of it: the company, its billing address, its main contact — invited to the shop when `send_invite` is true — and its responsible sales rep, in one call. The company and the person go through the same checks their plain creates run; a failure after the company exists takes everything this call founded back out. The sales rep is best effort: an unknown code or an unreachable sales-reps app founds the customer without one.
      *
      * @param {string} name - The company name.
      * @param {string} accountManager - The responsible sales rep's code.
@@ -2592,21 +2614,22 @@ export class CustomersOrganizations {
      * @param {string} customerNumber - The number the customer quotes.
      * @param {string} lifecycleStage - A lifecycle stage code; the tenant's default when absent.
      * @param {string} paymentTerms - A payment terms code; the tenant's default when absent.
-     * @param {boolean} sendInvite - Whether the main contact is invited to the shop now. True when absent.
+     * @param {boolean} sendInvite - Whether the main contact is invited to the shop now. Only `true` invites; absent is false, as in the Cockpit wizard.
+     * @param {string} url - Where the invitation points, as `POST /customers/contacts/{contact_id}/invite` takes it: checked against the tenant's `link_origins`, the first link origin when absent. Only with `send_invite: true`.
      * @param {string} vatId - The VAT ID.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Organization>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersOrganizationsOnboard(name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, vatId?: string): Promise<Models.Organization>;
+    customersOrganizationsOnboard(name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, url?: string, vatId?: string): Promise<Models.Organization>;
     customersOrganizationsOnboard(
-        paramsOrFirst: { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, vatId?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?]    
+        paramsOrFirst: { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, url?: string, vatId?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?]    
     ): Promise<Models.Organization> {
-        let params: { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, vatId?: string };
+        let params: { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, url?: string, vatId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, vatId?: string };
+            params = (paramsOrFirst || {}) as { name: string, accountManager?: string, billingCity?: string, billingCountry?: string, billingStreet?: string, billingZip?: string, branche?: string, contactEmail?: string, contactFirstName?: string, contactJobTitle?: string, contactLastName?: string, contactPhone?: string, contactRole?: string, customerNumber?: string, lifecycleStage?: string, paymentTerms?: string, sendInvite?: boolean, url?: string, vatId?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -2626,7 +2649,8 @@ export class CustomersOrganizations {
                 lifecycleStage: rest[13] as string,
                 paymentTerms: rest[14] as string,
                 sendInvite: rest[15] as boolean,
-                vatId: rest[16] as string            
+                url: rest[16] as string,
+                vatId: rest[17] as string            
             };
         }
         
@@ -2647,6 +2671,7 @@ export class CustomersOrganizations {
         const lifecycleStage = params.lifecycleStage;
         const paymentTerms = params.paymentTerms;
         const sendInvite = params.sendInvite;
+        const url = params.url;
         const vatId = params.vatId;
 
         if (typeof name === 'undefined') {
@@ -2705,6 +2730,9 @@ export class CustomersOrganizations {
         }
         if (typeof sendInvite !== 'undefined') {
             apiPayload['send_invite'] = sendInvite;
+        }
+        if (typeof url !== 'undefined') {
+            apiPayload['url'] = url;
         }
         if (typeof vatId !== 'undefined') {
             apiPayload['vat_id'] = vatId;
@@ -2798,7 +2826,7 @@ export class CustomersOrganizations {
     }
 
     /**
-     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. One company by id, with its commercial terms as stored. What it has BOUGHT is not in here — that is the `organization_metrics` row for the same id, refreshed on its own schedule.
+     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. One company by id, with its commercial terms as stored. What it has BOUGHT is not in here — that is the `organization_metrics` row for the same id, refreshed on its own schedule. A SALES REP (a caller the rep portal asserts) is answered only the organizations they cover in sales-reps: an uncovered one is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} params.id - The organization to read.
      * @throws {RevenexxException}
@@ -2806,7 +2834,7 @@ export class CustomersOrganizations {
      */
     customersOrganizationsGet(params: { id: string }): Promise<Models.Organization>;
     /**
-     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. One company by id, with its commercial terms as stored. What it has BOUGHT is not in here — that is the `organization_metrics` row for the same id, refreshed on its own schedule.
+     * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. One company by id, with its commercial terms as stored. What it has BOUGHT is not in here — that is the `organization_metrics` row for the same id, refreshed on its own schedule. A SALES REP (a caller the rep portal asserts) is answered only the organizations they cover in sales-reps: an uncovered one is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} id - The organization to read.
      * @throws {RevenexxException}
@@ -2852,9 +2880,11 @@ export class CustomersOrganizations {
      * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. A partial update — send only what changes. `external_team_id` is mirror-managed and ignored if sent. Blocking a company here is what stops it trading; moving it through the pipeline is `lifecycle_stage`, and the two are independent. Two rows of this tenant may not share `customer_number` (while customer_number IS NOT NULL), `external_team_id` (while external_team_id IS NOT NULL) or `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} params.id - The organization to update.
+     * @param {string[]} params.allowedPaymentMethods - The payment methods this company may use, as the payments app's method codes (GET /payments/methods), in the order the merchant set them, each once. Null means EVERY method the shop offers — an empty list is stored as null, because 'no method at all' is not a state a company can be in. The codes are stored as given: whether one names a method the tenant offers, and what it means, is the payments app's to decide at checkout. Merchant-owned: a buyer cannot change it. Where the tenant's `erp_leading_groups` holds `payment_methods`, only an import or an integration may change it (403 `field_erp_owned` for anybody else). Duplicates are removed. A string is read as codes separated by commas (`"novalnet,invoice"`), so an import column can set it. An entry that is not a string, or is blank, is a 400 `invalid_payment_methods`; `[]` and null both mean every method and read back as null.
      * @param {number} params.balance - What this company owes right now, in the market's currency, as its accounting system last reported it — the figure a credit limit is compared against, and the reason the limit could check nothing on its own. A COPY, never a live read: this app asks no accounting system anything, so the number is exactly as old as `source_synced_at` says and the tenant's `credit_check_max_age_hours` setting says how old is too old. Null means no source has ever reported one, which is NOT a balance of zero — reading it as nothing owed is the mistake this column exists to prevent. A negative figure is a credit balance. Written by whatever imports the accounting figures. Send `source_synced_at` with it — a balance whose age nobody knows cannot be used for a credit decision at all.
      * @param {number} params.balanceDue - How much of `balance` is already OVERDUE, in the same currency and from the same report. The difference between warning a customer and blocking one: a company at its limit with nothing overdue is buying normally, and one below its limit with an unpaid invoice from March is not. Null means no source has reported it; zero means nothing is overdue, and the two are not the same answer. Written by the same import, and null rather than 0 where the source reported nothing.
      * @param {string} params.branche - Industry / line of business, in the merchant's own words. Free text: no NACE code, no WZ number, no list to pick from — whatever somebody typed on the company. Segment rules read it, and both `?branche=` and an `eq` condition match it EXACTLY and case-sensitively, so 'Maschinenbau' and 'maschinenbau' are two different industries. Indexed, so it stays cheap to filter on.
+     * @param {string} params.claimedCustomerNumber - The customer number the buyer SAID they already have when they registered and founded this company — a claim for the merchant to check, never a link. Written where the market's `registration_customer_number_target` is `claimed` (the default), and where it is `customer_number` but another company already holds the number. It is not `customer_number`: it is not unique, not a sign-in identifier and not what an ERP joins on, so a registration naming a number that exists neither learns so nor lands on that customer. Once the merchant has checked it, they set `customer_number` themselves. Null when the buyer named none, and for every company not founded by a registration.
      * @param {number} params.creditLimit - Ceiling on open receivables in the market's currency, and one of the inputs that decide whether an order is accepted at all. Set exactly when `credit_limit_mode` is 'limited', and then above 0; null otherwise — read the mode, never the null, to know whether there is a ceiling. Required with `credit_limit_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
      * @param {CreditLimitMode} params.creditLimitMode - Whether this company buys on credit, and how far: 'unset' (nobody decided — whoever checks credit applies its own fallback), 'limited' (open receivables up to `credit_limit`) or 'unlimited' (no ceiling, by decision). The mode is the decision; the amount exists only for 'limited'. A create naming neither this nor `credit_limit` inherits the market's `default_credit_limit_mode` (and, for 'limited', `default_credit_limit`). Leaving 'limited' without sending `credit_limit` clears the amount.
      * @param {string} params.customerNumber - The number this company carries in the merchant's own ERP — the key an ERP integration joins on, and what a service desk asks for on the phone. Free text with NO enforced format (a letter prefix and a running number is the common shape, but plain digits are just as valid), unique per tenant while it is set, and one of the fields duplicate detection can be pointed at. The real values come out of the merchant's ERP; nothing published here can name one that exists. A second company with the same number is a 409.
@@ -2871,14 +2901,16 @@ export class CustomersOrganizations {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Organization>}
      */
-    customersOrganizationsUpdate(params: { id: string, balance?: number, balanceDue?: number, branche?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string }): Promise<Models.Organization>;
+    customersOrganizationsUpdate(params: { id: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string }): Promise<Models.Organization>;
     /**
      * An organization is a buying COMPANY — the unit a contract, a credit limit, a price list and a payment term belong to, and the unit an order is placed on behalf of. It is not a household and not a person: the people are `contacts`, and a company with no contacts yet is a perfectly normal row. Every organization is mirrored into platform auth as a team, so a name written here is the name storefront authentication shows. A partial update — send only what changes. `external_team_id` is mirror-managed and ignored if sent. Blocking a company here is what stops it trading; moving it through the pipeline is `lifecycle_stage`, and the two are independent. Two rows of this tenant may not share `customer_number` (while customer_number IS NOT NULL), `external_team_id` (while external_team_id IS NOT NULL) or `external_id` (while external_id IS NOT NULL).
      *
      * @param {string} id - The organization to update.
+     * @param {string[]} allowedPaymentMethods - The payment methods this company may use, as the payments app's method codes (GET /payments/methods), in the order the merchant set them, each once. Null means EVERY method the shop offers — an empty list is stored as null, because 'no method at all' is not a state a company can be in. The codes are stored as given: whether one names a method the tenant offers, and what it means, is the payments app's to decide at checkout. Merchant-owned: a buyer cannot change it. Where the tenant's `erp_leading_groups` holds `payment_methods`, only an import or an integration may change it (403 `field_erp_owned` for anybody else). Duplicates are removed. A string is read as codes separated by commas (`"novalnet,invoice"`), so an import column can set it. An entry that is not a string, or is blank, is a 400 `invalid_payment_methods`; `[]` and null both mean every method and read back as null.
      * @param {number} balance - What this company owes right now, in the market's currency, as its accounting system last reported it — the figure a credit limit is compared against, and the reason the limit could check nothing on its own. A COPY, never a live read: this app asks no accounting system anything, so the number is exactly as old as `source_synced_at` says and the tenant's `credit_check_max_age_hours` setting says how old is too old. Null means no source has ever reported one, which is NOT a balance of zero — reading it as nothing owed is the mistake this column exists to prevent. A negative figure is a credit balance. Written by whatever imports the accounting figures. Send `source_synced_at` with it — a balance whose age nobody knows cannot be used for a credit decision at all.
      * @param {number} balanceDue - How much of `balance` is already OVERDUE, in the same currency and from the same report. The difference between warning a customer and blocking one: a company at its limit with nothing overdue is buying normally, and one below its limit with an unpaid invoice from March is not. Null means no source has reported it; zero means nothing is overdue, and the two are not the same answer. Written by the same import, and null rather than 0 where the source reported nothing.
      * @param {string} branche - Industry / line of business, in the merchant's own words. Free text: no NACE code, no WZ number, no list to pick from — whatever somebody typed on the company. Segment rules read it, and both `?branche=` and an `eq` condition match it EXACTLY and case-sensitively, so 'Maschinenbau' and 'maschinenbau' are two different industries. Indexed, so it stays cheap to filter on.
+     * @param {string} claimedCustomerNumber - The customer number the buyer SAID they already have when they registered and founded this company — a claim for the merchant to check, never a link. Written where the market's `registration_customer_number_target` is `claimed` (the default), and where it is `customer_number` but another company already holds the number. It is not `customer_number`: it is not unique, not a sign-in identifier and not what an ERP joins on, so a registration naming a number that exists neither learns so nor lands on that customer. Once the merchant has checked it, they set `customer_number` themselves. Null when the buyer named none, and for every company not founded by a registration.
      * @param {number} creditLimit - Ceiling on open receivables in the market's currency, and one of the inputs that decide whether an order is accepted at all. Set exactly when `credit_limit_mode` is 'limited', and then above 0; null otherwise — read the mode, never the null, to know whether there is a ceiling. Required with `credit_limit_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
      * @param {CreditLimitMode} creditLimitMode - Whether this company buys on credit, and how far: 'unset' (nobody decided — whoever checks credit applies its own fallback), 'limited' (open receivables up to `credit_limit`) or 'unlimited' (no ceiling, by decision). The mode is the decision; the amount exists only for 'limited'. A create naming neither this nor `credit_limit` inherits the market's `default_credit_limit_mode` (and, for 'limited', `default_credit_limit`). Leaving 'limited' without sending `credit_limit` clears the amount.
      * @param {string} customerNumber - The number this company carries in the merchant's own ERP — the key an ERP integration joins on, and what a service desk asks for on the phone. Free text with NO enforced format (a letter prefix and a running number is the common shape, but plain digits are just as valid), unique per tenant while it is set, and one of the fields duplicate detection can be pointed at. The real values come out of the merchant's ERP; nothing published here can name one that exists. A second company with the same number is a 409.
@@ -2896,41 +2928,45 @@ export class CustomersOrganizations {
      * @returns {Promise<Models.Organization>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersOrganizationsUpdate(id: string, balance?: number, balanceDue?: number, branche?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string): Promise<Models.Organization>;
+    customersOrganizationsUpdate(id: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string): Promise<Models.Organization>;
     customersOrganizationsUpdate(
-        paramsOrFirst: { id: string, balance?: number, balanceDue?: number, branche?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string } | string,
-        ...rest: [(number)?, (number)?, (string)?, (number)?, (CreditLimitMode)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (ShippingAdvice)?, (OrganizationStatus)?, (string)?]    
+        paramsOrFirst: { id: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string } | string,
+        ...rest: [(string[])?, (number)?, (number)?, (string)?, (string)?, (number)?, (CreditLimitMode)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (ShippingAdvice)?, (OrganizationStatus)?, (string)?]    
     ): Promise<Models.Organization> {
-        let params: { id: string, balance?: number, balanceDue?: number, branche?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
+        let params: { id: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, balance?: number, balanceDue?: number, branche?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
+            params = (paramsOrFirst || {}) as { id: string, allowedPaymentMethods?: string[], balance?: number, balanceDue?: number, branche?: string, claimedCustomerNumber?: string, creditLimit?: number, creditLimitMode?: CreditLimitMode, customerNumber?: string, deliveryBlock?: boolean, lifecycleStage?: string, locationCode?: string, name?: string, paymentTerms?: string, priceList?: string, settings?: object, shippingAdvice?: ShippingAdvice, status?: OrganizationStatus, vatId?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                balance: rest[0] as number,
-                balanceDue: rest[1] as number,
-                branche: rest[2] as string,
-                creditLimit: rest[3] as number,
-                creditLimitMode: rest[4] as CreditLimitMode,
-                customerNumber: rest[5] as string,
-                deliveryBlock: rest[6] as boolean,
-                lifecycleStage: rest[7] as string,
-                locationCode: rest[8] as string,
-                name: rest[9] as string,
-                paymentTerms: rest[10] as string,
-                priceList: rest[11] as string,
-                settings: rest[12] as object,
-                shippingAdvice: rest[13] as ShippingAdvice,
-                status: rest[14] as OrganizationStatus,
-                vatId: rest[15] as string            
+                allowedPaymentMethods: rest[0] as string[],
+                balance: rest[1] as number,
+                balanceDue: rest[2] as number,
+                branche: rest[3] as string,
+                claimedCustomerNumber: rest[4] as string,
+                creditLimit: rest[5] as number,
+                creditLimitMode: rest[6] as CreditLimitMode,
+                customerNumber: rest[7] as string,
+                deliveryBlock: rest[8] as boolean,
+                lifecycleStage: rest[9] as string,
+                locationCode: rest[10] as string,
+                name: rest[11] as string,
+                paymentTerms: rest[12] as string,
+                priceList: rest[13] as string,
+                settings: rest[14] as object,
+                shippingAdvice: rest[15] as ShippingAdvice,
+                status: rest[16] as OrganizationStatus,
+                vatId: rest[17] as string            
             };
         }
         
         const id = params.id;
+        const allowedPaymentMethods = params.allowedPaymentMethods;
         const balance = params.balance;
         const balanceDue = params.balanceDue;
         const branche = params.branche;
+        const claimedCustomerNumber = params.claimedCustomerNumber;
         const creditLimit = params.creditLimit;
         const creditLimitMode = params.creditLimitMode;
         const customerNumber = params.customerNumber;
@@ -2951,6 +2987,9 @@ export class CustomersOrganizations {
 
         const apiPath = '/v1/customers/organizations/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof allowedPaymentMethods !== 'undefined') {
+            apiPayload['allowed_payment_methods'] = allowedPaymentMethods;
+        }
         if (typeof balance !== 'undefined') {
             apiPayload['balance'] = balance;
         }
@@ -2959,6 +2998,9 @@ export class CustomersOrganizations {
         }
         if (typeof branche !== 'undefined') {
             apiPayload['branche'] = branche;
+        }
+        if (typeof claimedCustomerNumber !== 'undefined') {
+            apiPayload['claimed_customer_number'] = claimedCustomerNumber;
         }
         if (typeof creditLimit !== 'undefined') {
             apiPayload['credit_limit'] = creditLimit;

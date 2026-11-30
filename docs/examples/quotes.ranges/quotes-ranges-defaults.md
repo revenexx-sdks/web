@@ -10,6 +10,7 @@ const client = new Client()
 const quotesRanges = new QuotesRanges(client);
 
 const result = await quotesRanges.quotesRangesDefaults({
+    actor: {}, // optional
     library: [], // optional
     menus: [], // optional
     mode: PagesSeedMode.Fill, // optional

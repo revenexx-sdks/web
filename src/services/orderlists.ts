@@ -247,6 +247,65 @@ export class Orderlists {
     }
 
     /**
+     * Lists created before 4.1.0 may carry the owner's e-mail address as `owner_name`, which every list and detail screen shows as the owner. This walks the tenant's lists one page per call, in creation order, and renames a list to its owner's first and last name when its stored name is exactly that contact's address (trimmed, case-insensitive) and the customers app (customers.contacts.get, once per owner per call) knows a name. Any other name is left alone, an `@` in it included; a contact without a name keeps the address; an owner the customers app cannot answer for is counted in `failed` and left for the next run. Renaming a row does not move it in the walk, so call again with `next_offset` until it is null; a second pass renames nothing. Back office only: a call with an acting contact is a 403. Only `owner_name` is written.
+     *
+     * @param {number} params.limit - Lists to read in this call.
+     * @param {number} params.offset - Where to start in creation order — the previous call's `next_offset`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListOwnerNameBackfill>}
+     */
+    orderlistsBackfillOwnerNames(params?: { limit?: number, offset?: number }): Promise<Models.OrderListOwnerNameBackfill>;
+    /**
+     * Lists created before 4.1.0 may carry the owner's e-mail address as `owner_name`, which every list and detail screen shows as the owner. This walks the tenant's lists one page per call, in creation order, and renames a list to its owner's first and last name when its stored name is exactly that contact's address (trimmed, case-insensitive) and the customers app (customers.contacts.get, once per owner per call) knows a name. Any other name is left alone, an `@` in it included; a contact without a name keeps the address; an owner the customers app cannot answer for is counted in `failed` and left for the next run. Renaming a row does not move it in the walk, so call again with `next_offset` until it is null; a second pass renames nothing. Back office only: a call with an acting contact is a 403. Only `owner_name` is written.
+     *
+     * @param {number} limit - Lists to read in this call.
+     * @param {number} offset - Where to start in creation order — the previous call's `next_offset`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListOwnerNameBackfill>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsBackfillOwnerNames(limit?: number, offset?: number): Promise<Models.OrderListOwnerNameBackfill>;
+    orderlistsBackfillOwnerNames(
+        paramsOrFirst?: { limit?: number, offset?: number } | number,
+        ...rest: [(number)?]    
+    ): Promise<Models.OrderListOwnerNameBackfill> {
+        let params: { limit?: number, offset?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number };
+        } else {
+            params = {
+                limit: paramsOrFirst as number,
+                offset: rest[0] as number            
+            };
+        }
+        
+        const limit = params.limit;
+        const offset = params.offset;
+
+
+        const apiPath = '/v1/orderlists/backfill-owner-names';
+        const apiPayload: Payload = {};
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        if (typeof offset !== 'undefined') {
+            apiPayload['offset'] = offset;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Seeds the two kinds a fresh tenant starts with — `shopping` and `label` — and gives `shopping` the default flag. Idempotent by code: `created` names the kinds this call wrote, `existing` the ones that were already there and were left exactly as the tenant keeps them, renamed, retoned and reordered included. On a settled tenant `created` is empty. It is rarely the call you need — the `app.installed` event runs the same seed, and the first read of GET /orderlists/kinds on an empty table seeds before it answers. It never removes a kind and never restores one a merchant deleted.
      *
      * @throws {RevenexxException}
@@ -263,6 +322,449 @@ export class Orderlists {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The add of POST /orderlists/{list_id}/items for a caller that names the list in the body rather than the path. Everything else is that route: the owner rule, the tenant's `max_items_per_list`, the article check where `reject_unknown_articles` is on, the next free position, the touched list.
+     *
+     * @param {string} params.listId - The list the position joins. The caller must be allowed to change it.
+     * @param {string} params.name - The article name AS IT WAS when the position was saved. A snapshot on purpose: the list is the buyer's own record, so a renamed or withdrawn article still reads the way they wrote it down.
+     * @param {string} params.categorySlug - The catalogue category the article sat in when the position was saved, as a slug. Kept so a long list can be grouped the way the shop groups it without a call to the catalogue.
+     * @param {string} params.costCenterId - The cost centre this position books to, as the tenant's ERP names it. Free text and not our enum. A cart line has no column for it, so the cart conversion carries it in the line snapshot.
+     * @param {string} params.currency - The ISO 4217 code `price` is in, upper case. Named by the caller, or — when a position with a price names none — the currency the prices app quotes in for the request (the market's, else the tenant's default), asked once per write; EUR when the prices app cannot be asked or the position has no price. Informational like `price`: the cart conversion takes its own `currency`.
+     * @param {string} params.customSku - The buyer's OWN article number for this article — what their purchasing system calls it, which is rarely what the shop calls it. Free text, and the field a B2B buyer searches their own lists by.
+     * @param {string} params.externalId - The id this position has in the system that OWNS it — the line as the shop this tenant migrated from numbered it, usually the old list id and the line number. Unique per tenant where it is set. It is what makes a re-run of the migration update the line rather than append a second one, which on a list of two hundred positions is the difference between a correction and a mess.
+     * @param {object} params.externalRefs - Every OTHER system that knows this position, keyed by system name. Answered on read and carrying no query parameter of its own — a jsonb field is compared as a WHOLE document, so a filter over part of one is refused. Look the position up by `external_id` and read this off the answer.
+     * @param {string} params.image - The article image at the time the position was saved, as a URL or a path — a snapshot like `name`, and nothing here refreshes it. It rides into the cart line's snapshot, because a cart line has no column for it.
+     * @param {object} params.metadata - Free-form data the tenant keeps on the position. Never read by this app; it is never copied into a cart line. A write replaces the whole document rather than merging into it.
+     * @param {number} params.position - Sort order within the list, ascending — the order the positions collection returns by default and the order the cart conversion hands the lines over in. Neither dense nor unique: an add with no `position` of its own takes the list's current position COUNT, so removing a position from the middle and adding another leaves two rows sharing a number. A bulk replace assigns the array index the same way, so it renumbers only the positions it is not given explicitly.
+     * @param {string[]} params.positionTexts - Per-position notes the buyer wrote — an engraving, a delivery instruction, a reference for the picker. An ARRAY OF STRINGS, one entry per line; a single string is accepted on a write and stored as a one-line array, anything else is a 400. The cart conversion carries the array in the line snapshot.
+     * @param {number} params.price - The price when saved — what the buyer saw when they saved the position, in whatever way the catalogue quoted it. Informational only and never binding: the cart conversion prices every line through the prices app at the current price, and carries this one in the line snapshot as `saved_price`. A line the prices app cannot price is left out rather than sent at this price.
+     * @param {string} params.productId - The catalogue product this position stands for. One of `product_id` / `sku` must be set (the database enforces it); this is the identity the products app answers to, and the one `reject_unknown_articles` and the cart conversion check against.
+     * @param {number} params.quantity - How much of the article the list holds. Greater than zero — the database refuses the rest — and fractional to three decimals, because a B2B position may be 2.5 metres or 0.75 kilos.
+     * @param {string} params.sku - The article number as the catalogue knows it — the alternative identity to `product_id`, and the one an ERP integration usually joins on.
+     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model, so an edit here does not silently throw them away.
+     * @param {string} params.sourceSyncedAt - When this row was last confirmed against its source. A delta run asks the source for what changed since it, and an operator reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed.
+     * @param {string} params.subcategorySlug - The catalogue subcategory, as a slug. Same purpose as `category_slug`, one level down.
+     * @param {number} params.taxRate - The VAT rate that applied when the position was saved, as a PERCENT (19 = 19 %). Four decimals so a rate like 8.25 % survives; carts and orders document the same field the same way. Informational like `price`: the cart line always takes the rate the prices app quotes, and carries this one in its snapshot as `saved_tax_rate`; where the prices app cannot tax the call, the conversion is refused rather than falling back to it.
+     * @param {string} params.unit - The unit `quantity` counts in, in the tenant's own words. Deliberately open text and deliberately NOT a vocabulary: a B2B catalogue units in pieces, metres, kilos, rolls and pallets, and any closed list published here would be a guess.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListItem>}
+     */
+    orderlistsItemCreate(params: { listId: string, name: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string }): Promise<Models.OrderListItem>;
+    /**
+     * The add of POST /orderlists/{list_id}/items for a caller that names the list in the body rather than the path. Everything else is that route: the owner rule, the tenant's `max_items_per_list`, the article check where `reject_unknown_articles` is on, the next free position, the touched list.
+     *
+     * @param {string} listId - The list the position joins. The caller must be allowed to change it.
+     * @param {string} name - The article name AS IT WAS when the position was saved. A snapshot on purpose: the list is the buyer's own record, so a renamed or withdrawn article still reads the way they wrote it down.
+     * @param {string} categorySlug - The catalogue category the article sat in when the position was saved, as a slug. Kept so a long list can be grouped the way the shop groups it without a call to the catalogue.
+     * @param {string} costCenterId - The cost centre this position books to, as the tenant's ERP names it. Free text and not our enum. A cart line has no column for it, so the cart conversion carries it in the line snapshot.
+     * @param {string} currency - The ISO 4217 code `price` is in, upper case. Named by the caller, or — when a position with a price names none — the currency the prices app quotes in for the request (the market's, else the tenant's default), asked once per write; EUR when the prices app cannot be asked or the position has no price. Informational like `price`: the cart conversion takes its own `currency`.
+     * @param {string} customSku - The buyer's OWN article number for this article — what their purchasing system calls it, which is rarely what the shop calls it. Free text, and the field a B2B buyer searches their own lists by.
+     * @param {string} externalId - The id this position has in the system that OWNS it — the line as the shop this tenant migrated from numbered it, usually the old list id and the line number. Unique per tenant where it is set. It is what makes a re-run of the migration update the line rather than append a second one, which on a list of two hundred positions is the difference between a correction and a mess.
+     * @param {object} externalRefs - Every OTHER system that knows this position, keyed by system name. Answered on read and carrying no query parameter of its own — a jsonb field is compared as a WHOLE document, so a filter over part of one is refused. Look the position up by `external_id` and read this off the answer.
+     * @param {string} image - The article image at the time the position was saved, as a URL or a path — a snapshot like `name`, and nothing here refreshes it. It rides into the cart line's snapshot, because a cart line has no column for it.
+     * @param {object} metadata - Free-form data the tenant keeps on the position. Never read by this app; it is never copied into a cart line. A write replaces the whole document rather than merging into it.
+     * @param {number} position - Sort order within the list, ascending — the order the positions collection returns by default and the order the cart conversion hands the lines over in. Neither dense nor unique: an add with no `position` of its own takes the list's current position COUNT, so removing a position from the middle and adding another leaves two rows sharing a number. A bulk replace assigns the array index the same way, so it renumbers only the positions it is not given explicitly.
+     * @param {string[]} positionTexts - Per-position notes the buyer wrote — an engraving, a delivery instruction, a reference for the picker. An ARRAY OF STRINGS, one entry per line; a single string is accepted on a write and stored as a one-line array, anything else is a 400. The cart conversion carries the array in the line snapshot.
+     * @param {number} price - The price when saved — what the buyer saw when they saved the position, in whatever way the catalogue quoted it. Informational only and never binding: the cart conversion prices every line through the prices app at the current price, and carries this one in the line snapshot as `saved_price`. A line the prices app cannot price is left out rather than sent at this price.
+     * @param {string} productId - The catalogue product this position stands for. One of `product_id` / `sku` must be set (the database enforces it); this is the identity the products app answers to, and the one `reject_unknown_articles` and the cart conversion check against.
+     * @param {number} quantity - How much of the article the list holds. Greater than zero — the database refuses the rest — and fractional to three decimals, because a B2B position may be 2.5 metres or 0.75 kilos.
+     * @param {string} sku - The article number as the catalogue knows it — the alternative identity to `product_id`, and the one an ERP integration usually joins on.
+     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model, so an edit here does not silently throw them away.
+     * @param {string} sourceSyncedAt - When this row was last confirmed against its source. A delta run asks the source for what changed since it, and an operator reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed.
+     * @param {string} subcategorySlug - The catalogue subcategory, as a slug. Same purpose as `category_slug`, one level down.
+     * @param {number} taxRate - The VAT rate that applied when the position was saved, as a PERCENT (19 = 19 %). Four decimals so a rate like 8.25 % survives; carts and orders document the same field the same way. Informational like `price`: the cart line always takes the rate the prices app quotes, and carries this one in its snapshot as `saved_tax_rate`; where the prices app cannot tax the call, the conversion is refused rather than falling back to it.
+     * @param {string} unit - The unit `quantity` counts in, in the tenant's own words. Deliberately open text and deliberately NOT a vocabulary: a B2B catalogue units in pieces, metres, kilos, rolls and pallets, and any closed list published here would be a guess.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListItem>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsItemCreate(listId: string, name: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string): Promise<Models.OrderListItem>;
+    orderlistsItemCreate(
+        paramsOrFirst: { listId: string, name: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (number)?, (string[])?, (number)?, (string)?, (number)?, (string)?, (object)?, (string)?, (string)?, (number)?, (string)?]    
+    ): Promise<Models.OrderListItem> {
+        let params: { listId: string, name: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { listId: string, name: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string };
+        } else {
+            params = {
+                listId: paramsOrFirst as string,
+                name: rest[0] as string,
+                categorySlug: rest[1] as string,
+                costCenterId: rest[2] as string,
+                currency: rest[3] as string,
+                customSku: rest[4] as string,
+                externalId: rest[5] as string,
+                externalRefs: rest[6] as object,
+                image: rest[7] as string,
+                metadata: rest[8] as object,
+                position: rest[9] as number,
+                positionTexts: rest[10] as string[],
+                price: rest[11] as number,
+                productId: rest[12] as string,
+                quantity: rest[13] as number,
+                sku: rest[14] as string,
+                sourceData: rest[15] as object,
+                sourceSyncedAt: rest[16] as string,
+                subcategorySlug: rest[17] as string,
+                taxRate: rest[18] as number,
+                unit: rest[19] as string            
+            };
+        }
+        
+        const listId = params.listId;
+        const name = params.name;
+        const categorySlug = params.categorySlug;
+        const costCenterId = params.costCenterId;
+        const currency = params.currency;
+        const customSku = params.customSku;
+        const externalId = params.externalId;
+        const externalRefs = params.externalRefs;
+        const image = params.image;
+        const metadata = params.metadata;
+        const position = params.position;
+        const positionTexts = params.positionTexts;
+        const price = params.price;
+        const productId = params.productId;
+        const quantity = params.quantity;
+        const sku = params.sku;
+        const sourceData = params.sourceData;
+        const sourceSyncedAt = params.sourceSyncedAt;
+        const subcategorySlug = params.subcategorySlug;
+        const taxRate = params.taxRate;
+        const unit = params.unit;
+
+        if (typeof listId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "listId"');
+        }
+        if (typeof name === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "name"');
+        }
+
+        const apiPath = '/v1/orderlists/items';
+        const apiPayload: Payload = {};
+        if (typeof categorySlug !== 'undefined') {
+            apiPayload['category_slug'] = categorySlug;
+        }
+        if (typeof costCenterId !== 'undefined') {
+            apiPayload['cost_center_id'] = costCenterId;
+        }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
+        }
+        if (typeof customSku !== 'undefined') {
+            apiPayload['custom_sku'] = customSku;
+        }
+        if (typeof externalId !== 'undefined') {
+            apiPayload['external_id'] = externalId;
+        }
+        if (typeof externalRefs !== 'undefined') {
+            apiPayload['external_refs'] = externalRefs;
+        }
+        if (typeof image !== 'undefined') {
+            apiPayload['image'] = image;
+        }
+        if (typeof listId !== 'undefined') {
+            apiPayload['list_id'] = listId;
+        }
+        if (typeof metadata !== 'undefined') {
+            apiPayload['metadata'] = metadata;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof position !== 'undefined') {
+            apiPayload['position'] = position;
+        }
+        if (typeof positionTexts !== 'undefined') {
+            apiPayload['position_texts'] = positionTexts;
+        }
+        if (typeof price !== 'undefined') {
+            apiPayload['price'] = price;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof quantity !== 'undefined') {
+            apiPayload['quantity'] = quantity;
+        }
+        if (typeof sku !== 'undefined') {
+            apiPayload['sku'] = sku;
+        }
+        if (typeof sourceData !== 'undefined') {
+            apiPayload['source_data'] = sourceData;
+        }
+        if (typeof sourceSyncedAt !== 'undefined') {
+            apiPayload['source_synced_at'] = sourceSyncedAt;
+        }
+        if (typeof subcategorySlug !== 'undefined') {
+            apiPayload['subcategory_slug'] = subcategorySlug;
+        }
+        if (typeof taxRate !== 'undefined') {
+            apiPayload['tax_rate'] = taxRate;
+        }
+        if (typeof unit !== 'undefined') {
+            apiPayload['unit'] = unit;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The removal of DELETE /orderlists/{list_id}/items/{id}, addressed by the position alone, for a caller that holds the position and not its list — a delete dialog, a rollback. The owner rule of the list the position is on applies exactly as under the list, the list is touched, and nothing else goes with the position.
+     *
+     * @param {string} params.id - The position, by its own id. Its list is the one it was saved to; a position on a list the caller may not read answers 404.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    orderlistsItemDelete(params: { id: string }): Promise<{}>;
+    /**
+     * The removal of DELETE /orderlists/{list_id}/items/{id}, addressed by the position alone, for a caller that holds the position and not its list — a delete dialog, a rollback. The owner rule of the list the position is on applies exactly as under the list, the list is touched, and nothing else goes with the position.
+     *
+     * @param {string} id - The position, by its own id. Its list is the one it was saved to; a position on a list the caller may not read answers 404.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsItemDelete(id: string): Promise<{}>;
+    orderlistsItemDelete(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/orderlists/items/{id}'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The partial update of PUT /orderlists/{list_id}/items/{id}, addressed by the position alone. The list is the stored one: `list_id` may be echoed as stored, and naming another list is a 400 (`item_list_fixed`) — a position is added to the other list and removed here instead. An edit form's echo of the row (`id`, the times, the read-only columns) is accepted; only the columns a position update writes are taken from it.
+     *
+     * @param {string} params.id - The position, by its own id. Its list is the one it was saved to; a position on a list the caller may not read answers 404.
+     * @param {string} params.categorySlug - The catalogue category the article sat in when the position was saved, as a slug. Kept so a long list can be grouped the way the shop groups it without a call to the catalogue.
+     * @param {string} params.costCenterId - The cost centre this position books to, as the tenant's ERP names it. Free text and not our enum. A cart line has no column for it, so the cart conversion carries it in the line snapshot.
+     * @param {string} params.currency - The ISO 4217 code `price` is in, upper case. Named by the caller, or — when a position with a price names none — the currency the prices app quotes in for the request (the market's, else the tenant's default), asked once per write; EUR when the prices app cannot be asked or the position has no price. Informational like `price`: the cart conversion takes its own `currency`.
+     * @param {string} params.customSku - The buyer's OWN article number for this article — what their purchasing system calls it, which is rarely what the shop calls it. Free text, and the field a B2B buyer searches their own lists by.
+     * @param {string} params.externalId - The id this position has in the system that OWNS it — the line as the shop this tenant migrated from numbered it, usually the old list id and the line number. Unique per tenant where it is set. It is what makes a re-run of the migration update the line rather than append a second one, which on a list of two hundred positions is the difference between a correction and a mess.
+     * @param {object} params.externalRefs - Every OTHER system that knows this position, keyed by system name. Answered on read and carrying no query parameter of its own — a jsonb field is compared as a WHOLE document, so a filter over part of one is refused. Look the position up by `external_id` and read this off the answer.
+     * @param {string} params.image - The article image at the time the position was saved, as a URL or a path — a snapshot like `name`, and nothing here refreshes it. It rides into the cart line's snapshot, because a cart line has no column for it.
+     * @param {object} params.metadata - Free-form data the tenant keeps on the position. Never read by this app; it is never copied into a cart line. A write replaces the whole document rather than merging into it.
+     * @param {string} params.name - The article name AS IT WAS when the position was saved. A snapshot on purpose: the list is the buyer's own record, so a renamed or withdrawn article still reads the way they wrote it down.
+     * @param {number} params.position - Sort order within the list, ascending — the order the positions collection returns by default and the order the cart conversion hands the lines over in. Neither dense nor unique: an add with no `position` of its own takes the list's current position COUNT, so removing a position from the middle and adding another leaves two rows sharing a number. A bulk replace assigns the array index the same way, so it renumbers only the positions it is not given explicitly.
+     * @param {string[]} params.positionTexts - Per-position notes the buyer wrote — an engraving, a delivery instruction, a reference for the picker. An ARRAY OF STRINGS, one entry per line; a single string is accepted on a write and stored as a one-line array, anything else is a 400. The cart conversion carries the array in the line snapshot.
+     * @param {number} params.price - The price when saved — what the buyer saw when they saved the position, in whatever way the catalogue quoted it. Informational only and never binding: the cart conversion prices every line through the prices app at the current price, and carries this one in the line snapshot as `saved_price`. A line the prices app cannot price is left out rather than sent at this price.
+     * @param {string} params.productId - The catalogue product this position stands for. One of `product_id` / `sku` must be set (the database enforces it); this is the identity the products app answers to, and the one `reject_unknown_articles` and the cart conversion check against.
+     * @param {number} params.quantity - How much of the article the list holds. Greater than zero — the database refuses the rest — and fractional to three decimals, because a B2B position may be 2.5 metres or 0.75 kilos.
+     * @param {string} params.sku - The article number as the catalogue knows it — the alternative identity to `product_id`, and the one an ERP integration usually joins on.
+     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model, so an edit here does not silently throw them away.
+     * @param {string} params.sourceSyncedAt - When this row was last confirmed against its source. A delta run asks the source for what changed since it, and an operator reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed.
+     * @param {string} params.subcategorySlug - The catalogue subcategory, as a slug. Same purpose as `category_slug`, one level down.
+     * @param {number} params.taxRate - The VAT rate that applied when the position was saved, as a PERCENT (19 = 19 %). Four decimals so a rate like 8.25 % survives; carts and orders document the same field the same way. Informational like `price`: the cart line always takes the rate the prices app quotes, and carries this one in its snapshot as `saved_tax_rate`; where the prices app cannot tax the call, the conversion is refused rather than falling back to it.
+     * @param {string} params.unit - The unit `quantity` counts in, in the tenant's own words. Deliberately open text and deliberately NOT a vocabulary: a B2B catalogue units in pieces, metres, kilos, rolls and pallets, and any closed list published here would be a guess.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListItem>}
+     */
+    orderlistsItemUpdate(params: { id: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, name?: string, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string }): Promise<Models.OrderListItem>;
+    /**
+     * The partial update of PUT /orderlists/{list_id}/items/{id}, addressed by the position alone. The list is the stored one: `list_id` may be echoed as stored, and naming another list is a 400 (`item_list_fixed`) — a position is added to the other list and removed here instead. An edit form's echo of the row (`id`, the times, the read-only columns) is accepted; only the columns a position update writes are taken from it.
+     *
+     * @param {string} id - The position, by its own id. Its list is the one it was saved to; a position on a list the caller may not read answers 404.
+     * @param {string} categorySlug - The catalogue category the article sat in when the position was saved, as a slug. Kept so a long list can be grouped the way the shop groups it without a call to the catalogue.
+     * @param {string} costCenterId - The cost centre this position books to, as the tenant's ERP names it. Free text and not our enum. A cart line has no column for it, so the cart conversion carries it in the line snapshot.
+     * @param {string} currency - The ISO 4217 code `price` is in, upper case. Named by the caller, or — when a position with a price names none — the currency the prices app quotes in for the request (the market's, else the tenant's default), asked once per write; EUR when the prices app cannot be asked or the position has no price. Informational like `price`: the cart conversion takes its own `currency`.
+     * @param {string} customSku - The buyer's OWN article number for this article — what their purchasing system calls it, which is rarely what the shop calls it. Free text, and the field a B2B buyer searches their own lists by.
+     * @param {string} externalId - The id this position has in the system that OWNS it — the line as the shop this tenant migrated from numbered it, usually the old list id and the line number. Unique per tenant where it is set. It is what makes a re-run of the migration update the line rather than append a second one, which on a list of two hundred positions is the difference between a correction and a mess.
+     * @param {object} externalRefs - Every OTHER system that knows this position, keyed by system name. Answered on read and carrying no query parameter of its own — a jsonb field is compared as a WHOLE document, so a filter over part of one is refused. Look the position up by `external_id` and read this off the answer.
+     * @param {string} image - The article image at the time the position was saved, as a URL or a path — a snapshot like `name`, and nothing here refreshes it. It rides into the cart line's snapshot, because a cart line has no column for it.
+     * @param {object} metadata - Free-form data the tenant keeps on the position. Never read by this app; it is never copied into a cart line. A write replaces the whole document rather than merging into it.
+     * @param {string} name - The article name AS IT WAS when the position was saved. A snapshot on purpose: the list is the buyer's own record, so a renamed or withdrawn article still reads the way they wrote it down.
+     * @param {number} position - Sort order within the list, ascending — the order the positions collection returns by default and the order the cart conversion hands the lines over in. Neither dense nor unique: an add with no `position` of its own takes the list's current position COUNT, so removing a position from the middle and adding another leaves two rows sharing a number. A bulk replace assigns the array index the same way, so it renumbers only the positions it is not given explicitly.
+     * @param {string[]} positionTexts - Per-position notes the buyer wrote — an engraving, a delivery instruction, a reference for the picker. An ARRAY OF STRINGS, one entry per line; a single string is accepted on a write and stored as a one-line array, anything else is a 400. The cart conversion carries the array in the line snapshot.
+     * @param {number} price - The price when saved — what the buyer saw when they saved the position, in whatever way the catalogue quoted it. Informational only and never binding: the cart conversion prices every line through the prices app at the current price, and carries this one in the line snapshot as `saved_price`. A line the prices app cannot price is left out rather than sent at this price.
+     * @param {string} productId - The catalogue product this position stands for. One of `product_id` / `sku` must be set (the database enforces it); this is the identity the products app answers to, and the one `reject_unknown_articles` and the cart conversion check against.
+     * @param {number} quantity - How much of the article the list holds. Greater than zero — the database refuses the rest — and fractional to three decimals, because a B2B position may be 2.5 metres or 0.75 kilos.
+     * @param {string} sku - The article number as the catalogue knows it — the alternative identity to `product_id`, and the one an ERP integration usually joins on.
+     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model, so an edit here does not silently throw them away.
+     * @param {string} sourceSyncedAt - When this row was last confirmed against its source. A delta run asks the source for what changed since it, and an operator reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed.
+     * @param {string} subcategorySlug - The catalogue subcategory, as a slug. Same purpose as `category_slug`, one level down.
+     * @param {number} taxRate - The VAT rate that applied when the position was saved, as a PERCENT (19 = 19 %). Four decimals so a rate like 8.25 % survives; carts and orders document the same field the same way. Informational like `price`: the cart line always takes the rate the prices app quotes, and carries this one in its snapshot as `saved_tax_rate`; where the prices app cannot tax the call, the conversion is refused rather than falling back to it.
+     * @param {string} unit - The unit `quantity` counts in, in the tenant's own words. Deliberately open text and deliberately NOT a vocabulary: a B2B catalogue units in pieces, metres, kilos, rolls and pallets, and any closed list published here would be a guess.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListItem>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsItemUpdate(id: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, name?: string, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string): Promise<Models.OrderListItem>;
+    orderlistsItemUpdate(
+        paramsOrFirst: { id: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, name?: string, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (number)?, (string[])?, (number)?, (string)?, (number)?, (string)?, (object)?, (string)?, (string)?, (number)?, (string)?]    
+    ): Promise<Models.OrderListItem> {
+        let params: { id: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, name?: string, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, name?: string, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                categorySlug: rest[0] as string,
+                costCenterId: rest[1] as string,
+                currency: rest[2] as string,
+                customSku: rest[3] as string,
+                externalId: rest[4] as string,
+                externalRefs: rest[5] as object,
+                image: rest[6] as string,
+                metadata: rest[7] as object,
+                name: rest[8] as string,
+                position: rest[9] as number,
+                positionTexts: rest[10] as string[],
+                price: rest[11] as number,
+                productId: rest[12] as string,
+                quantity: rest[13] as number,
+                sku: rest[14] as string,
+                sourceData: rest[15] as object,
+                sourceSyncedAt: rest[16] as string,
+                subcategorySlug: rest[17] as string,
+                taxRate: rest[18] as number,
+                unit: rest[19] as string            
+            };
+        }
+        
+        const id = params.id;
+        const categorySlug = params.categorySlug;
+        const costCenterId = params.costCenterId;
+        const currency = params.currency;
+        const customSku = params.customSku;
+        const externalId = params.externalId;
+        const externalRefs = params.externalRefs;
+        const image = params.image;
+        const metadata = params.metadata;
+        const name = params.name;
+        const position = params.position;
+        const positionTexts = params.positionTexts;
+        const price = params.price;
+        const productId = params.productId;
+        const quantity = params.quantity;
+        const sku = params.sku;
+        const sourceData = params.sourceData;
+        const sourceSyncedAt = params.sourceSyncedAt;
+        const subcategorySlug = params.subcategorySlug;
+        const taxRate = params.taxRate;
+        const unit = params.unit;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/orderlists/items/{id}'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof categorySlug !== 'undefined') {
+            apiPayload['category_slug'] = categorySlug;
+        }
+        if (typeof costCenterId !== 'undefined') {
+            apiPayload['cost_center_id'] = costCenterId;
+        }
+        if (typeof currency !== 'undefined') {
+            apiPayload['currency'] = currency;
+        }
+        if (typeof customSku !== 'undefined') {
+            apiPayload['custom_sku'] = customSku;
+        }
+        if (typeof externalId !== 'undefined') {
+            apiPayload['external_id'] = externalId;
+        }
+        if (typeof externalRefs !== 'undefined') {
+            apiPayload['external_refs'] = externalRefs;
+        }
+        if (typeof image !== 'undefined') {
+            apiPayload['image'] = image;
+        }
+        if (typeof metadata !== 'undefined') {
+            apiPayload['metadata'] = metadata;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof position !== 'undefined') {
+            apiPayload['position'] = position;
+        }
+        if (typeof positionTexts !== 'undefined') {
+            apiPayload['position_texts'] = positionTexts;
+        }
+        if (typeof price !== 'undefined') {
+            apiPayload['price'] = price;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof quantity !== 'undefined') {
+            apiPayload['quantity'] = quantity;
+        }
+        if (typeof sku !== 'undefined') {
+            apiPayload['sku'] = sku;
+        }
+        if (typeof sourceData !== 'undefined') {
+            apiPayload['source_data'] = sourceData;
+        }
+        if (typeof sourceSyncedAt !== 'undefined') {
+            apiPayload['source_synced_at'] = sourceSyncedAt;
+        }
+        if (typeof subcategorySlug !== 'undefined') {
+            apiPayload['subcategory_slug'] = subcategorySlug;
+        }
+        if (typeof taxRate !== 'undefined') {
+            apiPayload['tax_rate'] = taxRate;
+        }
+        if (typeof unit !== 'undefined') {
+            apiPayload['unit'] = unit;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
             uri,
             apiHeaders,
             apiPayload
@@ -725,7 +1227,176 @@ export class Orderlists {
     }
 
     /**
-     * Discovery for the vocabulary routes, and nothing more: every enum this app publishes, each as a name plus the words a person reads for it — its title and its description — and never the values, which are one call further down at GET /orderlists/vocabularies/{name}. It exists so that a client holding a qualified pair like 'orderlists.kinds' can build that URL from the pair alone and keep no copy of an enum of its own. Names: kinds. The split is deliberate rather than an economy: the set of NAMES is fixed by a release of this app, so a client may cache this answer for as long as it caches the contract, while the values under 'kinds' are the tenant's own rows and change without a release — which is why this route says nothing about them and why a UI building a select must make the second call rather than read the values off here. Title and description come back either as a plain string or as a locale map keyed by language tag, so a client reads the tag it wants and falls back to `en` — the same shape every localized field in this app carries.
+     * Whether this contact wants the daily mail naming the products on their order lists that went on promotion. A contact who never set it has it off: nobody is enrolled by default. An acting contact (a storefront buyer) reaches only their own switch; another contact's answers 404. The mail also needs the tenant's own switch (`promotion_alerts_enabled`) and a confirmed marketing subscription, asked when it is sent.
+     *
+     * @param {string} params.contactId - The contact whose switch this is. An acting contact may name only themselves.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListPreference>}
+     */
+    orderlistsPreferencesGet(params: { contactId: string }): Promise<Models.OrderListPreference>;
+    /**
+     * Whether this contact wants the daily mail naming the products on their order lists that went on promotion. A contact who never set it has it off: nobody is enrolled by default. An acting contact (a storefront buyer) reaches only their own switch; another contact's answers 404. The mail also needs the tenant's own switch (`promotion_alerts_enabled`) and a confirmed marketing subscription, asked when it is sent.
+     *
+     * @param {string} contactId - The contact whose switch this is. An acting contact may name only themselves.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListPreference>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsPreferencesGet(contactId: string): Promise<Models.OrderListPreference>;
+    orderlistsPreferencesGet(
+        paramsOrFirst: { contactId: string } | string    
+    ): Promise<Models.OrderListPreference> {
+        let params: { contactId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { contactId: string };
+        } else {
+            params = {
+                contactId: paramsOrFirst as string            
+            };
+        }
+        
+        const contactId = params.contactId;
+
+        if (typeof contactId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "contactId"');
+        }
+
+        const apiPath = '/v1/orderlists/preferences/{contact_id}'.replace('{contact_id}', contactId);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The buyer's own consent to the promotion notice, set from their account. On, the daily notice may mail them about products on their own order lists that went on promotion; off, it never does. Setting the value it already has changes nothing and keeps `promotion_alerts_changed_at`. An acting contact reaches only their own switch; the back office may set anyone's.
+     *
+     * @param {string} params.contactId - The contact whose switch this is. An acting contact may name only themselves.
+     * @param {boolean} params.promotionAlerts - True to get the daily mail about products on my lists that went on promotion, false to stop it.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListPreference>}
+     */
+    orderlistsPreferencesUpdate(params: { contactId: string, promotionAlerts: boolean }): Promise<Models.OrderListPreference>;
+    /**
+     * The buyer's own consent to the promotion notice, set from their account. On, the daily notice may mail them about products on their own order lists that went on promotion; off, it never does. Setting the value it already has changes nothing and keeps `promotion_alerts_changed_at`. An acting contact reaches only their own switch; the back office may set anyone's.
+     *
+     * @param {string} contactId - The contact whose switch this is. An acting contact may name only themselves.
+     * @param {boolean} promotionAlerts - True to get the daily mail about products on my lists that went on promotion, false to stop it.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListPreference>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsPreferencesUpdate(contactId: string, promotionAlerts: boolean): Promise<Models.OrderListPreference>;
+    orderlistsPreferencesUpdate(
+        paramsOrFirst: { contactId: string, promotionAlerts: boolean } | string,
+        ...rest: [(boolean)?]    
+    ): Promise<Models.OrderListPreference> {
+        let params: { contactId: string, promotionAlerts: boolean };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { contactId: string, promotionAlerts: boolean };
+        } else {
+            params = {
+                contactId: paramsOrFirst as string,
+                promotionAlerts: rest[0] as boolean            
+            };
+        }
+        
+        const contactId = params.contactId;
+        const promotionAlerts = params.promotionAlerts;
+
+        if (typeof contactId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "contactId"');
+        }
+        if (typeof promotionAlerts === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "promotionAlerts"');
+        }
+
+        const apiPath = '/v1/orderlists/preferences/{contact_id}'.replace('{contact_id}', contactId);
+        const apiPayload: Payload = {};
+        if (typeof promotionAlerts !== 'undefined') {
+            apiPayload['promotion_alerts'] = promotionAlerts;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * What the `promotion-digest` schedule does every morning at 06:00 UTC, started by hand from the back office. The promotions recorded since the last notice (from the promotions app's `promotion.updated` event, for promotions that run and that every shopper can get, decided only once promotions has synced them) are matched against the positions on every list, and promotions is asked again right before sending (promotions.evaluation.products); what it no longer runs for the product is withdrawn. Each list owner who switched the notice on gets one marketing mail through the mail service, under the tenant's `promotion_alert_template` or, left empty, the notice the app ships (template `orderlists-promotion-alert`, German and English, declared in the manifest's `messages`), only when marketing-consents allows a send of `promotion_alert_subscription_type` to them now. A buyer gets at most one notice a day and each product of a promotion once; a second run the same day mails nobody twice. A promotion that ended before the run is not mailed. Without the tenant's switch nothing happens. A buyer whose mail could not be handed over (another app unreachable), a wrong subscription type or template setting (or the shipped notice not yet in the tenant's templates), and a run that ran out of time (`complete: false`) keep the products for the next run. Back office only: a call with an acting contact is a 403.
+     *
+     * @param {object} params.data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListPromotionDigestRun>}
+     */
+    orderlistsPromotionDigestRun(params: { data: object }): Promise<Models.OrderListPromotionDigestRun>;
+    /**
+     * What the `promotion-digest` schedule does every morning at 06:00 UTC, started by hand from the back office. The promotions recorded since the last notice (from the promotions app's `promotion.updated` event, for promotions that run and that every shopper can get, decided only once promotions has synced them) are matched against the positions on every list, and promotions is asked again right before sending (promotions.evaluation.products); what it no longer runs for the product is withdrawn. Each list owner who switched the notice on gets one marketing mail through the mail service, under the tenant's `promotion_alert_template` or, left empty, the notice the app ships (template `orderlists-promotion-alert`, German and English, declared in the manifest's `messages`), only when marketing-consents allows a send of `promotion_alert_subscription_type` to them now. A buyer gets at most one notice a day and each product of a promotion once; a second run the same day mails nobody twice. A promotion that ended before the run is not mailed. Without the tenant's switch nothing happens. A buyer whose mail could not be handed over (another app unreachable), a wrong subscription type or template setting (or the shipped notice not yet in the tenant's templates), and a run that ran out of time (`complete: false`) keep the products for the next run. Back office only: a call with an acting contact is a 403.
+     *
+     * @param {object} data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderListPromotionDigestRun>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    orderlistsPromotionDigestRun(data: object): Promise<Models.OrderListPromotionDigestRun>;
+    orderlistsPromotionDigestRun(
+        paramsOrFirst: { data: object } | object    
+    ): Promise<Models.OrderListPromotionDigestRun> {
+        let params: { data: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object };
+        } else {
+            params = {
+                data: paramsOrFirst as object            
+            };
+        }
+        
+        const data = params.data;
+
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/orderlists/promotion-digest';
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Discovery for the vocabulary routes, and nothing more: every enum this app publishes, each as a name plus the words a person reads for it — its title and its description — and never the values, which are one call further down at GET /orderlists/vocabularies/{name}. It exists so that a client holding a qualified pair like 'orderlists.kinds' can build that URL from the pair alone and keep no copy of an enum of its own. Names: digest-statuses, kinds. The split is deliberate rather than an economy: the set of NAMES is fixed by a release of this app, so a client may cache this answer for as long as it caches the contract, while the values under 'kinds' are the tenant's own rows and change without a release — which is why this route says nothing about them and why a UI building a select must make the second call rather than read the values off here. Title and description come back either as a plain string or as a locale map keyed by language tag, so a client reads the tag it wants and falls back to `en` — the same shape every localized field in this app carries.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.OrderListVocabularyIndex>}
@@ -748,7 +1419,7 @@ export class Orderlists {
     }
 
     /**
-     * One named enum with every value it permits, and enough about each value to render it without a second source: the `key` the database stores and enforces, the title and the description a person reads, and the semantic badge `tone` a UI colours it with — which is why no client needs a colour map of its own, and why the Cockpit's hand-kept one could go. A value that names no tone of its own inherits the vocabulary's `default_tone`, so the field is never empty. 'kinds' is table-backed: the tenant's own rows ARE the value set, so a value they added appears here without a release of this app, and each value carries its `labels`, `descriptions` and the `is_default` flag besides. Values come back in `position` order, which is the order a select should offer. 'closed' says the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label — what changed with the move to a table is WHO may extend it, not whether the set is closed. `source` says which: 'schema' where a CHECK constraint owns the values, 'table' where the tenant's rows do. Names: kinds.
+     * One named enum with every value it permits, and enough about each value to render it without a second source: the `key` the database stores and enforces, the title and the description a person reads, and the semantic badge `tone` a UI colours it with — which is why no client needs a colour map of its own, and why the Cockpit's hand-kept one could go. A value that names no tone of its own inherits the vocabulary's `default_tone`, so the field is never empty. 'kinds' is table-backed: the tenant's own rows ARE the value set, so a value they added appears here without a release of this app, and each value carries its `labels`, `descriptions` and the `is_default` flag besides. Values come back in `position` order, which is the order a select should offer. 'closed' says the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label — what changed with the move to a table is WHO may extend it, not whether the set is closed. `source` says which: 'schema' where a CHECK constraint owns the values, 'table' where the tenant's rows do. Names: digest-statuses, kinds.
      *
      * @param {OrderlistsVocabulariesGetName} params.name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
@@ -756,7 +1427,7 @@ export class Orderlists {
      */
     orderlistsVocabulariesGet(params: { name: OrderlistsVocabulariesGetName }): Promise<Models.OrderListVocabulary>;
     /**
-     * One named enum with every value it permits, and enough about each value to render it without a second source: the `key` the database stores and enforces, the title and the description a person reads, and the semantic badge `tone` a UI colours it with — which is why no client needs a colour map of its own, and why the Cockpit's hand-kept one could go. A value that names no tone of its own inherits the vocabulary's `default_tone`, so the field is never empty. 'kinds' is table-backed: the tenant's own rows ARE the value set, so a value they added appears here without a release of this app, and each value carries its `labels`, `descriptions` and the `is_default` flag besides. Values come back in `position` order, which is the order a select should offer. 'closed' says the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label — what changed with the move to a table is WHO may extend it, not whether the set is closed. `source` says which: 'schema' where a CHECK constraint owns the values, 'table' where the tenant's rows do. Names: kinds.
+     * One named enum with every value it permits, and enough about each value to render it without a second source: the `key` the database stores and enforces, the title and the description a person reads, and the semantic badge `tone` a UI colours it with — which is why no client needs a colour map of its own, and why the Cockpit's hand-kept one could go. A value that names no tone of its own inherits the vocabulary's `default_tone`, so the field is never empty. 'kinds' is table-backed: the tenant's own rows ARE the value set, so a value they added appears here without a release of this app, and each value carries its `labels`, `descriptions` and the `is_default` flag besides. Values come back in `position` order, which is the order a select should offer. 'closed' says the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label — what changed with the move to a table is WHO may extend it, not whether the set is closed. `source` says which: 'schema' where a CHECK constraint owns the values, 'table' where the tenant's rows do. Names: digest-statuses, kinds.
      *
      * @param {OrderlistsVocabulariesGetName} name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
@@ -850,7 +1521,7 @@ export class Orderlists {
     }
 
     /**
-     * The whole list in one call: the row plus every position inline, in `position` order, up to a thousand of them. The nested positions collection exists to CHANGE the positions, not to page them, so this is the read a detail view makes. Reading is wider than writing here — an acting contact sees their own lists and their organization's shared ones, and a list that is neither answers 404 rather than 403, so an outsider learns nothing from the difference. The row carries the dead `public` column next to `shared`; read `shared`.
+     * The whole list in one call: the row plus every position inline, in `position` order, up to a thousand of them. The nested positions collection exists to CHANGE the positions, not to page them, so this is the read a detail view makes. Reading is wider than writing here — an acting contact sees their own lists and their organization's shared ones, and a list that is neither answers 404 rather than 403, so an outsider learns nothing from the difference.
      *
      * @param {string} params.id - The order list, by id.
      * @throws {RevenexxException}
@@ -858,7 +1529,7 @@ export class Orderlists {
      */
     orderlistsGet(params: { id: string }): Promise<Models.OrderListWithItems>;
     /**
-     * The whole list in one call: the row plus every position inline, in `position` order, up to a thousand of them. The nested positions collection exists to CHANGE the positions, not to page them, so this is the read a detail view makes. Reading is wider than writing here — an acting contact sees their own lists and their organization's shared ones, and a list that is neither answers 404 rather than 403, so an outsider learns nothing from the difference. The row carries the dead `public` column next to `shared`; read `shared`.
+     * The whole list in one call: the row plus every position inline, in `position` order, up to a thousand of them. The nested positions collection exists to CHANGE the positions, not to page them, so this is the read a detail view makes. Reading is wider than writing here — an acting contact sees their own lists and their organization's shared ones, and a list that is neither answers 404 rather than 403, so an outsider learns nothing from the difference.
      *
      * @param {string} id - The order list, by id.
      * @throws {RevenexxException}
@@ -901,7 +1572,7 @@ export class Orderlists {
     }
 
     /**
-     * Rename, share or reclassify — the whole of what a list says about itself, plus `metadata`. Positions go through the items routes. `owner_id` and `organization_id` are fixed at create: sending the value the list has is accepted as no change, any other value is a 400. `shared` is what the column `public` was renamed to in June 2026; `public` is still on the wire because the provisioner is additive, is false on every row written since, and says nothing about who may see the list. A `kind` this tenant does not keep is a 400, as on the create and the collection filter. An empty body, a field of the wrong type, and a body that names no field this route changes are all 400s rather than a no-op that only moves `updated_at`.
+     * Rename, share or reclassify — the whole of what a list says about itself, plus `metadata`. Positions go through the items routes. `owner_id` and `organization_id` are fixed at create: sending the value the list has is accepted as no change, any other value is a 400. A `kind` this tenant does not keep is a 400, as on the create and the collection filter. An empty body, a field of the wrong type, and a body that names no field this route changes are all 400s rather than a no-op that only moves `updated_at`.
      *
      * @param {string} params.id - The order list, by id.
      * @param {string} params.externalId - The id this list has in the system that OWNS it — the saved list as the shop this tenant migrated from numbered it. Unique per tenant where it is set, so a re-run of the migration updates the list it wrote last time instead of leaving the buyer two of them. Null for a list created here, which is every list a buyer has ever made in this shop.
@@ -919,7 +1590,7 @@ export class Orderlists {
      */
     orderlistsUpdate(params: { id: string, externalId?: string, externalRefs?: object, kind?: string, metadata?: object, name?: string, organizationId?: string, ownerId?: string, shared?: boolean, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.OrderListWithItems>;
     /**
-     * Rename, share or reclassify — the whole of what a list says about itself, plus `metadata`. Positions go through the items routes. `owner_id` and `organization_id` are fixed at create: sending the value the list has is accepted as no change, any other value is a 400. `shared` is what the column `public` was renamed to in June 2026; `public` is still on the wire because the provisioner is additive, is false on every row written since, and says nothing about who may see the list. A `kind` this tenant does not keep is a 400, as on the create and the collection filter. An empty body, a field of the wrong type, and a body that names no field this route changes are all 400s rather than a no-op that only moves `updated_at`.
+     * Rename, share or reclassify — the whole of what a list says about itself, plus `metadata`. Positions go through the items routes. `owner_id` and `organization_id` are fixed at create: sending the value the list has is accepted as no change, any other value is a 400. A `kind` this tenant does not keep is a 400, as on the create and the collection filter. An empty body, a field of the wrong type, and a body that names no field this route changes are all 400s rather than a no-op that only moves `updated_at`.
      *
      * @param {string} id - The order list, by id.
      * @param {string} externalId - The id this list has in the system that OWNS it — the saved list as the shop this tenant migrated from numbered it. Unique per tenant where it is set, so a re-run of the migration updates the list it wrote last time instead of leaving the buyer two of them. Null for a list created here, which is every list a buyer has ever made in this shop.
@@ -1779,7 +2450,7 @@ export class Orderlists {
     }
 
     /**
-     * A partial update: omitted fields keep the value they have, and an explicit null is the only way to clear one. `quantity` is re-checked (> 0), and where `reject_unknown_articles` is on the article is re-checked against the MERGED row rather than the payload — so changing only the name cannot smuggle an unknown article past the guard that the create applied. `position` is set, not shifted: writing 3 puts this row at 3 and moves nothing else, which is the other way two positions come to share a number. The list's `updated_at` is touched.
+     * A partial update: omitted fields keep the value they have, and an explicit null is the only way to clear one. `quantity` is re-checked (> 0), and where `reject_unknown_articles` is on the article is checked only when the change names another one — a new `sku` or `product_id` — against the row as it will stand. A change that keeps the article (a quantity, a note) passes even when the catalogue no longer knows it, so a discontinued line can still be corrected; the create, the replace and an import check every position they write. `position` is set, not shifted: writing 3 puts this row at 3 and moves nothing else, which is the other way two positions come to share a number. The list's `updated_at` is touched.
      *
      * @param {string} params.listId - The list the position belongs to. An id no list in this tenant has — or one the caller may not read — answers 404.
      * @param {string} params.id - The position, by id. A position that belongs to another list answers 404.
@@ -1808,7 +2479,7 @@ export class Orderlists {
      */
     orderlistsItemsUpdate(params: { listId: string, id: string, categorySlug?: string, costCenterId?: string, currency?: string, customSku?: string, externalId?: string, externalRefs?: object, image?: string, metadata?: object, name?: string, position?: number, positionTexts?: string[], price?: number, productId?: string, quantity?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, subcategorySlug?: string, taxRate?: number, unit?: string }): Promise<Models.OrderListItem>;
     /**
-     * A partial update: omitted fields keep the value they have, and an explicit null is the only way to clear one. `quantity` is re-checked (> 0), and where `reject_unknown_articles` is on the article is re-checked against the MERGED row rather than the payload — so changing only the name cannot smuggle an unknown article past the guard that the create applied. `position` is set, not shifted: writing 3 puts this row at 3 and moves nothing else, which is the other way two positions come to share a number. The list's `updated_at` is touched.
+     * A partial update: omitted fields keep the value they have, and an explicit null is the only way to clear one. `quantity` is re-checked (> 0), and where `reject_unknown_articles` is on the article is checked only when the change names another one — a new `sku` or `product_id` — against the row as it will stand. A change that keeps the article (a quantity, a note) passes even when the catalogue no longer knows it, so a discontinued line can still be corrected; the create, the replace and an import check every position they write. `position` is set, not shifted: writing 3 puts this row at 3 and moves nothing else, which is the other way two positions come to share a number. The list's `updated_at` is touched.
      *
      * @param {string} listId - The list the position belongs to. An id no list in this tenant has — or one the caller may not read — answers 404.
      * @param {string} id - The position, by id. A position that belongs to another list answers 404.

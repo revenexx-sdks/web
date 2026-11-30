@@ -12,7 +12,8 @@ const pages = new Pages(client);
 const result = await pages.pagesTemplateAssignmentsPut({
     resourceType: '',
     resourceId: '',
-    pageSlug: 'product-detail'
+    pageSlug: 'product-detail',
+    actor: {} // optional
 });
 
 console.log(result);

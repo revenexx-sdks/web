@@ -69,7 +69,8 @@ const result = await pagesDelivery.pagesDeliveryPages({
     limit: 1, // optional
     offset: 1, // optional
     order: 'created_at.desc', // optional
-    bundle: 'standard' // optional
+    bundle: 'standard', // optional
+    updatedSince: '2026-11-18T00:00:00Z' // optional
 });
 
 console.log(result);

@@ -22,6 +22,7 @@ const result = await productsDataModel.productsAttributesList({
     localizable: true, // optional
     scopable: true, // optional
     isUnique: true, // optional
+    isRequired: true, // optional
     isFilterable: true, // optional
     usableInGrid: true, // optional
     validation: '{}', // optional

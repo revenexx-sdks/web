@@ -56,11 +56,11 @@ const client = new Client()
 const loyaltyPrograms = new LoyaltyPrograms(client);
 
 const result = await loyaltyPrograms.loyaltyProgramsCreate({
-    code: '',
     kind: LoyaltyProgramsCreateKind.Points,
     labels: null,
     active: true, // optional
     autoEnroll: true, // optional
+    code: '', // optional
     currency: '', // optional
     description: '', // optional
     externalId: '', // optional
@@ -195,6 +195,28 @@ const result = await loyaltyPrograms.loyaltyProgramsUpdate({
 console.log(result);
 ```
 
+## loyalty-programs-checklist
+
+Check whether a programme is ready to start
+
+```javascript
+import { Client, LoyaltyPrograms } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const loyaltyPrograms = new LoyaltyPrograms(client);
+
+const result = await loyaltyPrograms.loyaltyProgramsChecklist({
+    id: ''
+});
+
+console.log(result);
+```
+
 ## loyalty-programs-figures
 
 Read the active members of a programme per tier
@@ -212,6 +234,33 @@ const loyaltyPrograms = new LoyaltyPrograms(client);
 
 const result = await loyaltyPrograms.loyaltyProgramsFigures({
     id: ''
+});
+
+console.log(result);
+```
+
+## loyalty-programs-near-next-tier
+
+List the holders just below their next tier
+
+```javascript
+import { Client, LoyaltyPrograms, Order } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const loyaltyPrograms = new LoyaltyPrograms(client);
+
+const result = await loyaltyPrograms.loyaltyProgramsNearNextTier({
+    id: '',
+    period: '2026', // optional
+    gap: 5000, // optional
+    limit: 50, // optional
+    offset: 0, // optional
+    order: Order.GapAsc // optional
 });
 
 console.log(result);
@@ -240,6 +289,30 @@ const result = await loyaltyPrograms.loyaltyProgramsOpenPeriod({
 console.log(result);
 ```
 
+## loyalty-programs-preview
+
+Preview who would hold which tier today, and what the programme would cost
+
+```javascript
+import { Client, LoyaltyPrograms } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const loyaltyPrograms = new LoyaltyPrograms(client);
+
+const result = await loyaltyPrograms.loyaltyProgramsPreview({
+    id: '',
+    period: '2026', // optional
+    gap: 5000 // optional
+});
+
+console.log(result);
+```
+
 ## loyalty-programs-restore
 
 Bring a programme back out of the trash
@@ -257,6 +330,53 @@ const loyaltyPrograms = new LoyaltyPrograms(client);
 
 const result = await loyaltyPrograms.loyaltyProgramsRestore({
     id: ''
+});
+
+console.log(result);
+```
+
+## loyalty-programs-start
+
+Start a programme
+
+```javascript
+import { Client, LoyaltyPrograms } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const loyaltyPrograms = new LoyaltyPrograms(client);
+
+const result = await loyaltyPrograms.loyaltyProgramsStart({
+    id: '',
+    data: {}
+});
+
+console.log(result);
+```
+
+## loyalty-programs-summary
+
+Read this app's part of the marketing start page
+
+```javascript
+import { Client, LoyaltyPrograms, Lang } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const loyaltyPrograms = new LoyaltyPrograms(client);
+
+const result = await loyaltyPrograms.loyaltyProgramsSummary({
+    lang: Lang.De, // optional
+    from: '2026-01-01', // optional
+    to: '2026-01-01' // optional
 });
 
 console.log(result);

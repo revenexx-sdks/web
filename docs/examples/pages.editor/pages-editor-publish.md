@@ -11,6 +11,7 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorPublish({
     pageId: '',
+    actor: {}, // optional
     force: true, // optional
     label: 'Autumn campaign' // optional
 });

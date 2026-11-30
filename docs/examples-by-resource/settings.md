@@ -22,3 +22,43 @@ const result = await settings.settingsGetAppSettings({
 
 console.log(result);
 ```
+
+## settings-list-storefronts
+
+List the tenant's storefronts
+
+```javascript
+import { Client, Settings } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const settings = new Settings(client);
+
+const result = await settings.settingsListStorefronts();
+
+console.log(result);
+```
+
+## settings-list-team
+
+List the tenant's Cockpit team
+
+```javascript
+import { Client, Settings } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const settings = new Settings(client);
+
+const result = await settings.settingsListTeam();
+
+console.log(result);
+```

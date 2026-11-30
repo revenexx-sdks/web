@@ -14,12 +14,13 @@ export class ReviewsReviews {
     }
 
     /**
-     * Every review of this tenant in every state, without the trash unless `trashed` asks for it. Filter `?state=pending` for the moderation queue, `?product_id=`, `?contact_id=` (what the audiences rule reads), `?rating=`, `?verified_purchase=true`.
+     * Every review of this tenant in every state, without the trash unless `trashed` asks for it. Filter `?state=pending` for the moderation queue, `?product_id=`, `?contact_id=` (what the audiences rule reads), `?rating=`, `?verified_purchase=true`; every filter is an exact match. Free text and personal data are not filters (author_first_name, author_last_name, title, body, merchant_reply, rejection_reason, moderated_by, replied_by, deleted_by, deleted_by_id, purge_blocked_reason; refused with 400 `unknown_filter`): search the text with `?q=`.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
      * @param {Trashed} params.trashed - `exclude` (default) leaves the trash out, `only` is the trash itself, `include` lists both.
+     * @param {string} params.q - Search the title and the text of the reviews: case-insensitive, as a substring, 2 to 200 characters. Without `order` the matches come newest first; a search pages up to offset 1000.
      * @param {string} params.id - Keep only rows whose `id` equals this.
      * @param {string} params.productId - Keep only rows whose `product_id` equals this.
      * @param {string} params.sku - Keep only rows whose `sku` equals this.
@@ -29,32 +30,26 @@ export class ReviewsReviews {
      * @param {string} params.requestId - Keep only rows whose `request_id` equals this.
      * @param {string} params.contactId - Keep only rows whose `contact_id` equals this.
      * @param {string} params.organizationId - Keep only rows whose `organization_id` equals this.
-     * @param {string} params.authorFirstName - Keep only rows whose `author_first_name` equals this.
-     * @param {string} params.authorLastName - Keep only rows whose `author_last_name` equals this.
      * @param {string} params.rating - Keep only rows whose `rating` equals this.
-     * @param {string} params.title - Keep only rows whose `title` equals this.
-     * @param {string} params.body - Keep only rows whose `body` equals this.
      * @param {string} params.locale - Keep only rows whose `locale` equals this.
      * @param {string} params.market - Keep only rows whose `market` equals this.
      * @param {string} params.verifiedPurchase - Keep only rows whose `verified_purchase` equals this.
      * @param {string} params.source - Keep only rows whose `source` equals this.
      * @param {string} params.state - Keep only rows whose `state` equals this.
-     * @param {string} params.rejectionReason - Keep only rows whose `rejection_reason` equals this.
-     * @param {string} params.moderatedBy - Keep only rows whose `moderated_by` equals this.
-     * @param {string} params.merchantReply - Keep only rows whose `merchant_reply` equals this.
-     * @param {string} params.repliedBy - Keep only rows whose `replied_by` equals this.
      * @param {string} params.externalId - Keep only rows whose `external_id` equals this.
+     * @param {string} params.trashBatch - Keep only rows whose `trash_batch` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    reviewsReviewsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, authorFirstName?: string, authorLastName?: string, rating?: string, title?: string, body?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, rejectionReason?: string, moderatedBy?: string, merchantReply?: string, repliedBy?: string, externalId?: string }): Promise<{}>;
+    reviewsReviewsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string }): Promise<{}>;
     /**
-     * Every review of this tenant in every state, without the trash unless `trashed` asks for it. Filter `?state=pending` for the moderation queue, `?product_id=`, `?contact_id=` (what the audiences rule reads), `?rating=`, `?verified_purchase=true`.
+     * Every review of this tenant in every state, without the trash unless `trashed` asks for it. Filter `?state=pending` for the moderation queue, `?product_id=`, `?contact_id=` (what the audiences rule reads), `?rating=`, `?verified_purchase=true`; every filter is an exact match. Free text and personal data are not filters (author_first_name, author_last_name, title, body, merchant_reply, rejection_reason, moderated_by, replied_by, deleted_by, deleted_by_id, purge_blocked_reason; refused with 400 `unknown_filter`): search the text with `?q=`.
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
      * @param {Trashed} trashed - `exclude` (default) leaves the trash out, `only` is the trash itself, `include` lists both.
+     * @param {string} q - Search the title and the text of the reviews: case-insensitive, as a substring, 2 to 200 characters. Without `order` the matches come newest first; a search pages up to offset 1000.
      * @param {string} id - Keep only rows whose `id` equals this.
      * @param {string} productId - Keep only rows whose `product_id` equals this.
      * @param {string} sku - Keep only rows whose `sku` equals this.
@@ -64,64 +59,51 @@ export class ReviewsReviews {
      * @param {string} requestId - Keep only rows whose `request_id` equals this.
      * @param {string} contactId - Keep only rows whose `contact_id` equals this.
      * @param {string} organizationId - Keep only rows whose `organization_id` equals this.
-     * @param {string} authorFirstName - Keep only rows whose `author_first_name` equals this.
-     * @param {string} authorLastName - Keep only rows whose `author_last_name` equals this.
      * @param {string} rating - Keep only rows whose `rating` equals this.
-     * @param {string} title - Keep only rows whose `title` equals this.
-     * @param {string} body - Keep only rows whose `body` equals this.
      * @param {string} locale - Keep only rows whose `locale` equals this.
      * @param {string} market - Keep only rows whose `market` equals this.
      * @param {string} verifiedPurchase - Keep only rows whose `verified_purchase` equals this.
      * @param {string} source - Keep only rows whose `source` equals this.
      * @param {string} state - Keep only rows whose `state` equals this.
-     * @param {string} rejectionReason - Keep only rows whose `rejection_reason` equals this.
-     * @param {string} moderatedBy - Keep only rows whose `moderated_by` equals this.
-     * @param {string} merchantReply - Keep only rows whose `merchant_reply` equals this.
-     * @param {string} repliedBy - Keep only rows whose `replied_by` equals this.
      * @param {string} externalId - Keep only rows whose `external_id` equals this.
+     * @param {string} trashBatch - Keep only rows whose `trash_batch` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, authorFirstName?: string, authorLastName?: string, rating?: string, title?: string, body?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, rejectionReason?: string, moderatedBy?: string, merchantReply?: string, repliedBy?: string, externalId?: string): Promise<{}>;
+    reviewsReviewsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string): Promise<{}>;
     reviewsReviewsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, authorFirstName?: string, authorLastName?: string, rating?: string, title?: string, body?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, rejectionReason?: string, moderatedBy?: string, merchantReply?: string, repliedBy?: string, externalId?: string } | number,
-        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string } | number,
+        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, authorFirstName?: string, authorLastName?: string, rating?: string, title?: string, body?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, rejectionReason?: string, moderatedBy?: string, merchantReply?: string, repliedBy?: string, externalId?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, authorFirstName?: string, authorLastName?: string, rating?: string, title?: string, body?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, rejectionReason?: string, moderatedBy?: string, merchantReply?: string, repliedBy?: string, externalId?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
                 offset: rest[0] as number,
                 order: rest[1] as string,
                 trashed: rest[2] as Trashed,
-                id: rest[3] as string,
-                productId: rest[4] as string,
-                sku: rest[5] as string,
-                productName: rest[6] as string,
-                orderId: rest[7] as string,
-                orderNumber: rest[8] as string,
-                requestId: rest[9] as string,
-                contactId: rest[10] as string,
-                organizationId: rest[11] as string,
-                authorFirstName: rest[12] as string,
-                authorLastName: rest[13] as string,
-                rating: rest[14] as string,
-                title: rest[15] as string,
-                body: rest[16] as string,
-                locale: rest[17] as string,
-                market: rest[18] as string,
-                verifiedPurchase: rest[19] as string,
-                source: rest[20] as string,
-                state: rest[21] as string,
-                rejectionReason: rest[22] as string,
-                moderatedBy: rest[23] as string,
-                merchantReply: rest[24] as string,
-                repliedBy: rest[25] as string,
-                externalId: rest[26] as string            
+                q: rest[3] as string,
+                id: rest[4] as string,
+                productId: rest[5] as string,
+                sku: rest[6] as string,
+                productName: rest[7] as string,
+                orderId: rest[8] as string,
+                orderNumber: rest[9] as string,
+                requestId: rest[10] as string,
+                contactId: rest[11] as string,
+                organizationId: rest[12] as string,
+                rating: rest[13] as string,
+                locale: rest[14] as string,
+                market: rest[15] as string,
+                verifiedPurchase: rest[16] as string,
+                source: rest[17] as string,
+                state: rest[18] as string,
+                externalId: rest[19] as string,
+                trashBatch: rest[20] as string            
             };
         }
         
@@ -129,6 +111,7 @@ export class ReviewsReviews {
         const offset = params.offset;
         const order = params.order;
         const trashed = params.trashed;
+        const q = params.q;
         const id = params.id;
         const productId = params.productId;
         const sku = params.sku;
@@ -138,21 +121,14 @@ export class ReviewsReviews {
         const requestId = params.requestId;
         const contactId = params.contactId;
         const organizationId = params.organizationId;
-        const authorFirstName = params.authorFirstName;
-        const authorLastName = params.authorLastName;
         const rating = params.rating;
-        const title = params.title;
-        const body = params.body;
         const locale = params.locale;
         const market = params.market;
         const verifiedPurchase = params.verifiedPurchase;
         const source = params.source;
         const state = params.state;
-        const rejectionReason = params.rejectionReason;
-        const moderatedBy = params.moderatedBy;
-        const merchantReply = params.merchantReply;
-        const repliedBy = params.repliedBy;
         const externalId = params.externalId;
+        const trashBatch = params.trashBatch;
 
 
         const apiPath = '/v1/reviews/reviews';
@@ -168,6 +144,9 @@ export class ReviewsReviews {
         }
         if (typeof trashed !== 'undefined') {
             apiPayload['trashed'] = trashed;
+        }
+        if (typeof q !== 'undefined') {
+            apiPayload['q'] = q;
         }
         if (typeof id !== 'undefined') {
             apiPayload['id'] = id;
@@ -196,20 +175,8 @@ export class ReviewsReviews {
         if (typeof organizationId !== 'undefined') {
             apiPayload['organization_id'] = organizationId;
         }
-        if (typeof authorFirstName !== 'undefined') {
-            apiPayload['author_first_name'] = authorFirstName;
-        }
-        if (typeof authorLastName !== 'undefined') {
-            apiPayload['author_last_name'] = authorLastName;
-        }
         if (typeof rating !== 'undefined') {
             apiPayload['rating'] = rating;
-        }
-        if (typeof title !== 'undefined') {
-            apiPayload['title'] = title;
-        }
-        if (typeof body !== 'undefined') {
-            apiPayload['body'] = body;
         }
         if (typeof locale !== 'undefined') {
             apiPayload['locale'] = locale;
@@ -226,20 +193,11 @@ export class ReviewsReviews {
         if (typeof state !== 'undefined') {
             apiPayload['state'] = state;
         }
-        if (typeof rejectionReason !== 'undefined') {
-            apiPayload['rejection_reason'] = rejectionReason;
-        }
-        if (typeof moderatedBy !== 'undefined') {
-            apiPayload['moderated_by'] = moderatedBy;
-        }
-        if (typeof merchantReply !== 'undefined') {
-            apiPayload['merchant_reply'] = merchantReply;
-        }
-        if (typeof repliedBy !== 'undefined') {
-            apiPayload['replied_by'] = repliedBy;
-        }
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
+        }
+        if (typeof trashBatch !== 'undefined') {
+            apiPayload['trash_batch'] = trashBatch;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -440,6 +398,66 @@ export class ReviewsReviews {
     }
 
     /**
+     * Deprecated: the hourly job and `POST /reviews/maintenance/run` do the same; this route stays until 2.0. Looks at the next `limit` reviews (default 500, by id after `after`) that miss `sku` or `product_name`, looks their products up from products in batches of 500 (`POST /v1/products/labels`) and fills what is missing; a value already there is kept, and a product the catalogue holds no name for leaves `product_name` empty rather than storing its SKU as one. Idempotent; only a filled review is written, and its `updated_at` moves. Continue with `after: next_after` until `done` is true: a review that cannot be named never holds back the ones behind it. Counts: `updated` reviews filled, `unresolved` reviews of a product the catalogue does not know, `unnamed` reviews whose product has no name to add, `unanswered` reviews whose lookup got no answer (not passed by `next_after`, so a retry asks again). The hourly job and `POST /reviews/maintenance/run` do the same for up to 2000 reviews per run.
+     *
+     * @param {string} params.after - The `next_after` of the previous call; leave out to start at the beginning.
+     * @param {number} params.limit - Reviews to look at in this call (default 500).
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    reviewsReviewsBackfillProducts(params?: { after?: string, limit?: number }): Promise<{}>;
+    /**
+     * Deprecated: the hourly job and `POST /reviews/maintenance/run` do the same; this route stays until 2.0. Looks at the next `limit` reviews (default 500, by id after `after`) that miss `sku` or `product_name`, looks their products up from products in batches of 500 (`POST /v1/products/labels`) and fills what is missing; a value already there is kept, and a product the catalogue holds no name for leaves `product_name` empty rather than storing its SKU as one. Idempotent; only a filled review is written, and its `updated_at` moves. Continue with `after: next_after` until `done` is true: a review that cannot be named never holds back the ones behind it. Counts: `updated` reviews filled, `unresolved` reviews of a product the catalogue does not know, `unnamed` reviews whose product has no name to add, `unanswered` reviews whose lookup got no answer (not passed by `next_after`, so a retry asks again). The hourly job and `POST /reviews/maintenance/run` do the same for up to 2000 reviews per run.
+     *
+     * @param {string} after - The `next_after` of the previous call; leave out to start at the beginning.
+     * @param {number} limit - Reviews to look at in this call (default 500).
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    reviewsReviewsBackfillProducts(after?: string, limit?: number): Promise<{}>;
+    reviewsReviewsBackfillProducts(
+        paramsOrFirst?: { after?: string, limit?: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<{}> {
+        let params: { after?: string, limit?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { after?: string, limit?: number };
+        } else {
+            params = {
+                after: paramsOrFirst as string,
+                limit: rest[0] as number            
+            };
+        }
+        
+        const after = params.after;
+        const limit = params.limit;
+
+
+        const apiPath = '/v1/reviews/reviews/backfill-products';
+        const apiPayload: Payload = {};
+        if (typeof after !== 'undefined') {
+            apiPayload['after'] = after;
+        }
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Every review in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
      * @throws {RevenexxException}
@@ -466,9 +484,9 @@ export class ReviewsReviews {
      * What the nightly purge does, callable by hand: every review in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    reviewsReviewsPurge(): Promise<{}> {
+    reviewsReviewsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/reviews/reviews/trash/purge';
         const apiPayload: Payload = {};
@@ -490,21 +508,21 @@ export class ReviewsReviews {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    reviewsReviewsDelete(params: { id: string }): Promise<{}>;
+    reviewsReviewsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the review into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Any review may go in, published or not; while it is in the trash it leaves the product page and the figures, which are recomputed. A DELETE on a review already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsDelete(id: string): Promise<{}>;
+    reviewsReviewsDelete(id: string): Promise<Models.TrashDeleteResult>;
     reviewsReviewsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

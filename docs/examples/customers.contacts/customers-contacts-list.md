@@ -18,6 +18,7 @@ const result = await customersContacts.customersContactsList({
     lastName: 'Berger', // optional
     phone: '+49 30 5550123', // optional
     jobTitle: 'Einkaufsleitung', // optional
+    salutation: 'Frau', // optional
     role: 'buyer', // optional
     status: CustomersContactsListStatus.Invited, // optional
     shopAccess: ShopAccess.CanOrder, // optional

@@ -41,7 +41,7 @@ console.log(result);
 Add a rule or a group to an audience
 
 ```javascript
-import { Client, AudiencesRules, ChannelEnum, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, AudiencesRules, AudiencesRulesCreateChannel, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -53,7 +53,7 @@ const audiencesRules = new AudiencesRules(client);
 
 const result = await audiencesRules.audiencesRulesCreate({
     audienceId: '',
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     field: '', // optional
     kind: AudiencesRulesCreateKind.Group, // optional
     matchMode: MatchMode.All, // optional
@@ -119,7 +119,7 @@ console.log(result);
 Correct a rule
 
 ```javascript
-import { Client, AudiencesRules, ChannelEnum, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, AudiencesRules, AudiencesRulesCreateChannel, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -132,7 +132,7 @@ const audiencesRules = new AudiencesRules(client);
 const result = await audiencesRules.audiencesRulesUpdate({
     id: '',
     audienceId: '', // optional
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     field: '', // optional
     kind: AudiencesRulesCreateKind.Group, // optional
     matchMode: MatchMode.All, // optional

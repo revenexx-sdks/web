@@ -64,6 +64,28 @@ const result = await marketingConsentsTypes.marketingConsentsConsentTextsCreate(
 console.log(result);
 ```
 
+## marketing-consents-consent-texts-suggestion
+
+Read the suggested consent text
+
+```javascript
+import { Client, MarketingConsentsTypes, Locale } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const marketingConsentsTypes = new MarketingConsentsTypes(client);
+
+const result = await marketingConsentsTypes.marketingConsentsConsentTextsSuggestion({
+    locale: Locale.De // optional
+});
+
+console.log(result);
+```
+
 ## marketing-consents-consent-texts-empty-trash
 
 Empty the consent text trash, deleting each one for good
@@ -211,6 +233,29 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsRestore({
     id: ''
+});
+
+console.log(result);
+```
+
+## marketing-consents-setup-consent-texts
+
+Draft the suggested consent text for a Verteiler
+
+```javascript
+import { Client, MarketingConsentsTypes, Locales } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const marketingConsentsTypes = new MarketingConsentsTypes(client);
+
+const result = await marketingConsentsTypes.marketingConsentsSetupConsentTexts({
+    locales: [Locales.De], // optional
+    subscriptionTypeId: '' // optional
 });
 
 console.log(result);

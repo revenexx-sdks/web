@@ -19,6 +19,7 @@ const result = await forms.formsSubmissionsList({
     pageUrl: 'https://example.com/kontakt', // optional
     campaignRef: '', // optional
     leadStage: 'lead', // optional
+    isPreview: true, // optional
     createdAt: '2026-01-31T09:15:00Z', // optional
     updatedAt: '2026-01-31T09:15:00Z', // optional
     limit: 50, // optional

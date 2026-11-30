@@ -21,6 +21,7 @@ export class CampaignsTouches {
      * @param {string} params.campaignId - Keep only rows whose `campaign_id` equals this.
      * @param {string} params.kind - Keep only rows whose `kind` equals this.
      * @param {string} params.ref - Keep only rows whose `ref` equals this.
+     * @param {string} params.variantId - Keep only rows whose `variant_id` equals this.
      * @param {string} params.contactId - Keep only rows whose `contact_id` equals this.
      * @param {string} params.sessionKey - Keep only rows whose `session_key` equals this.
      * @param {string} params.orderId - Keep only rows whose `order_id` equals this.
@@ -28,7 +29,7 @@ export class CampaignsTouches {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    campaignsTouchesList(params?: { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string }): Promise<{}>;
+    campaignsTouchesList(params?: { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, variantId?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string }): Promise<{}>;
     /**
      * Filter `?campaign_id=`, `?kind=`, `?contact_id=`. Read-only.
      *
@@ -40,6 +41,7 @@ export class CampaignsTouches {
      * @param {string} campaignId - Keep only rows whose `campaign_id` equals this.
      * @param {string} kind - Keep only rows whose `kind` equals this.
      * @param {string} ref - Keep only rows whose `ref` equals this.
+     * @param {string} variantId - Keep only rows whose `variant_id` equals this.
      * @param {string} contactId - Keep only rows whose `contact_id` equals this.
      * @param {string} sessionKey - Keep only rows whose `session_key` equals this.
      * @param {string} orderId - Keep only rows whose `order_id` equals this.
@@ -48,15 +50,15 @@ export class CampaignsTouches {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsTouchesList(limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string): Promise<{}>;
+    campaignsTouchesList(limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, variantId?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string): Promise<{}>;
     campaignsTouchesList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, variantId?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, variantId?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, touchKey?: string, campaignId?: string, kind?: string, ref?: string, variantId?: string, contactId?: string, sessionKey?: string, orderId?: string, market?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -67,10 +69,11 @@ export class CampaignsTouches {
                 campaignId: rest[4] as string,
                 kind: rest[5] as string,
                 ref: rest[6] as string,
-                contactId: rest[7] as string,
-                sessionKey: rest[8] as string,
-                orderId: rest[9] as string,
-                market: rest[10] as string            
+                variantId: rest[7] as string,
+                contactId: rest[8] as string,
+                sessionKey: rest[9] as string,
+                orderId: rest[10] as string,
+                market: rest[11] as string            
             };
         }
         
@@ -82,6 +85,7 @@ export class CampaignsTouches {
         const campaignId = params.campaignId;
         const kind = params.kind;
         const ref = params.ref;
+        const variantId = params.variantId;
         const contactId = params.contactId;
         const sessionKey = params.sessionKey;
         const orderId = params.orderId;
@@ -113,6 +117,9 @@ export class CampaignsTouches {
         }
         if (typeof ref !== 'undefined') {
             apiPayload['ref'] = ref;
+        }
+        if (typeof variantId !== 'undefined') {
+            apiPayload['variant_id'] = variantId;
         }
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;

@@ -13,9 +13,9 @@ export class JourneysVocabularies {
     /**
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VocabularyIndex>}
      */
-    journeysVocabulariesList(): Promise<{}> {
+    journeysVocabulariesList(): Promise<Models.VocabularyIndex> {
 
         const apiPath = '/v1/journeys/vocabularies';
         const apiPayload: Payload = {};
@@ -36,20 +36,20 @@ export class JourneysVocabularies {
      *
      * @param {string} params.name - e.g. step-kinds
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Vocabulary>}
      */
-    journeysVocabulariesGet(params: { name: string }): Promise<{}>;
+    journeysVocabulariesGet(params: { name: string }): Promise<Models.Vocabulary>;
     /**
      *
      * @param {string} name - e.g. step-kinds
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Vocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysVocabulariesGet(name: string): Promise<{}>;
+    journeysVocabulariesGet(name: string): Promise<Models.Vocabulary>;
     journeysVocabulariesGet(
         paramsOrFirst: { name: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.Vocabulary> {
         let params: { name: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

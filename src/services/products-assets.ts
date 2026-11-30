@@ -1103,4 +1103,55 @@ Which attributes an asset of this family has comes from `attributes` rows with `
             apiPayload
         );
     }
+
+    /**
+     * How many products name this asset — by its code or its delivery path — in a media attribute of their common values (RAD-376). Counted on request, never stored, so it cannot go stale; it is the same count a trash of the asset warns with. Products in the trash are not counted.
+     *
+     * @param {string} params.id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AssetUsage>}
+     */
+    productsAssetsUsage(params: { id: string }): Promise<Models.AssetUsage>;
+    /**
+     * How many products name this asset — by its code or its delivery path — in a media attribute of their common values (RAD-376). Counted on request, never stored, so it cannot go stale; it is the same count a trash of the asset warns with. Products in the trash are not counted.
+     *
+     * @param {string} id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AssetUsage>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsAssetsUsage(id: string): Promise<Models.AssetUsage>;
+    productsAssetsUsage(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.AssetUsage> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/assets/{id}/usage'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
 }

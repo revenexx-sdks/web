@@ -20,7 +20,8 @@ const result = await mailingsRecipients.mailingsRecipientsList({
     outcome: '', // optional
     reason: '', // optional
     market: '', // optional
-    messageId: '' // optional
+    messageId: '', // optional
+    variantId: '' // optional
 });
 
 console.log(result);

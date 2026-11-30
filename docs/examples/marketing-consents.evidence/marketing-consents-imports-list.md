@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsEvidence, ChannelEnum, MarketingConsentsImportsListLegalBasis, State } from "@revenexx/sdk";
+import { Client, MarketingConsentsEvidence, AudiencesRulesCreateChannel, MarketingConsentsImportsListLegalBasis, State } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 const result = await marketingConsentsEvidence.marketingConsentsImportsList({
     id: '', // optional
     subscriptionTypeId: '', // optional
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     legalBasis: MarketingConsentsImportsListLegalBasis.ConsentSingle, // optional
     fileRef: '', // optional
     proofNote: '', // optional

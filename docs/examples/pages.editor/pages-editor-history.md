@@ -12,6 +12,7 @@ const pagesEditor = new PagesEditor(client);
 const result = await pagesEditor.pagesEditorHistory({
     pageId: '',
     index: 1,
+    actor: {}, // optional
     langcode: 'de' // optional
 });
 

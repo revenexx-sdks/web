@@ -1,0 +1,179 @@
+# sales-reps.portal
+
+## sales-reps-acting-end
+
+The shop ends a handed-over session
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsActingEnd({
+    id: ''
+});
+
+console.log(result);
+```
+
+## sales-reps-my-acting-leave
+
+End the signed-in rep's open handover
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsMyActingLeave();
+
+console.log(result);
+```
+
+## sales-reps-my-customers-list
+
+The signed-in rep's worklist: the customers they carry
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsMyCustomersList({
+    limit: 50, // optional
+    offset: 0 // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-my-customers-contacts-list
+
+The people of one customer the signed-in rep carries
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsMyCustomersContactsList({
+    organizationId: '',
+    limit: 50, // optional
+    offset: 0 // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-my-customers-contacts-act
+
+Open the shop as one buyer of a customer the rep carries
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsMyCustomersContactsAct({
+    organizationId: '',
+    contactId: '',
+    reason: 'placed a telephone order' // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-my-profile-update
+
+Choose what a buyer sees of the signed-in rep
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsMyProfileUpdate({
+    showsEmail: false, // optional
+    showsPhone: false // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-my-reps-list
+
+The reps who carry the signed-in buyer's company
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsMyRepsList();
+
+console.log(result);
+```
+
+## sales-reps-principal-resolve
+
+Resolve an asserted sales rep for the gateway
+
+```javascript
+import { Client, SalesRepsPortal } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsPortal = new SalesRepsPortal(client);
+
+const result = await salesRepsPortal.salesRepsPrincipalResolve({
+    repCode: 'VK-04711'
+});
+
+console.log(result);
+```

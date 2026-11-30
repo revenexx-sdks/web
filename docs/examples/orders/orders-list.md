@@ -26,6 +26,7 @@ const result = await orders.ordersList({
     onHold: true, // optional
     holdReason: 'Credit check pending', // optional
     itemCount: 3, // optional
+    lineCount: 2, // optional
     subtotal: 149.7, // optional
     discountTotal: 7.85, // optional
     shippingTotal: 5.9, // optional
@@ -48,6 +49,10 @@ const result = await orders.ordersList({
     requestedDeliveryDate: '2026-01-01', // optional
     utmCampaign: 'herbst-2026', // optional
     campaignRef: '', // optional
+    placedByRep: 'VK-04711', // optional
+    placedByRepName: 'Anna Berger', // optional
+    placedByRepExternalId: '4711', // optional
+    importedAt: '2026-01-01T12:00:00Z', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional

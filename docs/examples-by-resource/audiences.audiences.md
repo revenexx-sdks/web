@@ -53,8 +53,8 @@ const client = new Client()
 const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesCreate({
-    code: '',
     active: true, // optional
+    code: '', // optional
     description: '', // optional
     externalId: '', // optional
     externalRefs: null, // optional
@@ -256,6 +256,28 @@ const result = await audiencesAudiences.audiencesAudiencesPreview({
 console.log(result);
 ```
 
+## audiences-audiences-reach
+
+Read whom an audience reaches by email, why nobody when nobody, and its rule as a sentence
+
+```javascript
+import { Client, AudiencesAudiences } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const audiencesAudiences = new AudiencesAudiences(client);
+
+const result = await audiencesAudiences.audiencesAudiencesReach({
+    id: ''
+});
+
+console.log(result);
+```
+
 ## audiences-audiences-recompute
 
 Recompute an active audience — chunked, continues where it stopped
@@ -296,6 +318,52 @@ const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesRestore({
     id: ''
+});
+
+console.log(result);
+```
+
+## audiences-audiences-usage
+
+Read the campaigns, mails and journeys that use an audience
+
+```javascript
+import { Client, AudiencesAudiences } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const audiencesAudiences = new AudiencesAudiences(client);
+
+const result = await audiencesAudiences.audiencesAudiencesUsage({
+    id: ''
+});
+
+console.log(result);
+```
+
+## audiences-audiences-summary
+
+Read this app's part of the marketing start page
+
+```javascript
+import { Client, AudiencesAudiences, Lang } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const audiencesAudiences = new AudiencesAudiences(client);
+
+const result = await audiencesAudiences.audiencesAudiencesSummary({
+    lang: Lang.De, // optional
+    from: '2026-01-01', // optional
+    to: '2026-01-01' // optional
 });
 
 console.log(result);

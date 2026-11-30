@@ -15,21 +15,21 @@ export class JourneysJobs {
      *
      * @param {number} params.budgetMs - A shorter budget than the setting.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.StepRunResult>}
      */
-    journeysJobsSteps(params?: { budgetMs?: number }): Promise<{}>;
+    journeysJobsSteps(params?: { budgetMs?: number }): Promise<Models.StepRunResult>;
     /**
      * Executes due steps of all live journeys, oldest first, in chunks, within the budget (setting step_budget_ms). Also the five-minute schedule run-steps.
      *
      * @param {number} budgetMs - A shorter budget than the setting.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.StepRunResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJobsSteps(budgetMs?: number): Promise<{}>;
+    journeysJobsSteps(budgetMs?: number): Promise<Models.StepRunResult>;
     journeysJobsSteps(
         paramsOrFirst?: { budgetMs?: number } | number    
-    ): Promise<{}> {
+    ): Promise<Models.StepRunResult> {
         let params: { budgetMs?: number };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -63,25 +63,25 @@ export class JourneysJobs {
     }
 
     /**
-     * Date triggers that are due today, then the three-hour sweep over carts, orders, subscriptions and audience joins standing in for undelivered announcements (PE-748). Also the hourly schedule run-triggers.
+     * Date triggers that are due today, then the three-hour sweep over carts, orders, subscriptions and audience joins. The sweep is an idempotent backstop to the delivered announcements: it hands each row to the same handler under the same key, so an announcement and its swept row never act twice, and one the platform failed to deliver is still acted on within the hour. The answer also names the templates whose availability the run corrected (`templates_settled`). Also the hourly schedule run-triggers.
      *
      * @param {boolean} params.force - Run date triggers again today, before their time.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TriggerRunResult>}
      */
-    journeysJobsTriggers(params?: { force?: boolean }): Promise<{}>;
+    journeysJobsTriggers(params?: { force?: boolean }): Promise<Models.TriggerRunResult>;
     /**
-     * Date triggers that are due today, then the three-hour sweep over carts, orders, subscriptions and audience joins standing in for undelivered announcements (PE-748). Also the hourly schedule run-triggers.
+     * Date triggers that are due today, then the three-hour sweep over carts, orders, subscriptions and audience joins. The sweep is an idempotent backstop to the delivered announcements: it hands each row to the same handler under the same key, so an announcement and its swept row never act twice, and one the platform failed to deliver is still acted on within the hour. The answer also names the templates whose availability the run corrected (`templates_settled`). Also the hourly schedule run-triggers.
      *
      * @param {boolean} force - Run date triggers again today, before their time.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TriggerRunResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJobsTriggers(force?: boolean): Promise<{}>;
+    journeysJobsTriggers(force?: boolean): Promise<Models.TriggerRunResult>;
     journeysJobsTriggers(
         paramsOrFirst?: { force?: boolean } | boolean    
-    ): Promise<{}> {
+    ): Promise<Models.TriggerRunResult> {
         let params: { force?: boolean };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

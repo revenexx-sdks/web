@@ -12,6 +12,7 @@ const campaignsTasks = new CampaignsTasks(client);
 const result = await campaignsTasks.campaignsTasksUpdate({
     id: '',
     assignee: '', // optional
+    assigneeUserId: '', // optional
     campaignId: '', // optional
     doneAt: '2026-01-01T12:00:00Z', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional

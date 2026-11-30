@@ -2,7 +2,7 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
-import { Channel } from '../enums/channel';
+import { AudiencesRulesCreateChannel } from '../enums/audiences-rules-create-channel';
 import { AudiencesRulesCreateKind } from '../enums/audiences-rules-create-kind';
 import { MatchMode } from '../enums/match-mode';
 
@@ -166,7 +166,7 @@ export class AudiencesRules {
     /**
      *
      * @param {string} params.audienceId - The audience this row belongs to. Deleting the audience deletes it.
-     * @param {Channel} params.channel - For a subscription question: `email`, `sms` or `whatsapp`.
+     * @param {AudiencesRulesCreateChannel} params.channel - For a subscription question: `email`, `sms` or `whatsapp`.
      * @param {string} params.field - Which contact column, organisation figure, order window or subscription type the question reads, where the subject needs one.
      * @param {AudiencesRulesCreateKind} params.kind - `group` holds further rules; `question` asks one thing about a person.
      * @param {MatchMode} params.matchMode - For a group: `all` or `any` of its rules.
@@ -181,11 +181,11 @@ export class AudiencesRules {
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRule>}
      */
-    audiencesRulesCreate(params: { audienceId: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number }): Promise<Models.AudienceRule>;
+    audiencesRulesCreate(params: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number }): Promise<Models.AudienceRule>;
     /**
      *
      * @param {string} audienceId - The audience this row belongs to. Deleting the audience deletes it.
-     * @param {Channel} channel - For a subscription question: `email`, `sms` or `whatsapp`.
+     * @param {AudiencesRulesCreateChannel} channel - For a subscription question: `email`, `sms` or `whatsapp`.
      * @param {string} field - Which contact column, organisation figure, order window or subscription type the question reads, where the subject needs one.
      * @param {AudiencesRulesCreateKind} kind - `group` holds further rules; `question` asks one thing about a person.
      * @param {MatchMode} matchMode - For a group: `all` or `any` of its rules.
@@ -201,19 +201,19 @@ export class AudiencesRules {
      * @returns {Promise<Models.AudienceRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesCreate(audienceId: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number): Promise<Models.AudienceRule>;
+    audiencesRulesCreate(audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number): Promise<Models.AudienceRule>;
     audiencesRulesCreate(
-        paramsOrFirst: { audienceId: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number } | string,
-        ...rest: [(Channel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?]    
+        paramsOrFirst: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number } | string,
+        ...rest: [(AudiencesRulesCreateChannel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?]    
     ): Promise<Models.AudienceRule> {
-        let params: { audienceId: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+        let params: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { audienceId: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+            params = (paramsOrFirst || {}) as { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
         } else {
             params = {
                 audienceId: paramsOrFirst as string,
-                channel: rest[0] as Channel,
+                channel: rest[0] as AudiencesRulesCreateChannel,
                 field: rest[1] as string,
                 kind: rest[2] as AudiencesRulesCreateKind,
                 matchMode: rest[3] as MatchMode,
@@ -305,20 +305,20 @@ export class AudiencesRules {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      */
-    audiencesRulesDelete(params: { id: string }): Promise<{}>;
+    audiencesRulesDelete(params: { id: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesDelete(id: string): Promise<{}>;
+    audiencesRulesDelete(id: string): Promise<Models.DeleteResult>;
     audiencesRulesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -403,7 +403,7 @@ export class AudiencesRules {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.audienceId - The audience this row belongs to. Deleting the audience deletes it.
-     * @param {Channel} params.channel - For a subscription question: `email`, `sms` or `whatsapp`.
+     * @param {AudiencesRulesCreateChannel} params.channel - For a subscription question: `email`, `sms` or `whatsapp`.
      * @param {string} params.field - Which contact column, organisation figure, order window or subscription type the question reads, where the subject needs one.
      * @param {AudiencesRulesCreateKind} params.kind - `group` holds further rules; `question` asks one thing about a person.
      * @param {MatchMode} params.matchMode - For a group: `all` or `any` of its rules.
@@ -418,12 +418,12 @@ export class AudiencesRules {
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRule>}
      */
-    audiencesRulesUpdate(params: { id: string, audienceId?: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number }): Promise<Models.AudienceRule>;
+    audiencesRulesUpdate(params: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number }): Promise<Models.AudienceRule>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} audienceId - The audience this row belongs to. Deleting the audience deletes it.
-     * @param {Channel} channel - For a subscription question: `email`, `sms` or `whatsapp`.
+     * @param {AudiencesRulesCreateChannel} channel - For a subscription question: `email`, `sms` or `whatsapp`.
      * @param {string} field - Which contact column, organisation figure, order window or subscription type the question reads, where the subject needs one.
      * @param {AudiencesRulesCreateKind} kind - `group` holds further rules; `question` asks one thing about a person.
      * @param {MatchMode} matchMode - For a group: `all` or `any` of its rules.
@@ -439,20 +439,20 @@ export class AudiencesRules {
      * @returns {Promise<Models.AudienceRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesUpdate(id: string, audienceId?: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number): Promise<Models.AudienceRule>;
+    audiencesRulesUpdate(id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number): Promise<Models.AudienceRule>;
     audiencesRulesUpdate(
-        paramsOrFirst: { id: string, audienceId?: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number } | string,
-        ...rest: [(string)?, (Channel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?]    
+        paramsOrFirst: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number } | string,
+        ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?]    
     ): Promise<Models.AudienceRule> {
-        let params: { id: string, audienceId?: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+        let params: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, audienceId?: string, channel?: Channel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+            params = (paramsOrFirst || {}) as { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 audienceId: rest[0] as string,
-                channel: rest[1] as Channel,
+                channel: rest[1] as AudiencesRulesCreateChannel,
                 field: rest[2] as string,
                 kind: rest[3] as AudiencesRulesCreateKind,
                 matchMode: rest[4] as MatchMode,

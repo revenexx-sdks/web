@@ -10,7 +10,14 @@ const client = new Client()
 const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsConfirm({
-    id: ''
+    id: '',
+    returnParams: {
+        "checksum": "\u2026",
+        "rx_payment": "\u2026",
+        "status": "SUCCESS",
+        "tid": "14500000000000001",
+        "txn_secret": "\u2026"
+    } // optional
 });
 
 console.log(result);

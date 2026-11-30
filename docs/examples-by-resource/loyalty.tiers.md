@@ -52,11 +52,11 @@ const client = new Client()
 const loyaltyTiers = new LoyaltyTiers(client);
 
 const result = await loyaltyTiers.loyaltyTiersCreate({
-    code: '',
     labels: null,
     programId: '',
     active: true, // optional
     bonusPercent: 9.99, // optional
+    code: '', // optional
     externalId: '', // optional
     externalRefs: null, // optional
     metadata: null, // optional

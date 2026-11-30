@@ -1,4 +1,4 @@
 export enum Scope {
     All = 'all',
-    Marketing = 'marketing',
+    Campaigns = 'campaigns',
 }

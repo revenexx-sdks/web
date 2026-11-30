@@ -40,13 +40,14 @@ export class Products {
      * @param {string} params.statusChangedAt - Exact match on `status_changed_at`. When `status` last changed. Set by this app on every write through it that changes the status, and on a create; a write that names it has it dropped. Null on a product nobody has given a status through this app since the column exists.
      * @param {string} params.channelRelease - Exact match on `channel_release`. Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.channels - Exact match on `channels`. The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist. The whole list is compared, written as a list literal in braces (`{a,b}`) — equality in this order, not containment.
-     * @param {string} params.taxClass - Exact match on `tax_class`. The tax class key the prices app resolves a VAT rate from. Free text here — the vocabulary belongs to the app that prices, and `POST /products/batch` exists to hand exactly this column to it in bulk.
+     * @param {string} params.taxClass - Exact match on `tax_class`. The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} params.baseValues - Exact match on `base_values`. The commercial basics of the article, kept beside the attribute values because every family has them: `unit` (sales unit), `min_order_quantity`, `order_interval`, `packaging`, `customs_tariff_number`, `country_of_origin`, `weight`, `gtin`. The keys are the Cockpit's; this app stores the object as sent and refuses anything that is not an object. A copy keeps everything but `gtin`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.attributeValues - Exact match on `attribute_values`. Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.label - Exact match on `label`. The display name, maintained by the DATABASE so a grid of twenty thousand rows can sort and filter on a name with no join. It is the first of `attribute_values.common.name`, `…common.label`, the `de-DE`/`en-US`/`de`/`en` locale buckets (and the older `de_DE`/`en_US`, which no write can create any longer), `…common.manufacturer_aid`, and finally the SKU — so a value is ALWAYS present, and a label equal to the SKU means the catalog holds no name for this product. A generated column: it cannot be written, and a create or update that names it has it dropped rather than refused. The family-aware answer, which can consult `families.label_attribute` and report where the name came from, is `POST /products/labels`.
      * @param {string} params.quantifiedAssociations - Exact match on `quantified_associations`. The import-side mirror of associations that carry a quantity — a bundle, a bill of materials, a spare-parts set. NOTHING IN THIS APP READS OR WRITES IT: no route produces it, no route consumes it, and it is null on every product this app has created. The surface that IS served is relational — `product_associations`, whose `quantity` column holds the number, guarded by `association_types.is_quantified`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
-     * @param {string} params.completeness - Exact match on `completeness`. How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, and `computed_at` is when it was measured. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} params.completeness - Exact match on `completeness`. How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {boolean} params.manufacturerGpsrComplete - Exact match on `manufacturer_gpsr_complete`. Whether the product's manufacturer carries complete GPSR data — the manufacturer's own `gpsr_complete`, copied onto the product so a list can filter the products whose offer lacks it. Null without a manufacturer. Kept by this app: on every write through it that names a manufacturer, and on all of a manufacturer's products when that manufacturer's GPSR state changes. Read-only: a write that names it has it dropped.
+     * @param {string} params.thumbnail - Exact match on `thumbnail`. The address of the product's picture: the value of the attribute its family names as its image, in the common values — the first item of a list, a collection item's path, an asset code resolved to that asset's delivery key or external URL, a key or URL as it is. Null without a family, an image attribute, a value, or a live asset for a code. Kept by this app so a list can show it: on every product write through it, on all of a family's products when the family's image attribute changes, on the products showing an asset whose address changes or that goes to the trash, and nightly for the products written past this app in the last day. A product read answers it worked out fresh. Read-only: a write that names it has it dropped.
      * @param {string} params.externalId - Exact match on `external_id`. The key this article has in the system that OWNS it — for a catalog fed by BMEcat, the PIM's own id for the row. It is NOT the `sku`: the SKU is the merchant's article number, typed by people and printed on paper, while this is whatever the feeding system calls the same article, often a number nobody outside it sees. Unique per tenant where set, so a repeated import upserts on it instead of matching on SKU and founding a second product. Null for a product created here.
      * @param {string} params.externalRefs - Exact match on `external_refs`. Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.sourceSyncedAt - Exact match on `source_synced_at`. When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
@@ -62,7 +63,7 @@ export class Products {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
+    productsList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
     /**
      * The catalog itself. A product row carries only what every product has — SKU, kind, family, enabled, tax class — and everything the tenant modelled lives in the `attribute_values` jsonb document, keyed by attribute CODE inside one of four scope buckets (common, per locale, per channel, per channel and locale). `label` is a generated column, maintained by the database so a grid of twenty thousand rows can sort and filter on a name with no join. `kind` says where the row sits in the variant hierarchy: a `model` carries what its variants share and is never sold itself.
      * 
@@ -86,13 +87,14 @@ export class Products {
      * @param {string} statusChangedAt - Exact match on `status_changed_at`. When `status` last changed. Set by this app on every write through it that changes the status, and on a create; a write that names it has it dropped. Null on a product nobody has given a status through this app since the column exists.
      * @param {string} channelRelease - Exact match on `channel_release`. Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} channels - Exact match on `channels`. The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist. The whole list is compared, written as a list literal in braces (`{a,b}`) — equality in this order, not containment.
-     * @param {string} taxClass - Exact match on `tax_class`. The tax class key the prices app resolves a VAT rate from. Free text here — the vocabulary belongs to the app that prices, and `POST /products/batch` exists to hand exactly this column to it in bulk.
+     * @param {string} taxClass - Exact match on `tax_class`. The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} baseValues - Exact match on `base_values`. The commercial basics of the article, kept beside the attribute values because every family has them: `unit` (sales unit), `min_order_quantity`, `order_interval`, `packaging`, `customs_tariff_number`, `country_of_origin`, `weight`, `gtin`. The keys are the Cockpit's; this app stores the object as sent and refuses anything that is not an object. A copy keeps everything but `gtin`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} attributeValues - Exact match on `attribute_values`. Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} label - Exact match on `label`. The display name, maintained by the DATABASE so a grid of twenty thousand rows can sort and filter on a name with no join. It is the first of `attribute_values.common.name`, `…common.label`, the `de-DE`/`en-US`/`de`/`en` locale buckets (and the older `de_DE`/`en_US`, which no write can create any longer), `…common.manufacturer_aid`, and finally the SKU — so a value is ALWAYS present, and a label equal to the SKU means the catalog holds no name for this product. A generated column: it cannot be written, and a create or update that names it has it dropped rather than refused. The family-aware answer, which can consult `families.label_attribute` and report where the name came from, is `POST /products/labels`.
      * @param {string} quantifiedAssociations - Exact match on `quantified_associations`. The import-side mirror of associations that carry a quantity — a bundle, a bill of materials, a spare-parts set. NOTHING IN THIS APP READS OR WRITES IT: no route produces it, no route consumes it, and it is null on every product this app has created. The surface that IS served is relational — `product_associations`, whose `quantity` column holds the number, guarded by `association_types.is_quantified`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
-     * @param {string} completeness - Exact match on `completeness`. How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, and `computed_at` is when it was measured. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} completeness - Exact match on `completeness`. How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {boolean} manufacturerGpsrComplete - Exact match on `manufacturer_gpsr_complete`. Whether the product's manufacturer carries complete GPSR data — the manufacturer's own `gpsr_complete`, copied onto the product so a list can filter the products whose offer lacks it. Null without a manufacturer. Kept by this app: on every write through it that names a manufacturer, and on all of a manufacturer's products when that manufacturer's GPSR state changes. Read-only: a write that names it has it dropped.
+     * @param {string} thumbnail - Exact match on `thumbnail`. The address of the product's picture: the value of the attribute its family names as its image, in the common values — the first item of a list, a collection item's path, an asset code resolved to that asset's delivery key or external URL, a key or URL as it is. Null without a family, an image attribute, a value, or a live asset for a code. Kept by this app so a list can show it: on every product write through it, on all of a family's products when the family's image attribute changes, on the products showing an asset whose address changes or that goes to the trash, and nightly for the products written past this app in the last day. A product read answers it worked out fresh. Read-only: a write that names it has it dropped.
      * @param {string} externalId - Exact match on `external_id`. The key this article has in the system that OWNS it — for a catalog fed by BMEcat, the PIM's own id for the row. It is NOT the `sku`: the SKU is the merchant's article number, typed by people and printed on paper, while this is whatever the feeding system calls the same article, often a number nobody outside it sees. Unique per tenant where set, so a repeated import upserts on it instead of matching on SKU and founding a second product. Null for a product created here.
      * @param {string} externalRefs - Exact match on `external_refs`. Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} sourceSyncedAt - Exact match on `source_synced_at`. When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
@@ -109,15 +111,15 @@ export class Products {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
+    productsList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
     productsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
-        ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (ProductsListKind)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (ProductsListStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
+        ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (ProductsListKind)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (ProductsListStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -143,18 +145,19 @@ export class Products {
                 quantifiedAssociations: rest[19] as string,
                 completeness: rest[20] as string,
                 manufacturerGpsrComplete: rest[21] as boolean,
-                externalId: rest[22] as string,
-                externalRefs: rest[23] as string,
-                sourceSyncedAt: rest[24] as string,
-                sourceData: rest[25] as string,
-                createdAt: rest[26] as string,
-                updatedAt: rest[27] as string,
-                deletedAt: rest[28] as string,
-                deletedBy: rest[29] as string,
-                deletedById: rest[30] as string,
-                trashBatch: rest[31] as string,
-                purgeAt: rest[32] as string,
-                purgeBlockedReason: rest[33] as string            
+                thumbnail: rest[22] as string,
+                externalId: rest[23] as string,
+                externalRefs: rest[24] as string,
+                sourceSyncedAt: rest[25] as string,
+                sourceData: rest[26] as string,
+                createdAt: rest[27] as string,
+                updatedAt: rest[28] as string,
+                deletedAt: rest[29] as string,
+                deletedBy: rest[30] as string,
+                deletedById: rest[31] as string,
+                trashBatch: rest[32] as string,
+                purgeAt: rest[33] as string,
+                purgeBlockedReason: rest[34] as string            
             };
         }
         
@@ -181,6 +184,7 @@ export class Products {
         const quantifiedAssociations = params.quantifiedAssociations;
         const completeness = params.completeness;
         const manufacturerGpsrComplete = params.manufacturerGpsrComplete;
+        const thumbnail = params.thumbnail;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
         const sourceSyncedAt = params.sourceSyncedAt;
@@ -266,6 +270,9 @@ export class Products {
         if (typeof manufacturerGpsrComplete !== 'undefined') {
             apiPayload['manufacturer_gpsr_complete'] = manufacturerGpsrComplete;
         }
+        if (typeof thumbnail !== 'undefined') {
+            apiPayload['thumbnail'] = thumbnail;
+        }
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
         }
@@ -347,9 +354,6 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {string} params.categoryId - A category to file the new product into by hand, in the same call. It has to exist, be live and be active, or the product is not created.
      * @param {object} params.channelRelease - Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object.
      * @param {string[]} params.channels - The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist.
-     * @param {object} params.completeness - How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, and `computed_at` is when it was measured.
-
-Written only by `POST /products/{id}/completeness` and by `POST /products/{id}/family`; a plain create or update never touches it, so it is null until one of the two has run. It also stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
      * @param {string} params.copyFrom - A product to start from: its family, family variant, manufacturer, tax class, channels, base values (without the GTIN) and attribute values are taken, and anything the body sends wins. The copy is a new draft; nothing else is linked.
      * @param {string} params.deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} params.deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
@@ -371,12 +375,12 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {ProductsStatus} params.status - Where the product stands in its release — 'draft' (newly created, the default), 'in_progress' (being worked on), 'in_review' (waiting for release), 'released' (released to the channels), 'phase_out' (sold off, not reordered) or 'blocked' (must not be sold). It sits beside `enabled`, which stays what a shop reads; this app does not derive one from the other. `GET /products/vocabularies/product-status` serves the words and tones.
-     * @param {string} params.taxClass - The tax class key the prices app resolves a VAT rate from. Free text here — the vocabulary belongs to the app that prices, and `POST /products/batch` exists to hand exactly this column to it in bulk.
+     * @param {string} params.taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Products>}
      */
-    productsCreate(params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], completeness?: object, copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
+    productsCreate(params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
     /**
      * Creates one product and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -409,9 +413,6 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {string} categoryId - A category to file the new product into by hand, in the same call. It has to exist, be live and be active, or the product is not created.
      * @param {object} channelRelease - Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object.
      * @param {string[]} channels - The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist.
-     * @param {object} completeness - How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, and `computed_at` is when it was measured.
-
-Written only by `POST /products/{id}/completeness` and by `POST /products/{id}/family`; a plain create or update never touches it, so it is null until one of the two has run. It also stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
      * @param {string} copyFrom - A product to start from: its family, family variant, manufacturer, tax class, channels, base values (without the GTIN) and attribute values are taken, and anything the body sends wins. The copy is a new draft; nothing else is linked.
      * @param {string} deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
@@ -433,21 +434,21 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {ProductsStatus} status - Where the product stands in its release — 'draft' (newly created, the default), 'in_progress' (being worked on), 'in_review' (waiting for release), 'released' (released to the channels), 'phase_out' (sold off, not reordered) or 'blocked' (must not be sold). It sits beside `enabled`, which stays what a shop reads; this app does not derive one from the other. `GET /products/vocabularies/product-status` serves the words and tones.
-     * @param {string} taxClass - The tax class key the prices app resolves a VAT rate from. Free text here — the vocabulary belongs to the app that prices, and `POST /products/batch` exists to hand exactly this column to it in bulk.
+     * @param {string} taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Products>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCreate(sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], completeness?: object, copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
+    productsCreate(sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
     productsCreate(
-        paramsOrFirst: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], completeness?: object, copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
-        ...rest: [(object)?, (object)?, (string)?, (object)?, (string[])?, (object)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
+        paramsOrFirst: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
+        ...rest: [(object)?, (object)?, (string)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
     ): Promise<Models.Products> {
-        let params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], completeness?: object, copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+        let params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], completeness?: object, copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+            params = (paramsOrFirst || {}) as { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         } else {
             params = {
                 sku: paramsOrFirst as string,
@@ -456,28 +457,27 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
                 categoryId: rest[2] as string,
                 channelRelease: rest[3] as object,
                 channels: rest[4] as string[],
-                completeness: rest[5] as object,
-                copyFrom: rest[6] as string,
-                deletedAt: rest[7] as string,
-                deletedBy: rest[8] as string,
-                deletedById: rest[9] as string,
-                enabled: rest[10] as boolean,
-                externalId: rest[11] as string,
-                externalRefs: rest[12] as object,
-                familyId: rest[13] as string,
-                familyVariantId: rest[14] as string,
-                kind: rest[15] as ProductsKind,
-                manufacturerId: rest[16] as string,
-                name: rest[17] as string,
-                parentId: rest[18] as string,
-                purgeAt: rest[19] as string,
-                purgeBlockedReason: rest[20] as string,
-                quantifiedAssociations: rest[21] as object,
-                sourceData: rest[22] as object,
-                sourceSyncedAt: rest[23] as string,
-                status: rest[24] as ProductsStatus,
-                taxClass: rest[25] as string,
-                trashBatch: rest[26] as string            
+                copyFrom: rest[5] as string,
+                deletedAt: rest[6] as string,
+                deletedBy: rest[7] as string,
+                deletedById: rest[8] as string,
+                enabled: rest[9] as boolean,
+                externalId: rest[10] as string,
+                externalRefs: rest[11] as object,
+                familyId: rest[12] as string,
+                familyVariantId: rest[13] as string,
+                kind: rest[14] as ProductsKind,
+                manufacturerId: rest[15] as string,
+                name: rest[16] as string,
+                parentId: rest[17] as string,
+                purgeAt: rest[18] as string,
+                purgeBlockedReason: rest[19] as string,
+                quantifiedAssociations: rest[20] as object,
+                sourceData: rest[21] as object,
+                sourceSyncedAt: rest[22] as string,
+                status: rest[23] as ProductsStatus,
+                taxClass: rest[24] as string,
+                trashBatch: rest[25] as string            
             };
         }
         
@@ -487,7 +487,6 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         const categoryId = params.categoryId;
         const channelRelease = params.channelRelease;
         const channels = params.channels;
-        const completeness = params.completeness;
         const copyFrom = params.copyFrom;
         const deletedAt = params.deletedAt;
         const deletedBy = params.deletedBy;
@@ -530,9 +529,6 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         }
         if (typeof channels !== 'undefined') {
             apiPayload['channels'] = channels;
-        }
-        if (typeof completeness !== 'undefined') {
-            apiPayload['completeness'] = completeness;
         }
         if (typeof copyFrom !== 'undefined') {
             apiPayload['copy_from'] = copyFrom;
@@ -621,13 +617,14 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * 
      * Either way it answers what it FOUND: an id or SKU that names nothing is simply absent from `items` rather than an error, so compare the length of what you sent with what came back if a miss matters. For a scannable list use `GET /products/grid`.
      *
+     * @param {boolean} params.badges - True adds `badges` — the labels each product shows, lowest priority first — to the four-field reference too. The whole row carries them anyway.
      * @param {boolean} params.full - True answers each product as its whole row (`ProductBatchRow`) instead of the four-field reference (`ProductTaxRef`). For a caller that must hand a whole product on — every column and attribute value — without a read per line.
      * @param {string[]} params.ids - Product ids, when the caller already holds them. At most 500.
      * @param {string[]} params.skus - Product SKUs — the identifier a foreign system carries, which is why this route exists at all. At most 500.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsBatch(params?: { full?: boolean, ids?: string[], skus?: string[] }): Promise<{}>;
+    productsBatch(params?: { badges?: boolean, full?: boolean, ids?: string[], skus?: string[] }): Promise<{}>;
     /**
      * Answers four fields — id, sku, tax_class and the resolved display name — for a list of ids and/or SKUs in ONE call. It exists for the app on the other side of a product reference: the prices app holds SKUs and needs a tax class, a feed builder holds ids and needs names, and neither should page through the catalog or fire a request per line. Ask by either identifier or both; the two are unioned and a product named twice comes back once. At most 500 of each per call; more is refused with 400 rather than cut short.
      * 
@@ -635,6 +632,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * 
      * Either way it answers what it FOUND: an id or SKU that names nothing is simply absent from `items` rather than an error, so compare the length of what you sent with what came back if a miss matters. For a scannable list use `GET /products/grid`.
      *
+     * @param {boolean} badges - True adds `badges` — the labels each product shows, lowest priority first — to the four-field reference too. The whole row carries them anyway.
      * @param {boolean} full - True answers each product as its whole row (`ProductBatchRow`) instead of the four-field reference (`ProductTaxRef`). For a caller that must hand a whole product on — every column and attribute value — without a read per line.
      * @param {string[]} ids - Product ids, when the caller already holds them. At most 500.
      * @param {string[]} skus - Product SKUs — the identifier a foreign system carries, which is why this route exists at all. At most 500.
@@ -642,23 +640,25 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBatch(full?: boolean, ids?: string[], skus?: string[]): Promise<{}>;
+    productsBatch(badges?: boolean, full?: boolean, ids?: string[], skus?: string[]): Promise<{}>;
     productsBatch(
-        paramsOrFirst?: { full?: boolean, ids?: string[], skus?: string[] } | boolean,
-        ...rest: [(string[])?, (string[])?]    
+        paramsOrFirst?: { badges?: boolean, full?: boolean, ids?: string[], skus?: string[] } | boolean,
+        ...rest: [(boolean)?, (string[])?, (string[])?]    
     ): Promise<{}> {
-        let params: { full?: boolean, ids?: string[], skus?: string[] };
+        let params: { badges?: boolean, full?: boolean, ids?: string[], skus?: string[] };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { full?: boolean, ids?: string[], skus?: string[] };
+            params = (paramsOrFirst || {}) as { badges?: boolean, full?: boolean, ids?: string[], skus?: string[] };
         } else {
             params = {
-                full: paramsOrFirst as boolean,
-                ids: rest[0] as string[],
-                skus: rest[1] as string[]            
+                badges: paramsOrFirst as boolean,
+                full: rest[0] as boolean,
+                ids: rest[1] as string[],
+                skus: rest[2] as string[]            
             };
         }
         
+        const badges = params.badges;
         const full = params.full;
         const ids = params.ids;
         const skus = params.skus;
@@ -666,6 +666,9 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
 
         const apiPath = '/v1/products/batch';
         const apiPayload: Payload = {};
+        if (typeof badges !== 'undefined') {
+            apiPayload['badges'] = badges;
+        }
         if (typeof full !== 'undefined') {
             apiPayload['full'] = full;
         }
@@ -788,49 +791,60 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
-     * What is this product CALLED? A product's name is an attribute rather than a column, and which attribute it is, is per family — so no plain read can answer it. This resolves up to 500 products at once, by id and/or SKU: it reads families.label_attribute (falling back to the default_label_attribute setting, then to the conventional `name`) and looks the value up through the scoped attribute_values document — common, then locale_specific in the label_locales order, then the channel buckets.
+     * What is this product CALLED? A product's name is an attribute rather than a column, and which attribute it is, is per family — so no plain read can answer it. This resolves up to 500 products at once, by id and/or SKU; more than 500 of either is refused with 400 rather than cut short. It reads families.label_attribute (falling back to the default_label_attribute setting, then to the conventional `name`) and looks the value up through the scoped attribute_values document — common, then locale_specific in the label_locales order, then the channel buckets.
+     * 
+     * With `channel`, that channel's own name wins: its channel_specific value, then its channel_locale_specific values in the label_locales order, before everything else. A product that carries no name of its own in the channel resolves as without one. Without `channel` the answer is unchanged.
      * 
      * It reports WHERE the name was found, which is the half that matters: `source: "sku"` means the catalog holds no name for this product and the SKU is standing in for one, so show it as a missing name rather than as a name. Writes nothing, and answers only what it found.
      *
+     * @param {string} params.channel - A channel code (the channels app's). Its own name wins over every other scope. A code no product carries values for is not an error; such a product resolves as without a channel.
      * @param {string[]} params.ids - Product ids to name. At most 500.
      * @param {string[]} params.skus - Product SKUs to name. At most 500.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsLabels(params?: { ids?: string[], skus?: string[] }): Promise<{}>;
+    productsLabels(params?: { channel?: string, ids?: string[], skus?: string[] }): Promise<{}>;
     /**
-     * What is this product CALLED? A product's name is an attribute rather than a column, and which attribute it is, is per family — so no plain read can answer it. This resolves up to 500 products at once, by id and/or SKU: it reads families.label_attribute (falling back to the default_label_attribute setting, then to the conventional `name`) and looks the value up through the scoped attribute_values document — common, then locale_specific in the label_locales order, then the channel buckets.
+     * What is this product CALLED? A product's name is an attribute rather than a column, and which attribute it is, is per family — so no plain read can answer it. This resolves up to 500 products at once, by id and/or SKU; more than 500 of either is refused with 400 rather than cut short. It reads families.label_attribute (falling back to the default_label_attribute setting, then to the conventional `name`) and looks the value up through the scoped attribute_values document — common, then locale_specific in the label_locales order, then the channel buckets.
+     * 
+     * With `channel`, that channel's own name wins: its channel_specific value, then its channel_locale_specific values in the label_locales order, before everything else. A product that carries no name of its own in the channel resolves as without one. Without `channel` the answer is unchanged.
      * 
      * It reports WHERE the name was found, which is the half that matters: `source: "sku"` means the catalog holds no name for this product and the SKU is standing in for one, so show it as a missing name rather than as a name. Writes nothing, and answers only what it found.
      *
+     * @param {string} channel - A channel code (the channels app's). Its own name wins over every other scope. A code no product carries values for is not an error; such a product resolves as without a channel.
      * @param {string[]} ids - Product ids to name. At most 500.
      * @param {string[]} skus - Product SKUs to name. At most 500.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsLabels(ids?: string[], skus?: string[]): Promise<{}>;
+    productsLabels(channel?: string, ids?: string[], skus?: string[]): Promise<{}>;
     productsLabels(
-        paramsOrFirst?: { ids?: string[], skus?: string[] } | string[],
-        ...rest: [(string[])?]    
+        paramsOrFirst?: { channel?: string, ids?: string[], skus?: string[] } | string,
+        ...rest: [(string[])?, (string[])?]    
     ): Promise<{}> {
-        let params: { ids?: string[], skus?: string[] };
+        let params: { channel?: string, ids?: string[], skus?: string[] };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { ids?: string[], skus?: string[] };
+            params = (paramsOrFirst || {}) as { channel?: string, ids?: string[], skus?: string[] };
         } else {
             params = {
-                ids: paramsOrFirst as string[],
-                skus: rest[0] as string[]            
+                channel: paramsOrFirst as string,
+                ids: rest[0] as string[],
+                skus: rest[1] as string[]            
             };
         }
         
+        const channel = params.channel;
         const ids = params.ids;
         const skus = params.skus;
 
 
         const apiPath = '/v1/products/labels';
         const apiPayload: Payload = {};
+        if (typeof channel !== 'undefined') {
+            apiPayload['channel'] = channel;
+        }
         if (typeof ids !== 'undefined') {
             apiPayload['ids'] = ids;
         }
@@ -1298,7 +1312,79 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
-     * What this app needs once before it is ready, as the checklist the Cockpit's „Einrichtung“ shows: every step of `cockpit.json#setup`, done or not. A step is done when what it names exists — at least one live row of a table, or a setting with a value.
+     * Releases, once per tenant, the products that were live before the release status existed: every product that is `enabled`, still `draft`, and whose status nobody has moved since (`status_changed_at` is empty) becomes `released`. A product a merchant created or moved since carries a status time and is left alone, as is every other status and every switched-off product. Each release is an ordinary update, so the product's history keeps an entry for it, with a note saying what it was.
+     * 
+     * **Run by hand, never on its own.** Nothing calls this route but a person; a deploy does not.
+     * 
+     * **Dry run by default.** Without `"dry_run": false` nothing is written and `would_release` counts what a real run would release among the products this call walked.
+     * 
+     * **Chunked and caller-driven**, like the manufacturer migration: a call walks those products in id order for as long as the gateway budget allows, and answers `done` and, while there is more, the `cursor` to send back. Counts are per call. Idempotent: a product is released with a compare-and-set on all three conditions, so one moved in the meantime is skipped, and a second run finds nothing to release.
+     *
+     * @param {string} params.cursor - The `cursor` the previous call answered — a product id — to continue where it stopped. Omitted or null starts at the first product.
+     * @param {boolean} params.dryRun - True (the default) writes nothing. False releases the products.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsReleaseMigration(params?: { cursor?: string, dryRun?: boolean }): Promise<{}>;
+    /**
+     * Releases, once per tenant, the products that were live before the release status existed: every product that is `enabled`, still `draft`, and whose status nobody has moved since (`status_changed_at` is empty) becomes `released`. A product a merchant created or moved since carries a status time and is left alone, as is every other status and every switched-off product. Each release is an ordinary update, so the product's history keeps an entry for it, with a note saying what it was.
+     * 
+     * **Run by hand, never on its own.** Nothing calls this route but a person; a deploy does not.
+     * 
+     * **Dry run by default.** Without `"dry_run": false` nothing is written and `would_release` counts what a real run would release among the products this call walked.
+     * 
+     * **Chunked and caller-driven**, like the manufacturer migration: a call walks those products in id order for as long as the gateway budget allows, and answers `done` and, while there is more, the `cursor` to send back. Counts are per call. Idempotent: a product is released with a compare-and-set on all three conditions, so one moved in the meantime is skipped, and a second run finds nothing to release.
+     *
+     * @param {string} cursor - The `cursor` the previous call answered — a product id — to continue where it stopped. Omitted or null starts at the first product.
+     * @param {boolean} dryRun - True (the default) writes nothing. False releases the products.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsReleaseMigration(cursor?: string, dryRun?: boolean): Promise<{}>;
+    productsReleaseMigration(
+        paramsOrFirst?: { cursor?: string, dryRun?: boolean } | string,
+        ...rest: [(boolean)?]    
+    ): Promise<{}> {
+        let params: { cursor?: string, dryRun?: boolean };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string,
+                dryRun: rest[0] as boolean            
+            };
+        }
+        
+        const cursor = params.cursor;
+        const dryRun = params.dryRun;
+
+
+        const apiPath = '/v1/products/release-migration';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * What this app needs once before it is ready, as the checklist the Cockpit's „Einrichtung“ shows: every step of `cockpit.json#setup`, done or not. A step is done when what it names exists — at least one live row of a table, or a setting with a value — or when somebody marked it done by hand (`PUT /products/setup/{key}`); `by` says which.
      *
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
@@ -1314,6 +1400,108 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
 
         return this.client.call(
             'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Removes the mark `PUT /products/setup/{key}` set, so the step answers what its data says again: done with `by: 'data'` when what it names exists, open otherwise. Removing a mark that is not there changes nothing. Answers the whole checklist as `GET /products/setup` does.
+     *
+     * @param {string} params.key - The step's key in `cockpit.json#setup` — `families`, `release` or `grid`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsSetupUnmark(params: { key: string }): Promise<{}>;
+    /**
+     * Removes the mark `PUT /products/setup/{key}` set, so the step answers what its data says again: done with `by: 'data'` when what it names exists, open otherwise. Removing a mark that is not there changes nothing. Answers the whole checklist as `GET /products/setup` does.
+     *
+     * @param {string} key - The step's key in `cockpit.json#setup` — `families`, `release` or `grid`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsSetupUnmark(key: string): Promise<{}>;
+    productsSetupUnmark(
+        paramsOrFirst: { key: string } | string    
+    ): Promise<{}> {
+        let params: { key: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { key: string };
+        } else {
+            params = {
+                key: paramsOrFirst as string            
+            };
+        }
+        
+        const key = params.key;
+
+        if (typeof key === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "key"');
+        }
+
+        const apiPath = '/v1/products/setup/{key}'.replace('{key}', key);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Marks one step of the setup checklist done by hand, for a step that is settled outside this app or that a merchant decides to skip. The step then answers done with `by: 'hand'` whatever its data says, until the mark is removed. Marking a marked step again changes nothing. Answers the whole checklist as `GET /products/setup` does.
+     *
+     * @param {string} params.key - The step's key in `cockpit.json#setup` — `families`, `release` or `grid`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsSetupMark(params: { key: string }): Promise<{}>;
+    /**
+     * Marks one step of the setup checklist done by hand, for a step that is settled outside this app or that a merchant decides to skip. The step then answers done with `by: 'hand'` whatever its data says, until the mark is removed. Marking a marked step again changes nothing. Answers the whole checklist as `GET /products/setup` does.
+     *
+     * @param {string} key - The step's key in `cockpit.json#setup` — `families`, `release` or `grid`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsSetupMark(key: string): Promise<{}>;
+    productsSetupMark(
+        paramsOrFirst: { key: string } | string    
+    ): Promise<{}> {
+        let params: { key: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { key: string };
+        } else {
+            params = {
+                key: paramsOrFirst as string            
+            };
+        }
+        
+        const key = params.key;
+
+        if (typeof key === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "key"');
+        }
+
+        const apiPath = '/v1/products/setup/{key}'.replace('{key}', key);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'put',
             uri,
             apiHeaders,
             apiPayload
@@ -1365,6 +1553,74 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
 
         return this.client.call(
             'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Works out every product's thumbnail from its family's image attribute and stores it wherever the stored one differs: the fill for products from before the thumbnail was stored, and the way to finish what a write's own budget or the nightly walk left — a large family whose image attribute changed, an import, an asset created after the products that name it.
+     * 
+     * **Dry run by default.** Without `"dry_run": false` nothing is written and `would_change` counts what a real run would store among the products this call walked.
+     * 
+     * **Chunked and caller-driven**, like the manufacturer migration: a call walks the products in id order for as long as the gateway budget allows, and answers `done` and, while there is more, the `cursor` to send back. Counts are per call. Idempotent: only a product whose stored thumbnail differs is written, so a second pass writes nothing.
+     *
+     * @param {string} params.cursor - The `cursor` the previous call answered — a product id — to continue where it stopped. Omitted or null starts at the first product.
+     * @param {boolean} params.dryRun - True (the default) writes nothing. False stores the thumbnails.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsThumbnailsRefresh(params?: { cursor?: string, dryRun?: boolean }): Promise<{}>;
+    /**
+     * Works out every product's thumbnail from its family's image attribute and stores it wherever the stored one differs: the fill for products from before the thumbnail was stored, and the way to finish what a write's own budget or the nightly walk left — a large family whose image attribute changed, an import, an asset created after the products that name it.
+     * 
+     * **Dry run by default.** Without `"dry_run": false` nothing is written and `would_change` counts what a real run would store among the products this call walked.
+     * 
+     * **Chunked and caller-driven**, like the manufacturer migration: a call walks the products in id order for as long as the gateway budget allows, and answers `done` and, while there is more, the `cursor` to send back. Counts are per call. Idempotent: only a product whose stored thumbnail differs is written, so a second pass writes nothing.
+     *
+     * @param {string} cursor - The `cursor` the previous call answered — a product id — to continue where it stopped. Omitted or null starts at the first product.
+     * @param {boolean} dryRun - True (the default) writes nothing. False stores the thumbnails.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsThumbnailsRefresh(cursor?: string, dryRun?: boolean): Promise<{}>;
+    productsThumbnailsRefresh(
+        paramsOrFirst?: { cursor?: string, dryRun?: boolean } | string,
+        ...rest: [(boolean)?]    
+    ): Promise<{}> {
+        let params: { cursor?: string, dryRun?: boolean };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string,
+                dryRun: rest[0] as boolean            
+            };
+        }
+        
+        const cursor = params.cursor;
+        const dryRun = params.dryRun;
+
+
+        const apiPath = '/v1/products/thumbnails/refresh';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
             uri,
             apiHeaders,
             apiPayload
@@ -1623,9 +1879,6 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {object} params.baseValues - The commercial basics of the article, kept beside the attribute values because every family has them: `unit` (sales unit), `min_order_quantity`, `order_interval`, `packaging`, `customs_tariff_number`, `country_of_origin`, `weight`, `gtin`. The keys are the Cockpit's; this app stores the object as sent and refuses anything that is not an object. A copy keeps everything but `gtin`.
      * @param {object} params.channelRelease - Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object.
      * @param {string[]} params.channels - The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist.
-     * @param {object} params.completeness - How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, and `computed_at` is when it was measured.
-
-Written only by `POST /products/{id}/completeness` and by `POST /products/{id}/family`; a plain create or update never touches it, so it is null until one of the two has run. It also stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
      * @param {string} params.deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} params.deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
@@ -1646,12 +1899,12 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {ProductsStatus} params.status - Where the product stands in its release — 'draft' (newly created, the default), 'in_progress' (being worked on), 'in_review' (waiting for release), 'released' (released to the channels), 'phase_out' (sold off, not reordered) or 'blocked' (must not be sold). It sits beside `enabled`, which stays what a shop reads; this app does not derive one from the other. `GET /products/vocabularies/product-status` serves the words and tones.
-     * @param {string} params.taxClass - The tax class key the prices app resolves a VAT rate from. Free text here — the vocabulary belongs to the app that prices, and `POST /products/batch` exists to hand exactly this column to it in bulk.
+     * @param {string} params.taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Products>}
      */
-    productsUpdate(params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], completeness?: object, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
+    productsUpdate(params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
     /**
      * Updates one product by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -1683,9 +1936,6 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {object} baseValues - The commercial basics of the article, kept beside the attribute values because every family has them: `unit` (sales unit), `min_order_quantity`, `order_interval`, `packaging`, `customs_tariff_number`, `country_of_origin`, `weight`, `gtin`. The keys are the Cockpit's; this app stores the object as sent and refuses anything that is not an object. A copy keeps everything but `gtin`.
      * @param {object} channelRelease - Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object.
      * @param {string[]} channels - The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist.
-     * @param {object} completeness - How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, and `computed_at` is when it was measured.
-
-Written only by `POST /products/{id}/completeness` and by `POST /products/{id}/family`; a plain create or update never touches it, so it is null until one of the two has run. It also stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
      * @param {string} deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
@@ -1706,21 +1956,21 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {ProductsStatus} status - Where the product stands in its release — 'draft' (newly created, the default), 'in_progress' (being worked on), 'in_review' (waiting for release), 'released' (released to the channels), 'phase_out' (sold off, not reordered) or 'blocked' (must not be sold). It sits beside `enabled`, which stays what a shop reads; this app does not derive one from the other. `GET /products/vocabularies/product-status` serves the words and tones.
-     * @param {string} taxClass - The tax class key the prices app resolves a VAT rate from. Free text here — the vocabulary belongs to the app that prices, and `POST /products/batch` exists to hand exactly this column to it in bulk.
+     * @param {string} taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Products>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsUpdate(id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], completeness?: object, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
+    productsUpdate(id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
     productsUpdate(
-        paramsOrFirst: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], completeness?: object, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
-        ...rest: [(object)?, (object)?, (object)?, (string[])?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
+        ...rest: [(object)?, (object)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
     ): Promise<Models.Products> {
-        let params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], completeness?: object, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+        let params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], completeness?: object, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+            params = (paramsOrFirst || {}) as { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1728,27 +1978,26 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
                 baseValues: rest[1] as object,
                 channelRelease: rest[2] as object,
                 channels: rest[3] as string[],
-                completeness: rest[4] as object,
-                deletedAt: rest[5] as string,
-                deletedBy: rest[6] as string,
-                deletedById: rest[7] as string,
-                enabled: rest[8] as boolean,
-                externalId: rest[9] as string,
-                externalRefs: rest[10] as object,
-                familyId: rest[11] as string,
-                familyVariantId: rest[12] as string,
-                kind: rest[13] as ProductsKind,
-                manufacturerId: rest[14] as string,
-                parentId: rest[15] as string,
-                purgeAt: rest[16] as string,
-                purgeBlockedReason: rest[17] as string,
-                quantifiedAssociations: rest[18] as object,
-                sku: rest[19] as string,
-                sourceData: rest[20] as object,
-                sourceSyncedAt: rest[21] as string,
-                status: rest[22] as ProductsStatus,
-                taxClass: rest[23] as string,
-                trashBatch: rest[24] as string            
+                deletedAt: rest[4] as string,
+                deletedBy: rest[5] as string,
+                deletedById: rest[6] as string,
+                enabled: rest[7] as boolean,
+                externalId: rest[8] as string,
+                externalRefs: rest[9] as object,
+                familyId: rest[10] as string,
+                familyVariantId: rest[11] as string,
+                kind: rest[12] as ProductsKind,
+                manufacturerId: rest[13] as string,
+                parentId: rest[14] as string,
+                purgeAt: rest[15] as string,
+                purgeBlockedReason: rest[16] as string,
+                quantifiedAssociations: rest[17] as object,
+                sku: rest[18] as string,
+                sourceData: rest[19] as object,
+                sourceSyncedAt: rest[20] as string,
+                status: rest[21] as ProductsStatus,
+                taxClass: rest[22] as string,
+                trashBatch: rest[23] as string            
             };
         }
         
@@ -1757,7 +2006,6 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         const baseValues = params.baseValues;
         const channelRelease = params.channelRelease;
         const channels = params.channels;
-        const completeness = params.completeness;
         const deletedAt = params.deletedAt;
         const deletedBy = params.deletedBy;
         const deletedById = params.deletedById;
@@ -1796,9 +2044,6 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         }
         if (typeof channels !== 'undefined') {
             apiPayload['channels'] = channels;
-        }
-        if (typeof completeness !== 'undefined') {
-            apiPayload['completeness'] = completeness;
         }
         if (typeof deletedAt !== 'undefined') {
             apiPayload['deleted_at'] = deletedAt;

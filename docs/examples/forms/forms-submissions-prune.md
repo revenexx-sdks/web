@@ -12,6 +12,7 @@ const forms = new Forms(client);
 const result = await forms.formsSubmissionsPrune({
     dryRun: true, // optional
     formSlug: 'contact', // optional
+    isPreview: true, // optional
     olderThanDays: 1, // optional
     status: FormsSubmissionsPruneStatus.New // optional
 });

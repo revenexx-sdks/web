@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AudiencesRules, ChannelEnum, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, AudiencesRules, AudiencesRulesCreateChannel, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const audiencesRules = new AudiencesRules(client);
 const result = await audiencesRules.audiencesRulesUpdate({
     id: '',
     audienceId: '', // optional
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     field: '', // optional
     kind: AudiencesRulesCreateKind.Group, // optional
     matchMode: MatchMode.All, // optional

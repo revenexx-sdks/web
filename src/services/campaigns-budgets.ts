@@ -221,20 +221,20 @@ export class CampaignsBudgets {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignBudgetDeleteResult>}
      */
-    campaignsBudgetsDelete(params: { id: string }): Promise<{}>;
+    campaignsBudgetsDelete(params: { id: string }): Promise<Models.CampaignBudgetDeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignBudgetDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsBudgetsDelete(id: string): Promise<{}>;
+    campaignsBudgetsDelete(id: string): Promise<Models.CampaignBudgetDeleteResult>;
     campaignsBudgetsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.CampaignBudgetDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

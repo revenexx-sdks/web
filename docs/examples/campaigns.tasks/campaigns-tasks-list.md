@@ -17,7 +17,8 @@ const result = await campaignsTasks.campaignsTasksList({
     campaignId: '', // optional
     title: '', // optional
     notes: '', // optional
-    assignee: '' // optional
+    assignee: '', // optional
+    assigneeUserId: '' // optional
 });
 
 console.log(result);

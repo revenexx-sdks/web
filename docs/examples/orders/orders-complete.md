@@ -11,6 +11,7 @@ const orders = new Orders(client);
 
 const result = await orders.ordersComplete({
     id: '',
+    checkOpen: true, // optional
     completedBy: 'service-desk' // optional
 });
 

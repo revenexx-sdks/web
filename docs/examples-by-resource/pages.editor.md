@@ -40,6 +40,7 @@ const client = new Client()
 const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorTranslate({
+    actor: {}, // optional
     items: [] // optional
 });
 
@@ -82,6 +83,7 @@ const client = new Client()
 const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorUserSettingsPut({
+    actor: {}, // optional
     settings: {} // optional
 });
 
@@ -106,6 +108,7 @@ const pagesEditor = new PagesEditor(client);
 const result = await pagesEditor.pagesEditorHistory({
     pageId: '',
     index: 1,
+    actor: {}, // optional
     langcode: 'de' // optional
 });
 
@@ -153,6 +156,7 @@ const result = await pagesEditor.pagesEditorMutationStatus({
     pageId: '',
     enabled: true,
     index: 1,
+    actor: {}, // optional
     langcode: 'de' // optional
 });
 
@@ -177,6 +181,7 @@ const pagesEditor = new PagesEditor(client);
 const result = await pagesEditor.pagesEditorMutate({
     pageId: '',
     plugin: 'add',
+    actor: {}, // optional
     langcode: 'de', // optional
     payload: {} // optional
 });
@@ -201,6 +206,7 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorPreviewGrant({
     pageId: '',
+    actor: {}, // optional
     ttlHours: 1 // optional
 });
 
@@ -224,6 +230,7 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorPublish({
     pageId: '',
+    actor: {}, // optional
     force: true, // optional
     label: 'Autumn campaign' // optional
 });
@@ -270,7 +277,8 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorSchedule({
     pageId: '',
-    scheduledAt: '2026-01-01T12:00:00Z'
+    scheduledAt: '2026-01-01T12:00:00Z',
+    actor: {} // optional
 });
 
 console.log(result);
@@ -341,6 +349,7 @@ const result = await pagesEditor.pagesEditorTemplatesCreate({
     pageId: '',
     label: 'Hero with two teasers',
     uuids: [],
+    actor: {}, // optional
     description: 'Full-width hero followed by a two-column teaser row.', // optional
     fieldName: 'content', // optional
     isDefault: true, // optional

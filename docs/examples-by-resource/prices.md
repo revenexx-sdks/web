@@ -32,12 +32,136 @@ const result = await prices.pricesCheck({
 console.log(result);
 ```
 
+## prices-entry-create
+
+Add a price entry to the list it names
+
+```javascript
+import { Client, Prices, PriceEntryType } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const prices = new Prices(client);
+
+const result = await prices.pricesEntryCreate({
+    priceListId: '',
+    description: 'Cable, per 100 m, alloy surcharge included', // optional
+    discountPercent: 9.99, // optional
+    metadata: {
+        "imported_batch": "2026-02-14",
+        "source_system": "erp"
+    }, // optional
+    priceQuantity: 9.99, // optional
+    priceQuantityUnit: 'm', // optional
+    priceType: PriceEntryType.Standard, // optional
+    productId: '', // optional
+    quantityMin: 9.99, // optional
+    referencePrice: 9.99, // optional
+    sku: 'BOLT-M8-30', // optional
+    unit: 'pcs', // optional
+    unitPrice: 9.99, // optional
+    validFrom: '2026-03-01T00:00:00Z', // optional
+    validUntil: '2026-03-31T23:59:59Z' // optional
+});
+
+console.log(result);
+```
+
+## prices-entries-migrate-products
+
+Link SKU-only entries to their product
+
+```javascript
+import { Client, Prices } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const prices = new Prices(client);
+
+const result = await prices.pricesEntriesMigrateProducts({
+    cursor: '', // optional
+    dryRun: true // optional
+});
+
+console.log(result);
+```
+
+## prices-entry-delete
+
+Delete a price entry by its own id
+
+```javascript
+import { Client, Prices } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const prices = new Prices(client);
+
+const result = await prices.pricesEntryDelete({
+    id: ''
+});
+
+console.log(result);
+```
+
+## prices-entry-update
+
+Update a price entry by its own id
+
+```javascript
+import { Client, Prices, PriceEntryType } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const prices = new Prices(client);
+
+const result = await prices.pricesEntryUpdate({
+    id: '',
+    description: 'Cable, per 100 m, alloy surcharge included', // optional
+    discountPercent: 9.99, // optional
+    metadata: {
+        "imported_batch": "2026-02-14",
+        "source_system": "erp"
+    }, // optional
+    priceListId: '', // optional
+    priceQuantity: 9.99, // optional
+    priceQuantityUnit: 'm', // optional
+    priceType: PriceEntryType.Standard, // optional
+    productId: '', // optional
+    quantityMin: 9.99, // optional
+    referencePrice: 9.99, // optional
+    sku: 'BOLT-M8-30', // optional
+    unit: 'pcs', // optional
+    unitPrice: 9.99, // optional
+    validFrom: '2026-03-01T00:00:00Z', // optional
+    validUntil: '2026-03-31T23:59:59Z' // optional
+});
+
+console.log(result);
+```
+
 ## prices-lists-list
 
 List price lists
 
 ```javascript
-import { Client, Prices, PriceListStatus, PriceListTaxBasis, PriceListTrashed } from "@revenexx/sdk";
+import { Client, Prices, PriceListStatus, PriceListKind, PriceListTaxBasis, PriceListTrashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -54,6 +178,7 @@ const result = await prices.pricesListsList({
     description: 'The list every buyer falls back to.', // optional
     currency: 'EUR', // optional
     status: PriceListStatus.Active, // optional
+    kind: PriceListKind.Standard, // optional
     priority: 1, // optional
     isDefault: true, // optional
     taxBasis: PriceListTaxBasis.Net, // optional
@@ -83,7 +208,7 @@ console.log(result);
 Create a price list
 
 ```javascript
-import { Client, Prices, PriceListStatus, PriceListTaxBasis } from "@revenexx/sdk";
+import { Client, Prices, PriceListKind, PriceListStatus, PriceListTaxBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -101,6 +226,7 @@ const result = await prices.pricesListsCreate({
     currency: 'EUR', // optional
     description: 'Contract prices for authorised dealers.', // optional
     isDefault: true, // optional
+    kind: PriceListKind.Standard, // optional
     labels: {
         "de": "H\u00e4ndlerpreise",
         "en": "Dealer prices"
@@ -214,7 +340,7 @@ console.log(result);
 Update a price list
 
 ```javascript
-import { Client, Prices, PriceListStatus, PriceListTaxBasis } from "@revenexx/sdk";
+import { Client, Prices, PriceListKind, PriceListStatus, PriceListTaxBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -232,6 +358,7 @@ const result = await prices.pricesListsUpdate({
     currency: 'EUR', // optional
     description: 'Contract prices for authorised dealers.', // optional
     isDefault: true, // optional
+    kind: PriceListKind.Standard, // optional
     labels: {
         "de": "H\u00e4ndlerpreise",
         "en": "Dealer prices"
@@ -328,6 +455,7 @@ const result = await prices.pricesEntriesList({
     unit: 'pcs', // optional
     priceQuantity: 9.99, // optional
     priceQuantityUnit: 'm', // optional
+    referencePrice: 9.99, // optional
     discountPercent: 9.99, // optional
     description: 'Cable, per 100 m, alloy surcharge included', // optional
     validFrom: '2026-01-01T12:00:00Z', // optional
@@ -372,6 +500,7 @@ const result = await prices.pricesEntriesCreate({
     priceType: PriceEntryType.Standard, // optional
     productId: '', // optional
     quantityMin: 9.99, // optional
+    referencePrice: 9.99, // optional
     sku: 'BOLT-M8-30', // optional
     unit: 'pcs', // optional
     unitPrice: 9.99, // optional
@@ -561,6 +690,7 @@ const result = await prices.pricesEntriesUpdate({
     priceType: PriceEntryType.Standard, // optional
     productId: '', // optional
     quantityMin: 9.99, // optional
+    referencePrice: 9.99, // optional
     sku: 'BOLT-M8-30', // optional
     unit: 'pcs', // optional
     unitPrice: 9.99, // optional
@@ -659,7 +789,7 @@ const client = new Client()
 const prices = new Prices(client);
 
 const result = await prices.pricesVocabulariesGet({
-    name: PricesVocabulariesGetName.Liststatuses
+    name: PricesVocabulariesGetName.Listkinds
 });
 
 console.log(result);

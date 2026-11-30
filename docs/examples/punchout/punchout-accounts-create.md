@@ -26,6 +26,7 @@ const result = await punchout.punchoutAccountsCreate({
         "business-central": "K-10042"
     }, // optional
     fallbackContactId: '', // optional
+    frameAncestors: 'https://erp.example.com https://*.portal.example.com', // optional
     idsCustomerName: '', // optional
     loginToken: '', // optional
     metadata: {

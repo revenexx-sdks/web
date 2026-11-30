@@ -17,6 +17,7 @@ export class InventoriesStock {
     /**
      * The batch correction route — a stocktake, breakage, shrinkage — and the manual way `on_hand` is ever put right. Quantities are SIGNED: a positive one adds to the balance, a negative one takes it away, and neither is written onto the row directly. Each item is booked into the movements ledger as an `adjustment` and the balance follows, so a correction leaves a record of who changed what and why instead of a number that silently differs from yesterday's. A batch is all-or-nothing: every item is judged against both guards before the first is booked, and a refusal books nothing. An item is named once with its whole correction; two lines for one item are refused. A reason is mandatory unless movement_reason_required is 'none'.
      *
+     * @param {string} params.externalRef - Your own key for this call — the ERP document number, say — so that a retry books once. Unique per tenant and route. The first call with it books; a later call with the same ref and the same body books nothing and answers exactly what the first call answered. The same ref with a different body is refused with 409 `external_ref_reused`; while the first call is still running, a retry is answered 409 `external_ref_in_progress`. Every movement the call writes carries the ref. Omitted, the call books every time, as before.
      * @param {Models.InventoryAdjustItem[]} params.items - The corrections, at most 200 in one call — a stocktake, breakage, shrinkage. Quantities are SIGNED deltas, not new balances.
      * @param {string} params.locationCode - Which location is being corrected. Omitted, the `default_location_code` setting decides. A correction is per location: the same SKU in two warehouses is two corrections.
      * @param {string} params.productId - Inline single-item form: the product to move, instead of a one-entry `items` array. The two forms are equivalent — nothing downstream knows which arrived.
@@ -26,10 +27,11 @@ export class InventoriesStock {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    inventoriesAdjust(params?: { items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string }): Promise<{}>;
+    inventoriesAdjust(params?: { externalRef?: string, items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string }): Promise<{}>;
     /**
      * The batch correction route — a stocktake, breakage, shrinkage — and the manual way `on_hand` is ever put right. Quantities are SIGNED: a positive one adds to the balance, a negative one takes it away, and neither is written onto the row directly. Each item is booked into the movements ledger as an `adjustment` and the balance follows, so a correction leaves a record of who changed what and why instead of a number that silently differs from yesterday's. A batch is all-or-nothing: every item is judged against both guards before the first is booked, and a refusal books nothing. An item is named once with its whole correction; two lines for one item are refused. A reason is mandatory unless movement_reason_required is 'none'.
      *
+     * @param {string} externalRef - Your own key for this call — the ERP document number, say — so that a retry books once. Unique per tenant and route. The first call with it books; a later call with the same ref and the same body books nothing and answers exactly what the first call answered. The same ref with a different body is refused with 409 `external_ref_reused`; while the first call is still running, a retry is answered 409 `external_ref_in_progress`. Every movement the call writes carries the ref. Omitted, the call books every time, as before.
      * @param {Models.InventoryAdjustItem[]} items - The corrections, at most 200 in one call — a stocktake, breakage, shrinkage. Quantities are SIGNED deltas, not new balances.
      * @param {string} locationCode - Which location is being corrected. Omitted, the `default_location_code` setting decides. A correction is per location: the same SKU in two warehouses is two corrections.
      * @param {string} productId - Inline single-item form: the product to move, instead of a one-entry `items` array. The two forms are equivalent — nothing downstream knows which arrived.
@@ -40,26 +42,28 @@ export class InventoriesStock {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesAdjust(items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string): Promise<{}>;
+    inventoriesAdjust(externalRef?: string, items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string): Promise<{}>;
     inventoriesAdjust(
-        paramsOrFirst?: { items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string } | Models.InventoryAdjustItem[],
-        ...rest: [(string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst?: { externalRef?: string, items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string } | string,
+        ...rest: [(Models.InventoryAdjustItem[])?, (string)?, (string)?, (number)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
+        let params: { externalRef?: string, items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'locationCode' in paramsOrFirst || 'productId' in paramsOrFirst || 'quantity' in paramsOrFirst || 'reason' in paramsOrFirst || 'sku' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { externalRef?: string, items?: Models.InventoryAdjustItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
         } else {
             params = {
-                items: paramsOrFirst as Models.InventoryAdjustItem[],
-                locationCode: rest[0] as string,
-                productId: rest[1] as string,
-                quantity: rest[2] as number,
-                reason: rest[3] as string,
-                sku: rest[4] as string            
+                externalRef: paramsOrFirst as string,
+                items: rest[0] as Models.InventoryAdjustItem[],
+                locationCode: rest[1] as string,
+                productId: rest[2] as string,
+                quantity: rest[3] as number,
+                reason: rest[4] as string,
+                sku: rest[5] as string            
             };
         }
         
+        const externalRef = params.externalRef;
         const items = params.items;
         const locationCode = params.locationCode;
         const productId = params.productId;
@@ -70,6 +74,9 @@ export class InventoriesStock {
 
         const apiPath = '/v1/inventories/adjust';
         const apiPayload: Payload = {};
+        if (typeof externalRef !== 'undefined') {
+            apiPayload['external_ref'] = externalRef;
+        }
         if (typeof items !== 'undefined') {
             apiPayload['items'] = Client.toWireKeys(items, {"productId":{"wire":"product_id","children":null}});
         }
@@ -477,7 +484,7 @@ export class InventoriesStock {
     }
 
     /**
-     * Removes one of the tenant's availability codes. An availability state is one of the codes THIS TENANT keeps for what a source system says about an article: a stock row stores one in `availability_code`, and the row's `expected_at` says when the article is due back. The set is a table rather than a fixed list because the number a source system delivers for availability is that system's number and what it means is the merchant's to state. Each value carries `orderable` — whether an item in this state may still be ordered — which is the fact a storefront needs in order to offer or withhold the order button without keeping a list of its own. Nothing points at it by foreign key, so the database takes nothing else with it. Read that carefully before calling it, because the thing that is NOT checked is the thing that matters: a stock row stores the CODE and not this id, so nothing refuses the delete while rows still carry it, and those rows keep a code the vocabulary no longer resolves. The vocabulary is `closed`, so a client reads such a value as stale data rather than as a missing label — but it reads no `orderable` for it either, and a shop that was withholding the order button on that state stops knowing to. Move the rows onto another code first (PUT /inventories/stock/{id}), or leave the state in place and give it a `title` that says it is retired. Deleting all of them is undone by the next read of GET /inventories/vocabularies/availability-states, which seeds the shipped set back into an empty table.
+     * Removes one of the tenant's availability codes. An availability state is one of the codes THIS TENANT keeps for what a source system says about an article: a stock row stores one in `availability_code`, and the row's `expected_at` says when the article is due back. The set is a table rather than a fixed list because the number a source system delivers for availability is that system's number and what it means is the merchant's to state. Each value carries `orderable` — whether an item in this state may still be ordered — which is the fact a storefront needs in order to offer or withhold the order button without keeping a list of its own. Nothing points at it by foreign key, so the database takes nothing else with it. Read that carefully before calling it, because the thing that is NOT checked is the thing that matters: a stock row stores the CODE and not this id, so nothing refuses the delete while rows still carry it, and those rows keep a code the vocabulary no longer resolves. The vocabulary is `closed`, so a client reads such a value as stale data rather than as a missing label — but it reads no `orderable` for it either, and a shop that was withholding the order button on that state stops knowing to. Move the rows onto another code first (PUT /inventories/stock/{id}), or leave the state in place and give it a `title` that says it is retired. Deleting all of them leaves the tenant with an empty set: no read seeds it back. POST /inventories/locations/defaults restores the shipped codes.
      *
      * @param {string} params.id - The row id of the availability state to remove, as the list answered it.
      * @throws {RevenexxException}
@@ -485,7 +492,7 @@ export class InventoriesStock {
      */
     inventoriesAvailabilityStatesDelete(params: { id: string }): Promise<{}>;
     /**
-     * Removes one of the tenant's availability codes. An availability state is one of the codes THIS TENANT keeps for what a source system says about an article: a stock row stores one in `availability_code`, and the row's `expected_at` says when the article is due back. The set is a table rather than a fixed list because the number a source system delivers for availability is that system's number and what it means is the merchant's to state. Each value carries `orderable` — whether an item in this state may still be ordered — which is the fact a storefront needs in order to offer or withhold the order button without keeping a list of its own. Nothing points at it by foreign key, so the database takes nothing else with it. Read that carefully before calling it, because the thing that is NOT checked is the thing that matters: a stock row stores the CODE and not this id, so nothing refuses the delete while rows still carry it, and those rows keep a code the vocabulary no longer resolves. The vocabulary is `closed`, so a client reads such a value as stale data rather than as a missing label — but it reads no `orderable` for it either, and a shop that was withholding the order button on that state stops knowing to. Move the rows onto another code first (PUT /inventories/stock/{id}), or leave the state in place and give it a `title` that says it is retired. Deleting all of them is undone by the next read of GET /inventories/vocabularies/availability-states, which seeds the shipped set back into an empty table.
+     * Removes one of the tenant's availability codes. An availability state is one of the codes THIS TENANT keeps for what a source system says about an article: a stock row stores one in `availability_code`, and the row's `expected_at` says when the article is due back. The set is a table rather than a fixed list because the number a source system delivers for availability is that system's number and what it means is the merchant's to state. Each value carries `orderable` — whether an item in this state may still be ordered — which is the fact a storefront needs in order to offer or withhold the order button without keeping a list of its own. Nothing points at it by foreign key, so the database takes nothing else with it. Read that carefully before calling it, because the thing that is NOT checked is the thing that matters: a stock row stores the CODE and not this id, so nothing refuses the delete while rows still carry it, and those rows keep a code the vocabulary no longer resolves. The vocabulary is `closed`, so a client reads such a value as stale data rather than as a missing label — but it reads no `orderable` for it either, and a shop that was withholding the order button on that state stops knowing to. Move the rows onto another code first (PUT /inventories/stock/{id}), or leave the state in place and give it a `title` that says it is retired. Deleting all of them leaves the tenant with an empty set: no read seeds it back. POST /inventories/locations/defaults restores the shipped codes.
      *
      * @param {string} id - The row id of the availability state to remove, as the list answered it.
      * @throws {RevenexxException}
@@ -723,11 +730,12 @@ export class InventoriesStock {
      * @param {string} params.orderRef - Exact-match filter on `order_ref`. One order's whole stock history: its reserve, release, shipment and restock bookings.
      * @param {string} params.reason - Exact-match filter on `reason`. Why the booking happened, in a person's words — a delivery note number, 'stocktake 2026-03', 'damaged in transit'.
      * @param {string} params.metadata - Exact-match filter on `metadata`. Free-form, and two keys this app writes itself: `backordered` — on a `reserve` booking, how much of the hold was not covered by stock on hand; `shortfall` — on a `shipment` booking, how much was committed that was not physically there (`on_hand` floors at 0, so the difference is recorded here instead of vanishing). The WHOLE jsonb document is compared, serialized as JSON — this is equality, not a key lookup or a containment query, and a value that does not parse is answered 400.
+     * @param {string} params.externalRef - Exact-match filter on `external_ref`. The caller's own key for the call that wrote this booking — the `external_ref` a receive, adjust or restock was sent with, typically the ERP's document number.
      * @param {string} params.createdAt - Exact-match filter on `created_at`. Exact timestamp. There is no range filter on the ledger — page it with `?order=created_at.desc` instead.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    inventoriesMovementsList(params?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, createdAt?: string }): Promise<{}>;
+    inventoriesMovementsList(params?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, externalRef?: string, createdAt?: string }): Promise<{}>;
     /**
      * The movements ledger, read end to end. Every stock change this app has ever made is a booking row in it — a receipt, a correction, a hold, a release, a shipment, a return — which is what lets one list be an audit trail and an event feed at the same time: these are the rows the `stock_movement.created` event carries, so a consumer that missed an event catches up by paging here. Append-only: the ledger has no update and no delete, because a correction is another booking. `order=created_at.desc` is the feed order.
      *
@@ -743,20 +751,21 @@ export class InventoriesStock {
      * @param {string} orderRef - Exact-match filter on `order_ref`. One order's whole stock history: its reserve, release, shipment and restock bookings.
      * @param {string} reason - Exact-match filter on `reason`. Why the booking happened, in a person's words — a delivery note number, 'stocktake 2026-03', 'damaged in transit'.
      * @param {string} metadata - Exact-match filter on `metadata`. Free-form, and two keys this app writes itself: `backordered` — on a `reserve` booking, how much of the hold was not covered by stock on hand; `shortfall` — on a `shipment` booking, how much was committed that was not physically there (`on_hand` floors at 0, so the difference is recorded here instead of vanishing). The WHOLE jsonb document is compared, serialized as JSON — this is equality, not a key lookup or a containment query, and a value that does not parse is answered 400.
+     * @param {string} externalRef - Exact-match filter on `external_ref`. The caller's own key for the call that wrote this booking — the `external_ref` a receive, adjust or restock was sent with, typically the ERP's document number.
      * @param {string} createdAt - Exact-match filter on `created_at`. Exact timestamp. There is no range filter on the ledger — page it with `?order=created_at.desc` instead.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesMovementsList(limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, createdAt?: string): Promise<{}>;
+    inventoriesMovementsList(limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, externalRef?: string, createdAt?: string): Promise<{}>;
     inventoriesMovementsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, createdAt?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (InventoriesMovementsListType)?, (number)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, externalRef?: string, createdAt?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (InventoriesMovementsListType)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, createdAt?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, externalRef?: string, createdAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, createdAt?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, type?: InventoriesMovementsListType, quantity?: number, orderRef?: string, reason?: string, metadata?: string, externalRef?: string, createdAt?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -771,7 +780,8 @@ export class InventoriesStock {
                 orderRef: rest[8] as string,
                 reason: rest[9] as string,
                 metadata: rest[10] as string,
-                createdAt: rest[11] as string            
+                externalRef: rest[11] as string,
+                createdAt: rest[12] as string            
             };
         }
         
@@ -787,6 +797,7 @@ export class InventoriesStock {
         const orderRef = params.orderRef;
         const reason = params.reason;
         const metadata = params.metadata;
+        const externalRef = params.externalRef;
         const createdAt = params.createdAt;
 
 
@@ -827,6 +838,9 @@ export class InventoriesStock {
         }
         if (typeof metadata !== 'undefined') {
             apiPayload['metadata'] = metadata;
+        }
+        if (typeof externalRef !== 'undefined') {
+            apiPayload['external_ref'] = externalRef;
         }
         if (typeof createdAt !== 'undefined') {
             apiPayload['created_at'] = createdAt;
@@ -898,6 +912,7 @@ export class InventoriesStock {
     /**
      * Books a delivery into the receiving location (the caller's location_code, else the default_location_code setting), creating the stock row if the item is new. A reason is optional unless movement_reason_required is 'all'. Takes a batch or one item inline.
      *
+     * @param {string} params.externalRef - Your own key for this call — the ERP document number, say — so that a retry books once. Unique per tenant and route. The first call with it books; a later call with the same ref and the same body books nothing and answers exactly what the first call answered. The same ref with a different body is refused with 409 `external_ref_reused`; while the first call is still running, a retry is answered 409 `external_ref_in_progress`. Every movement the call writes carries the ref. Omitted, the call books every time, as before.
      * @param {Models.InventoryStockItem[]} params.items - The goods that arrived, at most 200 in one call — a delivery, a production batch, an opening balance.
      * @param {string} params.locationCode - Which location took the delivery. Omitted, the `default_location_code` setting decides; a code no location carries is answered 400 rather than booked somewhere else.
      * @param {string} params.productId - Inline single-item form: the product to move, instead of a one-entry `items` array. The two forms are equivalent — nothing downstream knows which arrived.
@@ -907,10 +922,11 @@ export class InventoriesStock {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    inventoriesReceive(params?: { items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string }): Promise<{}>;
+    inventoriesReceive(params?: { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string }): Promise<{}>;
     /**
      * Books a delivery into the receiving location (the caller's location_code, else the default_location_code setting), creating the stock row if the item is new. A reason is optional unless movement_reason_required is 'all'. Takes a batch or one item inline.
      *
+     * @param {string} externalRef - Your own key for this call — the ERP document number, say — so that a retry books once. Unique per tenant and route. The first call with it books; a later call with the same ref and the same body books nothing and answers exactly what the first call answered. The same ref with a different body is refused with 409 `external_ref_reused`; while the first call is still running, a retry is answered 409 `external_ref_in_progress`. Every movement the call writes carries the ref. Omitted, the call books every time, as before.
      * @param {Models.InventoryStockItem[]} items - The goods that arrived, at most 200 in one call — a delivery, a production batch, an opening balance.
      * @param {string} locationCode - Which location took the delivery. Omitted, the `default_location_code` setting decides; a code no location carries is answered 400 rather than booked somewhere else.
      * @param {string} productId - Inline single-item form: the product to move, instead of a one-entry `items` array. The two forms are equivalent — nothing downstream knows which arrived.
@@ -921,26 +937,28 @@ export class InventoriesStock {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesReceive(items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string): Promise<{}>;
+    inventoriesReceive(externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string): Promise<{}>;
     inventoriesReceive(
-        paramsOrFirst?: { items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string } | Models.InventoryStockItem[],
-        ...rest: [(string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst?: { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string } | string,
+        ...rest: [(Models.InventoryStockItem[])?, (string)?, (string)?, (number)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
+        let params: { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'locationCode' in paramsOrFirst || 'productId' in paramsOrFirst || 'quantity' in paramsOrFirst || 'reason' in paramsOrFirst || 'sku' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, reason?: string, sku?: string };
         } else {
             params = {
-                items: paramsOrFirst as Models.InventoryStockItem[],
-                locationCode: rest[0] as string,
-                productId: rest[1] as string,
-                quantity: rest[2] as number,
-                reason: rest[3] as string,
-                sku: rest[4] as string            
+                externalRef: paramsOrFirst as string,
+                items: rest[0] as Models.InventoryStockItem[],
+                locationCode: rest[1] as string,
+                productId: rest[2] as string,
+                quantity: rest[3] as number,
+                reason: rest[4] as string,
+                sku: rest[5] as string            
             };
         }
         
+        const externalRef = params.externalRef;
         const items = params.items;
         const locationCode = params.locationCode;
         const productId = params.productId;
@@ -951,6 +969,9 @@ export class InventoriesStock {
 
         const apiPath = '/v1/inventories/receive';
         const apiPayload: Payload = {};
+        if (typeof externalRef !== 'undefined') {
+            apiPayload['external_ref'] = externalRef;
+        }
         if (typeof items !== 'undefined') {
             apiPayload['items'] = Client.toWireKeys(items, {"productId":{"wire":"product_id","children":null}});
         }
@@ -1064,6 +1085,7 @@ export class InventoriesStock {
     /**
      * Whether a return rejoins sellable stock follows restock_on_return_default, overridable per call with 'restock'. When the answer is no the response says restocked:false and nothing moves — there is no movement to book, because no stock moved. That branch is why this route answers 200 and its sibling `receive` answers 201: a restock may legitimately create nothing.
      *
+     * @param {string} params.externalRef - Your own key for this call — the ERP document number, say — so that a retry books once. Unique per tenant and route. The first call with it books; a later call with the same ref and the same body books nothing and answers exactly what the first call answered. The same ref with a different body is refused with 409 `external_ref_reused`; while the first call is still running, a retry is answered 409 `external_ref_in_progress`. Every movement the call writes carries the ref. Omitted, the call books every time, as before.
      * @param {Models.InventoryStockItem[]} params.items - The goods that came back, at most 200 in one call. Whether they rejoin sellable stock is `restock`, not this list.
      * @param {string} params.locationCode - Where the goods came back to — a returns warehouse is a location like any other. Omitted, the `default_location_code` setting decides.
      * @param {string} params.orderRef - The order the goods came back from. It is written onto the ledger booking, so the return shows up in that order's stock history next to its reserve and shipment — no reservation is touched by it.
@@ -1075,10 +1097,11 @@ export class InventoriesStock {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    inventoriesRestock(params?: { items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string }): Promise<{}>;
+    inventoriesRestock(params?: { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string }): Promise<{}>;
     /**
      * Whether a return rejoins sellable stock follows restock_on_return_default, overridable per call with 'restock'. When the answer is no the response says restocked:false and nothing moves — there is no movement to book, because no stock moved. That branch is why this route answers 200 and its sibling `receive` answers 201: a restock may legitimately create nothing.
      *
+     * @param {string} externalRef - Your own key for this call — the ERP document number, say — so that a retry books once. Unique per tenant and route. The first call with it books; a later call with the same ref and the same body books nothing and answers exactly what the first call answered. The same ref with a different body is refused with 409 `external_ref_reused`; while the first call is still running, a retry is answered 409 `external_ref_in_progress`. Every movement the call writes carries the ref. Omitted, the call books every time, as before.
      * @param {Models.InventoryStockItem[]} items - The goods that came back, at most 200 in one call. Whether they rejoin sellable stock is `restock`, not this list.
      * @param {string} locationCode - Where the goods came back to — a returns warehouse is a location like any other. Omitted, the `default_location_code` setting decides.
      * @param {string} orderRef - The order the goods came back from. It is written onto the ledger booking, so the return shows up in that order's stock history next to its reserve and shipment — no reservation is touched by it.
@@ -1091,28 +1114,30 @@ export class InventoriesStock {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesRestock(items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string): Promise<{}>;
+    inventoriesRestock(externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string): Promise<{}>;
     inventoriesRestock(
-        paramsOrFirst?: { items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string } | Models.InventoryStockItem[],
-        ...rest: [(string)?, (string)?, (string)?, (number)?, (string)?, (boolean)?, (string)?]    
+        paramsOrFirst?: { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string } | string,
+        ...rest: [(Models.InventoryStockItem[])?, (string)?, (string)?, (string)?, (number)?, (string)?, (boolean)?, (string)?]    
     ): Promise<{}> {
-        let params: { items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string };
+        let params: { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'locationCode' in paramsOrFirst || 'orderRef' in paramsOrFirst || 'productId' in paramsOrFirst || 'quantity' in paramsOrFirst || 'reason' in paramsOrFirst || 'restock' in paramsOrFirst || 'sku' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { externalRef?: string, items?: Models.InventoryStockItem[], locationCode?: string, orderRef?: string, productId?: string, quantity?: number, reason?: string, restock?: boolean, sku?: string };
         } else {
             params = {
-                items: paramsOrFirst as Models.InventoryStockItem[],
-                locationCode: rest[0] as string,
-                orderRef: rest[1] as string,
-                productId: rest[2] as string,
-                quantity: rest[3] as number,
-                reason: rest[4] as string,
-                restock: rest[5] as boolean,
-                sku: rest[6] as string            
+                externalRef: paramsOrFirst as string,
+                items: rest[0] as Models.InventoryStockItem[],
+                locationCode: rest[1] as string,
+                orderRef: rest[2] as string,
+                productId: rest[3] as string,
+                quantity: rest[4] as number,
+                reason: rest[5] as string,
+                restock: rest[6] as boolean,
+                sku: rest[7] as string            
             };
         }
         
+        const externalRef = params.externalRef;
         const items = params.items;
         const locationCode = params.locationCode;
         const orderRef = params.orderRef;
@@ -1125,6 +1150,9 @@ export class InventoriesStock {
 
         const apiPath = '/v1/inventories/restock';
         const apiPayload: Payload = {};
+        if (typeof externalRef !== 'undefined') {
+            apiPayload['external_ref'] = externalRef;
+        }
         if (typeof items !== 'undefined') {
             apiPayload['items'] = Client.toWireKeys(items, {"productId":{"wire":"product_id","children":null}});
         }
@@ -1454,6 +1482,78 @@ export class InventoriesStock {
     }
 
     /**
+     * A one-off, by-hand migration (RAD-386). A stock row or a reservation may name its item by SKU alone, and such a record shows no product in any list that labels it by product. Since 3.9.0 a new record is linked when it is written; this route links the records written before that.
+     * 
+     * It walks the stock rows, then the reservations, that carry a SKU and no `product_id`, in id order, and asks the products app (`products.batch`) which product carries each SKU — an exact match, whatever market the product is assigned to. Caller-driven and chunked: one call works for about six seconds, stopping between records once its time is up, and answers a `cursor`; send it back until `done` is true.
+     * 
+     * `dry_run` defaults to TRUE, so a call that forgets it writes nothing and answers what it would link. A real run (`dry_run: false`) writes each link with a compare-and-set on `product_id is null`: a record somebody linked in the meantime keeps its link, and a second run links nothing twice. A SKU the catalogue does not know is left as it is and named in `unresolved_skus`. A SKU the products app cannot look up (it answers an error for it, not an outage) is left as it is, counted under `failed` and named in `failed_skus`, and the cursor moves past it. A record whose link would split a balance — a stock row whose location already keeps a row for that product, or a reservation whose product would make it match a different stock row than the one it was booked against — is left as it is, counted under `conflicts` and named in `conflict_records`, for a person to merge. The ledger of movements is not rewritten: a booking is written once, and a new one already names the product its stock row names.
+     * 
+     * Every linked stock row is an update, so it publishes `stock_level.updated` like any other.
+     *
+     * @param {string} params.cursor - Where to resume: the `cursor` the previous call answered. Omit it, or send null, to start at the first record.
+     * @param {boolean} params.dryRun - True (the default) writes nothing and answers what a real run would link.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductLinkMigrationResult>}
+     */
+    inventoriesStockMigrateProducts(params?: { cursor?: string, dryRun?: boolean }): Promise<Models.ProductLinkMigrationResult>;
+    /**
+     * A one-off, by-hand migration (RAD-386). A stock row or a reservation may name its item by SKU alone, and such a record shows no product in any list that labels it by product. Since 3.9.0 a new record is linked when it is written; this route links the records written before that.
+     * 
+     * It walks the stock rows, then the reservations, that carry a SKU and no `product_id`, in id order, and asks the products app (`products.batch`) which product carries each SKU — an exact match, whatever market the product is assigned to. Caller-driven and chunked: one call works for about six seconds, stopping between records once its time is up, and answers a `cursor`; send it back until `done` is true.
+     * 
+     * `dry_run` defaults to TRUE, so a call that forgets it writes nothing and answers what it would link. A real run (`dry_run: false`) writes each link with a compare-and-set on `product_id is null`: a record somebody linked in the meantime keeps its link, and a second run links nothing twice. A SKU the catalogue does not know is left as it is and named in `unresolved_skus`. A SKU the products app cannot look up (it answers an error for it, not an outage) is left as it is, counted under `failed` and named in `failed_skus`, and the cursor moves past it. A record whose link would split a balance — a stock row whose location already keeps a row for that product, or a reservation whose product would make it match a different stock row than the one it was booked against — is left as it is, counted under `conflicts` and named in `conflict_records`, for a person to merge. The ledger of movements is not rewritten: a booking is written once, and a new one already names the product its stock row names.
+     * 
+     * Every linked stock row is an update, so it publishes `stock_level.updated` like any other.
+     *
+     * @param {string} cursor - Where to resume: the `cursor` the previous call answered. Omit it, or send null, to start at the first record.
+     * @param {boolean} dryRun - True (the default) writes nothing and answers what a real run would link.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductLinkMigrationResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    inventoriesStockMigrateProducts(cursor?: string, dryRun?: boolean): Promise<Models.ProductLinkMigrationResult>;
+    inventoriesStockMigrateProducts(
+        paramsOrFirst?: { cursor?: string, dryRun?: boolean } | string,
+        ...rest: [(boolean)?]    
+    ): Promise<Models.ProductLinkMigrationResult> {
+        let params: { cursor?: string, dryRun?: boolean };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string,
+                dryRun: rest[0] as boolean            
+            };
+        }
+        
+        const cursor = params.cursor;
+        const dryRun = params.dryRun;
+
+
+        const apiPath = '/v1/inventories/stock/migrate-products';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Stops tracking one item at one location. A stock level is ONE item at ONE location, and it carries two numbers, neither of which is the sellable one: `on_hand` is what is physically there INCLUDING everything already promised, and `reserved` is what has been promised — it never reduces `on_hand`. What may still be sold is their difference, `available`, which the database works out from the two on every write (a generated column): it can be read, filtered and ordered by, and never written. `below_reorder` beside it is true while `available` is at or below the row's OWN `reorder_point` (above 0); the tenant default is not part of it, which is what GET /inventories/reorder-alerts adds. A deleted balance is not recoverable: the ledger is the audit trail, not the source of truth, and nothing in this app ever replays it to rebuild a number — so the next receipt for the same item here creates a FRESH row at zero, standing next to movements that say otherwise. That used to be a trap a caller discovered afterwards. It is a stated property now, because the route REFUSES while the row still holds anything, and answers 409 with what it holds. The two things that block are the location delete's two, asked of one row. A reservation still `active` against this item at this location is the sharper one: /release and /commit look their stock row up by (location, item) on the very next call and would find nothing, so the hold would lower no `reserved` and /commit would book the whole quantity as a shortfall — orphaned immediately rather than eventually. `on_hand` above zero is the stronger one: deleting a LOCATION at least meant "close this warehouse" and took the balances as a side effect of the cascade, while this row IS the balance, so the delete can only ever mean "no longer tracked here" — true once the number is zero and a lie while it is not. POST /inventories/stock/{id}/adjust to zero is the operation that makes it true, and it BOOKS the movement, so the stock leaves through the ledger instead of vanishing with the row. Nothing points at it by foreign key, so the database takes nothing else with it. History therefore never blocks and is never deleted — the ledger is keyed on (location, item) and never on this id, so its bookings survive a row that is gone, BY DESIGN, exactly as they survive a location that is gone.
      *
      * @param {string} params.id - The stock row.
@@ -1556,7 +1656,7 @@ export class InventoriesStock {
     }
 
     /**
-     * Partial update of everything on the row EXCEPT its balance: reorder_point, metadata, identity. on_hand and reserved are dropped from the body — every stock change is a movement, and a body carrying nothing else is answered 422 with the route that was meant (POST /inventories/stock/{id}/adjust).
+     * Partial update of everything on the row EXCEPT its balance and its location: reorder_point, metadata, availability, and the item it names. on_hand and reserved are dropped from the body — every stock change is a movement, and a body carrying nothing else is answered 422 with the route that was meant (POST /inventories/stock/{id}/adjust). `location_id` may be repeated as the row holds it and is then dropped; another location is refused, because moving a balance to another place is a booking. The item (`product_id`, `sku`) may be corrected, but never onto an item another row of the same location already tracks.
      *
      * @param {string} params.id - The stock row.
      * @param {string} params.availabilityCode - What the source system says about this item's availability, as one of the codes THIS TENANT keeps (GET /inventories/availability-states, or GET /inventories/vocabularies/availability-states for the same set with its words and its `orderable` flag). Deliberately not free text and deliberately not an enum of this app's: a code the tenant does not keep is refused with 400 naming the codes they do, and the set itself is a table they extend, because the number a source system delivers for this is that system's number and what it means is theirs to state. Null means nothing said so — which is not the same as unavailable, and a storefront reads `available` for that. A code this tenant does not keep is refused with 400 naming the ones it does, rather than stored as a value nothing can resolve. Null clears it.
@@ -1571,7 +1671,7 @@ export class InventoriesStock {
      */
     inventoriesStockUpdate(params: { id: string, availabilityCode?: string, expectedAt?: string, locationId?: string, metadata?: object, productId?: string, reorderPoint?: number, sku?: string }): Promise<Models.StockLevel>;
     /**
-     * Partial update of everything on the row EXCEPT its balance: reorder_point, metadata, identity. on_hand and reserved are dropped from the body — every stock change is a movement, and a body carrying nothing else is answered 422 with the route that was meant (POST /inventories/stock/{id}/adjust).
+     * Partial update of everything on the row EXCEPT its balance and its location: reorder_point, metadata, availability, and the item it names. on_hand and reserved are dropped from the body — every stock change is a movement, and a body carrying nothing else is answered 422 with the route that was meant (POST /inventories/stock/{id}/adjust). `location_id` may be repeated as the row holds it and is then dropped; another location is refused, because moving a balance to another place is a booking. The item (`product_id`, `sku`) may be corrected, but never onto an item another row of the same location already tracks.
      *
      * @param {string} id - The stock row.
      * @param {string} availabilityCode - What the source system says about this item's availability, as one of the codes THIS TENANT keeps (GET /inventories/availability-states, or GET /inventories/vocabularies/availability-states for the same set with its words and its `orderable` flag). Deliberately not free text and deliberately not an enum of this app's: a code the tenant does not keep is refused with 400 naming the codes they do, and the set itself is a table they extend, because the number a source system delivers for this is that system's number and what it means is theirs to state. Null means nothing said so — which is not the same as unavailable, and a storefront reads `available` for that. A code this tenant does not keep is refused with 400 naming the ones it does, rather than stored as a value nothing can resolve. Null clears it.
@@ -1751,7 +1851,7 @@ export class InventoriesStock {
     }
 
     /**
-     * One vocabulary in full: every permitted value, each carrying the title and description a person reads for it and the badge tone a UI colours it with, so a client renders a status or a movement type without a hard-coded table of its own. `source` says who OWNS the set. 'schema' — the values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift; a value added to the constraint appears here even before anyone labels it, titled from its own key, and they come back in constraint order, which is lifecycle order for a status. 'table' — the values are the TENANT's own rows, read per request and ordered by the position they gave them, so a merchant extends the set without waiting for a release of this app; those values carry `orderable`, `is_default`, `is_system` and their per-language labels as well, and reading the set is what seeds the shipped one into a tenant that has never had it. 'closed' is true either way: the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label. Names: availability-states, location-types, movement-types, reservation-statuses.
+     * One vocabulary in full: every permitted value, each carrying the title and description a person reads for it and the badge tone a UI colours it with, so a client renders a status or a movement type without a hard-coded table of its own. `source` says who OWNS the set. 'schema' — the values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift; a value added to the constraint appears here even before anyone labels it, titled from its own key, and they come back in constraint order, which is lifecycle order for a status. 'table' — the values are the TENANT's own rows, read per request and ordered by the position they gave them, so a merchant extends the set without waiting for a release of this app; those values carry `orderable`, `is_default`, `is_system` and their per-language labels as well. Reading the set never writes it: the shipped one is seeded on install and by POST /inventories/locations/defaults, and a tenant that cleared its set reads it empty. 'closed' is true either way: the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label. Names: availability-states, location-types, movement-types, reservation-statuses.
      *
      * @param {InventoriesVocabulariesGetName} params.name - The vocabulary name — the part after the dot in the qualified id. One of: availability-states, location-types, movement-types, reservation-statuses. Anything else is a 404, so the enum is the complete set and not a suggestion.
      * @throws {RevenexxException}
@@ -1759,7 +1859,7 @@ export class InventoriesStock {
      */
     inventoriesVocabulariesGet(params: { name: InventoriesVocabulariesGetName }): Promise<Models.InventoryVocabulary>;
     /**
-     * One vocabulary in full: every permitted value, each carrying the title and description a person reads for it and the badge tone a UI colours it with, so a client renders a status or a movement type without a hard-coded table of its own. `source` says who OWNS the set. 'schema' — the values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift; a value added to the constraint appears here even before anyone labels it, titled from its own key, and they come back in constraint order, which is lifecycle order for a status. 'table' — the values are the TENANT's own rows, read per request and ordered by the position they gave them, so a merchant extends the set without waiting for a release of this app; those values carry `orderable`, `is_default`, `is_system` and their per-language labels as well, and reading the set is what seeds the shipped one into a tenant that has never had it. 'closed' is true either way: the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label. Names: availability-states, location-types, movement-types, reservation-statuses.
+     * One vocabulary in full: every permitted value, each carrying the title and description a person reads for it and the badge tone a UI colours it with, so a client renders a status or a movement type without a hard-coded table of its own. `source` says who OWNS the set. 'schema' — the values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift; a value added to the constraint appears here even before anyone labels it, titled from its own key, and they come back in constraint order, which is lifecycle order for a status. 'table' — the values are the TENANT's own rows, read per request and ordered by the position they gave them, so a merchant extends the set without waiting for a release of this app; those values carry `orderable`, `is_default`, `is_system` and their per-language labels as well. Reading the set never writes it: the shipped one is seeded on install and by POST /inventories/locations/defaults, and a tenant that cleared its set reads it empty. 'closed' is true either way: the set is exhaustive at this moment, so a value outside it is stale data rather than a missing label. Names: availability-states, location-types, movement-types, reservation-statuses.
      *
      * @param {InventoriesVocabulariesGetName} name - The vocabulary name — the part after the dot in the qualified id. One of: availability-states, location-types, movement-types, reservation-statuses. Anything else is a 404, so the enum is the complete set and not a suggestion.
      * @throws {RevenexxException}

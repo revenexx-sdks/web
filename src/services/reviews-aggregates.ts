@@ -150,25 +150,25 @@ export class ReviewsAggregates {
     }
 
     /**
-     * The stars of the review's product across all markets, five stars down to one, each with its count and share of the published reviews, worded in the caller language (Accept-Language; German unless English is asked for); average, count and verified purchases are `footer` rows, no published review answers no rows; the row of the review's own stars says so in `sub`.
+     * The figures of the review's product across all markets as plain numbers: the count of published reviews, their average, how many come from a confirmed purchase, and their spread over the stars, five down to one, each with its count and share; the entry of the review's own stars is marked `mine`. A product with no published review answers zero figures and an empty `distribution`. The answer carries no wording or styling: a screen words and draws it.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ReviewStarBars>}
+     * @returns {Promise<Models.ReviewStarFigures>}
      */
-    reviewsAggregatesReviewStars(params: { id: string }): Promise<Models.ReviewStarBars>;
+    reviewsAggregatesReviewStars(params: { id: string }): Promise<Models.ReviewStarFigures>;
     /**
-     * The stars of the review's product across all markets, five stars down to one, each with its count and share of the published reviews, worded in the caller language (Accept-Language; German unless English is asked for); average, count and verified purchases are `footer` rows, no published review answers no rows; the row of the review's own stars says so in `sub`.
+     * The figures of the review's product across all markets as plain numbers: the count of published reviews, their average, how many come from a confirmed purchase, and their spread over the stars, five down to one, each with its count and share; the entry of the review's own stars is marked `mine`. A product with no published review answers zero figures and an empty `distribution`. The answer carries no wording or styling: a screen words and draws it.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ReviewStarBars>}
+     * @returns {Promise<Models.ReviewStarFigures>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsAggregatesReviewStars(id: string): Promise<Models.ReviewStarBars>;
+    reviewsAggregatesReviewStars(id: string): Promise<Models.ReviewStarFigures>;
     reviewsAggregatesReviewStars(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.ReviewStarBars> {
+    ): Promise<Models.ReviewStarFigures> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

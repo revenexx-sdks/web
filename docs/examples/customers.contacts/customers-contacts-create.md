@@ -24,6 +24,7 @@ const result = await customersContacts.customersContactsCreate({
     phone: '+49 30 5550123', // optional
     registrationStatus: CustomersContactsCreateRegistrationStatus.Pending, // optional
     role: 'buyer', // optional
+    salutation: 'Frau', // optional
     status: ContactStatus.Invited // optional
 });
 

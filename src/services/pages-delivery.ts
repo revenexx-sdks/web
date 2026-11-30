@@ -157,42 +157,45 @@ export class PagesDelivery {
     }
 
     /**
-     * The route a sitemap, a static build or a link picker is generated from. Only published pages, never a soft-deleted one — `filter` echoes both predicates the route applies on its own. A `?status=` of your own is ignored: this route is the published view by definition.
+     * The route a sitemap, a static build or a link picker is generated from. Only pages that can be delivered — published AND pointing at the revision a publish wrote, so a page created under a "published" default and never published is not listed — and never a soft-deleted one; `filter` echoes the predicates the route applies on its own. A `?status=` of your own is ignored: this route is the published view by definition. Each page comes with its addresses in every language, the storefront route it is served at when that is not its slug, when it went live, whether it may be indexed, and whether it renders as another record's template. `?updated_since=` keeps a rebuild to the pages that changed. A page that stops being published drops out of this list; that is announced as `page.unpublished`, `page.archived` or `page.trashed`, and a page deleted outright as `page.deleted`, each with the page id as `topic_id`.
      *
      * @param {number} params.limit - Page size (default 100, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. A column this entity does not have, or any other shape, is refused with 400.
      * @param {string} params.bundle - Exact page type — how a theme asks for just its landing pages. The value set belongs to the active theme.
+     * @param {string} params.updatedSince - Only pages whose record changed at or after this moment (`updated_at`). A publish, a status change and a restore all change it. Anything that is not an ISO 8601 date-time is refused with 400.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pagesDeliveryPages(params?: { limit?: number, offset?: number, order?: string, bundle?: string }): Promise<{}>;
+    pagesDeliveryPages(params?: { limit?: number, offset?: number, order?: string, bundle?: string, updatedSince?: string }): Promise<{}>;
     /**
-     * The route a sitemap, a static build or a link picker is generated from. Only published pages, never a soft-deleted one — `filter` echoes both predicates the route applies on its own. A `?status=` of your own is ignored: this route is the published view by definition.
+     * The route a sitemap, a static build or a link picker is generated from. Only pages that can be delivered — published AND pointing at the revision a publish wrote, so a page created under a "published" default and never published is not listed — and never a soft-deleted one; `filter` echoes the predicates the route applies on its own. A `?status=` of your own is ignored: this route is the published view by definition. Each page comes with its addresses in every language, the storefront route it is served at when that is not its slug, when it went live, whether it may be indexed, and whether it renders as another record's template. `?updated_since=` keeps a rebuild to the pages that changed. A page that stops being published drops out of this list; that is announced as `page.unpublished`, `page.archived` or `page.trashed`, and a page deleted outright as `page.deleted`, each with the page id as `topic_id`.
      *
      * @param {number} limit - Page size (default 100, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. A column this entity does not have, or any other shape, is refused with 400.
      * @param {string} bundle - Exact page type — how a theme asks for just its landing pages. The value set belongs to the active theme.
+     * @param {string} updatedSince - Only pages whose record changed at or after this moment (`updated_at`). A publish, a status change and a restore all change it. Anything that is not an ISO 8601 date-time is refused with 400.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesDeliveryPages(limit?: number, offset?: number, order?: string, bundle?: string): Promise<{}>;
+    pagesDeliveryPages(limit?: number, offset?: number, order?: string, bundle?: string, updatedSince?: string): Promise<{}>;
     pagesDeliveryPages(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, bundle?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, bundle?: string, updatedSince?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, bundle?: string };
+        let params: { limit?: number, offset?: number, order?: string, bundle?: string, updatedSince?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, bundle?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, bundle?: string, updatedSince?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
                 offset: rest[0] as number,
                 order: rest[1] as string,
-                bundle: rest[2] as string            
+                bundle: rest[2] as string,
+                updatedSince: rest[3] as string            
             };
         }
         
@@ -200,6 +203,7 @@ export class PagesDelivery {
         const offset = params.offset;
         const order = params.order;
         const bundle = params.bundle;
+        const updatedSince = params.updatedSince;
 
 
         const apiPath = '/v1/pages/delivery/pages';
@@ -215,6 +219,9 @@ export class PagesDelivery {
         }
         if (typeof bundle !== 'undefined') {
             apiPayload['bundle'] = bundle;
+        }
+        if (typeof updatedSince !== 'undefined') {
+            apiPayload['updated_since'] = updatedSince;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

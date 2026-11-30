@@ -10,8 +10,8 @@ const client = new Client()
 const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesCreate({
-    code: '',
     active: true, // optional
+    code: '', // optional
     description: '', // optional
     externalId: '', // optional
     externalRefs: null, // optional

@@ -27,9 +27,9 @@ export class PromotionsEvaluation {
      * @param {number} params.subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} params.taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionAvailability>}
      */
-    promotionsEvaluationAvailable(params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean }): Promise<{}>;
+    promotionsEvaluationAvailable(params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean }): Promise<Models.PromotionAvailability>;
     /**
      * A different question from what a cart is owed: a shop that can only answer the second can only tell a buyer about a discount after they have earned it. With a cart, each promotion states how far away it is — "12 euro more" is the sentence that raises an order value. A promotion needing a code is listed as needing one, and no code appears in the answer.
      *
@@ -47,14 +47,14 @@ export class PromotionsEvaluation {
      * @param {number} subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionAvailability>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationAvailable(currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean): Promise<{}>;
+    promotionsEvaluationAvailable(currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean): Promise<Models.PromotionAvailability>;
     promotionsEvaluationAvailable(
         paramsOrFirst: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean } | string,
         ...rest: [(string)?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string)?, (number)?, (number)?, (boolean)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionAvailability> {
         let params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -110,7 +110,7 @@ export class PromotionsEvaluation {
             apiPayload['item_count'] = itemCount;
         }
         if (typeof lines !== 'undefined') {
-            apiPayload['lines'] = Client.toWireKeys(lines, {"lineTotal":{"wire":"line_total","children":null},"productId":{"wire":"product_id","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null}});
+            apiPayload['lines'] = Client.toWireKeys(lines, {"isSurcharge":{"wire":"is_surcharge","children":null},"lineTotal":{"wire":"line_total","children":null},"productId":{"wire":"product_id","children":null},"surchargeTotal":{"wire":"surcharge_total","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null}});
         }
         if (typeof market !== 'undefined') {
             apiPayload['market'] = market;
@@ -156,23 +156,23 @@ export class PromotionsEvaluation {
      * @param {string} params.code - The code to check.
      * @param {string} params.contactId - Who is asking, so a code held for them is reported as usable.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionCodeCheck>}
      */
-    promotionsEvaluationCheckCode(params: { code: string, contactId?: string }): Promise<{}>;
+    promotionsEvaluationCheckCode(params: { code: string, contactId?: string }): Promise<Models.PromotionCodeCheck>;
     /**
      * A landing page shows an offer before a buyer has added anything, and should not have to invent a cart to find out whether it is still live. The answer never says WHO a code belongs to — the address is reachable by anyone who can guess a code, and one that answered with a customer name would be a data leak with a search box.
      *
      * @param {string} code - The code to check.
      * @param {string} contactId - Who is asking, so a code held for them is reported as usable.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionCodeCheck>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationCheckCode(code: string, contactId?: string): Promise<{}>;
+    promotionsEvaluationCheckCode(code: string, contactId?: string): Promise<Models.PromotionCodeCheck>;
     promotionsEvaluationCheckCode(
         paramsOrFirst: { code: string, contactId?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionCodeCheck> {
         let params: { code: string, contactId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -232,9 +232,9 @@ export class PromotionsEvaluation {
      * @param {number} params.subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} params.taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionEvaluation>}
      */
-    promotionsEvaluationEvaluate(params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean }): Promise<{}>;
+    promotionsEvaluationEvaluate(params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean }): Promise<Models.PromotionEvaluation>;
     /**
      * THE promotion call, and the designated override point. A priced cart goes in; a list of attributed effects comes out, each naming the promotion behind it and the amount it takes off. It writes nothing, so a storefront may call it on every keystroke, and it prices nothing, so a line with no resolved unit price is refused rather than guessed at. Promotions that matched and lost are named with the reason, unless the tenant switched disclosure off. The answer carries the policy it was computed under, so a discount can be re-derived from its own payload.
      *
@@ -254,14 +254,14 @@ export class PromotionsEvaluation {
      * @param {number} subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionEvaluation>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationEvaluate(currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean): Promise<{}>;
+    promotionsEvaluationEvaluate(currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean): Promise<Models.PromotionEvaluation>;
     promotionsEvaluationEvaluate(
         paramsOrFirst: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean } | string,
         ...rest: [(string)?, (string[])?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string[])?, (string)?, (number)?, (number)?, (boolean)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionEvaluation> {
         let params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -324,7 +324,7 @@ export class PromotionsEvaluation {
             apiPayload['item_count'] = itemCount;
         }
         if (typeof lines !== 'undefined') {
-            apiPayload['lines'] = Client.toWireKeys(lines, {"lineTotal":{"wire":"line_total","children":null},"productId":{"wire":"product_id","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null}});
+            apiPayload['lines'] = Client.toWireKeys(lines, {"isSurcharge":{"wire":"is_surcharge","children":null},"lineTotal":{"wire":"line_total","children":null},"productId":{"wire":"product_id","children":null},"surchargeTotal":{"wire":"surcharge_total","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null}});
         }
         if (typeof market !== 'undefined') {
             apiPayload['market'] = market;
@@ -368,12 +368,71 @@ export class PromotionsEvaluation {
     }
 
     /**
+     * The read a product page, a listing tile and a cart line make: for each SKU or product id, the promotions running now that mark it — by naming it, or through an effect that selects it — with their label, name and end. Only offers every shopper can get are named: a promotion that needs a code, names a channel, segment, role or market, or asks about the buyer is left out, because this answer is cached for the tenant, not the buyer. A "while in stock" promotion leaves out a product inventories reports with nothing available. Writes nothing and prices nothing; whether a promotion actually reduces a price is `POST /promotions/evaluate`. Answered from the gateway cache for up to five minutes.
+     *
+     * @param {string} params.skus - Comma-separated SKUs. At most 200.
+     * @param {string} params.productIds - Comma-separated product ids. At most 200.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionProductMarks>}
+     */
+    promotionsEvaluationProducts(params?: { skus?: string, productIds?: string }): Promise<Models.PromotionProductMarks>;
+    /**
+     * The read a product page, a listing tile and a cart line make: for each SKU or product id, the promotions running now that mark it — by naming it, or through an effect that selects it — with their label, name and end. Only offers every shopper can get are named: a promotion that needs a code, names a channel, segment, role or market, or asks about the buyer is left out, because this answer is cached for the tenant, not the buyer. A "while in stock" promotion leaves out a product inventories reports with nothing available. Writes nothing and prices nothing; whether a promotion actually reduces a price is `POST /promotions/evaluate`. Answered from the gateway cache for up to five minutes.
+     *
+     * @param {string} skus - Comma-separated SKUs. At most 200.
+     * @param {string} productIds - Comma-separated product ids. At most 200.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionProductMarks>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsEvaluationProducts(skus?: string, productIds?: string): Promise<Models.PromotionProductMarks>;
+    promotionsEvaluationProducts(
+        paramsOrFirst?: { skus?: string, productIds?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.PromotionProductMarks> {
+        let params: { skus?: string, productIds?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { skus?: string, productIds?: string };
+        } else {
+            params = {
+                skus: paramsOrFirst as string,
+                productIds: rest[0] as string            
+            };
+        }
+        
+        const skus = params.skus;
+        const productIds = params.productIds;
+
+
+        const apiPath = '/v1/promotions/products';
+        const apiPayload: Payload = {};
+        if (typeof skus !== 'undefined') {
+            apiPayload['skus'] = skus;
+        }
+        if (typeof productIds !== 'undefined') {
+            apiPayload['product_ids'] = productIds;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * The subjects a condition may ask about, the comparisons it may use, the effect kinds and target scopes, the stacking modes, and the closed lists of refusal, skip and release reasons. A caller building a form reads these rather than hardcoding them.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionVocabularyIndex>}
      */
-    promotionsEvaluationVocabularies(): Promise<{}> {
+    promotionsEvaluationVocabularies(): Promise<Models.PromotionVocabularyIndex> {
 
         const apiPath = '/v1/promotions/vocabularies';
         const apiPayload: Payload = {};
@@ -394,20 +453,20 @@ export class PromotionsEvaluation {
      *
      * @param {string} params.name - The vocabulary name, as the list answers it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionVocabulary>}
      */
-    promotionsEvaluationVocabulary(params: { name: string }): Promise<{}>;
+    promotionsEvaluationVocabulary(params: { name: string }): Promise<Models.PromotionVocabulary>;
     /**
      *
      * @param {string} name - The vocabulary name, as the list answers it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionVocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationVocabulary(name: string): Promise<{}>;
+    promotionsEvaluationVocabulary(name: string): Promise<Models.PromotionVocabulary>;
     promotionsEvaluationVocabulary(
         paramsOrFirst: { name: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionVocabulary> {
         let params: { name: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

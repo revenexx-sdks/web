@@ -29,7 +29,6 @@ const result = await productsCategories.productsCategoriesCreate({
         "sync_owner": "erp-nightly"
     }, // optional
     parentId: '', // optional
-    path: 'tools/power_tools/cordless_drills', // optional
     position: 1, // optional
     purgeAt: '2026-01-01T12:00:00Z', // optional
     purgeBlockedReason: ''S1230020C1TI25' still has stock at 2 location(s)', // optional

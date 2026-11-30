@@ -14,9 +14,9 @@ export class MailingsBlocks {
      * The product, voucher and footer blocks: the keys each carries in a design and the variables that fill it per recipient.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingBlockContract>}
      */
-    mailingsBlocksRead(): Promise<{}> {
+    mailingsBlocksRead(): Promise<Models.MailingBlockContract> {
 
         const apiPath = '/v1/mailings/blocks';
         const apiPayload: Payload = {};

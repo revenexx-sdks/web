@@ -2,6 +2,7 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
+import { Channel } from '../enums/channel';
 
 export class AudiencesMembers {
     client: Client;
@@ -11,7 +12,7 @@ export class AudiencesMembers {
     }
 
     /**
-     * Members per market (largest first, at most eight named, the rest summed, members without a market last) and per source (rule, import, by hand), each with its share. Labels follow Accept-Language (de or en).
+     * Members per market (largest first, at most eight named, the rest summed, members without a market last — they are reached in every market, which is no error) and per source (rule, import, by hand), each with its share. Labels follow Accept-Language (de or en).
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -19,7 +20,7 @@ export class AudiencesMembers {
      */
     audiencesMembersComposition(params: { id: string }): Promise<Models.AudienceComposition>;
     /**
-     * Members per market (largest first, at most eight named, the rest summed, members without a market last) and per source (rule, import, by hand), each with its share. Labels follow Accept-Language (de or en).
+     * Members per market (largest first, at most eight named, the rest summed, members without a market last — they are reached in every market, which is no error) and per source (rule, import, by hand), each with its share. Labels follow Accept-Language (de or en).
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -922,6 +923,69 @@ export class AudiencesMembers {
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The union of 1 to 50 audiences without duplicates: `members` are distinct contacts, `reachable` those among them whose member row says they may get marketing mail (customers' consent flag at each audience's last recompute). A person in two audiences counts once — the reachable size of a campaign with several equal-ranked audiences. An audience in the trash counts nobody and says `in_trash`; an unknown id is listed in `missing`. When nobody is reachable, `reason` says why (`no_audiences`, `no_members`, `consents_without_contact` with `count` and a `link` to the consent list „Ohne Kontakt“, `no_consents`, `members_without_consent`, `consents_unknown`), in the language of Accept-Language. A planning figure: whoever sends still asks marketing-consents per batch. Each audience is counted in full; the union of several reads at most 100,000 member rows in all, and says `capped` when it stopped there.
+     *
+     * @param {string[]} params.audienceIds - The audiences; duplicates are ignored.
+     * @param {Channel} params.channel - Only email is counted (the default).
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceReach>}
+     */
+    audiencesMembersReach(params: { audienceIds: string[], channel?: Channel }): Promise<Models.AudienceReach>;
+    /**
+     * The union of 1 to 50 audiences without duplicates: `members` are distinct contacts, `reachable` those among them whose member row says they may get marketing mail (customers' consent flag at each audience's last recompute). A person in two audiences counts once — the reachable size of a campaign with several equal-ranked audiences. An audience in the trash counts nobody and says `in_trash`; an unknown id is listed in `missing`. When nobody is reachable, `reason` says why (`no_audiences`, `no_members`, `consents_without_contact` with `count` and a `link` to the consent list „Ohne Kontakt“, `no_consents`, `members_without_consent`, `consents_unknown`), in the language of Accept-Language. A planning figure: whoever sends still asks marketing-consents per batch. Each audience is counted in full; the union of several reads at most 100,000 member rows in all, and says `capped` when it stopped there.
+     *
+     * @param {string[]} audienceIds - The audiences; duplicates are ignored.
+     * @param {Channel} channel - Only email is counted (the default).
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceReach>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesMembersReach(audienceIds: string[], channel?: Channel): Promise<Models.AudienceReach>;
+    audiencesMembersReach(
+        paramsOrFirst: { audienceIds: string[], channel?: Channel } | string[],
+        ...rest: [(Channel)?]    
+    ): Promise<Models.AudienceReach> {
+        let params: { audienceIds: string[], channel?: Channel };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { audienceIds: string[], channel?: Channel };
+        } else {
+            params = {
+                audienceIds: paramsOrFirst as string[],
+                channel: rest[0] as Channel            
+            };
+        }
+        
+        const audienceIds = params.audienceIds;
+        const channel = params.channel;
+
+        if (typeof audienceIds === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "audienceIds"');
+        }
+
+        const apiPath = '/v1/audiences/reach';
+        const apiPayload: Payload = {};
+        if (typeof audienceIds !== 'undefined') {
+            apiPayload['audience_ids'] = audienceIds;
+        }
+        if (typeof channel !== 'undefined') {
+            apiPayload['channel'] = channel;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

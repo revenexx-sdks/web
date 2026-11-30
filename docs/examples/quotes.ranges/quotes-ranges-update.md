@@ -17,12 +17,12 @@ const result = await quotesRanges.quotesRangesUpdate({
     createdAt: '2026-01-01T12:00:00Z', // optional
     idBody: '', // optional
     labels: {}, // optional
+    nextNumber: '', // optional
     padding: 1, // optional
     positionStep: 1, // optional
     prefix: '', // optional
     step: 1, // optional
     suffix: '', // optional
-    tenantId: '', // optional
     title: '', // optional
     updatedAt: '2026-01-01T12:00:00Z' // optional
 });

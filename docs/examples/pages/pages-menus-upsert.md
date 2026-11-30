@@ -12,6 +12,7 @@ const pages = new Pages(client);
 const result = await pages.pagesMenusUpsert({
     label: 'Main navigation',
     menuKey: 'main',
+    actor: {}, // optional
     items: [] // optional
 });
 

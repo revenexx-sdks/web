@@ -194,43 +194,47 @@ export class PagesCollaboration {
      *
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.body - The comment, as editor HTML. `<span data-type="mention" data-id="USER_ID">` is what this app reads to decide whom to notify; `<li data-type="taskItem" data-checked="false">` makes a checkbox the toggle-task route can flip.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string[]} params.blockUuids - The blocks this thread is about, so the editor can draw a marker next to them. Leave empty for a comment about the page as a whole.
      * @param {string} params.parentUuid - The root comment this replies to. Omit for a new thread — only roots can be resolved.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageCommentList>}
      */
-    pagesEditorCommentsCreate(params: { pageId: string, body: string, blockUuids?: string[], parentUuid?: string }): Promise<Models.PageCommentList>;
+    pagesEditorCommentsCreate(params: { pageId: string, body: string, actor?: object, blockUuids?: string[], parentUuid?: string }): Promise<Models.PageCommentList>;
     /**
      * The same route writes both kinds, and which one you get is decided by the body: `blockUuids` starts a new thread pinned to those blocks, `parentUuid` hangs a reply under an existing root. Everyone named with an @mention in the body is notified, and on a reply so is everybody already in the thread — the actor never notifies themselves.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} body - The comment, as editor HTML. `<span data-type="mention" data-id="USER_ID">` is what this app reads to decide whom to notify; `<li data-type="taskItem" data-checked="false">` makes a checkbox the toggle-task route can flip.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string[]} blockUuids - The blocks this thread is about, so the editor can draw a marker next to them. Leave empty for a comment about the page as a whole.
      * @param {string} parentUuid - The root comment this replies to. Omit for a new thread — only roots can be resolved.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageCommentList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorCommentsCreate(pageId: string, body: string, blockUuids?: string[], parentUuid?: string): Promise<Models.PageCommentList>;
+    pagesEditorCommentsCreate(pageId: string, body: string, actor?: object, blockUuids?: string[], parentUuid?: string): Promise<Models.PageCommentList>;
     pagesEditorCommentsCreate(
-        paramsOrFirst: { pageId: string, body: string, blockUuids?: string[], parentUuid?: string } | string,
-        ...rest: [(string)?, (string[])?, (string)?]    
+        paramsOrFirst: { pageId: string, body: string, actor?: object, blockUuids?: string[], parentUuid?: string } | string,
+        ...rest: [(string)?, (object)?, (string[])?, (string)?]    
     ): Promise<Models.PageCommentList> {
-        let params: { pageId: string, body: string, blockUuids?: string[], parentUuid?: string };
+        let params: { pageId: string, body: string, actor?: object, blockUuids?: string[], parentUuid?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, body: string, blockUuids?: string[], parentUuid?: string };
+            params = (paramsOrFirst || {}) as { pageId: string, body: string, actor?: object, blockUuids?: string[], parentUuid?: string };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 body: rest[0] as string,
-                blockUuids: rest[1] as string[],
-                parentUuid: rest[2] as string            
+                actor: rest[1] as object,
+                blockUuids: rest[2] as string[],
+                parentUuid: rest[3] as string            
             };
         }
         
         const pageId = params.pageId;
         const body = params.body;
+        const actor = params.actor;
         const blockUuids = params.blockUuids;
         const parentUuid = params.parentUuid;
 
@@ -243,6 +247,9 @@ export class PagesCollaboration {
 
         const apiPath = '/v1/pages/editor/{page_id}/comments'.replace('{page_id}', pageId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof blockUuids !== 'undefined') {
             apiPayload['blockUuids'] = blockUuids;
         }
@@ -267,7 +274,7 @@ export class PagesCollaboration {
     }
 
     /**
-     * A hard delete, and deleting a root takes its replies with it.
+     * A hard delete, and deleting a root takes its replies with it. Only the author may delete a comment, as only the author may edit one; a comment that records no author is open to everyone. Answers the page's whole comment list.
      *
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.uuid - The comment id — the `uuid` of a `PageCommentItem`, not a row id of any other shape.
@@ -276,7 +283,7 @@ export class PagesCollaboration {
      */
     pagesEditorCommentsDelete(params: { pageId: string, uuid: string }): Promise<Models.PageCommentList>;
     /**
-     * A hard delete, and deleting a root takes its replies with it.
+     * A hard delete, and deleting a root takes its replies with it. Only the author may delete a comment, as only the author may edit one; a comment that records no author is open to everyone. Answers the page's whole comment list.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} uuid - The comment id — the `uuid` of a `PageCommentItem`, not a row id of any other shape.
@@ -331,40 +338,44 @@ export class PagesCollaboration {
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.uuid - The comment id — the `uuid` of a `PageCommentItem`, not a row id of any other shape.
      * @param {string} params.body - The comment, as editor HTML. Replaces the old body completely.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageCommentList>}
      */
-    pagesEditorCommentsUpdate(params: { pageId: string, uuid: string, body: string }): Promise<Models.PageCommentList>;
+    pagesEditorCommentsUpdate(params: { pageId: string, uuid: string, body: string, actor?: object }): Promise<Models.PageCommentList>;
     /**
      * Rewrites what a comment says, and only its author may — a comment carries an `author_id` and anybody else is refused with 403. Only the body moves: what the comment is pinned to, whether the thread is resolved and who wrote it are all fixed when it is created. Rewriting a body does NOT re-run the @mention notifications, so mentioning somebody new by editing will not reach them. Answers the page's whole comment list rather than the one row, so a client can re-render from the response.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} uuid - The comment id — the `uuid` of a `PageCommentItem`, not a row id of any other shape.
      * @param {string} body - The comment, as editor HTML. Replaces the old body completely.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageCommentList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorCommentsUpdate(pageId: string, uuid: string, body: string): Promise<Models.PageCommentList>;
+    pagesEditorCommentsUpdate(pageId: string, uuid: string, body: string, actor?: object): Promise<Models.PageCommentList>;
     pagesEditorCommentsUpdate(
-        paramsOrFirst: { pageId: string, uuid: string, body: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { pageId: string, uuid: string, body: string, actor?: object } | string,
+        ...rest: [(string)?, (string)?, (object)?]    
     ): Promise<Models.PageCommentList> {
-        let params: { pageId: string, uuid: string, body: string };
+        let params: { pageId: string, uuid: string, body: string, actor?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, uuid: string, body: string };
+            params = (paramsOrFirst || {}) as { pageId: string, uuid: string, body: string, actor?: object };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 uuid: rest[0] as string,
-                body: rest[1] as string            
+                body: rest[1] as string,
+                actor: rest[2] as object            
             };
         }
         
         const pageId = params.pageId;
         const uuid = params.uuid;
         const body = params.body;
+        const actor = params.actor;
 
         if (typeof pageId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "pageId"');
@@ -378,6 +389,9 @@ export class PagesCollaboration {
 
         const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}'.replace('{page_id}', pageId).replace('{uuid}', uuid);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof body !== 'undefined') {
             apiPayload['body'] = body;
         }
@@ -460,40 +474,44 @@ export class PagesCollaboration {
      * @param {string} params.pageId - The page being edited.
      * @param {string} params.uuid - The comment id — the `uuid` of a `PageCommentItem`, not a row id of any other shape.
      * @param {number} params.taskIndex - The task item to toggle, counted in document order from 0. A comment with fewer tasks than that answers 400, and so does anything that is not a whole number at or above 0.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageCommentItem>}
      */
-    pagesEditorCommentsToggleTask(params: { pageId: string, uuid: string, taskIndex: number }): Promise<Models.PageCommentItem>;
+    pagesEditorCommentsToggleTask(params: { pageId: string, uuid: string, taskIndex: number, actor?: object }): Promise<Models.PageCommentItem>;
     /**
      * A comment body may carry a task list. This flips one checkbox by rewriting the body's markup, and answers the single comment rather than the whole list. A `taskIndex` that names no checkbox is refused and nothing is written — the comment's `updated_at` is the editor's "edited" marker, so a call that changes nothing must not move it.
      *
      * @param {string} pageId - The page being edited.
      * @param {string} uuid - The comment id — the `uuid` of a `PageCommentItem`, not a row id of any other shape.
      * @param {number} taskIndex - The task item to toggle, counted in document order from 0. A comment with fewer tasks than that answers 400, and so does anything that is not a whole number at or above 0.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageCommentItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesEditorCommentsToggleTask(pageId: string, uuid: string, taskIndex: number): Promise<Models.PageCommentItem>;
+    pagesEditorCommentsToggleTask(pageId: string, uuid: string, taskIndex: number, actor?: object): Promise<Models.PageCommentItem>;
     pagesEditorCommentsToggleTask(
-        paramsOrFirst: { pageId: string, uuid: string, taskIndex: number } | string,
-        ...rest: [(string)?, (number)?]    
+        paramsOrFirst: { pageId: string, uuid: string, taskIndex: number, actor?: object } | string,
+        ...rest: [(string)?, (number)?, (object)?]    
     ): Promise<Models.PageCommentItem> {
-        let params: { pageId: string, uuid: string, taskIndex: number };
+        let params: { pageId: string, uuid: string, taskIndex: number, actor?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { pageId: string, uuid: string, taskIndex: number };
+            params = (paramsOrFirst || {}) as { pageId: string, uuid: string, taskIndex: number, actor?: object };
         } else {
             params = {
                 pageId: paramsOrFirst as string,
                 uuid: rest[0] as string,
-                taskIndex: rest[1] as number            
+                taskIndex: rest[1] as number,
+                actor: rest[2] as object            
             };
         }
         
         const pageId = params.pageId;
         const uuid = params.uuid;
         const taskIndex = params.taskIndex;
+        const actor = params.actor;
 
         if (typeof pageId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "pageId"');
@@ -507,6 +525,9 @@ export class PagesCollaboration {
 
         const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/toggle-task'.replace('{page_id}', pageId).replace('{uuid}', uuid);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof taskIndex !== 'undefined') {
             apiPayload['taskIndex'] = taskIndex;
         }

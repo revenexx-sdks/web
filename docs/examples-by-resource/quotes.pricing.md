@@ -22,6 +22,28 @@ const result = await quotesPricing.quotesPricingExpire({
 console.log(result);
 ```
 
+## quotes-pricing-sync-follow-ups
+
+Carry follow-ups over to customers
+
+```javascript
+import { Client, QuotesPricing } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const quotesPricing = new QuotesPricing(client);
+
+const result = await quotesPricing.quotesPricingSyncFollowUps({
+    limit: 1 // optional
+});
+
+console.log(result);
+```
+
 ## quotes-pricing-remove-item
 
 Take a position off a quote being shaped
@@ -62,6 +84,7 @@ const quotesPricing = new QuotesPricing(client);
 
 const result = await quotesPricing.quotesPricingFollowUp({
     id: '',
+    assignee: 'VK-04711', // optional
     followUpAt: '2026-10-25' // optional
 });
 
@@ -136,10 +159,12 @@ const result = await quotesPricing.quotesPricingItem({
     id: '',
     itemId: '',
     discountPercent: 8, // optional
+    effectiveDiscountPercent: 8, // optional
     leadTimeDays: 1, // optional
     priceReason: PriceReason.Volume, // optional
     quantity: 12, // optional
-    quotedPrice: 980 // optional
+    quotedPrice: 980, // optional
+    unitPrice: 980 // optional
 });
 
 console.log(result);

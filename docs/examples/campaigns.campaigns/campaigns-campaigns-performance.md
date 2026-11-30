@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CampaignsCampaigns, Model } from "@revenexx/sdk";
+import { Client, CampaignsCampaigns, CampaignsCampaignsPerformanceModel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const campaignsCampaigns = new CampaignsCampaigns(client);
 
 const result = await campaignsCampaigns.campaignsCampaignsPerformance({
     id: '',
-    model: Model.FirstTouch // optional
+    model: CampaignsCampaignsPerformanceModel.FirstTouch // optional
 });
 
 console.log(result);

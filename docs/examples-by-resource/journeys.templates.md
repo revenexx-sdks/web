@@ -22,9 +22,54 @@ const result = await journeysTemplates.journeysTemplatesList({
     id: '', // optional
     code: '', // optional
     tier: '', // optional
+    availability: '', // optional
     triggerKind: '', // optional
     position: '', // optional
     active: '' // optional
+});
+
+console.log(result);
+```
+
+## journeys-templates-defaults
+
+Write the shipped templates if they are missing (deprecated, use ensure)
+
+```javascript
+import { Client, JourneysTemplates } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const journeysTemplates = new JourneysTemplates(client);
+
+const result = await journeysTemplates.journeysTemplatesDefaults({
+    data: {}
+});
+
+console.log(result);
+```
+
+## journeys-templates-ensure
+
+Write the shipped templates if they are missing
+
+```javascript
+import { Client, JourneysTemplates } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const journeysTemplates = new JourneysTemplates(client);
+
+const result = await journeysTemplates.journeysTemplatesEnsure({
+    data: {}
 });
 
 console.log(result);
@@ -47,6 +92,7 @@ const journeysTemplates = new JourneysTemplates(client);
 
 const result = await journeysTemplates.journeysTemplatesCopy({
     code: '',
+    campaignRef: '', // optional
     name: '' // optional
 });
 

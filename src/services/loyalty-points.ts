@@ -206,9 +206,9 @@ export class LoyaltyPoints {
      * @param {string} params.programCode - 
      * @param {string} params.reason - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PointsAwardResult>}
      */
-    loyaltyPointsAward(params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string }): Promise<{}>;
+    loyaltyPointsAward(params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string }): Promise<Models.PointsAwardResult>;
     /**
      * What the journeys award_points step calls. Names the member by membership, contact or company (`program_code` when the holder collects in several programmes). A `key` makes a retry book once.
      *
@@ -220,14 +220,14 @@ export class LoyaltyPoints {
      * @param {string} programCode - 
      * @param {string} reason - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PointsAwardResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyPointsAward(points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string): Promise<{}>;
+    loyaltyPointsAward(points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string): Promise<Models.PointsAwardResult>;
     loyaltyPointsAward(
         paramsOrFirst: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string } | number,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PointsAwardResult> {
         let params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

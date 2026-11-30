@@ -24,10 +24,11 @@ export class MailingsRecipients {
      * @param {string} params.reason - Keep only rows whose `reason` equals this.
      * @param {string} params.market - Keep only rows whose `market` equals this.
      * @param {string} params.messageId - Keep only rows whose `message_id` equals this.
+     * @param {string} params.variantId - Keep only rows whose `variant_id` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    mailingsRecipientsList(params?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string }): Promise<{}>;
+    mailingsRecipientsList(params?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string }): Promise<{}>;
     /**
      * Filter `?mailing_id=` for one mailing, `?outcome=` for one outcome. Written by the send pipeline only.
      *
@@ -42,19 +43,20 @@ export class MailingsRecipients {
      * @param {string} reason - Keep only rows whose `reason` equals this.
      * @param {string} market - Keep only rows whose `market` equals this.
      * @param {string} messageId - Keep only rows whose `message_id` equals this.
+     * @param {string} variantId - Keep only rows whose `variant_id` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsRecipientsList(limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string): Promise<{}>;
+    mailingsRecipientsList(limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string): Promise<{}>;
     mailingsRecipientsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -67,7 +69,8 @@ export class MailingsRecipients {
                 outcome: rest[6] as string,
                 reason: rest[7] as string,
                 market: rest[8] as string,
-                messageId: rest[9] as string            
+                messageId: rest[9] as string,
+                variantId: rest[10] as string            
             };
         }
         
@@ -82,6 +85,7 @@ export class MailingsRecipients {
         const reason = params.reason;
         const market = params.market;
         const messageId = params.messageId;
+        const variantId = params.variantId;
 
 
         const apiPath = '/v1/mailings/recipients';
@@ -118,6 +122,9 @@ export class MailingsRecipients {
         }
         if (typeof messageId !== 'undefined') {
             apiPayload['message_id'] = messageId;
+        }
+        if (typeof variantId !== 'undefined') {
+            apiPayload['variant_id'] = variantId;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

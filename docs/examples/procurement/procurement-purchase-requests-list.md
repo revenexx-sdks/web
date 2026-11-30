@@ -12,7 +12,8 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsList({
     limit: 1, // optional
     offset: 1, // optional
-    order: '' // optional
+    order: '', // optional
+    externalId: 'BANF-0004711' // optional
 });
 
 console.log(result);

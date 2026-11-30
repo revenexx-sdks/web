@@ -22,7 +22,7 @@ export class Orders {
     }
 
     /**
-     * The route behind every order overview: the open orders of one customer, everything on hold, everything a market placed last week, or the one order somebody is quoting a number for (?number=ORD-000123 — the number is not the id, and this is how one becomes the other). The order LIST: the order rows without their positions, shipments, returns or cancellations — read GET /orders/{id} for the aggregate of one. Every parameter below is an exact match on the column it names, and combining them is an AND. Two kinds of key are not offered: one that names NO column is not a filter — the SDK release after app-sdks#30 answers it 400 unknown_filter, and until then a mistyped ?stauts=placed is dropped and answers the whole list (compare the 'filter' echo against what you sent) — and the jsonb columns buyer, billing_address, shipping_address, payment, shipping, user_data and metadata reach the database as a text comparison and answer 400 invalid_value for anything that is not a whole JSON document.
+     * The route behind every order overview: the open orders of one customer, everything on hold, everything a market placed last week, or the one order somebody is quoting a number for (?number=ORD-000123 — the number is not the id, and this is how one becomes the other). The order LIST: the order rows without their positions, shipments, returns or cancellations — read GET /orders/{id} for the aggregate of one. Every parameter below is an exact match on the column it names, and combining them is an AND. Two kinds of key are not offered: one that names NO column is not a filter — the SDK release after app-sdks#30 answers it 400 unknown_filter, and until then a mistyped ?stauts=placed is dropped and answers the whole list (compare the 'filter' echo against what you sent) — and the jsonb columns buyer, billing_address, shipping_address, payment, shipping, user_data and metadata reach the database as a text comparison and answer 400 invalid_value for anything that is not a whole JSON document. A SALES REP (a caller the rep portal asserts) is answered only the orders of the organizations they cover in sales-reps: any other order is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} params.id - Filter to exactly one order. GET /orders/{id} is the direct form and answers the aggregate; this exists because the list honours it too. Primary key of the order, and the id every other route takes. Not the order number.
      * @param {string} params.number - Look an order up by its NUMBER — the one filter a service desk starts from, and the way to turn the number a customer quotes into the uuid every other route wants. Exact match; there is no substring search on this API. The order number a human quotes — drawn from the tenant's order range at place-time, unique per tenant and never reused. It is NOT the id: every route addresses an order by uuid, and GET /orders?number=… is how a number becomes one.
@@ -39,7 +39,8 @@ export class Orders {
      * @param {OrderFulfillmentStatus} params.fulfillmentStatus - Filter by the derived shipping dimension. `unfulfilled` with `status=placed` is the work queue a warehouse picks from. Whether the order has SHIPPED, and the one dimension nobody writes: it is DERIVED after every quantity change from the positions' own bookkeeping. 'fulfilled' means shipped >= ordered − cancelled across all positions, 'partial' means something went out. Sending it has no effect; ship, cancel or return something and it moves.
      * @param {boolean} params.onHold - Filter to the held orders — the list somebody has to work through before anything of theirs can ship. A business stop, ORTHOGONAL to status: a held order keeps its lifecycle state and is refused at the guards. How far the hold reaches is the tenant's call (on_hold_blocks: shipping only, shipping and cancellation, or nothing at all).
      * @param {string} params.holdReason - Filter to rows whose `hold_reason` is exactly this value. Why the order is held, in the words the shipping guard quotes back. Null when it is not held — releasing a hold clears it.
-     * @param {number} params.itemCount - Filter to rows whose `item_count` is exactly this value. The summed ORDERED quantity over all positions, rounded to a whole number — a headline figure for a list, computed once at place-time. It is deliberately not reduced when something is cancelled or returned; the positions carry that arithmetic.
+     * @param {number} params.itemCount - Filter to rows whose `item_count` is exactly this value. The summed ORDERED quantity over all lines of goods — the units, rounded to a whole number; `line_count` counts the lines. A headline figure for a list, computed once at place-time. Since 3.26.0 a discount placed as a position of its own is not counted as a unit; an order stored before keeps the figure it was placed with, which counted such a position as one. It is deliberately not reduced when something is cancelled or returned; the positions carry that arithmetic.
+     * @param {number} params.lineCount - Filter to rows whose `line_count` is exactly this value. How many lines of goods the order holds — positions, not units (`item_count` is the units). Computed once at place-time and on import; a discount position is money, not goods, and is not counted. It is not reduced when a line is cancelled or returned. Null on an order stored before 3.26.0 until POST /orders/migrations/line-count has counted it.
      * @param {number} params.subtotal - Filter to rows whose `subtotal` is exactly this value. NET total of the positions (the sum of their line_total), COMPUTED here at place-time. In `currency`, four decimal places. A caller cannot set it.
      * @param {number} params.discountTotal - Filter to rows whose `discount_total` is exactly this value. Every discount a promotion took off this order, summed: the positions' discounts, a head-level voucher distributed across them, a discount placed as its own position, and any reduction of the shipping charge. COMPUTED here from the components the caller evaluated — a caller cannot set it. `subtotal` stays the UNDISCOUNTED sum, so the two together say what was charged and what was given away.
      * @param {number} params.shippingTotal - Filter to rows whose `shipping_total` is exactly this value. NET shipping cost, taken from shipping.price or, when the snapshot carries no price, from the request's shipping_total. In `currency`. This is the price BEFORE any promotion reduced it; the reduction is a row in the discount components.
@@ -62,7 +63,11 @@ export class Orders {
      * @param {string} params.requestedDeliveryDate - The dispatch list for one day: every order the buyer asked to have on it. Exact equality on the DAY — there is no range filter here, so a week is seven calls or a sort with `order=requested_delivery_date.asc` and paging. It answers about the ORDER's date; a position that named its own is not found this way. The calendar day the BUYER asked to be delivered on, as a date and not a moment — a buyer asks for Tuesday, not for Tuesday at 14:03 in a timezone nobody named. It is a wish and nothing here judges it: a date in the past, a weekend or a day inside the lead time is stored as sent, because what is deliverable is the merchant's answer and this app reads neither stock nor carrier calendar. The positions carry their own, and A POSITION'S DATE WINS over this one — this is the proposal for every position that names none. Null on an order that asked for nothing, which is the ordinary case. It was collected in `user_data.requested_date` before this column existed and is still echoed there by callers that have not moved over; the column is what is compared, sorted and mapped.
      * @param {string} params.utmCampaign - Filter to the orders one utm_campaign brought in, exactly as the visitor's link spelled it. `attribution.utm_campaign`, copied into a column of its own at placement so the order list can filter by it. Never written otherwise.
      * @param {string} params.campaignRef - Filter to the orders attributed to one campaign of the campaigns app. `attribution.campaign_ref` — the campaign in the campaigns app — copied into a column of its own at placement so the order list can filter by it.
-     * @param {string} params.createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the order row was written. For a placed order this is placed_at; for a requested one it is when the request was submitted.
+     * @param {string} params.placedByRep - Filter to the orders one sales rep placed, by rep code — in a handed-over session, through a checkout from the rep portal, or as the source system recorded it. The code of the sales rep who placed the order (RAD-207), null when no rep did. On a buyer's call it is the rep who opened the handed-over session, as the gateway names it; on an app's call (procurement checking out for a rep) the body's `placed_by_rep`; on an import the source's. Written at placement and never changed after (a PUT naming another value is a 400 `placed_by_rep_frozen`). `order.placed`, `order.requested` and `order.imported` carry it.
+     * @param {string} params.placedByRepName - Filter to rows whose `placed_by_rep_name` is exactly this value. The rep's name as `sales-reps` held it when the order was placed — kept, because a rep may be renamed or deleted since. Null when no rep placed the order, or when the rep could not be read at placement: the order is then placed with the code alone.
+     * @param {string} params.placedByRepExternalId - Filter to rows whose `placed_by_rep_external_id` is exactly this value. The rep's number in the ERP (`external_id` in `sales-reps`) as it was when the order was placed — what an order export maps. Null like placed_by_rep_name.
+     * @param {string} params.importedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When an import last wrote this order — set by POST /orders/import, null for every order placed here. An order carrying it is history taken over from a source system: its number, statuses, placed_at and totals are that system's, and its created_at is when it first arrived here. Never written by any other route.
+     * @param {string} params.createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the order row was written. For a placed order this is placed_at; for a requested one it is when the request was submitted; for an imported one it is when the import first wrote it, and placed_at is the source's.
      * @param {string} params.updatedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When any column of the order last changed — every status move, every re-derived fulfillment, every modification.
      * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped to 200 rather than refused.
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -70,9 +75,9 @@ export class Orders {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    ordersList(params?: { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    ordersList(params?: { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, lineCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, placedByRep?: string, placedByRepName?: string, placedByRepExternalId?: string, importedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
-     * The route behind every order overview: the open orders of one customer, everything on hold, everything a market placed last week, or the one order somebody is quoting a number for (?number=ORD-000123 — the number is not the id, and this is how one becomes the other). The order LIST: the order rows without their positions, shipments, returns or cancellations — read GET /orders/{id} for the aggregate of one. Every parameter below is an exact match on the column it names, and combining them is an AND. Two kinds of key are not offered: one that names NO column is not a filter — the SDK release after app-sdks#30 answers it 400 unknown_filter, and until then a mistyped ?stauts=placed is dropped and answers the whole list (compare the 'filter' echo against what you sent) — and the jsonb columns buyer, billing_address, shipping_address, payment, shipping, user_data and metadata reach the database as a text comparison and answer 400 invalid_value for anything that is not a whole JSON document.
+     * The route behind every order overview: the open orders of one customer, everything on hold, everything a market placed last week, or the one order somebody is quoting a number for (?number=ORD-000123 — the number is not the id, and this is how one becomes the other). The order LIST: the order rows without their positions, shipments, returns or cancellations — read GET /orders/{id} for the aggregate of one. Every parameter below is an exact match on the column it names, and combining them is an AND. Two kinds of key are not offered: one that names NO column is not a filter — the SDK release after app-sdks#30 answers it 400 unknown_filter, and until then a mistyped ?stauts=placed is dropped and answers the whole list (compare the 'filter' echo against what you sent) — and the jsonb columns buyer, billing_address, shipping_address, payment, shipping, user_data and metadata reach the database as a text comparison and answer 400 invalid_value for anything that is not a whole JSON document. A SALES REP (a caller the rep portal asserts) is answered only the orders of the organizations they cover in sales-reps: any other order is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} id - Filter to exactly one order. GET /orders/{id} is the direct form and answers the aggregate; this exists because the list honours it too. Primary key of the order, and the id every other route takes. Not the order number.
      * @param {string} number - Look an order up by its NUMBER — the one filter a service desk starts from, and the way to turn the number a customer quotes into the uuid every other route wants. Exact match; there is no substring search on this API. The order number a human quotes — drawn from the tenant's order range at place-time, unique per tenant and never reused. It is NOT the id: every route addresses an order by uuid, and GET /orders?number=… is how a number becomes one.
@@ -89,7 +94,8 @@ export class Orders {
      * @param {OrderFulfillmentStatus} fulfillmentStatus - Filter by the derived shipping dimension. `unfulfilled` with `status=placed` is the work queue a warehouse picks from. Whether the order has SHIPPED, and the one dimension nobody writes: it is DERIVED after every quantity change from the positions' own bookkeeping. 'fulfilled' means shipped >= ordered − cancelled across all positions, 'partial' means something went out. Sending it has no effect; ship, cancel or return something and it moves.
      * @param {boolean} onHold - Filter to the held orders — the list somebody has to work through before anything of theirs can ship. A business stop, ORTHOGONAL to status: a held order keeps its lifecycle state and is refused at the guards. How far the hold reaches is the tenant's call (on_hold_blocks: shipping only, shipping and cancellation, or nothing at all).
      * @param {string} holdReason - Filter to rows whose `hold_reason` is exactly this value. Why the order is held, in the words the shipping guard quotes back. Null when it is not held — releasing a hold clears it.
-     * @param {number} itemCount - Filter to rows whose `item_count` is exactly this value. The summed ORDERED quantity over all positions, rounded to a whole number — a headline figure for a list, computed once at place-time. It is deliberately not reduced when something is cancelled or returned; the positions carry that arithmetic.
+     * @param {number} itemCount - Filter to rows whose `item_count` is exactly this value. The summed ORDERED quantity over all lines of goods — the units, rounded to a whole number; `line_count` counts the lines. A headline figure for a list, computed once at place-time. Since 3.26.0 a discount placed as a position of its own is not counted as a unit; an order stored before keeps the figure it was placed with, which counted such a position as one. It is deliberately not reduced when something is cancelled or returned; the positions carry that arithmetic.
+     * @param {number} lineCount - Filter to rows whose `line_count` is exactly this value. How many lines of goods the order holds — positions, not units (`item_count` is the units). Computed once at place-time and on import; a discount position is money, not goods, and is not counted. It is not reduced when a line is cancelled or returned. Null on an order stored before 3.26.0 until POST /orders/migrations/line-count has counted it.
      * @param {number} subtotal - Filter to rows whose `subtotal` is exactly this value. NET total of the positions (the sum of their line_total), COMPUTED here at place-time. In `currency`, four decimal places. A caller cannot set it.
      * @param {number} discountTotal - Filter to rows whose `discount_total` is exactly this value. Every discount a promotion took off this order, summed: the positions' discounts, a head-level voucher distributed across them, a discount placed as its own position, and any reduction of the shipping charge. COMPUTED here from the components the caller evaluated — a caller cannot set it. `subtotal` stays the UNDISCOUNTED sum, so the two together say what was charged and what was given away.
      * @param {number} shippingTotal - Filter to rows whose `shipping_total` is exactly this value. NET shipping cost, taken from shipping.price or, when the snapshot carries no price, from the request's shipping_total. In `currency`. This is the price BEFORE any promotion reduced it; the reduction is a row in the discount components.
@@ -112,7 +118,11 @@ export class Orders {
      * @param {string} requestedDeliveryDate - The dispatch list for one day: every order the buyer asked to have on it. Exact equality on the DAY — there is no range filter here, so a week is seven calls or a sort with `order=requested_delivery_date.asc` and paging. It answers about the ORDER's date; a position that named its own is not found this way. The calendar day the BUYER asked to be delivered on, as a date and not a moment — a buyer asks for Tuesday, not for Tuesday at 14:03 in a timezone nobody named. It is a wish and nothing here judges it: a date in the past, a weekend or a day inside the lead time is stored as sent, because what is deliverable is the merchant's answer and this app reads neither stock nor carrier calendar. The positions carry their own, and A POSITION'S DATE WINS over this one — this is the proposal for every position that names none. Null on an order that asked for nothing, which is the ordinary case. It was collected in `user_data.requested_date` before this column existed and is still echoed there by callers that have not moved over; the column is what is compared, sorted and mapped.
      * @param {string} utmCampaign - Filter to the orders one utm_campaign brought in, exactly as the visitor's link spelled it. `attribution.utm_campaign`, copied into a column of its own at placement so the order list can filter by it. Never written otherwise.
      * @param {string} campaignRef - Filter to the orders attributed to one campaign of the campaigns app. `attribution.campaign_ref` — the campaign in the campaigns app — copied into a column of its own at placement so the order list can filter by it.
-     * @param {string} createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the order row was written. For a placed order this is placed_at; for a requested one it is when the request was submitted.
+     * @param {string} placedByRep - Filter to the orders one sales rep placed, by rep code — in a handed-over session, through a checkout from the rep portal, or as the source system recorded it. The code of the sales rep who placed the order (RAD-207), null when no rep did. On a buyer's call it is the rep who opened the handed-over session, as the gateway names it; on an app's call (procurement checking out for a rep) the body's `placed_by_rep`; on an import the source's. Written at placement and never changed after (a PUT naming another value is a 400 `placed_by_rep_frozen`). `order.placed`, `order.requested` and `order.imported` carry it.
+     * @param {string} placedByRepName - Filter to rows whose `placed_by_rep_name` is exactly this value. The rep's name as `sales-reps` held it when the order was placed — kept, because a rep may be renamed or deleted since. Null when no rep placed the order, or when the rep could not be read at placement: the order is then placed with the code alone.
+     * @param {string} placedByRepExternalId - Filter to rows whose `placed_by_rep_external_id` is exactly this value. The rep's number in the ERP (`external_id` in `sales-reps`) as it was when the order was placed — what an order export maps. Null like placed_by_rep_name.
+     * @param {string} importedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When an import last wrote this order — set by POST /orders/import, null for every order placed here. An order carrying it is history taken over from a source system: its number, statuses, placed_at and totals are that system's, and its created_at is when it first arrived here. Never written by any other route.
+     * @param {string} createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the order row was written. For a placed order this is placed_at; for a requested one it is when the request was submitted; for an imported one it is when the import first wrote it, and placed_at is the source's.
      * @param {string} updatedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When any column of the order last changed — every status move, every re-derived fulfillment, every modification.
      * @param {number} limit - Page size (default 50, max 200). A larger value is clamped to 200 rather than refused.
      * @param {number} offset - Row offset for pagination (default 0).
@@ -121,15 +131,15 @@ export class Orders {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersList(id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    ordersList(id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, lineCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, placedByRep?: string, placedByRepName?: string, placedByRepExternalId?: string, importedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
     ordersList(
-        paramsOrFirst?: { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (OrderStatus)?, (OrderPaymentStatus)?, (OrderFulfillmentStatus)?, (boolean)?, (string)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (OrderCancellationKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, lineCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, placedByRep?: string, placedByRepName?: string, placedByRepExternalId?: string, importedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (OrderStatus)?, (OrderPaymentStatus)?, (OrderFulfillmentStatus)?, (boolean)?, (string)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (OrderCancellationKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, lineCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, placedByRep?: string, placedByRepName?: string, placedByRepExternalId?: string, importedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, number?: string, customerOrderNumber?: string, externalRef?: string, acknowledgedAt?: string, cartId?: string, contactId?: string, organizationId?: string, channelId?: string, currency?: string, status?: OrderStatus, paymentStatus?: OrderPaymentStatus, fulfillmentStatus?: OrderFulfillmentStatus, onHold?: boolean, holdReason?: string, itemCount?: number, lineCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, shippingTaxRate?: number, shippingTaxAmount?: number, paymentFeeAmount?: number, paymentFeeTaxRate?: number, paymentFeeTaxAmount?: number, taxTotal?: number, grandTotal?: number, placedAt?: string, placedOn?: string, completedAt?: string, cancelledAt?: string, cancellationKind?: OrderCancellationKind, cancelledBy?: string, cancellationReason?: string, externalId?: string, sourceSyncedAt?: string, requestedDeliveryDate?: string, utmCampaign?: string, campaignRef?: string, placedByRep?: string, placedByRepName?: string, placedByRepExternalId?: string, importedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -148,33 +158,38 @@ export class Orders {
                 onHold: rest[12] as boolean,
                 holdReason: rest[13] as string,
                 itemCount: rest[14] as number,
-                subtotal: rest[15] as number,
-                discountTotal: rest[16] as number,
-                shippingTotal: rest[17] as number,
-                shippingTaxRate: rest[18] as number,
-                shippingTaxAmount: rest[19] as number,
-                paymentFeeAmount: rest[20] as number,
-                paymentFeeTaxRate: rest[21] as number,
-                paymentFeeTaxAmount: rest[22] as number,
-                taxTotal: rest[23] as number,
-                grandTotal: rest[24] as number,
-                placedAt: rest[25] as string,
-                placedOn: rest[26] as string,
-                completedAt: rest[27] as string,
-                cancelledAt: rest[28] as string,
-                cancellationKind: rest[29] as OrderCancellationKind,
-                cancelledBy: rest[30] as string,
-                cancellationReason: rest[31] as string,
-                externalId: rest[32] as string,
-                sourceSyncedAt: rest[33] as string,
-                requestedDeliveryDate: rest[34] as string,
-                utmCampaign: rest[35] as string,
-                campaignRef: rest[36] as string,
-                createdAt: rest[37] as string,
-                updatedAt: rest[38] as string,
-                limit: rest[39] as number,
-                offset: rest[40] as number,
-                order: rest[41] as string            
+                lineCount: rest[15] as number,
+                subtotal: rest[16] as number,
+                discountTotal: rest[17] as number,
+                shippingTotal: rest[18] as number,
+                shippingTaxRate: rest[19] as number,
+                shippingTaxAmount: rest[20] as number,
+                paymentFeeAmount: rest[21] as number,
+                paymentFeeTaxRate: rest[22] as number,
+                paymentFeeTaxAmount: rest[23] as number,
+                taxTotal: rest[24] as number,
+                grandTotal: rest[25] as number,
+                placedAt: rest[26] as string,
+                placedOn: rest[27] as string,
+                completedAt: rest[28] as string,
+                cancelledAt: rest[29] as string,
+                cancellationKind: rest[30] as OrderCancellationKind,
+                cancelledBy: rest[31] as string,
+                cancellationReason: rest[32] as string,
+                externalId: rest[33] as string,
+                sourceSyncedAt: rest[34] as string,
+                requestedDeliveryDate: rest[35] as string,
+                utmCampaign: rest[36] as string,
+                campaignRef: rest[37] as string,
+                placedByRep: rest[38] as string,
+                placedByRepName: rest[39] as string,
+                placedByRepExternalId: rest[40] as string,
+                importedAt: rest[41] as string,
+                createdAt: rest[42] as string,
+                updatedAt: rest[43] as string,
+                limit: rest[44] as number,
+                offset: rest[45] as number,
+                order: rest[46] as string            
             };
         }
         
@@ -194,6 +209,7 @@ export class Orders {
         const onHold = params.onHold;
         const holdReason = params.holdReason;
         const itemCount = params.itemCount;
+        const lineCount = params.lineCount;
         const subtotal = params.subtotal;
         const discountTotal = params.discountTotal;
         const shippingTotal = params.shippingTotal;
@@ -216,6 +232,10 @@ export class Orders {
         const requestedDeliveryDate = params.requestedDeliveryDate;
         const utmCampaign = params.utmCampaign;
         const campaignRef = params.campaignRef;
+        const placedByRep = params.placedByRep;
+        const placedByRepName = params.placedByRepName;
+        const placedByRepExternalId = params.placedByRepExternalId;
+        const importedAt = params.importedAt;
         const createdAt = params.createdAt;
         const updatedAt = params.updatedAt;
         const limit = params.limit;
@@ -272,6 +292,9 @@ export class Orders {
         }
         if (typeof itemCount !== 'undefined') {
             apiPayload['item_count'] = itemCount;
+        }
+        if (typeof lineCount !== 'undefined') {
+            apiPayload['line_count'] = lineCount;
         }
         if (typeof subtotal !== 'undefined') {
             apiPayload['subtotal'] = subtotal;
@@ -339,6 +362,18 @@ export class Orders {
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
         }
+        if (typeof placedByRep !== 'undefined') {
+            apiPayload['placed_by_rep'] = placedByRep;
+        }
+        if (typeof placedByRepName !== 'undefined') {
+            apiPayload['placed_by_rep_name'] = placedByRepName;
+        }
+        if (typeof placedByRepExternalId !== 'undefined') {
+            apiPayload['placed_by_rep_external_id'] = placedByRepExternalId;
+        }
+        if (typeof importedAt !== 'undefined') {
+            apiPayload['imported_at'] = importedAt;
+        }
         if (typeof createdAt !== 'undefined') {
             apiPayload['created_at'] = createdAt;
         }
@@ -368,7 +403,130 @@ export class Orders {
     }
 
     /**
-     * A one-off per tenant, and a MIGRATION rather than a feature: the day a buyer asked to be delivered on was collected long before it had a field of its own, in `user_data.requested_date` — a free-form blob, so the date was present and neither filterable, sortable nor visible to any ERP mapping. This copies what is already there into `requested_delivery_date` on every order that carries no date yet, and it is safe to run again: a second call finds nothing to fill and says so. It reads only the orders with no date, so it is cheap; `filled` is what it changed and `scanned` what it had to look at, and `scanned` never falls to zero, because an order that genuinely asked for no day is read by every later run. THE JSONB KEY IS LEFT WHERE IT IS: `user_data` belongs to the caller and is handed back untouched, so the key stays as a deprecated echo of the column — the column is what is compared, sorted and mapped from here on. `updated_at` is not touched either: it says when the row last changed for the merchant, and stamping the whole table with today would destroy that reading for every reader of it, a delta run included. A value in the key that is not a calendar day is counted under `skipped` and left alone rather than refusing the run. The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true.
+     * Take over orders that already happened in another system — an ERP's order history, typically — with their own numbers, statuses, positions, booked quantities, totals and placement times, taken as sent. It is not a placement: no number is drawn from the tenant's range, no total is computed, and the only event is order.imported, marked imported: true — never order.placed, so nothing that reacts to a new order (stock, payment, mails, loyalty) reacts to history. placed_at is the source's and the day the order counts on follows it; created_at is when the record first arrived here, and imported_at when an import last wrote it. Repeatable by the source key: a row whose external_id an imported order carries corrects that order (positions matched by their number), a row whose source_synced_at is not newer is answered unchanged, an order placed here or moved here since its import is skipped and left alone. Each row is answered on its own, and a broken one fails alone with a code and the field; the batch frame (no rows, more than 100, a non-boolean dry_run) is the only 400. A call that runs out of time hands the rows it did not reach back as not_processed. dry_run: true judges and looks up every row exactly as a real run would and writes nothing. The platform's order.created row event still fires for an order an import founds; the row carries imported_at.
+     *
+     * @param {Models.OrderImportRow[]} params.rows - The orders, answered in this order. What a row must carry and the rules it is held to are checked by the app per row, so a row that breaks one fails alone (outcome failed, with code and field) and the batch goes on.
+     * @param {boolean} params.dryRun - True: answer what would happen, write nothing.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderImportResult>}
+     */
+    ordersImport(params: { rows: Models.OrderImportRow[], dryRun?: boolean }): Promise<Models.OrderImportResult>;
+    /**
+     * Take over orders that already happened in another system — an ERP's order history, typically — with their own numbers, statuses, positions, booked quantities, totals and placement times, taken as sent. It is not a placement: no number is drawn from the tenant's range, no total is computed, and the only event is order.imported, marked imported: true — never order.placed, so nothing that reacts to a new order (stock, payment, mails, loyalty) reacts to history. placed_at is the source's and the day the order counts on follows it; created_at is when the record first arrived here, and imported_at when an import last wrote it. Repeatable by the source key: a row whose external_id an imported order carries corrects that order (positions matched by their number), a row whose source_synced_at is not newer is answered unchanged, an order placed here or moved here since its import is skipped and left alone. Each row is answered on its own, and a broken one fails alone with a code and the field; the batch frame (no rows, more than 100, a non-boolean dry_run) is the only 400. A call that runs out of time hands the rows it did not reach back as not_processed. dry_run: true judges and looks up every row exactly as a real run would and writes nothing. The platform's order.created row event still fires for an order an import founds; the row carries imported_at.
+     *
+     * @param {Models.OrderImportRow[]} rows - The orders, answered in this order. What a row must carry and the rules it is held to are checked by the app per row, so a row that breaks one fails alone (outcome failed, with code and field) and the batch goes on.
+     * @param {boolean} dryRun - True: answer what would happen, write nothing.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderImportResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    ordersImport(rows: Models.OrderImportRow[], dryRun?: boolean): Promise<Models.OrderImportResult>;
+    ordersImport(
+        paramsOrFirst: { rows: Models.OrderImportRow[], dryRun?: boolean } | Models.OrderImportRow[],
+        ...rest: [(boolean)?]    
+    ): Promise<Models.OrderImportResult> {
+        let params: { rows: Models.OrderImportRow[], dryRun?: boolean };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('rows' in paramsOrFirst || 'dryRun' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { rows: Models.OrderImportRow[], dryRun?: boolean };
+        } else {
+            params = {
+                rows: paramsOrFirst as Models.OrderImportRow[],
+                dryRun: rest[0] as boolean            
+            };
+        }
+        
+        const rows = params.rows;
+        const dryRun = params.dryRun;
+
+        if (typeof rows === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "rows"');
+        }
+
+        const apiPath = '/v1/orders/import';
+        const apiPayload: Payload = {};
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        if (typeof rows !== 'undefined') {
+            apiPayload['rows'] = Client.toWireKeys(rows, {"acknowledgedAt":{"wire":"acknowledged_at","children":null},"billingAddress":{"wire":"billing_address","children":null},"cancellationReason":{"wire":"cancellation_reason","children":null},"cancelledAt":{"wire":"cancelled_at","children":null},"cancelledBy":{"wire":"cancelled_by","children":null},"cartId":{"wire":"cart_id","children":null},"channelId":{"wire":"channel_id","children":null},"completedAt":{"wire":"completed_at","children":null},"contactId":{"wire":"contact_id","children":null},"customerOrderNumber":{"wire":"customer_order_number","children":null},"discountTotal":{"wire":"discount_total","children":null},"externalId":{"wire":"external_id","children":null},"externalRef":{"wire":"external_ref","children":null},"externalRefs":{"wire":"external_refs","children":null},"fulfillmentStatus":{"wire":"fulfillment_status","children":null},"grandTotal":{"wire":"grand_total","children":null},"items":{"wire":"items","children":{"compareReason":{"wire":"compare_reason","children":null},"compareUnitPrice":{"wire":"compare_unit_price","children":null},"costCenter":{"wire":"cost_center","children":null},"discountAmount":{"wire":"discount_amount","children":null},"discountPercent":{"wire":"discount_percent","children":null},"externalId":{"wire":"external_id","children":null},"externalRefs":{"wire":"external_refs","children":null},"lineTotal":{"wire":"line_total","children":null},"lineTotalDiscounted":{"wire":"line_total_discounted","children":null},"positionText":{"wire":"position_text","children":null},"productId":{"wire":"product_id","children":null},"quantityCancelled":{"wire":"quantity_cancelled","children":null},"quantityReturned":{"wire":"quantity_returned","children":null},"quantityShipped":{"wire":"quantity_shipped","children":null},"requestedDeliveryDate":{"wire":"requested_delivery_date","children":null},"sourceData":{"wire":"source_data","children":null},"sourceSyncedAt":{"wire":"source_synced_at","children":null},"taxAmount":{"wire":"tax_amount","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null},"userData":{"wire":"user_data","children":null}}},"organizationId":{"wire":"organization_id","children":null},"paymentFeeAmount":{"wire":"payment_fee_amount","children":null},"paymentFeeTaxAmount":{"wire":"payment_fee_tax_amount","children":null},"paymentFeeTaxRate":{"wire":"payment_fee_tax_rate","children":null},"paymentStatus":{"wire":"payment_status","children":null},"placedAt":{"wire":"placed_at","children":null},"placedByRep":{"wire":"placed_by_rep","children":null},"placedByRepExternalId":{"wire":"placed_by_rep_external_id","children":null},"placedByRepName":{"wire":"placed_by_rep_name","children":null},"requestedDeliveryDate":{"wire":"requested_delivery_date","children":null},"senderCountry":{"wire":"sender_country","children":null},"shippingAddress":{"wire":"shipping_address","children":null},"shippingTaxAmount":{"wire":"shipping_tax_amount","children":null},"shippingTaxRate":{"wire":"shipping_tax_rate","children":null},"shippingTotal":{"wire":"shipping_total","children":null},"sourceData":{"wire":"source_data","children":null},"sourceSyncedAt":{"wire":"source_synced_at","children":null},"taxTotal":{"wire":"tax_total","children":null},"userData":{"wire":"user_data","children":null}});
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A MIGRATION rather than a feature: an order counts its lines of goods in `line_count` since 3.26.0, beside `item_count`, which counts units. The orders stored before carry no count. This counts the order lines of every order still without one (a discount position is not counted) and writes the number. Only an order with no count is read and written, so a second call writes nothing (`filled` 0); the platform stamps `updated_at` on every order it counts. A count is written only from a read of ALL the order's lines, which is paged, so an order with many lines is never counted short. The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true. A failure half way answers 500 with code `backfill_failed` and `scanned`, `filled` and `cursor` in its details: what was counted stays counted, an order whose lines were not read keeps no count, and the cursor resumes after the last order written.
+     *
+     * @param {string} params.cursor - Continue an unfinished run: the exact value the previous call returned, the id of the last order it read. Omit it on the first call.
+     * @param {number} params.limit - Orders read per page of the scan (default 200, clamped to 500). It is the page size, not a cap on the run.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderLineCountMigration>}
+     */
+    ordersMigrationsLineCount(params?: { cursor?: string, limit?: number }): Promise<Models.OrderLineCountMigration>;
+    /**
+     * A MIGRATION rather than a feature: an order counts its lines of goods in `line_count` since 3.26.0, beside `item_count`, which counts units. The orders stored before carry no count. This counts the order lines of every order still without one (a discount position is not counted) and writes the number. Only an order with no count is read and written, so a second call writes nothing (`filled` 0); the platform stamps `updated_at` on every order it counts. A count is written only from a read of ALL the order's lines, which is paged, so an order with many lines is never counted short. The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true. A failure half way answers 500 with code `backfill_failed` and `scanned`, `filled` and `cursor` in its details: what was counted stays counted, an order whose lines were not read keeps no count, and the cursor resumes after the last order written.
+     *
+     * @param {string} cursor - Continue an unfinished run: the exact value the previous call returned, the id of the last order it read. Omit it on the first call.
+     * @param {number} limit - Orders read per page of the scan (default 200, clamped to 500). It is the page size, not a cap on the run.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderLineCountMigration>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    ordersMigrationsLineCount(cursor?: string, limit?: number): Promise<Models.OrderLineCountMigration>;
+    ordersMigrationsLineCount(
+        paramsOrFirst?: { cursor?: string, limit?: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<Models.OrderLineCountMigration> {
+        let params: { cursor?: string, limit?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string, limit?: number };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string,
+                limit: rest[0] as number            
+            };
+        }
+        
+        const cursor = params.cursor;
+        const limit = params.limit;
+
+
+        const apiPath = '/v1/orders/migrations/line-count';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
+        }
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A one-off per tenant, and a MIGRATION rather than a feature: the day a buyer asked to be delivered on was collected long before it had a field of its own, in `user_data.requested_date` — a free-form blob, so the date was present and neither filterable, sortable nor visible to any ERP mapping. This copies what is already there into `requested_delivery_date` on every order that carries no date yet, and it is safe to run again: a second call finds nothing to fill and says so. It reads only the orders with no date, so it is cheap; `filled` is what it changed and `scanned` what it had to look at, and `scanned` never falls to zero, because an order that genuinely asked for no day is read by every later run. THE JSONB KEY IS LEFT WHERE IT IS: `user_data` belongs to the caller and is handed back untouched, so the key stays as a deprecated echo of the column — the column is what is compared, sorted and mapped from here on. Only an order that receives a day is written, and the platform stamps its `updated_at` — a delta reader sees each filled order once as changed; an order with nothing to lift is not written at all. A value in the key that is not a calendar day is counted under `skipped` and left alone rather than refusing the run. The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true.
      *
      * @param {string} params.cursor - Continue an unfinished run: the exact value the previous call returned, which is the id of the last order it read. Do not construct one — it is a resume point, not an offset. Omit it on the first call.
      * @param {number} params.limit - Orders read per page of the scan (default 500, clamped to 1000). It is the page size, not a cap on the run: the scan keeps paging until it finishes or runs out of time.
@@ -377,7 +535,7 @@ export class Orders {
      */
     ordersMigrationsRequestedDeliveryDate(params?: { cursor?: string, limit?: number }): Promise<Models.OrderRequestedDeliveryDateMigration>;
     /**
-     * A one-off per tenant, and a MIGRATION rather than a feature: the day a buyer asked to be delivered on was collected long before it had a field of its own, in `user_data.requested_date` — a free-form blob, so the date was present and neither filterable, sortable nor visible to any ERP mapping. This copies what is already there into `requested_delivery_date` on every order that carries no date yet, and it is safe to run again: a second call finds nothing to fill and says so. It reads only the orders with no date, so it is cheap; `filled` is what it changed and `scanned` what it had to look at, and `scanned` never falls to zero, because an order that genuinely asked for no day is read by every later run. THE JSONB KEY IS LEFT WHERE IT IS: `user_data` belongs to the caller and is handed back untouched, so the key stays as a deprecated echo of the column — the column is what is compared, sorted and mapped from here on. `updated_at` is not touched either: it says when the row last changed for the merchant, and stamping the whole table with today would destroy that reading for every reader of it, a delta run included. A value in the key that is not a calendar day is counted under `skipped` and left alone rather than refusing the run. The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true.
+     * A one-off per tenant, and a MIGRATION rather than a feature: the day a buyer asked to be delivered on was collected long before it had a field of its own, in `user_data.requested_date` — a free-form blob, so the date was present and neither filterable, sortable nor visible to any ERP mapping. This copies what is already there into `requested_delivery_date` on every order that carries no date yet, and it is safe to run again: a second call finds nothing to fill and says so. It reads only the orders with no date, so it is cheap; `filled` is what it changed and `scanned` what it had to look at, and `scanned` never falls to zero, because an order that genuinely asked for no day is read by every later run. THE JSONB KEY IS LEFT WHERE IT IS: `user_data` belongs to the caller and is handed back untouched, so the key stays as a deprecated echo of the column — the column is what is compared, sorted and mapped from here on. Only an order that receives a day is written, and the platform stamps its `updated_at` — a delta reader sees each filled order once as changed; an order with nothing to lift is not written at all. A value in the key that is not a calendar day is counted under `skipped` and left alone rather than refusing the run. The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true.
      *
      * @param {string} cursor - Continue an unfinished run: the exact value the previous call returned, which is the id of the last order it read. Do not construct one — it is a resume point, not an offset. Omit it on the first call.
      * @param {number} limit - Orders read per page of the scan (default 500, clamped to 1000). It is the page size, not a cap on the run: the scan keeps paging until it finishes or runs out of time.
@@ -406,6 +564,66 @@ export class Orders {
 
 
         const apiPath = '/v1/orders/migrations/requested-delivery-date';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
+        }
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A MIGRATION rather than a feature: a return position carries the SKU and name of its order line since 3.18.0, and the returns registered before carry only the line's id. This copies the SKU and name from the order line onto every position still missing them. Only an EMPTY field is filled and only from a non-empty value of its own order line, so a name a source sent is kept, and a position whose line has no SKU (or no longer exists) is left exactly as it is — a return nothing can improve is not written at all. The platform stamps `updated_at` on every return it writes. Safe to run again: a second call writes nothing (`filled` 0). The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true. A failure half way answers 500 with code `backfill_failed` and `scanned`, `filled` and `cursor` in its details: what was named stays named, and the cursor resumes after the last return finished. Placing an order never runs it.
+     *
+     * @param {string} params.cursor - Continue an unfinished run: the exact value the previous call returned, the id of the last return it read. Omit it on the first call.
+     * @param {number} params.limit - Returns read per page of the scan (default 200, clamped to 500). It is the page size, not a cap on the run.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderReturnPositionsMigration>}
+     */
+    ordersMigrationsReturnPositions(params?: { cursor?: string, limit?: number }): Promise<Models.OrderReturnPositionsMigration>;
+    /**
+     * A MIGRATION rather than a feature: a return position carries the SKU and name of its order line since 3.18.0, and the returns registered before carry only the line's id. This copies the SKU and name from the order line onto every position still missing them. Only an EMPTY field is filled and only from a non-empty value of its own order line, so a name a source sent is kept, and a position whose line has no SKU (or no longer exists) is left exactly as it is — a return nothing can improve is not written at all. The platform stamps `updated_at` on every return it writes. Safe to run again: a second call writes nothing (`filled` 0). The scan stops itself before the gateway's timeout and hands back a `cursor`; send it back unchanged until `done` is true. A failure half way answers 500 with code `backfill_failed` and `scanned`, `filled` and `cursor` in its details: what was named stays named, and the cursor resumes after the last return finished. Placing an order never runs it.
+     *
+     * @param {string} cursor - Continue an unfinished run: the exact value the previous call returned, the id of the last return it read. Omit it on the first call.
+     * @param {number} limit - Returns read per page of the scan (default 200, clamped to 500). It is the page size, not a cap on the run.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderReturnPositionsMigration>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    ordersMigrationsReturnPositions(cursor?: string, limit?: number): Promise<Models.OrderReturnPositionsMigration>;
+    ordersMigrationsReturnPositions(
+        paramsOrFirst?: { cursor?: string, limit?: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<Models.OrderReturnPositionsMigration> {
+        let params: { cursor?: string, limit?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string, limit?: number };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string,
+                limit: rest[0] as number            
+            };
+        }
+        
+        const cursor = params.cursor;
+        const limit = params.limit;
+
+
+        const apiPath = '/v1/orders/migrations/return-positions';
         const apiPayload: Payload = {};
         if (typeof cursor !== 'undefined') {
             apiPayload['cursor'] = cursor;
@@ -718,7 +936,7 @@ export class Orders {
     }
 
     /**
-     * Make sure the three codes this app draws from exist: 'order' (ORD-), 'delivery' (DEL-) and 'return' (RET-), each padded to six digits and stepping by one. The app runs it for you on install, so a fresh tenant needs nothing; call it by hand after a range was deleted, or to check what a tenant has. Idempotent: a code that already exists comes back under 'existing' and is left EXACTLY as it is, counter included, so a merchant who changed the prefix keeps their change. Answers 200, never 201 — it is a reconcile, not a create — and it never repairs or renames a range that is already there.
+     * Make sure the three codes this app draws from exist: 'order' (ORD-), 'delivery' (DEL-) and 'return' (RET-), each padded to six digits and stepping by one. The app runs it for you on install, so a fresh tenant needs nothing; call it by hand after a range was deleted, or to check what a tenant has. Idempotent: a code that already exists comes back under 'existing' and is left EXACTLY as it is, counter included, so a merchant who changed the prefix keeps their change. Answers 200, never 201 — it is a reconcile, not a create — and it never repairs or renames a range that is already there. It also runs one bounded pass of the return-position backfill (see return_positions); a pass that did not finish is continued with POST /orders/migrations/return-positions, and a failure of the backfill is reported there rather than failing the seed. Placing an order never runs the backfill.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.OrderNumberRangesSeeded>}
@@ -843,7 +1061,7 @@ export class Orders {
     }
 
     /**
-     * Change the format or the state of an existing counter: a new prefix or suffix, a wider padding, a different step, a different position_step for new order lines — or `counter` itself, which is state rather than configuration. Everything takes effect on the NEXT draw only: nothing that was already numbered is renumbered, so widening the padding leaves ORD-000123 and starts writing ORD-0000124. Moving `counter` forward skips numbers; moving it BACK is refused (422 counter_rewind), because it would hand out numbers orders already carry — resending the counter the range already has is fine, only a change is checked. Renaming `code` to one another range of this tenant already holds is a 409. updated_at is stamped by the server; a body carrying created_at or updated_at is 400 server_owned_field.
+     * Change the format or the state of an existing counter: a new prefix or suffix, a wider padding, a different step, a different position_step for new order lines — or `counter` itself, which is state rather than configuration. Everything takes effect on the NEXT draw only: nothing that was already numbered is renumbered, so widening the padding leaves ORD-000123 and starts writing ORD-0000124. Moving `counter` forward skips numbers; moving it BACK is refused (422 counter_rewind), because it would hand out numbers orders already carry — resending the counter the range already has is fine, only a change is checked. Renaming `code` to one another range of this tenant already holds is a 409. updated_at is stamped by the server: any updated_at in the body is dropped, an older one from an edit form included, so the edit is saved. A created_at other than the stored one is 400 server_owned_field; one repeated as stored is dropped.
      *
      * @param {string} params.id - The number range id (uuid).
      * @param {boolean} params.active - Whether numbers may be drawn from this range. True by default. A draw that would use an inactive range is refused with 422 'number_range_inactive' rather than falling back to another range; numbers already issued stay as they are, and seeding the standard ranges never re-activates one a merchant switched off. Defaults to true.
@@ -863,7 +1081,7 @@ export class Orders {
      */
     ordersNumberRangesUpdate(params: { id: string, active?: boolean, channelId?: string, code?: string, counter?: number, labels?: object, metadata?: object, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string }): Promise<Models.NumberRange>;
     /**
-     * Change the format or the state of an existing counter: a new prefix or suffix, a wider padding, a different step, a different position_step for new order lines — or `counter` itself, which is state rather than configuration. Everything takes effect on the NEXT draw only: nothing that was already numbered is renumbered, so widening the padding leaves ORD-000123 and starts writing ORD-0000124. Moving `counter` forward skips numbers; moving it BACK is refused (422 counter_rewind), because it would hand out numbers orders already carry — resending the counter the range already has is fine, only a change is checked. Renaming `code` to one another range of this tenant already holds is a 409. updated_at is stamped by the server; a body carrying created_at or updated_at is 400 server_owned_field.
+     * Change the format or the state of an existing counter: a new prefix or suffix, a wider padding, a different step, a different position_step for new order lines — or `counter` itself, which is state rather than configuration. Everything takes effect on the NEXT draw only: nothing that was already numbered is renumbered, so widening the padding leaves ORD-000123 and starts writing ORD-0000124. Moving `counter` forward skips numbers; moving it BACK is refused (422 counter_rewind), because it would hand out numbers orders already carry — resending the counter the range already has is fine, only a change is checked. Renaming `code` to one another range of this tenant already holds is a 409. updated_at is stamped by the server: any updated_at in the body is dropped, an older one from an edit form included, so the edit is saved. A created_at other than the stored one is 400 server_owned_field; one repeated as stored is dropped.
      *
      * @param {string} id - The number range id (uuid).
      * @param {boolean} active - Whether numbers may be drawn from this range. True by default. A draw that would use an inactive range is refused with 422 'number_range_inactive' rather than falling back to another range; numbers already issued stay as they are, and seeding the standard ranges never re-activates one a merchant switched off. Defaults to true.
@@ -991,12 +1209,14 @@ export class Orders {
      * @param {string} params.contactId - The PERSON who ordered — a contact in the customers app. Resolved from the acting principal whenever the caller carries one, and a body value that disagrees is refused rather than silently overridden. Null for a guest checkout. Ignored when the caller carries a principal — the RESOLVED contact wins, and a body value that disagrees is a 400 rather than a silent override.
      * @param {string} params.currency - ISO 4217 code of EVERY amount on this order. Frozen at place-time from the market's default_currency unless the caller named one. Nothing on this order is ever converted, and the approval threshold is read in this currency — which is why the threshold is a per-market setting. Defaults to the market's default_currency setting.
      * @param {string} params.customerOrderNumber - The BUYER's own reference — their purchase-order number. Free text, not unique, never generated here: it exists so the paperwork can carry the number the buyer's accounts payable will look for. One of the few fields PUT /orders/{id} may still change.
+     * @param {Models.OrderDiscountInput[]} params.discounts - What the promotions did to this order, step by step — the caller's evaluation, frozen onto it. At most 200 entries. Omitted or null places the order undiscounted.
      * @param {string} params.externalId - The key this order has in the system that OWNS it — the ERP's own handle on the sales order, which is what a write-back addresses. Distinct from `external_ref`, which is the readable ORDER NUMBER that system quotes at a human, and from `number`, which is the one this app issued. Unique per tenant where set, so a retried import that sends the same key again is refused rather than founding a second order. Null for an order the shop owns. Sending it a second time is a 409, not a second order: the key is unique per tenant, which is what makes a retried import safe to run. Recover by reading the order back with GET /orders?external_id=… and correcting that one.
      * @param {object} params.externalRefs - Every OTHER system that knows this order, keyed by system name — a second ERP, a procurement platform, a portal. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document, so look the row up by `external_id` and read this off the answer.
      * @param {number} params.grandTotal - Optional, and CHECKED rather than used: the order always computes its own total from the positions, the shipping cost and the tax. Under on_unorderable_position = drop it is the total of the positions that remain. Send it as a checksum on that arithmetic — if it agrees the order is placed, and if it disagrees the call is refused with 400 naming both numbers, yours and the computed one. The comparison is at 2 decimal places (this app stores 4, ERPs work to 2, so a difference below a cent is agreement). It is never taken as the order value: the approval threshold and the revenue rollup read the computed number, which is why a total that disagrees is an error rather than an override.
      * @param {object} params.metadata - Free-form data belonging to the INTEGRATION side — an ERP's own bookkeeping about this order. Stored and returned untouched; nothing here reads it.
      * @param {string} params.organizationId - The COMPANY the order is booked on — an organization in the customers app, and the B2B half of who ordered. This is what orders.reports.customer-rollup aggregates by and what makes an order visible to a buyer's colleagues. Null on a private or guest order, which the rollup counts separately because it cannot attribute it. A principal's own organization wins over this when it has one.
      * @param {object} params.payment - The payment arrangement as it was chosen, FROZEN. This app reads exactly two keys and stores the rest untouched: 'status' seeds payment_status at place-time when it names one of the permitted values (anything else is ignored and the order starts 'open'; a buyer's own call may only send 'open'), and 'payment_id' is merged in by POST /orders/{id}/payment-status. The method itself, its provider fields and any redirect state belong to the payments app.
+     * @param {string} params.placedByRep - The code of the sales rep this order is placed for, sent by an app that places for a rep — procurement, after a rep checked out in the rep portal. Not accepted on a buyer's call (400 `placed_by_rep_not_accepted`): there the gateway names the rep who opened a handed-over session, and the order takes it from there. The name and the ERP number are read from sales-reps; a rep that cannot be read leaves the order with the code alone. 1 to 100 printable characters (400 `invalid_placed_by_rep`).
      * @param {string} params.requestedDeliveryDate - The calendar day the BUYER asked to be delivered on, as a date and not a moment — a buyer asks for Tuesday, not for Tuesday at 14:03 in a timezone nobody named. It is a wish and nothing here judges it: a date in the past, a weekend or a day inside the lead time is stored as sent, because what is deliverable is the merchant's answer and this app reads neither stock nor carrier calendar. The positions carry their own, and A POSITION'S DATE WINS over this one — this is the proposal for every position that names none. Null on an order that asked for nothing, which is the ordinary case. It was collected in `user_data.requested_date` before this column existed and is still echoed there by callers that have not moved over; the column is what is compared, sorted and mapped. 'YYYY-MM-DD'. A value that is not a day that exists is a 400. Omit it and `user_data.requested_date` is taken instead, which is where a caller written before this field existed puts it — send the field and that copy is ignored.
      * @param {string} params.senderCountry - The country the goods are sent from, ISO 3166-1 alpha-2 (DE). It decides what the frozen address lines print in capitals: a destination's capitalised fields when the order goes abroad, none at home. Omit it and the request's market counts when its code is a country's code (de, at); otherwise nothing but the country line is in capitals. Used to print, never stored. Anything that is not a country's code is a 400.
      * @param {object} params.shipping - The shipping arrangement as it was chosen, FROZEN. Two keys are READ at place-time and feed the totals: 'price' becomes shipping_total (the shipping_total field is only the fallback when this is absent) and 'tax_rate' is what shipping is taxed at, because shipping is a Nebenleistung and is taxed too. Everything else — the carrier product, the delivery window, the pickup point — is stored untouched and belongs to the shipping app.
@@ -1008,7 +1228,7 @@ export class Orders {
      * @throws {RevenexxException}
      * @returns {Promise<Models.OrderPlaced>}
      */
-    ordersPlace(params: { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object }): Promise<Models.OrderPlaced>;
+    ordersPlace(params: { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, discounts?: Models.OrderDiscountInput[], externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, placedByRep?: string, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object }): Promise<Models.OrderPlaced>;
     /**
      * The way an order comes into existence — the call a checkout, a punch-out or an ERP import makes once the basket is final. The body is a SNAPSHOT: items with their product copies, plus the buyer, the addresses and the payment and shipping choices frozen as they were at this moment, so the order stays readable when the catalogue or the customer changes underneath it. The app draws the order number from the tenant's order range, numbers the positions, computes subtotal, tax and grand_total from the lines, and writes the order.placed event that carries the order onto the bus. It does not reserve stock, take payment or talk to an ERP: those are separate capabilities, and this route's job ends when the event is on the bus. Two things can turn a placement into a REQUEST awaiting approval, and both still answer 201 — with status='pending' and no placed_at: a principal holding only orders.request, and an order worth more than the tenant's require_approval_above_value (a principal holding orders.approve is exempt from the threshold). The order.requested event says which, in 'approval_reason'. The currency defaults to the market's default_currency setting and the position cap is the tenant's max_items_per_order. PRICES ARE THE CALLER'S: this app reads no price list, so the unit price, the tax rate, the shipping charge and the promotions a caller evaluated are taken as sent — refused only when they cannot be money (a negative price or shipping charge, a tax rate outside 0–100). Totals, tax amounts and the discount split are computed here.
      *
@@ -1021,12 +1241,14 @@ export class Orders {
      * @param {string} contactId - The PERSON who ordered — a contact in the customers app. Resolved from the acting principal whenever the caller carries one, and a body value that disagrees is refused rather than silently overridden. Null for a guest checkout. Ignored when the caller carries a principal — the RESOLVED contact wins, and a body value that disagrees is a 400 rather than a silent override.
      * @param {string} currency - ISO 4217 code of EVERY amount on this order. Frozen at place-time from the market's default_currency unless the caller named one. Nothing on this order is ever converted, and the approval threshold is read in this currency — which is why the threshold is a per-market setting. Defaults to the market's default_currency setting.
      * @param {string} customerOrderNumber - The BUYER's own reference — their purchase-order number. Free text, not unique, never generated here: it exists so the paperwork can carry the number the buyer's accounts payable will look for. One of the few fields PUT /orders/{id} may still change.
+     * @param {Models.OrderDiscountInput[]} discounts - What the promotions did to this order, step by step — the caller's evaluation, frozen onto it. At most 200 entries. Omitted or null places the order undiscounted.
      * @param {string} externalId - The key this order has in the system that OWNS it — the ERP's own handle on the sales order, which is what a write-back addresses. Distinct from `external_ref`, which is the readable ORDER NUMBER that system quotes at a human, and from `number`, which is the one this app issued. Unique per tenant where set, so a retried import that sends the same key again is refused rather than founding a second order. Null for an order the shop owns. Sending it a second time is a 409, not a second order: the key is unique per tenant, which is what makes a retried import safe to run. Recover by reading the order back with GET /orders?external_id=… and correcting that one.
      * @param {object} externalRefs - Every OTHER system that knows this order, keyed by system name — a second ERP, a procurement platform, a portal. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document, so look the row up by `external_id` and read this off the answer.
      * @param {number} grandTotal - Optional, and CHECKED rather than used: the order always computes its own total from the positions, the shipping cost and the tax. Under on_unorderable_position = drop it is the total of the positions that remain. Send it as a checksum on that arithmetic — if it agrees the order is placed, and if it disagrees the call is refused with 400 naming both numbers, yours and the computed one. The comparison is at 2 decimal places (this app stores 4, ERPs work to 2, so a difference below a cent is agreement). It is never taken as the order value: the approval threshold and the revenue rollup read the computed number, which is why a total that disagrees is an error rather than an override.
      * @param {object} metadata - Free-form data belonging to the INTEGRATION side — an ERP's own bookkeeping about this order. Stored and returned untouched; nothing here reads it.
      * @param {string} organizationId - The COMPANY the order is booked on — an organization in the customers app, and the B2B half of who ordered. This is what orders.reports.customer-rollup aggregates by and what makes an order visible to a buyer's colleagues. Null on a private or guest order, which the rollup counts separately because it cannot attribute it. A principal's own organization wins over this when it has one.
      * @param {object} payment - The payment arrangement as it was chosen, FROZEN. This app reads exactly two keys and stores the rest untouched: 'status' seeds payment_status at place-time when it names one of the permitted values (anything else is ignored and the order starts 'open'; a buyer's own call may only send 'open'), and 'payment_id' is merged in by POST /orders/{id}/payment-status. The method itself, its provider fields and any redirect state belong to the payments app.
+     * @param {string} placedByRep - The code of the sales rep this order is placed for, sent by an app that places for a rep — procurement, after a rep checked out in the rep portal. Not accepted on a buyer's call (400 `placed_by_rep_not_accepted`): there the gateway names the rep who opened a handed-over session, and the order takes it from there. The name and the ERP number are read from sales-reps; a rep that cannot be read leaves the order with the code alone. 1 to 100 printable characters (400 `invalid_placed_by_rep`).
      * @param {string} requestedDeliveryDate - The calendar day the BUYER asked to be delivered on, as a date and not a moment — a buyer asks for Tuesday, not for Tuesday at 14:03 in a timezone nobody named. It is a wish and nothing here judges it: a date in the past, a weekend or a day inside the lead time is stored as sent, because what is deliverable is the merchant's answer and this app reads neither stock nor carrier calendar. The positions carry their own, and A POSITION'S DATE WINS over this one — this is the proposal for every position that names none. Null on an order that asked for nothing, which is the ordinary case. It was collected in `user_data.requested_date` before this column existed and is still echoed there by callers that have not moved over; the column is what is compared, sorted and mapped. 'YYYY-MM-DD'. A value that is not a day that exists is a 400. Omit it and `user_data.requested_date` is taken instead, which is where a caller written before this field existed puts it — send the field and that copy is ignored.
      * @param {string} senderCountry - The country the goods are sent from, ISO 3166-1 alpha-2 (DE). It decides what the frozen address lines print in capitals: a destination's capitalised fields when the order goes abroad, none at home. Omit it and the request's market counts when its code is a country's code (de, at); otherwise nothing but the country line is in capitals. Used to print, never stored. Anything that is not a country's code is a 400.
      * @param {object} shipping - The shipping arrangement as it was chosen, FROZEN. Two keys are READ at place-time and feed the totals: 'price' becomes shipping_total (the shipping_total field is only the fallback when this is absent) and 'tax_rate' is what shipping is taxed at, because shipping is a Nebenleistung and is taxed too. Everything else — the carrier product, the delivery window, the pickup point — is stored untouched and belongs to the shipping app.
@@ -1039,15 +1261,15 @@ export class Orders {
      * @returns {Promise<Models.OrderPlaced>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersPlace(items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object): Promise<Models.OrderPlaced>;
+    ordersPlace(items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, discounts?: Models.OrderDiscountInput[], externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, placedByRep?: string, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object): Promise<Models.OrderPlaced>;
     ordersPlace(
-        paramsOrFirst: { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object } | Models.OrderItemCreateRequest[],
-        ...rest: [(object)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (number)?, (object)?, (string)?, (object)?, (string)?, (string)?, (object)?, (object)?, (number)?, (object)?, (string)?, (object)?]    
+        paramsOrFirst: { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, discounts?: Models.OrderDiscountInput[], externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, placedByRep?: string, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object } | Models.OrderItemCreateRequest[],
+        ...rest: [(object)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Models.OrderDiscountInput[])?, (string)?, (object)?, (number)?, (object)?, (string)?, (object)?, (string)?, (string)?, (string)?, (object)?, (object)?, (number)?, (object)?, (string)?, (object)?]    
     ): Promise<Models.OrderPlaced> {
-        let params: { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object };
+        let params: { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, discounts?: Models.OrderDiscountInput[], externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, placedByRep?: string, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'attribution' in paramsOrFirst || 'billingAddress' in paramsOrFirst || 'buyer' in paramsOrFirst || 'cartId' in paramsOrFirst || 'channelId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'customerOrderNumber' in paramsOrFirst || 'externalId' in paramsOrFirst || 'externalRefs' in paramsOrFirst || 'grandTotal' in paramsOrFirst || 'metadata' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'payment' in paramsOrFirst || 'requestedDeliveryDate' in paramsOrFirst || 'senderCountry' in paramsOrFirst || 'shipping' in paramsOrFirst || 'shippingAddress' in paramsOrFirst || 'shippingTotal' in paramsOrFirst || 'sourceData' in paramsOrFirst || 'sourceSyncedAt' in paramsOrFirst || 'userData' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'attribution' in paramsOrFirst || 'billingAddress' in paramsOrFirst || 'buyer' in paramsOrFirst || 'cartId' in paramsOrFirst || 'channelId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'customerOrderNumber' in paramsOrFirst || 'discounts' in paramsOrFirst || 'externalId' in paramsOrFirst || 'externalRefs' in paramsOrFirst || 'grandTotal' in paramsOrFirst || 'metadata' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'payment' in paramsOrFirst || 'placedByRep' in paramsOrFirst || 'requestedDeliveryDate' in paramsOrFirst || 'senderCountry' in paramsOrFirst || 'shipping' in paramsOrFirst || 'shippingAddress' in paramsOrFirst || 'shippingTotal' in paramsOrFirst || 'sourceData' in paramsOrFirst || 'sourceSyncedAt' in paramsOrFirst || 'userData' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { items: Models.OrderItemCreateRequest[], attribution?: object, billingAddress?: object, buyer?: object, cartId?: string, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, discounts?: Models.OrderDiscountInput[], externalId?: string, externalRefs?: object, grandTotal?: number, metadata?: object, organizationId?: string, payment?: object, placedByRep?: string, requestedDeliveryDate?: string, senderCountry?: string, shipping?: object, shippingAddress?: object, shippingTotal?: number, sourceData?: object, sourceSyncedAt?: string, userData?: object };
         } else {
             params = {
                 items: paramsOrFirst as Models.OrderItemCreateRequest[],
@@ -1059,20 +1281,22 @@ export class Orders {
                 contactId: rest[5] as string,
                 currency: rest[6] as string,
                 customerOrderNumber: rest[7] as string,
-                externalId: rest[8] as string,
-                externalRefs: rest[9] as object,
-                grandTotal: rest[10] as number,
-                metadata: rest[11] as object,
-                organizationId: rest[12] as string,
-                payment: rest[13] as object,
-                requestedDeliveryDate: rest[14] as string,
-                senderCountry: rest[15] as string,
-                shipping: rest[16] as object,
-                shippingAddress: rest[17] as object,
-                shippingTotal: rest[18] as number,
-                sourceData: rest[19] as object,
-                sourceSyncedAt: rest[20] as string,
-                userData: rest[21] as object            
+                discounts: rest[8] as Models.OrderDiscountInput[],
+                externalId: rest[9] as string,
+                externalRefs: rest[10] as object,
+                grandTotal: rest[11] as number,
+                metadata: rest[12] as object,
+                organizationId: rest[13] as string,
+                payment: rest[14] as object,
+                placedByRep: rest[15] as string,
+                requestedDeliveryDate: rest[16] as string,
+                senderCountry: rest[17] as string,
+                shipping: rest[18] as object,
+                shippingAddress: rest[19] as object,
+                shippingTotal: rest[20] as number,
+                sourceData: rest[21] as object,
+                sourceSyncedAt: rest[22] as string,
+                userData: rest[23] as object            
             };
         }
         
@@ -1085,12 +1309,14 @@ export class Orders {
         const contactId = params.contactId;
         const currency = params.currency;
         const customerOrderNumber = params.customerOrderNumber;
+        const discounts = params.discounts;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
         const grandTotal = params.grandTotal;
         const metadata = params.metadata;
         const organizationId = params.organizationId;
         const payment = params.payment;
+        const placedByRep = params.placedByRep;
         const requestedDeliveryDate = params.requestedDeliveryDate;
         const senderCountry = params.senderCountry;
         const shipping = params.shipping;
@@ -1130,6 +1356,9 @@ export class Orders {
         if (typeof customerOrderNumber !== 'undefined') {
             apiPayload['customer_order_number'] = customerOrderNumber;
         }
+        if (typeof discounts !== 'undefined') {
+            apiPayload['discounts'] = Client.toWireKeys(discounts, {"appliesTo":{"wire":"applies_to","children":null},"effectKind":{"wire":"effect_kind","children":null},"linePosition":{"wire":"line_position","children":null},"promotionId":{"wire":"promotion_id","children":null},"promotionName":{"wire":"promotion_name","children":null},"valueType":{"wire":"value_type","children":null},"voucherCode":{"wire":"voucher_code","children":null}});
+        }
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
         }
@@ -1140,7 +1369,7 @@ export class Orders {
             apiPayload['grand_total'] = grandTotal;
         }
         if (typeof items !== 'undefined') {
-            apiPayload['items'] = Client.toWireKeys(items, {"costCenter":{"wire":"cost_center","children":null},"externalId":{"wire":"external_id","children":null},"externalRefs":{"wire":"external_refs","children":null},"positionText":{"wire":"position_text","children":null},"productId":{"wire":"product_id","children":null},"requestedDeliveryDate":{"wire":"requested_delivery_date","children":null},"sourceData":{"wire":"source_data","children":null},"sourceSyncedAt":{"wire":"source_synced_at","children":null},"taxAmount":{"wire":"tax_amount","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null},"userData":{"wire":"user_data","children":null}});
+            apiPayload['items'] = Client.toWireKeys(items, {"compareReason":{"wire":"compare_reason","children":null},"compareUnitPrice":{"wire":"compare_unit_price","children":null},"costCenter":{"wire":"cost_center","children":null},"externalId":{"wire":"external_id","children":null},"externalRefs":{"wire":"external_refs","children":null},"positionText":{"wire":"position_text","children":null},"productId":{"wire":"product_id","children":null},"requestedDeliveryDate":{"wire":"requested_delivery_date","children":null},"sourceData":{"wire":"source_data","children":null},"sourceSyncedAt":{"wire":"source_synced_at","children":null},"taxAmount":{"wire":"tax_amount","children":null},"taxRate":{"wire":"tax_rate","children":null},"unitPrice":{"wire":"unit_price","children":null},"userData":{"wire":"user_data","children":null}});
         }
         if (typeof metadata !== 'undefined') {
             apiPayload['metadata'] = metadata;
@@ -1150,6 +1379,9 @@ export class Orders {
         }
         if (typeof payment !== 'undefined') {
             apiPayload['payment'] = Client.toWireKeys(payment, {"paymentId":{"wire":"payment_id","children":null}});
+        }
+        if (typeof placedByRep !== 'undefined') {
+            apiPayload['placed_by_rep'] = placedByRep;
         }
         if (typeof requestedDeliveryDate !== 'undefined') {
             apiPayload['requested_delivery_date'] = requestedDeliveryDate;
@@ -1190,20 +1422,22 @@ export class Orders {
     }
 
     /**
-     * What each company has bought, as numbers another app can keep: order count, lifetime revenue, first and last order date, and the same count and revenue over the last 30, 90 and 365 days. This is what a customer segment like "bought for more than 100k last year" is built on, and the customers app materialises it into a local projection its segment rules query. It answers about ORGANIZATIONS only — a private or guest order carries none and is counted in orders_without_organization rather than attributed to anybody — and it converts nothing, so an organization that ordered in two currencies gets both listed and one summed number to read with care. Revenue lives in orders, customer segments live in the customers app, and the two may not join (ADR-0055: no cross-app FK, grant or view). This capability is the hand-over. Every number is additive (count/sum/min/max) so partial answers merge; the average order value is deliberately not returned — it is revenue_total / order_count over the merged parts. Windows are anchored at as_of, which is echoed back so a loop measures one consistent picture.
+     * What each company has bought, as numbers another app can keep: order count, lifetime revenue, first and last order date, and the same count and revenue over the last 30, 90 and 365 days. This is what a customer segment like "bought for more than 100k last year" is built on, and the customers app materialises it into a local projection its segment rules query. It answers about ORGANIZATIONS — a private or guest order carries none and is counted in orders_without_organization rather than attributed to anybody — unless the caller names contact_ids, which answers the same figures per private buyer over their orders without an organization (a guest order without a contact stays unattributed). It converts nothing, so an organization that ordered in two currencies gets both listed and one summed number to read with care. Revenue lives in orders, customer segments live in the customers app, and the two may not join (ADR-0055: no cross-app FK, grant or view). This capability is the hand-over. Every number is additive (count/sum/min/max) so partial answers merge; the average order value is deliberately not returned — it is revenue_total / order_count over the merged parts. Windows are anchored at as_of, which is echoed back so a loop measures one consistent picture.
      *
      * @param {string} params.asOf - Anchor for the rolling windows (default now). Pin it and send it back on every call of a loop, otherwise the windows drift by the duration of the loop.
+     * @param {string[]} params.contactIds - Roll up the private orders of exactly these people: their orders that carry no organization_id. An order booked on a company stays that company's and is not counted here. The rows come back in `contacts`, keyed by contact_id, and `items` is empty. At most 200, and never together with organization_ids (400). Paged and resumed with `cursor` like the other forms.
      * @param {string} params.cursor - Continue an unfinished scan: the exact value the previous call returned, which is the id of the last order it read. Do not construct one — it is a resume point, not an offset. Omit it on the first call. It is honoured in BOTH call shapes, organization_ids included: send the whole batch again alongside it whenever `done` came back false, or the part of the batch after the cursor is simply never read.
      * @param {string[]} params.organizationIds - Roll up exactly these organizations and no others — at most 200, because the ids travel to the data plane as one in.() filter. Naming them does NOT make the answer complete by itself: the scan is the same paged, time-budgeted loop either way, so a batch with more orders than one page can still stop early with `done: false` and a cursor. Small batches finish in one call, which is the normal case, but check `done` rather than assume it. Omitted = scan every order and answer for every organization that appears on one.
      * @param {OrderStatus[]} params.statuses - Which lifecycle statuses count as revenue. Defaults to placed, in_fulfillment and completed: a pending order was never placed, and a cancelled one is not revenue. Widening this is how a merchant who books on approval gets their own definition of the same numbers.
      * @throws {RevenexxException}
      * @returns {Promise<Models.OrderCustomerRollupResponse>}
      */
-    ordersReportsCustomerRollup(params?: { asOf?: string, cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] }): Promise<Models.OrderCustomerRollupResponse>;
+    ordersReportsCustomerRollup(params?: { asOf?: string, contactIds?: string[], cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] }): Promise<Models.OrderCustomerRollupResponse>;
     /**
-     * What each company has bought, as numbers another app can keep: order count, lifetime revenue, first and last order date, and the same count and revenue over the last 30, 90 and 365 days. This is what a customer segment like "bought for more than 100k last year" is built on, and the customers app materialises it into a local projection its segment rules query. It answers about ORGANIZATIONS only — a private or guest order carries none and is counted in orders_without_organization rather than attributed to anybody — and it converts nothing, so an organization that ordered in two currencies gets both listed and one summed number to read with care. Revenue lives in orders, customer segments live in the customers app, and the two may not join (ADR-0055: no cross-app FK, grant or view). This capability is the hand-over. Every number is additive (count/sum/min/max) so partial answers merge; the average order value is deliberately not returned — it is revenue_total / order_count over the merged parts. Windows are anchored at as_of, which is echoed back so a loop measures one consistent picture.
+     * What each company has bought, as numbers another app can keep: order count, lifetime revenue, first and last order date, and the same count and revenue over the last 30, 90 and 365 days. This is what a customer segment like "bought for more than 100k last year" is built on, and the customers app materialises it into a local projection its segment rules query. It answers about ORGANIZATIONS — a private or guest order carries none and is counted in orders_without_organization rather than attributed to anybody — unless the caller names contact_ids, which answers the same figures per private buyer over their orders without an organization (a guest order without a contact stays unattributed). It converts nothing, so an organization that ordered in two currencies gets both listed and one summed number to read with care. Revenue lives in orders, customer segments live in the customers app, and the two may not join (ADR-0055: no cross-app FK, grant or view). This capability is the hand-over. Every number is additive (count/sum/min/max) so partial answers merge; the average order value is deliberately not returned — it is revenue_total / order_count over the merged parts. Windows are anchored at as_of, which is echoed back so a loop measures one consistent picture.
      *
      * @param {string} asOf - Anchor for the rolling windows (default now). Pin it and send it back on every call of a loop, otherwise the windows drift by the duration of the loop.
+     * @param {string[]} contactIds - Roll up the private orders of exactly these people: their orders that carry no organization_id. An order booked on a company stays that company's and is not counted here. The rows come back in `contacts`, keyed by contact_id, and `items` is empty. At most 200, and never together with organization_ids (400). Paged and resumed with `cursor` like the other forms.
      * @param {string} cursor - Continue an unfinished scan: the exact value the previous call returned, which is the id of the last order it read. Do not construct one — it is a resume point, not an offset. Omit it on the first call. It is honoured in BOTH call shapes, organization_ids included: send the whole batch again alongside it whenever `done` came back false, or the part of the batch after the cursor is simply never read.
      * @param {string[]} organizationIds - Roll up exactly these organizations and no others — at most 200, because the ids travel to the data plane as one in.() filter. Naming them does NOT make the answer complete by itself: the scan is the same paged, time-budgeted loop either way, so a batch with more orders than one page can still stop early with `done: false` and a cursor. Small batches finish in one call, which is the normal case, but check `done` rather than assume it. Omitted = scan every order and answer for every organization that appears on one.
      * @param {OrderStatus[]} statuses - Which lifecycle statuses count as revenue. Defaults to placed, in_fulfillment and completed: a pending order was never placed, and a cancelled one is not revenue. Widening this is how a merchant who books on approval gets their own definition of the same numbers.
@@ -1211,25 +1445,27 @@ export class Orders {
      * @returns {Promise<Models.OrderCustomerRollupResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersReportsCustomerRollup(asOf?: string, cursor?: string, organizationIds?: string[], statuses?: OrderStatus[]): Promise<Models.OrderCustomerRollupResponse>;
+    ordersReportsCustomerRollup(asOf?: string, contactIds?: string[], cursor?: string, organizationIds?: string[], statuses?: OrderStatus[]): Promise<Models.OrderCustomerRollupResponse>;
     ordersReportsCustomerRollup(
-        paramsOrFirst?: { asOf?: string, cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] } | string,
-        ...rest: [(string)?, (string[])?, (OrderStatus[])?]    
+        paramsOrFirst?: { asOf?: string, contactIds?: string[], cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] } | string,
+        ...rest: [(string[])?, (string)?, (string[])?, (OrderStatus[])?]    
     ): Promise<Models.OrderCustomerRollupResponse> {
-        let params: { asOf?: string, cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] };
+        let params: { asOf?: string, contactIds?: string[], cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { asOf?: string, cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] };
+            params = (paramsOrFirst || {}) as { asOf?: string, contactIds?: string[], cursor?: string, organizationIds?: string[], statuses?: OrderStatus[] };
         } else {
             params = {
                 asOf: paramsOrFirst as string,
-                cursor: rest[0] as string,
-                organizationIds: rest[1] as string[],
-                statuses: rest[2] as OrderStatus[]            
+                contactIds: rest[0] as string[],
+                cursor: rest[1] as string,
+                organizationIds: rest[2] as string[],
+                statuses: rest[3] as OrderStatus[]            
             };
         }
         
         const asOf = params.asOf;
+        const contactIds = params.contactIds;
         const cursor = params.cursor;
         const organizationIds = params.organizationIds;
         const statuses = params.statuses;
@@ -1239,6 +1475,9 @@ export class Orders {
         const apiPayload: Payload = {};
         if (typeof asOf !== 'undefined') {
             apiPayload['as_of'] = asOf;
+        }
+        if (typeof contactIds !== 'undefined') {
+            apiPayload['contact_ids'] = contactIds;
         }
         if (typeof cursor !== 'undefined') {
             apiPayload['cursor'] = cursor;
@@ -1657,6 +1896,86 @@ export class Orders {
     }
 
     /**
+     * What a company or a person saved with promotions over a period — the figure a customer account dashboard shows as "Gespart mit Aktionen". Two parts, both frozen on the order when it was placed and never recomputed: the compare price on each position (compare_unit_price − unit_price, per piece the buyer kept, so a returned or cancelled piece saves nothing), and what the promotions engine took off the order (its discount_total, less the line discounts of cancelled quantities and the discount every completed return gave back). `saved` adds the compare savings of the reasons in `reasons` — 'promotion' unless the call names others — to the engine's; every reason is answered on its own in compare_saved either way. Counted are placed, in_fulfillment and completed orders, dated by placed_at (created_at where there is none) and inside the period when from ≤ that moment < to. Nothing is converted: one row per currency. organization_id, contact_id or both name whose orders count. On a buyer's own call the reach is the order list's: a buyer reads the savings on their own orders, an approver (orders.approve) the organization's or a colleague's; a contact_id or organization_id that names somebody else is 400 buyer_mismatch. `complete` is false when the scan stopped at its time budget — the figures are then a lower bound.
+     *
+     * @param {string} params.organizationId - The company whose orders count. Required unless contact_id is sent.
+     * @param {string} params.contactId - The person whose orders count. Required unless organization_id is sent; with both, the person's orders for that company.
+     * @param {string} params.from - Start of the period, inclusive: an ISO 8601 date (its start, UTC) or date-time. Omitted = no lower bound.
+     * @param {string} params.to - End of the period, exclusive: an ISO 8601 date (its start, UTC) or date-time. Omitted = no upper bound.
+     * @param {string} params.reasons - Comma-separated compare reasons that count toward `saved`: promotion, customer_price, rrp. Default 'promotion'.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderSavings>}
+     */
+    ordersSavings(params?: { organizationId?: string, contactId?: string, from?: string, to?: string, reasons?: string }): Promise<Models.OrderSavings>;
+    /**
+     * What a company or a person saved with promotions over a period — the figure a customer account dashboard shows as "Gespart mit Aktionen". Two parts, both frozen on the order when it was placed and never recomputed: the compare price on each position (compare_unit_price − unit_price, per piece the buyer kept, so a returned or cancelled piece saves nothing), and what the promotions engine took off the order (its discount_total, less the line discounts of cancelled quantities and the discount every completed return gave back). `saved` adds the compare savings of the reasons in `reasons` — 'promotion' unless the call names others — to the engine's; every reason is answered on its own in compare_saved either way. Counted are placed, in_fulfillment and completed orders, dated by placed_at (created_at where there is none) and inside the period when from ≤ that moment < to. Nothing is converted: one row per currency. organization_id, contact_id or both name whose orders count. On a buyer's own call the reach is the order list's: a buyer reads the savings on their own orders, an approver (orders.approve) the organization's or a colleague's; a contact_id or organization_id that names somebody else is 400 buyer_mismatch. `complete` is false when the scan stopped at its time budget — the figures are then a lower bound.
+     *
+     * @param {string} organizationId - The company whose orders count. Required unless contact_id is sent.
+     * @param {string} contactId - The person whose orders count. Required unless organization_id is sent; with both, the person's orders for that company.
+     * @param {string} from - Start of the period, inclusive: an ISO 8601 date (its start, UTC) or date-time. Omitted = no lower bound.
+     * @param {string} to - End of the period, exclusive: an ISO 8601 date (its start, UTC) or date-time. Omitted = no upper bound.
+     * @param {string} reasons - Comma-separated compare reasons that count toward `saved`: promotion, customer_price, rrp. Default 'promotion'.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OrderSavings>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    ordersSavings(organizationId?: string, contactId?: string, from?: string, to?: string, reasons?: string): Promise<Models.OrderSavings>;
+    ordersSavings(
+        paramsOrFirst?: { organizationId?: string, contactId?: string, from?: string, to?: string, reasons?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?]    
+    ): Promise<Models.OrderSavings> {
+        let params: { organizationId?: string, contactId?: string, from?: string, to?: string, reasons?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { organizationId?: string, contactId?: string, from?: string, to?: string, reasons?: string };
+        } else {
+            params = {
+                organizationId: paramsOrFirst as string,
+                contactId: rest[0] as string,
+                from: rest[1] as string,
+                to: rest[2] as string,
+                reasons: rest[3] as string            
+            };
+        }
+        
+        const organizationId = params.organizationId;
+        const contactId = params.contactId;
+        const from = params.from;
+        const to = params.to;
+        const reasons = params.reasons;
+
+
+        const apiPath = '/v1/orders/savings';
+        const apiPayload: Payload = {};
+        if (typeof organizationId !== 'undefined') {
+            apiPayload['organization_id'] = organizationId;
+        }
+        if (typeof contactId !== 'undefined') {
+            apiPayload['contact_id'] = contactId;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        if (typeof reasons !== 'undefined') {
+            apiPayload['reasons'] = reasons;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Where no carrier interface reports delivery, the back office records it: delivery_status becomes 'delivered', delivered_at is the given time or now, delivery_source is 'manual' and the optional note is kept. It books nothing — quantities moved when the shipment was created — and fires no topic; the order's trail records an order.shipment.delivered entry. A shipment already marked delivered answers 422.
      *
      * @param {string} params.id - The shipment id (uuid).
@@ -1724,7 +2043,7 @@ export class Orders {
     }
 
     /**
-     * Which value sets this app will describe for you, by name — order statuses, payment statuses, fulfillment statuses, item types, return statuses and return resolutions — so a client can discover them instead of shipping its own copy of five statuses that goes stale one release later. The values themselves are deliberately NOT here: this is the index, and each set is fetched on its own. Discovery for the vocabulary routes. Names: cancellation-kinds, cancellation-scopes, comment-visibilities, delivery-sources, delivery-statuses, discount-applies-to, discount-effect-kinds, discount-placements, discount-sources, discount-value-types, fulfillment-statuses, item-types, order-cancellation-kinds, payment-statuses, refund-modes, return-reason-tones, return-resolutions, return-statuses, statuses. Fetch one with GET /orders/vocabularies/{name}; a client holding the qualified pair 'orders.<name>' builds that URL from the pair alone. 'title' and 'description' are locale maps wherever somebody wrote the copy and plain strings where the fallback did — read both forms.
+     * Which value sets this app will describe for you, by name — order statuses, payment statuses, fulfillment statuses, item types, return statuses, return resolutions and the names an order's history is written under, among others — so a client can discover them instead of shipping its own copy of five statuses that goes stale one release later. The values themselves are deliberately NOT here: this is the index, and each set is fetched on its own. Most sets are read from a column's CHECK constraint; two have no constraint behind them and are enforced by the routes instead — 'return-resolutions' and 'event-names' — and the set itself says which ('source'). Discovery for the vocabulary routes. Names: cancellation-kinds, cancellation-scopes, comment-visibilities, compare-reasons, delivery-sources, delivery-statuses, discount-applies-to, discount-effect-kinds, discount-placements, discount-sources, discount-value-types, event-names, fulfillment-statuses, item-types, order-cancellation-kinds, payment-statuses, refund-modes, return-reason-tones, return-resolutions, return-statuses, statuses. Fetch one with GET /orders/vocabularies/{name}; a client holding the qualified pair 'orders.<name>' builds that URL from the pair alone. 'title' and 'description' are locale maps wherever somebody wrote the copy and plain strings where the fallback did — read both forms.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.OrderVocabularyIndex>}
@@ -1747,7 +2066,7 @@ export class Orders {
     }
 
     /**
-     * Everything a UI needs to render one of this app's value sets without knowing it: every permitted value, in order, each with a title and description in the locales somebody wrote and a badge tone to colour it. Fetch it once and a status filter, a status badge and a resolution picker all stay correct through a lifecycle change, because the set served IS the set enforced. It answers about values, not about rows — nothing here says how many orders are in a status. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is lifecycle order for a status, and 'final' marks the values that END the lifecycle (completed, cancelled) so a client can ask "is this order still open?" instead of matching names it guessed. Every set is exhaustive ('closed' is always true); 'source' says who enforces it — 'schema' for a CHECK constraint, 'app' for 'return-resolutions', whose column carries none and whose words the return routes enforce instead. Those values additionally carry 'stage' (complete | reject): the transition that accepts them. 'title' and 'description' are locale maps where the copy was written and plain strings where the key-derived fallback answered, on the vocabulary and on every value alike. Names: cancellation-kinds, cancellation-scopes, comment-visibilities, delivery-sources, delivery-statuses, discount-applies-to, discount-effect-kinds, discount-placements, discount-sources, discount-value-types, fulfillment-statuses, item-types, order-cancellation-kinds, payment-statuses, refund-modes, return-reason-tones, return-resolutions, return-statuses, statuses.
+     * Everything a UI needs to render one of this app's value sets without knowing it: every permitted value, in order, each with a title and description in the locales somebody wrote and a badge tone to colour it. Fetch it once and a status filter, a status badge and a resolution picker all stay correct through a lifecycle change, because the set served IS the set enforced. It answers about values, not about rows — nothing here says how many orders are in a status. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is lifecycle order for a status, and 'final' marks the values that END the lifecycle (completed, cancelled) so a client can ask "is this order still open?" instead of matching names it guessed. Every set is exhaustive ('closed' is always true); 'source' says who enforces it — 'schema' for a CHECK constraint, 'app' for 'return-resolutions' and 'event-names', whose columns carry none and whose words the routes enforce instead. The values of 'return-resolutions' additionally carry 'stage' (complete | reject): the transition that accepts them. 'title' and 'description' are locale maps where the copy was written and plain strings where the key-derived fallback answered, on the vocabulary and on every value alike. Names: cancellation-kinds, cancellation-scopes, comment-visibilities, compare-reasons, delivery-sources, delivery-statuses, discount-applies-to, discount-effect-kinds, discount-placements, discount-sources, discount-value-types, event-names, fulfillment-statuses, item-types, order-cancellation-kinds, payment-statuses, refund-modes, return-reason-tones, return-resolutions, return-statuses, statuses.
      *
      * @param {OrdersVocabulariesGetName} params.name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
@@ -1755,7 +2074,7 @@ export class Orders {
      */
     ordersVocabulariesGet(params: { name: OrdersVocabulariesGetName }): Promise<Models.OrderVocabulary>;
     /**
-     * Everything a UI needs to render one of this app's value sets without knowing it: every permitted value, in order, each with a title and description in the locales somebody wrote and a badge tone to colour it. Fetch it once and a status filter, a status badge and a resolution picker all stay correct through a lifecycle change, because the set served IS the set enforced. It answers about values, not about rows — nothing here says how many orders are in a status. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is lifecycle order for a status, and 'final' marks the values that END the lifecycle (completed, cancelled) so a client can ask "is this order still open?" instead of matching names it guessed. Every set is exhaustive ('closed' is always true); 'source' says who enforces it — 'schema' for a CHECK constraint, 'app' for 'return-resolutions', whose column carries none and whose words the return routes enforce instead. Those values additionally carry 'stage' (complete | reject): the transition that accepts them. 'title' and 'description' are locale maps where the copy was written and plain strings where the key-derived fallback answered, on the vocabulary and on every value alike. Names: cancellation-kinds, cancellation-scopes, comment-visibilities, delivery-sources, delivery-statuses, discount-applies-to, discount-effect-kinds, discount-placements, discount-sources, discount-value-types, fulfillment-statuses, item-types, order-cancellation-kinds, payment-statuses, refund-modes, return-reason-tones, return-resolutions, return-statuses, statuses.
+     * Everything a UI needs to render one of this app's value sets without knowing it: every permitted value, in order, each with a title and description in the locales somebody wrote and a badge tone to colour it. Fetch it once and a status filter, a status badge and a resolution picker all stay correct through a lifecycle change, because the set served IS the set enforced. It answers about values, not about rows — nothing here says how many orders are in a status. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is lifecycle order for a status, and 'final' marks the values that END the lifecycle (completed, cancelled) so a client can ask "is this order still open?" instead of matching names it guessed. Every set is exhaustive ('closed' is always true); 'source' says who enforces it — 'schema' for a CHECK constraint, 'app' for 'return-resolutions' and 'event-names', whose columns carry none and whose words the routes enforce instead. The values of 'return-resolutions' additionally carry 'stage' (complete | reject): the transition that accepts them. 'title' and 'description' are locale maps where the copy was written and plain strings where the key-derived fallback answered, on the vocabulary and on every value alike. Names: cancellation-kinds, cancellation-scopes, comment-visibilities, compare-reasons, delivery-sources, delivery-statuses, discount-applies-to, discount-effect-kinds, discount-placements, discount-sources, discount-value-types, event-names, fulfillment-statuses, item-types, order-cancellation-kinds, payment-statuses, refund-modes, return-reason-tones, return-resolutions, return-statuses, statuses.
      *
      * @param {OrdersVocabulariesGetName} name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
@@ -1798,7 +2117,7 @@ export class Orders {
     }
 
     /**
-     * The single source of order information, and what an order detail screen is built from: the order row plus its positions, its shipments with the shipment_items each one booked, its returns and its cancellations — one call, no assembling five lists. A cancellation's and a return's 'positions' are ARRAYS of {order_item_id, quantity}; a return's entries additionally carry 'restock'. Two things it does not carry: the comments and the event trail, which are their own paginated routes because both grow without bound. Addressed by uuid — an order number goes through GET /orders?number=… first. The fields currency, grand_total, contact_id and status and the five statuses are read by other apps (payments checks a payment against them) and are stable from 1.0.
+     * The single source of order information, and what an order detail screen is built from: the order row plus its positions, its shipments with the shipment_items each one booked, its returns and its cancellations — one call, no assembling five lists. A cancellation's and a return's 'positions' are ARRAYS of {order_item_id, quantity}; a return's entries additionally carry 'restock'. Two things it does not carry: the comments and the event trail, which are their own paginated routes because both grow without bound. Addressed by uuid — an order number goes through GET /orders?number=… first. The fields currency, grand_total, contact_id and status and the five statuses are read by other apps (payments checks a payment against them) and are stable from 1.0. A SALES REP (a caller the rep portal asserts) is answered only the orders of the organizations they cover in sales-reps: any other order is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} params.id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
      * @throws {RevenexxException}
@@ -1806,7 +2125,7 @@ export class Orders {
      */
     ordersGet(params: { id: string }): Promise<Models.OrderDetail>;
     /**
-     * The single source of order information, and what an order detail screen is built from: the order row plus its positions, its shipments with the shipment_items each one booked, its returns and its cancellations — one call, no assembling five lists. A cancellation's and a return's 'positions' are ARRAYS of {order_item_id, quantity}; a return's entries additionally carry 'restock'. Two things it does not carry: the comments and the event trail, which are their own paginated routes because both grow without bound. Addressed by uuid — an order number goes through GET /orders?number=… first. The fields currency, grand_total, contact_id and status and the five statuses are read by other apps (payments checks a payment against them) and are stable from 1.0.
+     * The single source of order information, and what an order detail screen is built from: the order row plus its positions, its shipments with the shipment_items each one booked, its returns and its cancellations — one call, no assembling five lists. A cancellation's and a return's 'positions' are ARRAYS of {order_item_id, quantity}; a return's entries additionally carry 'restock'. Two things it does not carry: the comments and the event trail, which are their own paginated routes because both grow without bound. Addressed by uuid — an order number goes through GET /orders?number=… first. The fields currency, grand_total, contact_id and status and the five statuses are read by other apps (payments checks a payment against them) and are stable from 1.0. A SALES REP (a caller the rep portal asserts) is answered only the orders of the organizations they cover in sales-reps: any other order is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
      * @throws {RevenexxException}
@@ -1849,7 +2168,7 @@ export class Orders {
     }
 
     /**
-     * The narrow correction window a service desk needs: the customer gave the wrong delivery address, the buyer's name is misspelled, their purchase-order number was missing. Ten columns and no others — customer_order_number, buyer, billing_address, shipping_address, user_data, metadata, and the four that say where the order came from (external_id, external_refs, source_synced_at, source_data) — and each is REPLACED whole, not merged, so send the entire address rather than the one line that changed. The last four are the only ones a delta run needs, and this is the only address that refreshes them without moving the order: a new ETag and a new confirmation time arrive here. It moves nothing: status, payment_status, fulfillment_status and the quantities belong to the action routes, and a body carrying them is accepted with those keys quietly dropped — except created_at and updated_at, which are the server's and answer 400 server_owned_field. The window closes when the fulfilling system acknowledges the order, because from then on the ERP holds the copy that ships — unless the tenant set allow_modification_after_acknowledge. Every accepted change writes an order.updated event naming the columns it touched.
+     * The narrow correction window a service desk needs: the customer gave the wrong delivery address, the buyer's name is misspelled, their purchase-order number was missing. Ten columns and no others — customer_order_number, buyer, billing_address, shipping_address, user_data, metadata, and the four that say where the order came from (external_id, external_refs, source_synced_at, source_data) — and each is REPLACED whole, not merged, so send the entire address rather than the one line that changed. The last four are the only ones a delta run needs, and this is the only address that refreshes them without moving the order: a new ETag and a new confirmation time arrive here. It moves nothing: status, payment_status, fulfillment_status and the quantities belong to the action routes, and a body carrying them is accepted with those keys quietly dropped — except created_at, which is the server's and answers 400 server_owned_field when it differs from the stored one. Any updated_at is dropped: the server stamps it. The window closes when the fulfilling system acknowledges the order, because from then on the ERP holds the copy that ships — unless the tenant set allow_modification_after_acknowledge. Every accepted change writes an order.updated event naming the columns it touched.
      *
      * @param {string} params.id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
      * @param {object} params.billingAddress - The invoice address, FROZEN at place-time with `formatted`, the lines it prints as, and the `source_address_id` the caller copied it from. Held to the platform address type on every write (400 naming the field otherwise); the old flat shape (street, zip, city, country) and the storefront's camelCase one are accepted and stored as the type. A read also answers the old flat keys beside the type, derived and never stored, until every client has moved. Changing the customer's address afterwards does not change what this order was billed to. Replaced wholesale — send the whole address, not a patch of it.
@@ -1869,7 +2188,7 @@ export class Orders {
      */
     ordersUpdate(params: { id: string, billingAddress?: object, buyer?: object, customerOrderNumber?: string, externalId?: string, externalRefs?: object, metadata?: object, requestedDeliveryDate?: string, senderCountry?: string, shippingAddress?: object, sourceData?: object, sourceSyncedAt?: string, userData?: object }): Promise<Models.Order>;
     /**
-     * The narrow correction window a service desk needs: the customer gave the wrong delivery address, the buyer's name is misspelled, their purchase-order number was missing. Ten columns and no others — customer_order_number, buyer, billing_address, shipping_address, user_data, metadata, and the four that say where the order came from (external_id, external_refs, source_synced_at, source_data) — and each is REPLACED whole, not merged, so send the entire address rather than the one line that changed. The last four are the only ones a delta run needs, and this is the only address that refreshes them without moving the order: a new ETag and a new confirmation time arrive here. It moves nothing: status, payment_status, fulfillment_status and the quantities belong to the action routes, and a body carrying them is accepted with those keys quietly dropped — except created_at and updated_at, which are the server's and answer 400 server_owned_field. The window closes when the fulfilling system acknowledges the order, because from then on the ERP holds the copy that ships — unless the tenant set allow_modification_after_acknowledge. Every accepted change writes an order.updated event naming the columns it touched.
+     * The narrow correction window a service desk needs: the customer gave the wrong delivery address, the buyer's name is misspelled, their purchase-order number was missing. Ten columns and no others — customer_order_number, buyer, billing_address, shipping_address, user_data, metadata, and the four that say where the order came from (external_id, external_refs, source_synced_at, source_data) — and each is REPLACED whole, not merged, so send the entire address rather than the one line that changed. The last four are the only ones a delta run needs, and this is the only address that refreshes them without moving the order: a new ETag and a new confirmation time arrive here. It moves nothing: status, payment_status, fulfillment_status and the quantities belong to the action routes, and a body carrying them is accepted with those keys quietly dropped — except created_at, which is the server's and answers 400 server_owned_field when it differs from the stored one. Any updated_at is dropped: the server stamps it. The window closes when the fulfilling system acknowledges the order, because from then on the ERP holds the copy that ships — unless the tenant set allow_modification_after_acknowledge. Every accepted change writes an order.updated event naming the columns it touched.
      *
      * @param {string} id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
      * @param {object} billingAddress - The invoice address, FROZEN at place-time with `formatted`, the lines it prints as, and the `source_address_id` the caller copied it from. Held to the platform address type on every write (400 naming the field otherwise); the old flat shape (street, zip, city, country) and the storefront's camelCase one are accepted and stored as the type. A read also answers the old flat keys beside the type, derived and never stored, until every client has moved. Changing the customer's address afterwards does not change what this order was billed to. Replaced wholesale — send the whole address, not a patch of it.
@@ -2128,41 +2447,45 @@ export class Orders {
      * Call the whole order off: every position's full quantity is booked as cancelled, the order moves to 'cancelled', a cancellation record is written with the reason and who gave it, and an order.cancelled event goes onto the bus. Only while NOTHING has shipped — once a single position has gone out the order is partly real and this answers 422; take the remaining quantities off with POST /orders/{id}/items/cancel instead, and handle what already shipped as a return. It refunds nothing and returns nothing to stock: payment travels through /payment-status and restocking is an explicit inventories call by the orchestrator. A tenant may require a reason (cancel_requires_reason), and a hold may block it (on_hold_blocks = 'shipping_and_cancel'). A pending order may be cancelled. A BUYER's own call reaches further back only: the buyer cancels while the order is pending or placed, not acknowledged by a fulfilling system and with nothing shipped — otherwise 422 order_not_cancellable, and the merchant decides.
      *
      * @param {string} params.id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
-     * @param {string} params.cancelledBy - Who cancelled, as the caller reported it — an operator, a desk, a system. Free text; this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} params.cancelledBy - Who cancelled, as the caller reported it. The Cockpit writes one of 'customer', 'merchant' or 'support', or the text of cancelled_by_other; an API caller may send any text, and this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} params.cancelledByOther - Who cancelled, in words, when none of the Cockpit's three fits. Filled, it wins over cancelled_by and is stored as written; cancelled_by 'other' without it is a 400.
      * @param {string} params.reason - Why it was cancelled, free text. Mandatory when the tenant sets cancel_requires_reason — for those merchants an unexplained cancellation is refused with a 400.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Order>}
      */
-    ordersCancel(params: { id: string, cancelledBy?: string, reason?: string }): Promise<Models.Order>;
+    ordersCancel(params: { id: string, cancelledBy?: string, cancelledByOther?: string, reason?: string }): Promise<Models.Order>;
     /**
      * Call the whole order off: every position's full quantity is booked as cancelled, the order moves to 'cancelled', a cancellation record is written with the reason and who gave it, and an order.cancelled event goes onto the bus. Only while NOTHING has shipped — once a single position has gone out the order is partly real and this answers 422; take the remaining quantities off with POST /orders/{id}/items/cancel instead, and handle what already shipped as a return. It refunds nothing and returns nothing to stock: payment travels through /payment-status and restocking is an explicit inventories call by the orchestrator. A tenant may require a reason (cancel_requires_reason), and a hold may block it (on_hold_blocks = 'shipping_and_cancel'). A pending order may be cancelled. A BUYER's own call reaches further back only: the buyer cancels while the order is pending or placed, not acknowledged by a fulfilling system and with nothing shipped — otherwise 422 order_not_cancellable, and the merchant decides.
      *
      * @param {string} id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
-     * @param {string} cancelledBy - Who cancelled, as the caller reported it — an operator, a desk, a system. Free text; this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} cancelledBy - Who cancelled, as the caller reported it. The Cockpit writes one of 'customer', 'merchant' or 'support', or the text of cancelled_by_other; an API caller may send any text, and this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} cancelledByOther - Who cancelled, in words, when none of the Cockpit's three fits. Filled, it wins over cancelled_by and is stored as written; cancelled_by 'other' without it is a 400.
      * @param {string} reason - Why it was cancelled, free text. Mandatory when the tenant sets cancel_requires_reason — for those merchants an unexplained cancellation is refused with a 400.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Order>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersCancel(id: string, cancelledBy?: string, reason?: string): Promise<Models.Order>;
+    ordersCancel(id: string, cancelledBy?: string, cancelledByOther?: string, reason?: string): Promise<Models.Order>;
     ordersCancel(
-        paramsOrFirst: { id: string, cancelledBy?: string, reason?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { id: string, cancelledBy?: string, cancelledByOther?: string, reason?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.Order> {
-        let params: { id: string, cancelledBy?: string, reason?: string };
+        let params: { id: string, cancelledBy?: string, cancelledByOther?: string, reason?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, cancelledBy?: string, reason?: string };
+            params = (paramsOrFirst || {}) as { id: string, cancelledBy?: string, cancelledByOther?: string, reason?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 cancelledBy: rest[0] as string,
-                reason: rest[1] as string            
+                cancelledByOther: rest[1] as string,
+                reason: rest[2] as string            
             };
         }
         
         const id = params.id;
         const cancelledBy = params.cancelledBy;
+        const cancelledByOther = params.cancelledByOther;
         const reason = params.reason;
 
         if (typeof id === 'undefined') {
@@ -2173,6 +2496,9 @@ export class Orders {
         const apiPayload: Payload = {};
         if (typeof cancelledBy !== 'undefined') {
             apiPayload['cancelled_by'] = cancelledBy;
+        }
+        if (typeof cancelledByOther !== 'undefined') {
+            apiPayload['cancelled_by_other'] = cancelledByOther;
         }
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;
@@ -2380,37 +2706,41 @@ export class Orders {
      * Declare the order finished, whatever the quantities say — the service was delivered, the download was fetched, or an operator has decided the rest is not coming. status moves to 'completed' and completed_at is stamped from the server's clock. It does NOT ship anything or change the quantities, so fulfillment_status stays whatever the positions make it, and an order completed with lines still open shows exactly that. A completed order is final: modification, shipping and cancellation all refuse afterwards, and only a return may still be registered against it. The counterpart of auto_complete_on = 'payment' | 'manual': something has to close an order that shipping no longer closes by itself, and it is also the honest end for a service or digital order that never ships. Writes an order_events row 'order.completed' with via='manual'.
      *
      * @param {string} params.id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
+     * @param {boolean} params.checkOpen - Ask before closing: true refuses with 409 `order_not_fulfilled` while positions are not shipped in full or the payment is not settled (paid or refunded), with a sentence naming what is open and the counts in `details`. Left out or false, the order is closed as it stands — the answer to that question.
      * @param {string} params.completedBy - Who closed the order, as the caller reports it. Not stored on the order: it is carried in the order.completed event's payload, which is where the audit trail keeps who did what. Free text, not resolved against a user directory.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Order>}
      */
-    ordersComplete(params: { id: string, completedBy?: string }): Promise<Models.Order>;
+    ordersComplete(params: { id: string, checkOpen?: boolean, completedBy?: string }): Promise<Models.Order>;
     /**
      * Declare the order finished, whatever the quantities say — the service was delivered, the download was fetched, or an operator has decided the rest is not coming. status moves to 'completed' and completed_at is stamped from the server's clock. It does NOT ship anything or change the quantities, so fulfillment_status stays whatever the positions make it, and an order completed with lines still open shows exactly that. A completed order is final: modification, shipping and cancellation all refuse afterwards, and only a return may still be registered against it. The counterpart of auto_complete_on = 'payment' | 'manual': something has to close an order that shipping no longer closes by itself, and it is also the honest end for a service or digital order that never ships. Writes an order_events row 'order.completed' with via='manual'.
      *
      * @param {string} id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
+     * @param {boolean} checkOpen - Ask before closing: true refuses with 409 `order_not_fulfilled` while positions are not shipped in full or the payment is not settled (paid or refunded), with a sentence naming what is open and the counts in `details`. Left out or false, the order is closed as it stands — the answer to that question.
      * @param {string} completedBy - Who closed the order, as the caller reports it. Not stored on the order: it is carried in the order.completed event's payload, which is where the audit trail keeps who did what. Free text, not resolved against a user directory.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Order>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersComplete(id: string, completedBy?: string): Promise<Models.Order>;
+    ordersComplete(id: string, checkOpen?: boolean, completedBy?: string): Promise<Models.Order>;
     ordersComplete(
-        paramsOrFirst: { id: string, completedBy?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, checkOpen?: boolean, completedBy?: string } | string,
+        ...rest: [(boolean)?, (string)?]    
     ): Promise<Models.Order> {
-        let params: { id: string, completedBy?: string };
+        let params: { id: string, checkOpen?: boolean, completedBy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, completedBy?: string };
+            params = (paramsOrFirst || {}) as { id: string, checkOpen?: boolean, completedBy?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                completedBy: rest[0] as string            
+                checkOpen: rest[0] as boolean,
+                completedBy: rest[1] as string            
             };
         }
         
         const id = params.id;
+        const checkOpen = params.checkOpen;
         const completedBy = params.completedBy;
 
         if (typeof id === 'undefined') {
@@ -2419,6 +2749,9 @@ export class Orders {
 
         const apiPath = '/v1/orders/{id}/complete'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof checkOpen !== 'undefined') {
+            apiPayload['check_open'] = checkOpen;
+        }
         if (typeof completedBy !== 'undefined') {
             apiPayload['completed_by'] = completedBy;
         }
@@ -2609,44 +2942,48 @@ export class Orders {
      *
      * @param {string} params.id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
      * @param {Models.OrderCancelPosition[]} params.positions - The quantities to take off the order. Required here, unlike on /ship and /return: cancelling everything by default is not a thing anybody should be able to do by omission — that is what /cancel is for.
-     * @param {string} params.cancelledBy - Who cancelled, as the caller reported it — an operator, a desk, a system. Free text; this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} params.cancelledBy - Who cancelled, as the caller reported it. The Cockpit writes one of 'customer', 'merchant' or 'support', or the text of cancelled_by_other; an API caller may send any text, and this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} params.cancelledByOther - Who cancelled, in words, when none of the Cockpit's three fits. Filled, it wins over cancelled_by and is stored as written; cancelled_by 'other' without it is a 400.
      * @param {string} params.reason - Why it was cancelled, free text. Mandatory when the tenant sets cancel_requires_reason — for those merchants an unexplained cancellation is refused with a 400.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Order>}
      */
-    ordersItemsCancel(params: { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, reason?: string }): Promise<Models.Order>;
+    ordersItemsCancel(params: { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, cancelledByOther?: string, reason?: string }): Promise<Models.Order>;
     /**
      * Take quantities off an order that is otherwise going ahead — three of the ten are discontinued, one line is out of stock and the customer would rather not wait. Each named quantity is booked onto its position as cancelled and guarded against the OPEN quantity (ordered − shipped − cancelled), so nothing already shipped can be cancelled away underneath a shipment. The order's fulfillment_status is re-derived afterwards, and when every position ends up fully cancelled the order itself moves to 'cancelled' — which is how this becomes a full cancel by arithmetic rather than by a second call. Positions are REQUIRED here, unlike on /ship and /return: cancelling an entire order by omitting a field is not something anybody should be able to do by accident; that is what POST /orders/{id}/cancel is for. Read GET /orders/{id}/shippable for the open quantity per position before calling.
      *
      * @param {string} id - The order id (uuid). This segment reaches a uuid column: an order NUMBER is not accepted here — filter GET /orders by ?number= to resolve one.
      * @param {Models.OrderCancelPosition[]} positions - The quantities to take off the order. Required here, unlike on /ship and /return: cancelling everything by default is not a thing anybody should be able to do by omission — that is what /cancel is for.
-     * @param {string} cancelledBy - Who cancelled, as the caller reported it — an operator, a desk, a system. Free text; this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} cancelledBy - Who cancelled, as the caller reported it. The Cockpit writes one of 'customer', 'merchant' or 'support', or the text of cancelled_by_other; an API caller may send any text, and this app does not resolve it against a user directory. On a rejection it is NOT the caller's word but the platform's: the approver's contact id on a buyer's own call, the operator's user id when the gateway names one, otherwise null.
+     * @param {string} cancelledByOther - Who cancelled, in words, when none of the Cockpit's three fits. Filled, it wins over cancelled_by and is stored as written; cancelled_by 'other' without it is a 400.
      * @param {string} reason - Why it was cancelled, free text. Mandatory when the tenant sets cancel_requires_reason — for those merchants an unexplained cancellation is refused with a 400.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Order>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersItemsCancel(id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, reason?: string): Promise<Models.Order>;
+    ordersItemsCancel(id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, cancelledByOther?: string, reason?: string): Promise<Models.Order>;
     ordersItemsCancel(
-        paramsOrFirst: { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, reason?: string } | string,
-        ...rest: [(Models.OrderCancelPosition[])?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, cancelledByOther?: string, reason?: string } | string,
+        ...rest: [(Models.OrderCancelPosition[])?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Order> {
-        let params: { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, reason?: string };
+        let params: { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, cancelledByOther?: string, reason?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, reason?: string };
+            params = (paramsOrFirst || {}) as { id: string, positions: Models.OrderCancelPosition[], cancelledBy?: string, cancelledByOther?: string, reason?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 positions: rest[0] as Models.OrderCancelPosition[],
                 cancelledBy: rest[1] as string,
-                reason: rest[2] as string            
+                cancelledByOther: rest[2] as string,
+                reason: rest[3] as string            
             };
         }
         
         const id = params.id;
         const positions = params.positions;
         const cancelledBy = params.cancelledBy;
+        const cancelledByOther = params.cancelledByOther;
         const reason = params.reason;
 
         if (typeof id === 'undefined') {
@@ -2660,6 +2997,9 @@ export class Orders {
         const apiPayload: Payload = {};
         if (typeof cancelledBy !== 'undefined') {
             apiPayload['cancelled_by'] = cancelledBy;
+        }
+        if (typeof cancelledByOther !== 'undefined') {
+            apiPayload['cancelled_by_other'] = cancelledByOther;
         }
         if (typeof positions !== 'undefined') {
             apiPayload['positions'] = Client.toWireKeys(positions, {"orderItemId":{"wire":"order_item_id","children":null}});

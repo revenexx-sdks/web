@@ -835,7 +835,7 @@ export class ShippingValueLists {
     }
 
     /**
-     * Everything but the code and the base flag. A factor sent for the BASE unit is refused rather than silently ignored: it reads as 1 because every other factor is relative to it, so changing it would rescale the whole table without touching another row.
+     * Everything but the code and the base flag. A CHANGED factor for the BASE unit is refused rather than silently ignored: it reads as 1 because every other factor is relative to it, so changing it would rescale the whole table without touching another row. The base unit's factor sent back as it reads (1) is no change and is accepted, so the record read and sent back whole is saved.
      *
      * @param {string} params.id - The row id.
      * @param {boolean} params.active - False retires the value: whatever already carries it keeps it, and it is no longer offered for a new assignment. Refused on the default — make another entry the default first.
@@ -852,7 +852,7 @@ export class ShippingValueLists {
      */
     shippingWeightUnitsUpdate(params: { id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone }): Promise<Models.ShippingWeightUnitRow>;
     /**
-     * Everything but the code and the base flag. A factor sent for the BASE unit is refused rather than silently ignored: it reads as 1 because every other factor is relative to it, so changing it would rescale the whole table without touching another row.
+     * Everything but the code and the base flag. A CHANGED factor for the BASE unit is refused rather than silently ignored: it reads as 1 because every other factor is relative to it, so changing it would rescale the whole table without touching another row. The base unit's factor sent back as it reads (1) is no change and is accepted, so the record read and sent back whole is saved.
      *
      * @param {string} id - The row id.
      * @param {boolean} active - False retires the value: whatever already carries it keeps it, and it is no longer offered for a new assignment. Refused on the default — make another entry the default first.

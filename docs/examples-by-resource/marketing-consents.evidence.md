@@ -5,7 +5,7 @@
 List the consent events
 
 ```javascript
-import { Client, MarketingConsentsEvidence, ChannelEnum, MarketingConsentsConsentEventsListKind, MarketingConsentsConsentEventsListSource, MarketingConsentsConsentEventsListLegalBasis } from "@revenexx/sdk";
+import { Client, MarketingConsentsEvidence, AudiencesRulesCreateChannel, MarketingConsentsConsentEventsListKind, MarketingConsentsConsentEventsListSource, MarketingConsentsConsentEventsListLegalBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -20,7 +20,7 @@ const result = await marketingConsentsEvidence.marketingConsentsConsentEventsLis
     subscriptionId: '', // optional
     contactId: '', // optional
     subscriptionTypeId: '', // optional
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     addressHash: '', // optional
     kind: MarketingConsentsConsentEventsListKind.Requested, // optional
     source: MarketingConsentsConsentEventsListSource.Form, // optional
@@ -136,7 +136,7 @@ console.log(result);
 List the imports
 
 ```javascript
-import { Client, MarketingConsentsEvidence, ChannelEnum, MarketingConsentsImportsListLegalBasis, State } from "@revenexx/sdk";
+import { Client, MarketingConsentsEvidence, AudiencesRulesCreateChannel, MarketingConsentsImportsListLegalBasis, State } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -149,7 +149,7 @@ const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 const result = await marketingConsentsEvidence.marketingConsentsImportsList({
     id: '', // optional
     subscriptionTypeId: '', // optional
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     legalBasis: MarketingConsentsImportsListLegalBasis.ConsentSingle, // optional
     fileRef: '', // optional
     proofNote: '', // optional
@@ -173,7 +173,7 @@ console.log(result);
 Import an existing list with its recorded basis
 
 ```javascript
-import { Client, MarketingConsentsEvidence, MarketingConsentsImportsListLegalBasis, ChannelEnum } from "@revenexx/sdk";
+import { Client, MarketingConsentsEvidence, MarketingConsentsImportsListLegalBasis, AudiencesRulesCreateChannel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -188,7 +188,7 @@ const result = await marketingConsentsEvidence.marketingConsentsImportsCreate({
     proofNote: 'Altsystem Shopware, Double-Opt-in-Log 2019–2026',
     rows: [],
     subscriptionType: 'newsletter',
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     fileRef: 'newsletter-export-2026-09.csv' // optional
 });
 
@@ -263,7 +263,7 @@ console.log(result);
 
 ## marketing-consents-sweep-run
 
-Read what the event bus does not deliver yet
+Catch up on announcements that did not arrive
 
 ```javascript
 import { Client, MarketingConsentsEvidence } from "@revenexx/sdk";

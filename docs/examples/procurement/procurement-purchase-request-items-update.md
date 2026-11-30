@@ -13,6 +13,11 @@ const result = await procurement.procurementPurchaseRequestItemsUpdate({
     id: '',
     configuration: {}, // optional
     costCenter: '', // optional
+    externalId: 'BANF-0004711', // optional
+    externalRefs: {
+        "business-central": "BANF-0004711",
+        "coupa": "REQ-88231"
+    }, // optional
     lineTotal: 9.99, // optional
     metadata: {}, // optional
     name: '', // optional
@@ -23,6 +28,14 @@ const result = await procurement.procurementPurchaseRequestItemsUpdate({
     purchaseRequestId: '', // optional
     quantity: 9.99, // optional
     sku: '', // optional
+    sourceData: {
+        "etag": "W\/\"JzQ0O0c2\"",
+        "raw": {
+            "Status": "Released"
+        },
+        "system": "business-central"
+    }, // optional
+    sourceSyncedAt: '2026-11-20T06:00:00Z', // optional
     taxAmount: 9.99, // optional
     taxRate: 9.99, // optional
     type: ProcurementPurchaseRequestItemsCreateType.Product, // optional

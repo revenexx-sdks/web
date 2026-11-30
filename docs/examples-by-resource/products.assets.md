@@ -274,3 +274,25 @@ const result = await productsAssets.productsAssetsRestore({
 
 console.log(result);
 ```
+
+## products-assets-usage
+
+Count the products using an asset
+
+```javascript
+import { Client, ProductsAssets } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const productsAssets = new ProductsAssets(client);
+
+const result = await productsAssets.productsAssetsUsage({
+    id: ''
+});
+
+console.log(result);
+```

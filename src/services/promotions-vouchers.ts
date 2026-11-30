@@ -14,7 +14,7 @@ export class PromotionsVouchers {
     /**
      * The unit a mailing is accounted for by. "How many of the spring codes have been used" is a question about a batch, not about fifty thousand rows.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -34,7 +34,7 @@ export class PromotionsVouchers {
     /**
      * The unit a mailing is accounted for by. "How many of the spring codes have been used" is a question about a batch, not about fifty thousand rows.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -257,20 +257,20 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsBatchesDelete(params: { id: string }): Promise<{}>;
+    promotionsBatchesDelete(params: { id: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesDelete(id: string): Promise<{}>;
+    promotionsBatchesDelete(id: string): Promise<Models.DeleteResult>;
     promotionsBatchesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -463,21 +463,21 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherBatchDisabled>}
      */
-    promotionsBatchesDisable(params: { id: string }): Promise<{}>;
+    promotionsBatchesDisable(params: { id: string }): Promise<Models.VoucherBatchDisabled>;
     /**
      * Switching a batch off reaches every code it generated, which is the point of generating them as a batch: the batch and each of its active codes become `disabled`. Redemptions already committed stay; new ones are refused. Answers the batch with `disabled_codes`.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherBatchDisabled>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesDisable(id: string): Promise<{}>;
+    promotionsBatchesDisable(id: string): Promise<Models.VoucherBatchDisabled>;
     promotionsBatchesDisable(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.VoucherBatchDisabled> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -514,21 +514,21 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherExport>}
      */
-    promotionsBatchesExport(params: { id: string }): Promise<{}>;
+    promotionsBatchesExport(params: { id: string }): Promise<Models.VoucherExport>;
     /**
      * The codes are only useful once they are out of this system and in a mailing tool, so a batch that cannot leave was made for nobody.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherExport>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesExport(id: string): Promise<{}>;
+    promotionsBatchesExport(id: string): Promise<Models.VoucherExport>;
     promotionsBatchesExport(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.VoucherExport> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -565,21 +565,21 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherExportFile>}
      */
-    promotionsBatchesExportFile(params: { id: string }): Promise<{}>;
+    promotionsBatchesExportFile(params: { id: string }): Promise<Models.VoucherExportFile>;
     /**
      * The same codes as the GET, as a file the Cockpit downloads as it is: `filename`, `content_type` (`text/csv`) and `content`, one code per line with its status, its limit, its uses and its end date.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherExportFile>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesExportFile(id: string): Promise<{}>;
+    promotionsBatchesExportFile(id: string): Promise<Models.VoucherExportFile>;
     promotionsBatchesExportFile(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.VoucherExportFile> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -621,9 +621,9 @@ export class PromotionsVouchers {
      * @param {string} params.requestRef - A reference the caller chose, so a retry makes nothing further.
      * @param {number} params.usageLimit - How often each code may be redeemed. Zero is unlimited.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherGenerateResult>}
      */
-    promotionsBatchesGenerate(params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number }): Promise<{}>;
+    promotionsBatchesGenerate(params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number }): Promise<Models.VoucherGenerateResult>;
     /**
      * Fifty thousand codes from one pattern, in one call, accounted for as one batch. The alphabet omits the characters people confuse reading a code off paper. A request carrying a reference makes no second batch when it is retried — a retry that doubled a mailing is discovered when the codes are in the post.
      *
@@ -634,14 +634,14 @@ export class PromotionsVouchers {
      * @param {string} requestRef - A reference the caller chose, so a retry makes nothing further.
      * @param {number} usageLimit - How often each code may be redeemed. Zero is unlimited.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherGenerateResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesGenerate(id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number): Promise<{}>;
+    promotionsBatchesGenerate(id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number): Promise<Models.VoucherGenerateResult>;
     promotionsBatchesGenerate(
         paramsOrFirst: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number } | string,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<Models.VoucherGenerateResult> {
         let params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -708,23 +708,23 @@ export class PromotionsVouchers {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string[]} params.recipients - The contacts to issue a code to, one each.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherGenerateForResult>}
      */
-    promotionsBatchesGenerateFor(params: { id: string, recipients: string[] }): Promise<{}>;
+    promotionsBatchesGenerateFor(params: { id: string, recipients: string[] }): Promise<Models.VoucherGenerateForResult>;
     /**
      * A personalised mailing needs one code per recipient, issued to them alone. Generating them separately would turn one campaign into ten thousand calls.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string[]} recipients - The contacts to issue a code to, one each.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherGenerateForResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesGenerateFor(id: string, recipients: string[]): Promise<{}>;
+    promotionsBatchesGenerateFor(id: string, recipients: string[]): Promise<Models.VoucherGenerateForResult>;
     promotionsBatchesGenerateFor(
         paramsOrFirst: { id: string, recipients: string[] } | string,
         ...rest: [(string[])?]    
-    ): Promise<{}> {
+    ): Promise<Models.VoucherGenerateForResult> {
         let params: { id: string, recipients: string[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -772,9 +772,9 @@ export class PromotionsVouchers {
      * @param {string[]} params.codes - The codes to take, exactly as they are.
      * @param {number} params.usageLimit - How often each may be redeemed.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherImportResult>}
      */
-    promotionsBatchesImport(params: { id: string, codes: string[], usageLimit?: number }): Promise<{}>;
+    promotionsBatchesImport(params: { id: string, codes: string[], usageLimit?: number }): Promise<Models.VoucherImportResult>;
     /**
      * A migrated shop has codes already printed on cards, and a code the new system rewrote is a card in somebody wallet that no longer works. Every collision is named rather than silently skipped — an import that quietly dropped duplicates leaves a merchant believing they issued codes they did not.
      *
@@ -782,14 +782,14 @@ export class PromotionsVouchers {
      * @param {string[]} codes - The codes to take, exactly as they are.
      * @param {number} usageLimit - How often each may be redeemed.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VoucherImportResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesImport(id: string, codes: string[], usageLimit?: number): Promise<{}>;
+    promotionsBatchesImport(id: string, codes: string[], usageLimit?: number): Promise<Models.VoucherImportResult>;
     promotionsBatchesImport(
         paramsOrFirst: { id: string, codes: string[], usageLimit?: number } | string,
         ...rest: [(string[])?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<Models.VoucherImportResult> {
         let params: { id: string, codes: string[], usageLimit?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -838,7 +838,7 @@ export class PromotionsVouchers {
     /**
      * A code held FOR a buyer without being given to them — which is what a shop handing a limited code to the first hundred who ask actually needs. An expired reservation stops counting when the code is next looked at.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -852,7 +852,7 @@ export class PromotionsVouchers {
     /**
      * A code held FOR a buyer without being given to them — which is what a shop handing a limited code to the first hundred who ask actually needs. An expired reservation stops counting when the code is next looked at.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -1008,20 +1008,20 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsVoucherReservationsDelete(params: { id: string }): Promise<{}>;
+    promotionsVoucherReservationsDelete(params: { id: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVoucherReservationsDelete(id: string): Promise<{}>;
+    promotionsVoucherReservationsDelete(id: string): Promise<Models.DeleteResult>;
     promotionsVoucherReservationsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1184,7 +1184,7 @@ export class PromotionsVouchers {
     /**
      * The codes buyers type. A voucher belongs to exactly one promotion and carries four independent limits — how often it may be redeemed, an amount spent down rather than used up, the buyer it was issued to, and its own validity window.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -1206,7 +1206,7 @@ export class PromotionsVouchers {
     /**
      * The codes buyers type. A voucher belongs to exactly one promotion and carries four independent limits — how often it may be redeemed, an amount spent down rather than used up, the buyer it was issued to, and its own validity window.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -1483,20 +1483,20 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      */
-    promotionsVouchersDelete(params: { id: string }): Promise<{}>;
+    promotionsVouchersDelete(params: { id: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVouchersDelete(id: string): Promise<{}>;
+    promotionsVouchersDelete(id: string): Promise<Models.DeletedId>;
     promotionsVouchersDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeletedId> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

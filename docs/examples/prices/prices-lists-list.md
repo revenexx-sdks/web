@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Prices, PriceListStatus, PriceListTaxBasis, PriceListTrashed } from "@revenexx/sdk";
+import { Client, Prices, PriceListStatus, PriceListKind, PriceListTaxBasis, PriceListTrashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,6 +16,7 @@ const result = await prices.pricesListsList({
     description: 'The list every buyer falls back to.', // optional
     currency: 'EUR', // optional
     status: PriceListStatus.Active, // optional
+    kind: PriceListKind.Standard, // optional
     priority: 1, // optional
     isDefault: true, // optional
     taxBasis: PriceListTaxBasis.Net, // optional

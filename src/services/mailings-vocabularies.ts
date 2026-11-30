@@ -13,9 +13,9 @@ export class MailingsVocabularies {
     /**
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.VocabularyIndex>}
      */
-    mailingsVocabulariesList(): Promise<{}> {
+    mailingsVocabulariesList(): Promise<Models.VocabularyIndex> {
 
         const apiPath = '/v1/mailings/vocabularies';
         const apiPayload: Payload = {};
@@ -36,20 +36,20 @@ export class MailingsVocabularies {
      *
      * @param {string} params.name - e.g. outcomes
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Vocabulary>}
      */
-    mailingsVocabulariesGet(params: { name: string }): Promise<{}>;
+    mailingsVocabulariesGet(params: { name: string }): Promise<Models.Vocabulary>;
     /**
      *
      * @param {string} name - e.g. outcomes
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Vocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsVocabulariesGet(name: string): Promise<{}>;
+    mailingsVocabulariesGet(name: string): Promise<Models.Vocabulary>;
     mailingsVocabulariesGet(
         paramsOrFirst: { name: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.Vocabulary> {
         let params: { name: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

@@ -17,8 +17,10 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthHandoff({
     handoffKey: '',
+    actingRep: 'REP-01', // optional
     contactId: '', // optional
-    email: 'einkauf@example.com' // optional
+    email: 'einkauf@example.com', // optional
+    impersonationId: '' // optional
 });
 
 console.log(result);
@@ -156,7 +158,7 @@ const client = new Client()
 const customers = new Customers(client);
 
 const result = await customers.customersAuthMfaChallenge({
-    userId: '',
+    sessionSecret: '',
     factor: Factor.Email // optional
 });
 
@@ -226,8 +228,8 @@ const client = new Client()
 const customers = new Customers(client);
 
 const result = await customers.customersAuthOtpConfirm({
-    secret: '',
-    userId: ''
+    email: 'einkauf@example.com',
+    secret: ''
 });
 
 console.log(result);
@@ -298,11 +300,16 @@ const customers = new Customers(client);
 const result = await customers.customersAuthRegister({
     email: 'einkauf@example.com',
     password: '',
+    billingAddress: {}, // optional
+    customerNumber: '10042', // optional
     firstName: 'Anna', // optional
+    jobTitle: 'Einkaufsleitung', // optional
     lastName: 'Berger', // optional
     locale: 'de-DE', // optional
     organizationId: '', // optional
     organizationName: 'Beispiel Industrietechnik GmbH', // optional
+    phone: '+49 30 5550123', // optional
+    salutation: 'Frau', // optional
     url: 'https://shop.example.com/account', // optional
     vatId: 'DE123456789', // optional
     verificationUrl: 'https://shop.example.com/bestaetigen' // optional
@@ -374,6 +381,7 @@ const customers = new Customers(client);
 
 const result = await customers.customersPrincipalResolve({
     contactId: '', // optional
+    sessionId: '', // optional
     userId: '284392058374652910' // optional
 });
 

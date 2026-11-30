@@ -17,6 +17,7 @@ const result = await productsManufacturers.productsManufacturersList({
     id: '', // optional
     code: 'paul_horn', // optional
     name: 'Paul Horn', // optional
+    aliases: '{}', // optional
     descriptions: '{}', // optional
     logo: 'paul_horn_logo', // optional
     website: 'https://www.phorn.de', // optional

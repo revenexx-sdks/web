@@ -638,38 +638,44 @@ export class LoyaltyBonus {
     }
 
     /**
+     * What is recorded follows the tenant setting `bonus_payout`: the reference (`reference`, the default), the reference and the amount paid (`amount`), or nothing (`off`: the payout is recorded outside and the route refuses).
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {number} params.paidAmount - The amount paid out. Required when the payout is recorded with its amount, refused otherwise.
      * @param {string} params.payoutRef - The credit note or payment.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BonusAgreement>}
      */
-    loyaltyBonusPay(params: { id: string, payoutRef?: string }): Promise<Models.BonusAgreement>;
+    loyaltyBonusPay(params: { id: string, paidAmount?: number, payoutRef?: string }): Promise<Models.BonusAgreement>;
     /**
+     * What is recorded follows the tenant setting `bonus_payout`: the reference (`reference`, the default), the reference and the amount paid (`amount`), or nothing (`off`: the payout is recorded outside and the route refuses).
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {number} paidAmount - The amount paid out. Required when the payout is recorded with its amount, refused otherwise.
      * @param {string} payoutRef - The credit note or payment.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BonusAgreement>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyBonusPay(id: string, payoutRef?: string): Promise<Models.BonusAgreement>;
+    loyaltyBonusPay(id: string, paidAmount?: number, payoutRef?: string): Promise<Models.BonusAgreement>;
     loyaltyBonusPay(
-        paramsOrFirst: { id: string, payoutRef?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, paidAmount?: number, payoutRef?: string } | string,
+        ...rest: [(number)?, (string)?]    
     ): Promise<Models.BonusAgreement> {
-        let params: { id: string, payoutRef?: string };
+        let params: { id: string, paidAmount?: number, payoutRef?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, payoutRef?: string };
+            params = (paramsOrFirst || {}) as { id: string, paidAmount?: number, payoutRef?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                payoutRef: rest[0] as string            
+                paidAmount: rest[0] as number,
+                payoutRef: rest[1] as string            
             };
         }
         
         const id = params.id;
+        const paidAmount = params.paidAmount;
         const payoutRef = params.payoutRef;
 
         if (typeof id === 'undefined') {
@@ -678,6 +684,9 @@ export class LoyaltyBonus {
 
         const apiPath = '/v1/loyalty/bonus-agreements/{id}/pay'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof paidAmount !== 'undefined') {
+            apiPayload['paid_amount'] = paidAmount;
+        }
         if (typeof payoutRef !== 'undefined') {
             apiPayload['payout_ref'] = payoutRef;
         }
@@ -700,21 +709,21 @@ export class LoyaltyBonus {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.BonusProgress>}
      */
-    loyaltyBonusProgress(params: { id: string }): Promise<{}>;
+    loyaltyBonusProgress(params: { id: string }): Promise<Models.BonusProgress>;
     /**
      * Turnover so far, projection to year end, every tier with its range, the tier reached, the gap to the next with its projected date, the bonus now and the expected bonus — the storefront Premium page and the cockpit panel read it. `bars` carries the tiers as rows of label and value, worded in the caller language, with the year gone and the bonus now as `footer` rows.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.BonusProgress>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyBonusProgress(id: string): Promise<{}>;
+    loyaltyBonusProgress(id: string): Promise<Models.BonusProgress>;
     loyaltyBonusProgress(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.BonusProgress> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1057,7 +1066,7 @@ export class LoyaltyBonus {
     }
 
     /**
-     * At most 500 rows, each one line under its own reference. From the first imported line an agreement counts imported lines only.
+     * At most 500 rows, each one line under its own reference. An agreement counting shop orders switches on its first imported line: to imported lines only, or to both when the tenant setting `turnover_counting` is `both`. When the tenant counts shop orders only, such a line is refused (`counts_shop_orders`). A line may name the shop order it invoices (`order_id`); counting both, that order then counts once, as the ERP states it.
      *
      * @param {object[]} params.rows - 
      * @throws {RevenexxException}
@@ -1065,7 +1074,7 @@ export class LoyaltyBonus {
      */
     loyaltyBonusImport(params: { rows: object[] }): Promise<{}>;
     /**
-     * At most 500 rows, each one line under its own reference. From the first imported line an agreement counts imported lines only.
+     * At most 500 rows, each one line under its own reference. An agreement counting shop orders switches on its first imported line: to imported lines only, or to both when the tenant setting `turnover_counting` is `both`. When the tenant counts shop orders only, such a line is refused (`counts_shop_orders`). A line may name the shop order it invoices (`order_id`); counting both, that order then counts once, as the ERP states it.
      *
      * @param {object[]} rows - 
      * @throws {RevenexxException}
@@ -1095,7 +1104,7 @@ export class LoyaltyBonus {
         const apiPath = '/v1/loyalty/turnover-imports';
         const apiPayload: Payload = {};
         if (typeof rows !== 'undefined') {
-            apiPayload['rows'] = Client.toWireKeys(rows, {"agreementId":{"wire":"agreement_id","children":null},"organizationId":{"wire":"organization_id","children":null},"programId":{"wire":"program_id","children":null}});
+            apiPayload['rows'] = Client.toWireKeys(rows, {"agreementId":{"wire":"agreement_id","children":null},"orderId":{"wire":"order_id","children":null},"organizationId":{"wire":"organization_id","children":null},"programId":{"wire":"program_id","children":null}});
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

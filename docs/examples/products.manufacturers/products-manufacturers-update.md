@@ -12,6 +12,9 @@ const productsManufacturers = new ProductsManufacturers(client);
 const result = await productsManufacturers.productsManufacturersUpdate({
     id: '',
     active: true, // optional
+    aliases: [
+        "F-tronic GmbH"
+    ], // optional
     city: 'Tübingen', // optional
     code: 'paul_horn', // optional
     country: 'DE', // optional

@@ -165,7 +165,7 @@ export class Markets {
     }
 
     /**
-     * A market needs a 'code' and a 'name' — currency defaults to EUR. A tenant's first market starts active and becomes the default market when the body names neither (a first market created inactive stays unflagged); every later market starts inactive unless the body names a status, because it still needs its locales, currencies and tax classes before it sells. To get a market that can actually trade, clone an existing one instead: POST /markets/{id}/clone.
+     * A market needs a 'code' and a 'name' — currency defaults to EUR. A tenant's first market starts active unless the body names a status, and becomes the default market unless the body sends `is_default: false` or creates it inactive; `is_default: true` on an inactive market is refused with 409 `default_market_inactive`. Every later market starts inactive unless the body names a status, because it still needs its locales, currencies and tax classes before it sells. To get a market that can actually trade, clone an existing one instead: POST /markets/{id}/clone.
      *
      * @param {string} params.code - Market code — the market scope slug every other app stores. Lowercase letters, digits and underscores, starting with a letter, at most 63 characters (400 `invalid_market_code`). Fixed once the market exists: an update that changes it is refused with 409 `code_immutable`; the same value sent back is accepted and ignored.
      * @param {string} params.name - Display name, in the operator's own language. Cockpit copy only — nothing resolves a market by it.
@@ -181,7 +181,7 @@ export class Markets {
      */
     marketsCreate(params: { code: string, name: string, currency?: string, isDefault?: boolean, labels?: object, position?: number, shipFromCountry?: string, shipFromCountryReview?: boolean, status?: MarketStatus }): Promise<Models.Market>;
     /**
-     * A market needs a 'code' and a 'name' — currency defaults to EUR. A tenant's first market starts active and becomes the default market when the body names neither (a first market created inactive stays unflagged); every later market starts inactive unless the body names a status, because it still needs its locales, currencies and tax classes before it sells. To get a market that can actually trade, clone an existing one instead: POST /markets/{id}/clone.
+     * A market needs a 'code' and a 'name' — currency defaults to EUR. A tenant's first market starts active unless the body names a status, and becomes the default market unless the body sends `is_default: false` or creates it inactive; `is_default: true` on an inactive market is refused with 409 `default_market_inactive`. Every later market starts inactive unless the body names a status, because it still needs its locales, currencies and tax classes before it sells. To get a market that can actually trade, clone an existing one instead: POST /markets/{id}/clone.
      *
      * @param {string} code - Market code — the market scope slug every other app stores. Lowercase letters, digits and underscores, starting with a letter, at most 63 characters (400 `invalid_market_code`). Fixed once the market exists: an update that changes it is refused with 409 `code_immutable`; the same value sent back is accepted and ignored.
      * @param {string} name - Display name, in the operator's own language. Cockpit copy only — nothing resolves a market by it.
@@ -666,6 +666,69 @@ export class Markets {
 
         return this.client.call(
             'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Switches an inactive market to `active`, but only while its readiness verdict is green — the same verdict `GET /markets/{id}/readiness` answers, so a guided setup's last step cannot disagree with the readiness tile. A market that is not ready is refused with 409 `market_not_ready`, and `details.blocking` names what blocks it. An active market is answered unchanged and nothing is written. Accepts an id or a market CODE. `PUT /markets/{id}` with `status: active` is unchanged: this is the guarded way to switch a market on, not the only one.
+     *
+     * @param {string} params.id - The market to switch on — a uuid or a market code.
+     * @param {object} params.data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.Market>}
+     */
+    marketsActivate(params: { id: string, data: object }): Promise<Models.Market>;
+    /**
+     * Switches an inactive market to `active`, but only while its readiness verdict is green — the same verdict `GET /markets/{id}/readiness` answers, so a guided setup's last step cannot disagree with the readiness tile. A market that is not ready is refused with 409 `market_not_ready`, and `details.blocking` names what blocks it. An active market is answered unchanged and nothing is written. Accepts an id or a market CODE. `PUT /markets/{id}` with `status: active` is unchanged: this is the guarded way to switch a market on, not the only one.
+     *
+     * @param {string} id - The market to switch on — a uuid or a market code.
+     * @param {object} data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.Market>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketsActivate(id: string, data: object): Promise<Models.Market>;
+    marketsActivate(
+        paramsOrFirst: { id: string, data: object } | string,
+        ...rest: [(object)?]    
+    ): Promise<Models.Market> {
+        let params: { id: string, data: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, data: object };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                data: rest[0] as object            
+            };
+        }
+        
+        const id = params.id;
+        const data = params.data;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/markets/{id}/activate'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
             uri,
             apiHeaders,
             apiPayload

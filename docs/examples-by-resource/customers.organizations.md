@@ -563,6 +563,7 @@ const result = await customersOrganizations.customersOrganizationsList({
     vatId: 'DE123456789', // optional
     branche: 'Maschinenbau', // optional
     customerNumber: 'K-10042', // optional
+    claimedCustomerNumber: '10042', // optional
     status: CustomersOrganizationsListStatus.Active, // optional
     blockReason: 'Zahlungsverzug', // optional
     blockNote: '', // optional
@@ -626,9 +627,11 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsCreate({
     name: 'Beispiel Industrietechnik GmbH',
+    allowedPaymentMethods: ["novalnet","invoice"], // optional
     balance: 12450.75, // optional
     balanceDue: 320, // optional
     branche: 'Maschinenbau', // optional
+    claimedCustomerNumber: '10042', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     creditLimit: 5000, // optional
     creditLimitMode: CreditLimitMode.Limited, // optional
@@ -684,6 +687,7 @@ const result = await customersOrganizations.customersOrganizationsOnboard({
     lifecycleStage: '', // optional
     paymentTerms: '', // optional
     sendInvite: true, // optional
+    url: 'https://example.com', // optional
     vatId: '' // optional
 });
 
@@ -771,9 +775,11 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsUpdate({
     id: '',
+    allowedPaymentMethods: ["novalnet","invoice"], // optional
     balance: 12450.75, // optional
     balanceDue: 320, // optional
     branche: 'Maschinenbau', // optional
+    claimedCustomerNumber: '10042', // optional
     creditLimit: 5000, // optional
     creditLimitMode: CreditLimitMode.Limited, // optional
     customerNumber: 'K-10042', // optional

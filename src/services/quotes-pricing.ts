@@ -68,6 +68,58 @@ export class QuotesPricing {
     }
 
     /**
+     * The follow-up backfill. Closes the open task of every decided or expired quote that still names one, and logs a task on the contact for every open quote whose follow-up customers does not know yet — one set before 1.2.0, or one whose task customers could not take at the time. An open task of the quote for that day is reused. Bounded (`limit`, default 25, at most 100 quotes of each kind per call) and idempotent: a settled quote is not selected again, so repeated calls work through the rest. It also closes the task an open quote still holds as a pending close — a follow-up cleared while customers could not close its task. One quote whose task keeps failing holds up no other; a customers app that does not answer, or a run past its time budget (8 s), stops it (`stopped`). The hourly expiry sweep runs it too.
+     *
+     * @param {number} params.limit - How many quotes of each kind this call settles at most. Default 25.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FollowUpSyncResult>}
+     */
+    quotesPricingSyncFollowUps(params?: { limit?: number }): Promise<Models.FollowUpSyncResult>;
+    /**
+     * The follow-up backfill. Closes the open task of every decided or expired quote that still names one, and logs a task on the contact for every open quote whose follow-up customers does not know yet — one set before 1.2.0, or one whose task customers could not take at the time. An open task of the quote for that day is reused. Bounded (`limit`, default 25, at most 100 quotes of each kind per call) and idempotent: a settled quote is not selected again, so repeated calls work through the rest. It also closes the task an open quote still holds as a pending close — a follow-up cleared while customers could not close its task. One quote whose task keeps failing holds up no other; a customers app that does not answer, or a run past its time budget (8 s), stops it (`stopped`). The hourly expiry sweep runs it too.
+     *
+     * @param {number} limit - How many quotes of each kind this call settles at most. Default 25.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FollowUpSyncResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    quotesPricingSyncFollowUps(limit?: number): Promise<Models.FollowUpSyncResult>;
+    quotesPricingSyncFollowUps(
+        paramsOrFirst?: { limit?: number } | number    
+    ): Promise<Models.FollowUpSyncResult> {
+        let params: { limit?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { limit?: number };
+        } else {
+            params = {
+                limit: paramsOrFirst as number            
+            };
+        }
+        
+        const limit = params.limit;
+
+
+        const apiPath = '/v1/quotes/follow-ups/sync';
+        const apiPayload: Payload = {};
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Removes one position while its quote is `requested` or `in_review`, and re-totals the quote. The last position stays: a quote with nothing on it is declined or rejected instead.
      *
      * @param {string} params.id - The position.
@@ -131,40 +183,44 @@ export class QuotesPricing {
     }
 
     /**
-     * Sets or clears `follow_up_at` on an open quote and writes it to the internal trail. The buyer is not told; nothing happens on the day by itself.
+     * Sets or clears `follow_up_at` on an open quote and writes it to the internal trail. The buyer is not told; nothing happens on the day by itself. Where the quote names a contact, the follow-up is also a task with that due date on the contact in customers (`follow_up_event_id`), so the desk works one list of follow-ups and marks each done there. A task of this quote still open for the same day (and the same assignee, when one is named) is reused, so a retry logs nothing new; every other open task of the quote is closed, and a close that fails is named in the trail (`close_failed_event_ids`). Moving the day without an assignee keeps the one the task had. A new task is logged first: when customers refuses or cannot be reached, the quote is left as it was. A contact customers no longer knows keeps the day on the quote alone. Accepting the whole quote, declining, rejecting or expiring it closes the task.
      *
      * @param {string} params.id - The quote.
+     * @param {string} params.assignee - Who does the follow-up — a name or a sales-rep code. Carried onto the task in customers.
      * @param {string} params.followUpAt - The day, YYYY-MM-DD. `null` clears it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Quote>}
      */
-    quotesPricingFollowUp(params: { id: string, followUpAt?: string }): Promise<Models.Quote>;
+    quotesPricingFollowUp(params: { id: string, assignee?: string, followUpAt?: string }): Promise<Models.Quote>;
     /**
-     * Sets or clears `follow_up_at` on an open quote and writes it to the internal trail. The buyer is not told; nothing happens on the day by itself.
+     * Sets or clears `follow_up_at` on an open quote and writes it to the internal trail. The buyer is not told; nothing happens on the day by itself. Where the quote names a contact, the follow-up is also a task with that due date on the contact in customers (`follow_up_event_id`), so the desk works one list of follow-ups and marks each done there. A task of this quote still open for the same day (and the same assignee, when one is named) is reused, so a retry logs nothing new; every other open task of the quote is closed, and a close that fails is named in the trail (`close_failed_event_ids`). Moving the day without an assignee keeps the one the task had. A new task is logged first: when customers refuses or cannot be reached, the quote is left as it was. A contact customers no longer knows keeps the day on the quote alone. Accepting the whole quote, declining, rejecting or expiring it closes the task.
      *
      * @param {string} id - The quote.
+     * @param {string} assignee - Who does the follow-up — a name or a sales-rep code. Carried onto the task in customers.
      * @param {string} followUpAt - The day, YYYY-MM-DD. `null` clears it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Quote>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingFollowUp(id: string, followUpAt?: string): Promise<Models.Quote>;
+    quotesPricingFollowUp(id: string, assignee?: string, followUpAt?: string): Promise<Models.Quote>;
     quotesPricingFollowUp(
-        paramsOrFirst: { id: string, followUpAt?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, assignee?: string, followUpAt?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.Quote> {
-        let params: { id: string, followUpAt?: string };
+        let params: { id: string, assignee?: string, followUpAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, followUpAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, assignee?: string, followUpAt?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                followUpAt: rest[0] as string            
+                assignee: rest[0] as string,
+                followUpAt: rest[1] as string            
             };
         }
         
         const id = params.id;
+        const assignee = params.assignee;
         const followUpAt = params.followUpAt;
 
         if (typeof id === 'undefined') {
@@ -173,6 +229,9 @@ export class QuotesPricing {
 
         const apiPath = '/v1/quotes/quotes/{id}/follow-up'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof assignee !== 'undefined') {
+            apiPayload['assignee'] = assignee;
+        }
         if (typeof followUpAt !== 'undefined') {
             apiPayload['follow_up_at'] = followUpAt;
         }
@@ -370,61 +429,69 @@ export class QuotesPricing {
     }
 
     /**
-     * The desk calculating line by line. Sets the quantity, the negotiated price (or the discount on the list price, which moves it), its reason and the lead time of one position, re-totals the line and the quote, and tells nobody: no event, no trail entry, no status change. Allowed while the quote is `requested`, `in_review` or `quoted`; the buyer learns of it when the quote is sent through `POST /quotes/quotes/{id}/price`. A key left out keeps what it has; `null` clears it, and a position without a negotiated price counts at its list price.
+     * The desk calculating line by line. Sets the quantity, the negotiated price (or the discount on the list price, which moves it), its reason and the lead time of one position, re-totals the line and the quote, and tells nobody: no event, no trail entry, no status change. Allowed while the quote is `requested` or `in_review`; the buyer learns of it when the quote is sent through `POST /quotes/quotes/{id}/price`. A sent quote keeps the figures the buyer holds: it is priced again through that route, which leaves a revision. A key left out keeps what it has; `null` clears it, and a position without a negotiated price counts at its list price.
      *
      * @param {string} params.id - The quote.
      * @param {string} params.itemId - The position.
      * @param {number} params.discountPercent - The discount on the list price, in percent. Sets the negotiated price to the list price less this share; ignored when `quoted_price` is sent too. `null` clears both.
+     * @param {number} params.effectiveDiscountPercent - The same as `discount_percent`, under the name of the discount the position counts at; ignored when `discount_percent` is sent too.
      * @param {number} params.leadTimeDays - Quoted delivery time in days.
      * @param {PriceReason} params.priceReason - Why that price.
      * @param {number} params.quantity - How many units the position is for.
      * @param {number} params.quotedPrice - The negotiated price per unit, net. `null` falls back to the list price.
+     * @param {number} params.unitPrice - The same as `quoted_price`, under the name of the price the position counts at; ignored when `quoted_price` is sent too.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteItem>}
      */
-    quotesPricingItem(params: { id: string, itemId: string, discountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number }): Promise<Models.QuoteItem>;
+    quotesPricingItem(params: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number }): Promise<Models.QuoteItem>;
     /**
-     * The desk calculating line by line. Sets the quantity, the negotiated price (or the discount on the list price, which moves it), its reason and the lead time of one position, re-totals the line and the quote, and tells nobody: no event, no trail entry, no status change. Allowed while the quote is `requested`, `in_review` or `quoted`; the buyer learns of it when the quote is sent through `POST /quotes/quotes/{id}/price`. A key left out keeps what it has; `null` clears it, and a position without a negotiated price counts at its list price.
+     * The desk calculating line by line. Sets the quantity, the negotiated price (or the discount on the list price, which moves it), its reason and the lead time of one position, re-totals the line and the quote, and tells nobody: no event, no trail entry, no status change. Allowed while the quote is `requested` or `in_review`; the buyer learns of it when the quote is sent through `POST /quotes/quotes/{id}/price`. A sent quote keeps the figures the buyer holds: it is priced again through that route, which leaves a revision. A key left out keeps what it has; `null` clears it, and a position without a negotiated price counts at its list price.
      *
      * @param {string} id - The quote.
      * @param {string} itemId - The position.
      * @param {number} discountPercent - The discount on the list price, in percent. Sets the negotiated price to the list price less this share; ignored when `quoted_price` is sent too. `null` clears both.
+     * @param {number} effectiveDiscountPercent - The same as `discount_percent`, under the name of the discount the position counts at; ignored when `discount_percent` is sent too.
      * @param {number} leadTimeDays - Quoted delivery time in days.
      * @param {PriceReason} priceReason - Why that price.
      * @param {number} quantity - How many units the position is for.
      * @param {number} quotedPrice - The negotiated price per unit, net. `null` falls back to the list price.
+     * @param {number} unitPrice - The same as `quoted_price`, under the name of the price the position counts at; ignored when `quoted_price` is sent too.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingItem(id: string, itemId: string, discountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number): Promise<Models.QuoteItem>;
+    quotesPricingItem(id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number): Promise<Models.QuoteItem>;
     quotesPricingItem(
-        paramsOrFirst: { id: string, itemId: string, discountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number } | string,
-        ...rest: [(string)?, (number)?, (number)?, (PriceReason)?, (number)?, (number)?]    
+        paramsOrFirst: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number } | string,
+        ...rest: [(string)?, (number)?, (number)?, (number)?, (PriceReason)?, (number)?, (number)?, (number)?]    
     ): Promise<Models.QuoteItem> {
-        let params: { id: string, itemId: string, discountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number };
+        let params: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, itemId: string, discountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number };
+            params = (paramsOrFirst || {}) as { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 itemId: rest[0] as string,
                 discountPercent: rest[1] as number,
-                leadTimeDays: rest[2] as number,
-                priceReason: rest[3] as PriceReason,
-                quantity: rest[4] as number,
-                quotedPrice: rest[5] as number            
+                effectiveDiscountPercent: rest[2] as number,
+                leadTimeDays: rest[3] as number,
+                priceReason: rest[4] as PriceReason,
+                quantity: rest[5] as number,
+                quotedPrice: rest[6] as number,
+                unitPrice: rest[7] as number            
             };
         }
         
         const id = params.id;
         const itemId = params.itemId;
         const discountPercent = params.discountPercent;
+        const effectiveDiscountPercent = params.effectiveDiscountPercent;
         const leadTimeDays = params.leadTimeDays;
         const priceReason = params.priceReason;
         const quantity = params.quantity;
         const quotedPrice = params.quotedPrice;
+        const unitPrice = params.unitPrice;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -438,6 +505,9 @@ export class QuotesPricing {
         if (typeof discountPercent !== 'undefined') {
             apiPayload['discount_percent'] = discountPercent;
         }
+        if (typeof effectiveDiscountPercent !== 'undefined') {
+            apiPayload['effective_discount_percent'] = effectiveDiscountPercent;
+        }
         if (typeof leadTimeDays !== 'undefined') {
             apiPayload['lead_time_days'] = leadTimeDays;
         }
@@ -449,6 +519,9 @@ export class QuotesPricing {
         }
         if (typeof quotedPrice !== 'undefined') {
             apiPayload['quoted_price'] = quotedPrice;
+        }
+        if (typeof unitPrice !== 'undefined') {
+            apiPayload['unit_price'] = unitPrice;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -603,7 +676,7 @@ export class QuotesPricing {
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} params.orderId - The order, as the orders app knows it.
      * @param {string} params.orderNumber - The order number, copied for display.
-     * @param {string} params.organizationId - The company of the order, as customers knows it.
+     * @param {string} params.organizationId - The company the review speaks for: the company of the order when the order is the contact's own, else the contact's company, as customers knows it.
      * @param {any} params.productIds - The products of the order the link asks to review.
      * @param {number} params.reviewedCount - How many of the products are reviewed.
      * @param {QuotesPricingReviewState} params.state - `issued` (open), `used` (every product reviewed) or `expired`.
@@ -629,7 +702,7 @@ export class QuotesPricing {
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} orderId - The order, as the orders app knows it.
      * @param {string} orderNumber - The order number, copied for display.
-     * @param {string} organizationId - The company of the order, as customers knows it.
+     * @param {string} organizationId - The company the review speaks for: the company of the order when the order is the contact's own, else the contact's company, as customers knows it.
      * @param {any} productIds - The products of the order the link asks to review.
      * @param {number} reviewedCount - How many of the products are reviewed.
      * @param {QuotesPricingReviewState} state - `issued` (open), `used` (every product reviewed) or `expired`.

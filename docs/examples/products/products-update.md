@@ -52,17 +52,6 @@ const result = await products.productsUpdate({
         "webshop-de": "released"
     }, // optional
     channels: ["webshop-de","punchout"], // optional
-    completeness: {
-        "computed_at": "2026-01-01T12:00:00Z",
-        "filled": 9,
-        "missing": [
-            "net_weight",
-            "packaging_unit",
-            "safety_datasheet"
-        ],
-        "ratio": 0.75,
-        "required": 12
-    }, // optional
     deletedAt: '2026-01-01T12:00:00Z', // optional
     deletedBy: 'merchant@example.com', // optional
     deletedById: '283746592837465012', // optional

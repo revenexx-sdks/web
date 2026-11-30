@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MailingsMailings, Starter, TimezoneMode } from "@revenexx/sdk";
+import { Client, MailingsMailings, AbWinnerRule, Starter, TimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,6 +11,9 @@ const mailingsMailings = new MailingsMailings(client);
 
 const result = await mailingsMailings.mailingsMailingsCreate({
     name: '',
+    abTestShare: 1, // optional
+    abWaitHours: 1, // optional
+    abWinnerRule: AbWinnerRule.OpenRate, // optional
     audienceId: '', // optional
     campaignRef: '', // optional
     currency: '', // optional

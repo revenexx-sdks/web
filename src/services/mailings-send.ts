@@ -15,21 +15,21 @@ export class MailingsSend {
      *
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingSendRunResult>}
      */
-    mailingsSendRun(params: { data: object }): Promise<{}>;
+    mailingsSendRun(params: { data: object }): Promise<Models.MailingSendRunResult>;
     /**
      * The five-minute schedule, callable by hand: prepares due and unfinished mailings chunk by chunk until the time budget is spent.
      *
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingSendRunResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsSendRun(data: object): Promise<{}>;
+    mailingsSendRun(data: object): Promise<Models.MailingSendRunResult>;
     mailingsSendRun(
         paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
+    ): Promise<Models.MailingSendRunResult> {
         let params: { data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {

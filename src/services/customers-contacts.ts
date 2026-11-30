@@ -21,7 +21,7 @@ export class CustomersContacts {
     }
 
     /**
-     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. Append-only — there is no update and no delete, which is what makes it usable as evidence. The activity feed, filtered by whichever column the question needs: `contact_id` for one person, `organization_id` for a whole company, `kind` for one type of activity. `kind: "system"` is this app's own registration decision trail (`registration.submitted` / `.approved` / `.rejected`), and no caller may file one of those. Paged with `limit`/`offset`/`order`; newest first is `order=occurred_at.desc`.
+     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. What was filed is never edited and nothing is deleted, which is what makes it usable as evidence; only the follow-up half — due date, assignee, done — changes, through PUT /customers/contact_events/{id}. The activity feed, filtered by whichever column the question needs: `contact_id` for one person, `organization_id` for a whole company, `kind` for one type of activity. `kind: "system"` is this app's own registration decision trail (`registration.submitted` / `.approved` / `.rejected`), and no caller may file one of those. Paged with `limit`/`offset`/`order`; newest first is `order=occurred_at.desc`.
      *
      * @param {string} params.id - Filter to rows whose `id` is exactly this value. Primary key of the timeline entry.
      * @param {string} params.contactId - Filter to one person's timeline.
@@ -33,7 +33,7 @@ export class CustomersContacts {
      * @param {string} params.occurredAt - Exact timestamp equality on when it happened — there is no range filter on this API. Use `order=occurred_at.desc` with limit/offset to walk a timeline.
      * @param {string} params.dueAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When a follow-up is due. Null for an entry that is not a follow-up.
      * @param {string} params.assignee - Filter to rows whose `assignee` is exactly this value. Who does the follow-up, as the caller named them. Null when nobody was named.
-     * @param {string} params.doneAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the follow-up was done — set by POST /customers/contact_events/{id}/done. Null while it is open.
+     * @param {string} params.doneAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the follow-up was done — set by POST /customers/contact_events/{id}/done or PUT /customers/contact_events/{id}. Null while it is open.
      * @param {string} params.createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the row was written. Together with `occurred_at` this is what tells a late entry from a live one.
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -43,7 +43,7 @@ export class CustomersContacts {
      */
     customersContactEventsList(params?: { id?: string, contactId?: string, organizationId?: string, kind?: string, name?: string, subject?: string, actor?: string, occurredAt?: string, dueAt?: string, assignee?: string, doneAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
-     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. Append-only — there is no update and no delete, which is what makes it usable as evidence. The activity feed, filtered by whichever column the question needs: `contact_id` for one person, `organization_id` for a whole company, `kind` for one type of activity. `kind: "system"` is this app's own registration decision trail (`registration.submitted` / `.approved` / `.rejected`), and no caller may file one of those. Paged with `limit`/`offset`/`order`; newest first is `order=occurred_at.desc`.
+     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. What was filed is never edited and nothing is deleted, which is what makes it usable as evidence; only the follow-up half — due date, assignee, done — changes, through PUT /customers/contact_events/{id}. The activity feed, filtered by whichever column the question needs: `contact_id` for one person, `organization_id` for a whole company, `kind` for one type of activity. `kind: "system"` is this app's own registration decision trail (`registration.submitted` / `.approved` / `.rejected`), and no caller may file one of those. Paged with `limit`/`offset`/`order`; newest first is `order=occurred_at.desc`.
      *
      * @param {string} id - Filter to rows whose `id` is exactly this value. Primary key of the timeline entry.
      * @param {string} contactId - Filter to one person's timeline.
@@ -55,7 +55,7 @@ export class CustomersContacts {
      * @param {string} occurredAt - Exact timestamp equality on when it happened — there is no range filter on this API. Use `order=occurred_at.desc` with limit/offset to walk a timeline.
      * @param {string} dueAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When a follow-up is due. Null for an entry that is not a follow-up.
      * @param {string} assignee - Filter to rows whose `assignee` is exactly this value. Who does the follow-up, as the caller named them. Null when nobody was named.
-     * @param {string} doneAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the follow-up was done — set by POST /customers/contact_events/{id}/done. Null while it is open.
+     * @param {string} doneAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the follow-up was done — set by POST /customers/contact_events/{id}/done or PUT /customers/contact_events/{id}. Null while it is open.
      * @param {string} createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the row was written. Together with `occurred_at` this is what tells a late entry from a live one.
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
@@ -171,7 +171,7 @@ export class CustomersContacts {
     }
 
     /**
-     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. Append-only — there is no update and no delete, which is what makes it usable as evidence. One timeline entry by id, as it was written. Entries are never edited, so what this answers is what was recorded at the time.
+     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. What was filed is never edited and nothing is deleted, which is what makes it usable as evidence; only the follow-up half — due date, assignee, done — changes, through PUT /customers/contact_events/{id}. One timeline entry by id. What was filed is what was recorded at the time; the due date, the assignee and the done date are as they stand now.
      *
      * @param {string} params.id - The contact event to read.
      * @throws {RevenexxException}
@@ -179,7 +179,7 @@ export class CustomersContacts {
      */
     customersContactEventsGet(params: { id: string }): Promise<Models.ContactEvent>;
     /**
-     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. Append-only — there is no update and no delete, which is what makes it usable as evidence. One timeline entry by id, as it was written. Entries are never edited, so what this answers is what was recorded at the time.
+     * A contact event is one entry on a customer's timeline: an activity somebody logged (a call, a visit, a meeting, a note) or a registration decision this app recorded itself. Every entry is keyed by a CONTACT and stamped with the organization derived from that contact, so a company's history is one indexed read rather than a join. What was filed is never edited and nothing is deleted, which is what makes it usable as evidence; only the follow-up half — due date, assignee, done — changes, through PUT /customers/contact_events/{id}. One timeline entry by id. What was filed is what was recorded at the time; the due date, the assignee and the done date are as they stand now.
      *
      * @param {string} id - The contact event to read.
      * @throws {RevenexxException}
@@ -222,7 +222,7 @@ export class CustomersContacts {
     }
 
     /**
-     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. The people list, and the read behind an approval queue: `registration_status=pending` is every application waiting for a decision. Every column is a filter — `external_user_id` in particular is how a storefront turns a platform auth id back into a customer — and the page is `limit`/`offset`/`order`.
+     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. The people list, and the read behind an approval queue: `registration_status=pending` is every application waiting for a decision. Every column is a filter — `external_user_id` in particular is how a storefront turns a platform auth id back into a customer — and the page is `limit`/`offset`/`order`. A SALES REP is answered only the contacts of the organizations they cover: any other contact is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} params.id - Filter to exactly one person.
      * @param {string} params.organizationId - Filter to one company's people. The company address book.
@@ -232,6 +232,7 @@ export class CustomersContacts {
      * @param {string} params.lastName - Filter to rows whose `last_name` is exactly this value. Family name. Optional for the same reason.
      * @param {string} params.phone - Filter to rows whose `phone` is exactly this value. Direct number of this person, as somebody typed it — free text, no format is enforced or normalized. E.164 is what an integration should send.
      * @param {string} params.jobTitle - Filter to rows whose `job_title` is exactly this value. What this person does at the company — free text on purpose, because it is a title and not a grant. The permission ladder is `role`; overloading a job title with authority silently un-grants everyone the day the ledger is enforced.
+     * @param {string} params.salutation - Filter to rows whose `salutation` is exactly this value. How this person is addressed — free text as the storefront's form offered it (Herr, Frau, Dr., Mx.), not a code. Mail templates print it as given.
      * @param {string} params.role - Filter by role. One of the tenant's own roles (GET /customers/roles) — a tenant that never edited the ledger has viewer, requester, buyer, approver, admin.
      * @param {CustomersContactsListStatus} params.status - Filter by status.
      * @param {ShopAccess} params.shopAccess - Filter to rows whose `shop_access` is exactly this value. Whether this person can buy in the shop, in one word: 'can_order', 'invited' (the invitation went out), 'pending' (an application nobody decided), 'blocked' (access revoked) or 'none' (never invited, or rejected). Derived from `status`, `registration_status` and `invited_at`, never written.
@@ -249,7 +250,7 @@ export class CustomersContacts {
      * @param {string} params.lifecycleChangedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When `lifecycle_stage` last changed. Written by this app.
      * @param {LeadSource} params.leadSource - Filter to rows whose `lead_source` is exactly this value. How the person first came: form, campaign, import, trade_fair, newsletter, referral or manual. Null when nobody said.
      * @param {string} params.leadSourceRef - Filter to rows whose `lead_source_ref` is exactly this value. What exactly they came through — a campaign id, `form:{form_id}:{submission_id}`, a fair code. Free text the caller supplied; a campaign counts a lead whose ref is its id.
-     * @param {string} params.ownerId - Filter to rows whose `owner_id` is exactly this value. The sales rep who owns this person, as the rep CODE of the sales-reps app. Set by POST /customers/contacts/{contact_id}/handover or an edit.
+     * @param {string} params.ownerId - Filter to rows whose `owner_id` is exactly this value. The sales rep who owns this person, as the rep CODE of the sales-reps app. Set by POST /customers/contacts/{contact_id}/handover, a create or an edit; a code the sales-reps app does not know is refused (`unknown_owner`), and where that app cannot be asked the code is taken as given.
      * @param {number} params.leadScore - Filter to rows whose `lead_score` is exactly this value. A score marketing writes — a whole number from 0, higher is warmer. Null until something scores the person; this app computes nothing.
      * @param {string} params.consentMarketingSyncedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the consent mirror last changed `consent_marketing`. Null while the mirror never touched the row.
      * @param {boolean} params.isPrimary - Filter to the primary contacts — with `organization_id`, the one person a merchant calls first at that company.
@@ -260,7 +261,7 @@ export class CustomersContacts {
      * @param {string} params.deletedBy - Filter to rows whose `deleted_by` is exactly this value. Who moved it to the trash, as the platform named them — an email, or `system`. Null while it is live.
      * @param {string} params.deletedById - Filter to rows whose `deleted_by_id` is exactly this value. The platform subject of whoever moved it to the trash. Kept beside the name so the person can be pseudonymised later without losing who acted. Null while it is live, and for the system.
      * @param {string} params.trashBatch - Filter to rows whose `trash_batch` is exactly this value. The trash action this record went with. An organization and the contacts it took along share one; a restore brings back exactly the records that carry it.
-     * @param {string} params.purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (90 days unless the tenant says otherwise). Null while it is live.
+     * @param {string} params.purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (30 days unless the tenant says otherwise). Null while it is live, and while the tenant has switched the automatic purge off.
      * @param {string} params.purgeBlockedReason - Filter to rows whose `purge_blocked_reason` is exactly this value. Why the purge could not delete it for good — an open order, a quote, a price list another app still holds. Null when nothing stopped it. Cleared by a restore.
      * @param {string} params.createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When this person record was created in this app.
      * @param {string} params.updatedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When any column of this row last changed.
@@ -271,9 +272,9 @@ export class CustomersContacts {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    customersContactsList(params?: { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    customersContactsList(params?: { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, salutation?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
-     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. The people list, and the read behind an approval queue: `registration_status=pending` is every application waiting for a decision. Every column is a filter — `external_user_id` in particular is how a storefront turns a platform auth id back into a customer — and the page is `limit`/`offset`/`order`.
+     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. The people list, and the read behind an approval queue: `registration_status=pending` is every application waiting for a decision. Every column is a filter — `external_user_id` in particular is how a storefront turns a platform auth id back into a customer — and the page is `limit`/`offset`/`order`. A SALES REP is answered only the contacts of the organizations they cover: any other contact is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} id - Filter to exactly one person.
      * @param {string} organizationId - Filter to one company's people. The company address book.
@@ -283,6 +284,7 @@ export class CustomersContacts {
      * @param {string} lastName - Filter to rows whose `last_name` is exactly this value. Family name. Optional for the same reason.
      * @param {string} phone - Filter to rows whose `phone` is exactly this value. Direct number of this person, as somebody typed it — free text, no format is enforced or normalized. E.164 is what an integration should send.
      * @param {string} jobTitle - Filter to rows whose `job_title` is exactly this value. What this person does at the company — free text on purpose, because it is a title and not a grant. The permission ladder is `role`; overloading a job title with authority silently un-grants everyone the day the ledger is enforced.
+     * @param {string} salutation - Filter to rows whose `salutation` is exactly this value. How this person is addressed — free text as the storefront's form offered it (Herr, Frau, Dr., Mx.), not a code. Mail templates print it as given.
      * @param {string} role - Filter by role. One of the tenant's own roles (GET /customers/roles) — a tenant that never edited the ledger has viewer, requester, buyer, approver, admin.
      * @param {CustomersContactsListStatus} status - Filter by status.
      * @param {ShopAccess} shopAccess - Filter to rows whose `shop_access` is exactly this value. Whether this person can buy in the shop, in one word: 'can_order', 'invited' (the invitation went out), 'pending' (an application nobody decided), 'blocked' (access revoked) or 'none' (never invited, or rejected). Derived from `status`, `registration_status` and `invited_at`, never written.
@@ -300,7 +302,7 @@ export class CustomersContacts {
      * @param {string} lifecycleChangedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When `lifecycle_stage` last changed. Written by this app.
      * @param {LeadSource} leadSource - Filter to rows whose `lead_source` is exactly this value. How the person first came: form, campaign, import, trade_fair, newsletter, referral or manual. Null when nobody said.
      * @param {string} leadSourceRef - Filter to rows whose `lead_source_ref` is exactly this value. What exactly they came through — a campaign id, `form:{form_id}:{submission_id}`, a fair code. Free text the caller supplied; a campaign counts a lead whose ref is its id.
-     * @param {string} ownerId - Filter to rows whose `owner_id` is exactly this value. The sales rep who owns this person, as the rep CODE of the sales-reps app. Set by POST /customers/contacts/{contact_id}/handover or an edit.
+     * @param {string} ownerId - Filter to rows whose `owner_id` is exactly this value. The sales rep who owns this person, as the rep CODE of the sales-reps app. Set by POST /customers/contacts/{contact_id}/handover, a create or an edit; a code the sales-reps app does not know is refused (`unknown_owner`), and where that app cannot be asked the code is taken as given.
      * @param {number} leadScore - Filter to rows whose `lead_score` is exactly this value. A score marketing writes — a whole number from 0, higher is warmer. Null until something scores the person; this app computes nothing.
      * @param {string} consentMarketingSyncedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the consent mirror last changed `consent_marketing`. Null while the mirror never touched the row.
      * @param {boolean} isPrimary - Filter to the primary contacts — with `organization_id`, the one person a merchant calls first at that company.
@@ -311,7 +313,7 @@ export class CustomersContacts {
      * @param {string} deletedBy - Filter to rows whose `deleted_by` is exactly this value. Who moved it to the trash, as the platform named them — an email, or `system`. Null while it is live.
      * @param {string} deletedById - Filter to rows whose `deleted_by_id` is exactly this value. The platform subject of whoever moved it to the trash. Kept beside the name so the person can be pseudonymised later without losing who acted. Null while it is live, and for the system.
      * @param {string} trashBatch - Filter to rows whose `trash_batch` is exactly this value. The trash action this record went with. An organization and the contacts it took along share one; a restore brings back exactly the records that carry it.
-     * @param {string} purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (90 days unless the tenant says otherwise). Null while it is live.
+     * @param {string} purgeAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When the daily purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (30 days unless the tenant says otherwise). Null while it is live, and while the tenant has switched the automatic purge off.
      * @param {string} purgeBlockedReason - Filter to rows whose `purge_blocked_reason` is exactly this value. Why the purge could not delete it for good — an open order, a quote, a price list another app still holds. Null when nothing stopped it. Cleared by a restore.
      * @param {string} createdAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When this person record was created in this app.
      * @param {string} updatedAt - Exact timestamp equality — this API has no range filter. To bound a period, sort with `order` and page. When any column of this row last changed.
@@ -323,15 +325,15 @@ export class CustomersContacts {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersContactsList(id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string): Promise<{}>;
+    customersContactsList(id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, salutation?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string): Promise<{}>;
     customersContactsList(
-        paramsOrFirst?: { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (CustomersContactsListStatus)?, (ShopAccess)?, (string)?, (string)?, (OrderApprovalMode)?, (number)?, (RegistrationStatus)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (LeadSource)?, (string)?, (string)?, (number)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Trashed)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, salutation?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (CustomersContactsListStatus)?, (ShopAccess)?, (string)?, (string)?, (OrderApprovalMode)?, (number)?, (RegistrationStatus)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (LeadSource)?, (string)?, (string)?, (number)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Trashed)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, salutation?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, organizationId?: string, email?: string, username?: string, firstName?: string, lastName?: string, phone?: string, jobTitle?: string, salutation?: string, role?: string, status?: CustomersContactsListStatus, shopAccess?: ShopAccess, invitedAt?: string, accessBlockedReason?: string, orderApprovalMode?: OrderApprovalMode, orderApprovalLimit?: number, registrationStatus?: RegistrationStatus, registrationDecidedAt?: string, registrationDecidedBy?: string, registrationReason?: string, locale?: string, consentMarketing?: boolean, lifecycleStage?: string, lifecycleChangedAt?: string, leadSource?: LeadSource, leadSourceRef?: string, ownerId?: string, leadScore?: number, consentMarketingSyncedAt?: string, isPrimary?: boolean, externalUserId?: string, externalId?: string, sourceSyncedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, createdAt?: string, updatedAt?: string, trashed?: Trashed, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -342,42 +344,43 @@ export class CustomersContacts {
                 lastName: rest[4] as string,
                 phone: rest[5] as string,
                 jobTitle: rest[6] as string,
-                role: rest[7] as string,
-                status: rest[8] as CustomersContactsListStatus,
-                shopAccess: rest[9] as ShopAccess,
-                invitedAt: rest[10] as string,
-                accessBlockedReason: rest[11] as string,
-                orderApprovalMode: rest[12] as OrderApprovalMode,
-                orderApprovalLimit: rest[13] as number,
-                registrationStatus: rest[14] as RegistrationStatus,
-                registrationDecidedAt: rest[15] as string,
-                registrationDecidedBy: rest[16] as string,
-                registrationReason: rest[17] as string,
-                locale: rest[18] as string,
-                consentMarketing: rest[19] as boolean,
-                lifecycleStage: rest[20] as string,
-                lifecycleChangedAt: rest[21] as string,
-                leadSource: rest[22] as LeadSource,
-                leadSourceRef: rest[23] as string,
-                ownerId: rest[24] as string,
-                leadScore: rest[25] as number,
-                consentMarketingSyncedAt: rest[26] as string,
-                isPrimary: rest[27] as boolean,
-                externalUserId: rest[28] as string,
-                externalId: rest[29] as string,
-                sourceSyncedAt: rest[30] as string,
-                deletedAt: rest[31] as string,
-                deletedBy: rest[32] as string,
-                deletedById: rest[33] as string,
-                trashBatch: rest[34] as string,
-                purgeAt: rest[35] as string,
-                purgeBlockedReason: rest[36] as string,
-                createdAt: rest[37] as string,
-                updatedAt: rest[38] as string,
-                trashed: rest[39] as Trashed,
-                limit: rest[40] as number,
-                offset: rest[41] as number,
-                order: rest[42] as string            
+                salutation: rest[7] as string,
+                role: rest[8] as string,
+                status: rest[9] as CustomersContactsListStatus,
+                shopAccess: rest[10] as ShopAccess,
+                invitedAt: rest[11] as string,
+                accessBlockedReason: rest[12] as string,
+                orderApprovalMode: rest[13] as OrderApprovalMode,
+                orderApprovalLimit: rest[14] as number,
+                registrationStatus: rest[15] as RegistrationStatus,
+                registrationDecidedAt: rest[16] as string,
+                registrationDecidedBy: rest[17] as string,
+                registrationReason: rest[18] as string,
+                locale: rest[19] as string,
+                consentMarketing: rest[20] as boolean,
+                lifecycleStage: rest[21] as string,
+                lifecycleChangedAt: rest[22] as string,
+                leadSource: rest[23] as LeadSource,
+                leadSourceRef: rest[24] as string,
+                ownerId: rest[25] as string,
+                leadScore: rest[26] as number,
+                consentMarketingSyncedAt: rest[27] as string,
+                isPrimary: rest[28] as boolean,
+                externalUserId: rest[29] as string,
+                externalId: rest[30] as string,
+                sourceSyncedAt: rest[31] as string,
+                deletedAt: rest[32] as string,
+                deletedBy: rest[33] as string,
+                deletedById: rest[34] as string,
+                trashBatch: rest[35] as string,
+                purgeAt: rest[36] as string,
+                purgeBlockedReason: rest[37] as string,
+                createdAt: rest[38] as string,
+                updatedAt: rest[39] as string,
+                trashed: rest[40] as Trashed,
+                limit: rest[41] as number,
+                offset: rest[42] as number,
+                order: rest[43] as string            
             };
         }
         
@@ -389,6 +392,7 @@ export class CustomersContacts {
         const lastName = params.lastName;
         const phone = params.phone;
         const jobTitle = params.jobTitle;
+        const salutation = params.salutation;
         const role = params.role;
         const status = params.status;
         const shopAccess = params.shopAccess;
@@ -452,6 +456,9 @@ export class CustomersContacts {
         }
         if (typeof jobTitle !== 'undefined') {
             apiPayload['job_title'] = jobTitle;
+        }
+        if (typeof salutation !== 'undefined') {
+            apiPayload['salutation'] = salutation;
         }
         if (typeof role !== 'undefined') {
             apiPayload['role'] = role;
@@ -591,11 +598,12 @@ export class CustomersContacts {
      * @param {string} params.phone - Direct number of this person, as somebody typed it — free text, no format is enforced or normalized. E.164 is what an integration should send.
      * @param {CustomersContactsCreateRegistrationStatus} params.registrationStatus - Where this person's own application stands: 'approved' (the default, and what an open store creates), 'pending' while a merchant has yet to decide, 'rejected' once they declined. Only the approve/reject routes move it; it is ignored on an ordinary update. On CREATE only, and only to file the contact as an application: 'pending' creates the platform user disabled and routes the contact through approve/reject.
      * @param {string} params.role - The person's role INSIDE its organization, and the only thing permissions are derived from. One of the tenant's own roles (GET /customers/roles); a tenant that never edited the ledger has viewer, requester, buyer, approver, admin. Also the team role on the platform mirror. There is no global role — the same person in two companies is two contacts. A tenant that never edited the ledger has viewer, requester, buyer, approver, admin; a create without a role gets the one flagged as default, and a role the tenant does not keep is a 400.
+     * @param {string} params.salutation - How this person is addressed — free text as the storefront's form offered it (Herr, Frau, Dr., Mx.), not a code. Mail templates print it as given.
      * @param {ContactStatus} params.status - Whether this person may act: 'invited' has been created but has not accepted, 'active' works, 'blocked' cannot log in. A create through the API defaults to 'invited'; a self-registration in an open store lands 'active'. Default 'invited' on create.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Contact>}
      */
-    customersContactsCreate(params: { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, status?: ContactStatus }): Promise<Models.Contact>;
+    customersContactsCreate(params: { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, salutation?: string, status?: ContactStatus }): Promise<Models.Contact>;
     /**
      * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. Creates the person and their platform login together, so a contact that exists can always sign in. `role` names one of this tenant's own roles and decides what they may do; `registration_status` may only be set to `pending` or `approved` here, because a rejection has to carry a reason and that is the reject route's job. Two rows of this tenant may not share `email`, `external_user_id` (while external_user_id IS NOT NULL), `external_id` (while external_id IS NOT NULL) or `username` (while username IS NOT NULL).
      *
@@ -613,20 +621,21 @@ export class CustomersContacts {
      * @param {string} phone - Direct number of this person, as somebody typed it — free text, no format is enforced or normalized. E.164 is what an integration should send.
      * @param {CustomersContactsCreateRegistrationStatus} registrationStatus - Where this person's own application stands: 'approved' (the default, and what an open store creates), 'pending' while a merchant has yet to decide, 'rejected' once they declined. Only the approve/reject routes move it; it is ignored on an ordinary update. On CREATE only, and only to file the contact as an application: 'pending' creates the platform user disabled and routes the contact through approve/reject.
      * @param {string} role - The person's role INSIDE its organization, and the only thing permissions are derived from. One of the tenant's own roles (GET /customers/roles); a tenant that never edited the ledger has viewer, requester, buyer, approver, admin. Also the team role on the platform mirror. There is no global role — the same person in two companies is two contacts. A tenant that never edited the ledger has viewer, requester, buyer, approver, admin; a create without a role gets the one flagged as default, and a role the tenant does not keep is a 400.
+     * @param {string} salutation - How this person is addressed — free text as the storefront's form offered it (Herr, Frau, Dr., Mx.), not a code. Mail templates print it as given.
      * @param {ContactStatus} status - Whether this person may act: 'invited' has been created but has not accepted, 'active' works, 'blocked' cannot log in. A create through the API defaults to 'invited'; a self-registration in an open store lands 'active'. Default 'invited' on create.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Contact>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersContactsCreate(email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, status?: ContactStatus): Promise<Models.Contact>;
+    customersContactsCreate(email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, salutation?: string, status?: ContactStatus): Promise<Models.Contact>;
     customersContactsCreate(
-        paramsOrFirst: { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, status?: ContactStatus } | string,
-        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (number)?, (OrderApprovalMode)?, (string)?, (string)?, (CustomersContactsCreateRegistrationStatus)?, (string)?, (ContactStatus)?]    
+        paramsOrFirst: { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, salutation?: string, status?: ContactStatus } | string,
+        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (number)?, (OrderApprovalMode)?, (string)?, (string)?, (CustomersContactsCreateRegistrationStatus)?, (string)?, (string)?, (ContactStatus)?]    
     ): Promise<Models.Contact> {
-        let params: { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, status?: ContactStatus };
+        let params: { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, salutation?: string, status?: ContactStatus };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, status?: ContactStatus };
+            params = (paramsOrFirst || {}) as { email: string, createdAt?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, registrationStatus?: CustomersContactsCreateRegistrationStatus, role?: string, salutation?: string, status?: ContactStatus };
         } else {
             params = {
                 email: paramsOrFirst as string,
@@ -643,7 +652,8 @@ export class CustomersContacts {
                 phone: rest[10] as string,
                 registrationStatus: rest[11] as CustomersContactsCreateRegistrationStatus,
                 role: rest[12] as string,
-                status: rest[13] as ContactStatus            
+                salutation: rest[13] as string,
+                status: rest[14] as ContactStatus            
             };
         }
         
@@ -661,6 +671,7 @@ export class CustomersContacts {
         const phone = params.phone;
         const registrationStatus = params.registrationStatus;
         const role = params.role;
+        const salutation = params.salutation;
         const status = params.status;
 
         if (typeof email === 'undefined') {
@@ -711,6 +722,9 @@ export class CustomersContacts {
         if (typeof role !== 'undefined') {
             apiPayload['role'] = role;
         }
+        if (typeof salutation !== 'undefined') {
+            apiPayload['salutation'] = salutation;
+        }
         if (typeof status !== 'undefined') {
             apiPayload['status'] = status;
         }
@@ -757,19 +771,23 @@ export class CustomersContacts {
      * @param {string} params.contactId - The person the entry is about. The organization is derived from them.
      * @param {string} params.subject - One line a person can scan in a timeline. Required — an entry nobody can read at a glance is not worth the row.
      * @param {string} params.actor - Who logged it (operator id or email). Free text; this app does not resolve it.
+     * @param {string} params.assignee - Who does the follow-up — a name or a sales-rep code, as the caller names them. Free text; this app does not resolve it.
+     * @param {string} params.dueAt - When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
      * @param {ContactActivityKind} params.kind - What happened. 'system' is deliberately NOT accepted — those rows are the registration decision trail and are written by the approve/reject routes. Default 'note'.
      * @param {string} params.note - The long form. Stored inside the event payload as `note`, not as a column of its own.
      * @param {string} params.occurredAt - When it actually happened. Defaults to now — a call logged on Monday about Friday should say Friday.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactEvent>}
      */
-    customersContactsEventsCreate(params: { contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string }): Promise<Models.ContactEvent>;
+    customersContactsEventsCreate(params: { contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string }): Promise<Models.ContactEvent>;
     /**
      * This is how a call, a visit, a meeting, an email or a plain note reaches one person's timeline. It writes a contact_events row with kind != 'system' and emits contact_event.created, so an activity travels on the same bus as a registration decision and a timeline is one query rather than a union. organization_id is DERIVED from the contact, never taken from the body — an activity cannot be filed under a company the person does not belong to.
      *
      * @param {string} contactId - The person the entry is about. The organization is derived from them.
      * @param {string} subject - One line a person can scan in a timeline. Required — an entry nobody can read at a glance is not worth the row.
      * @param {string} actor - Who logged it (operator id or email). Free text; this app does not resolve it.
+     * @param {string} assignee - Who does the follow-up — a name or a sales-rep code, as the caller names them. Free text; this app does not resolve it.
+     * @param {string} dueAt - When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
      * @param {ContactActivityKind} kind - What happened. 'system' is deliberately NOT accepted — those rows are the registration decision trail and are written by the approve/reject routes. Default 'note'.
      * @param {string} note - The long form. Stored inside the event payload as `note`, not as a column of its own.
      * @param {string} occurredAt - When it actually happened. Defaults to now — a call logged on Monday about Friday should say Friday.
@@ -777,29 +795,33 @@ export class CustomersContacts {
      * @returns {Promise<Models.ContactEvent>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersContactsEventsCreate(contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string): Promise<Models.ContactEvent>;
+    customersContactsEventsCreate(contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string): Promise<Models.ContactEvent>;
     customersContactsEventsCreate(
-        paramsOrFirst: { contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string } | string,
-        ...rest: [(string)?, (string)?, (ContactActivityKind)?, (string)?, (string)?]    
+        paramsOrFirst: { contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (ContactActivityKind)?, (string)?, (string)?]    
     ): Promise<Models.ContactEvent> {
-        let params: { contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
+        let params: { contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
+            params = (paramsOrFirst || {}) as { contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
         } else {
             params = {
                 contactId: paramsOrFirst as string,
                 subject: rest[0] as string,
                 actor: rest[1] as string,
-                kind: rest[2] as ContactActivityKind,
-                note: rest[3] as string,
-                occurredAt: rest[4] as string            
+                assignee: rest[2] as string,
+                dueAt: rest[3] as string,
+                kind: rest[4] as ContactActivityKind,
+                note: rest[5] as string,
+                occurredAt: rest[6] as string            
             };
         }
         
         const contactId = params.contactId;
         const subject = params.subject;
         const actor = params.actor;
+        const assignee = params.assignee;
+        const dueAt = params.dueAt;
         const kind = params.kind;
         const note = params.note;
         const occurredAt = params.occurredAt;
@@ -815,6 +837,12 @@ export class CustomersContacts {
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
+        }
+        if (typeof assignee !== 'undefined') {
+            apiPayload['assignee'] = assignee;
+        }
+        if (typeof dueAt !== 'undefined') {
+            apiPayload['due_at'] = dueAt;
         }
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;
@@ -1399,7 +1427,7 @@ export class CustomersContacts {
     }
 
     /**
-     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. One person by id. What they are ALLOWED to do is not in here: permissions are derived from `role` at read time and answered by `GET /customers/contacts/{contact_id}/permissions`.
+     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. One person by id. What they are ALLOWED to do is not in here: permissions are derived from `role` at read time and answered by `GET /customers/contacts/{contact_id}/permissions`. A SALES REP is answered only the contacts of the organizations they cover: any other contact is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} params.id - The contact to read.
      * @throws {RevenexxException}
@@ -1407,7 +1435,7 @@ export class CustomersContacts {
      */
     customersContactsGet(params: { id: string }): Promise<Models.Contact>;
     /**
-     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. One person by id. What they are ALLOWED to do is not in here: permissions are derived from `role` at read time and answered by `GET /customers/contacts/{contact_id}/permissions`.
+     * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. One person by id. What they are ALLOWED to do is not in here: permissions are derived from `role` at read time and answered by `GET /customers/contacts/{contact_id}/permissions`. A SALES REP is answered only the contacts of the organizations they cover: any other contact is absent from a list and its total, and a 404 at its address.
      *
      * @param {string} id - The contact to read.
      * @throws {RevenexxException}
@@ -1465,11 +1493,12 @@ export class CustomersContacts {
      * @param {string} params.organizationId - The company this person belongs to. NULL is a legitimate state, not a defect: a standalone buyer with no company behind them. Deleting the organization sets this null and keeps the person. Membership is mirrored to the platform team.
      * @param {string} params.phone - Direct number of this person, as somebody typed it — free text, no format is enforced or normalized. E.164 is what an integration should send.
      * @param {string} params.role - The person's role INSIDE its organization, and the only thing permissions are derived from. One of the tenant's own roles (GET /customers/roles); a tenant that never edited the ledger has viewer, requester, buyer, approver, admin. Also the team role on the platform mirror. There is no global role — the same person in two companies is two contacts. A tenant that never edited the ledger has viewer, requester, buyer, approver, admin; a create without a role gets the one flagged as default, and a role the tenant does not keep is a 400.
+     * @param {string} params.salutation - How this person is addressed — free text as the storefront's form offered it (Herr, Frau, Dr., Mx.), not a code. Mail templates print it as given.
      * @param {ContactStatus} params.status - Whether this person may act: 'invited' has been created but has not accepted, 'active' works, 'blocked' cannot log in. A create through the API defaults to 'invited'; a self-registration in an open store lands 'active'. Default 'invited' on create.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Contact>}
      */
-    customersContactsUpdate(params: { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, status?: ContactStatus }): Promise<Models.Contact>;
+    customersContactsUpdate(params: { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, salutation?: string, status?: ContactStatus }): Promise<Models.Contact>;
     /**
      * A contact is a PERSON, and the unit that logs in: one platform user, one email address, one role held inside its organization. A contact without an organization is a standalone buyer rather than an error, and two people at the same company are two contacts sharing an `organization_id`. A partial update — send only what changes. `external_user_id` and every `registration_*` column are ignored: the link to platform auth is mirror-managed, and registration state is only ever moved by the approve and reject routes, which record why. Two rows of this tenant may not share `email`, `external_user_id` (while external_user_id IS NOT NULL), `external_id` (while external_id IS NOT NULL) or `username` (while username IS NOT NULL).
      *
@@ -1486,20 +1515,21 @@ export class CustomersContacts {
      * @param {string} organizationId - The company this person belongs to. NULL is a legitimate state, not a defect: a standalone buyer with no company behind them. Deleting the organization sets this null and keeps the person. Membership is mirrored to the platform team.
      * @param {string} phone - Direct number of this person, as somebody typed it — free text, no format is enforced or normalized. E.164 is what an integration should send.
      * @param {string} role - The person's role INSIDE its organization, and the only thing permissions are derived from. One of the tenant's own roles (GET /customers/roles); a tenant that never edited the ledger has viewer, requester, buyer, approver, admin. Also the team role on the platform mirror. There is no global role — the same person in two companies is two contacts. A tenant that never edited the ledger has viewer, requester, buyer, approver, admin; a create without a role gets the one flagged as default, and a role the tenant does not keep is a 400.
+     * @param {string} salutation - How this person is addressed — free text as the storefront's form offered it (Herr, Frau, Dr., Mx.), not a code. Mail templates print it as given.
      * @param {ContactStatus} status - Whether this person may act: 'invited' has been created but has not accepted, 'active' works, 'blocked' cannot log in. A create through the API defaults to 'invited'; a self-registration in an open store lands 'active'. Default 'invited' on create.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Contact>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersContactsUpdate(id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, status?: ContactStatus): Promise<Models.Contact>;
+    customersContactsUpdate(id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, salutation?: string, status?: ContactStatus): Promise<Models.Contact>;
     customersContactsUpdate(
-        paramsOrFirst: { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, status?: ContactStatus } | string,
-        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (number)?, (OrderApprovalMode)?, (string)?, (string)?, (string)?, (ContactStatus)?]    
+        paramsOrFirst: { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, salutation?: string, status?: ContactStatus } | string,
+        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (number)?, (OrderApprovalMode)?, (string)?, (string)?, (string)?, (string)?, (ContactStatus)?]    
     ): Promise<Models.Contact> {
-        let params: { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, status?: ContactStatus };
+        let params: { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, salutation?: string, status?: ContactStatus };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, status?: ContactStatus };
+            params = (paramsOrFirst || {}) as { id: string, email?: string, externalId?: string, firstName?: string, isPrimary?: boolean, jobTitle?: string, lastName?: string, locale?: string, orderApprovalLimit?: number, orderApprovalMode?: OrderApprovalMode, organizationId?: string, phone?: string, role?: string, salutation?: string, status?: ContactStatus };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1515,7 +1545,8 @@ export class CustomersContacts {
                 organizationId: rest[9] as string,
                 phone: rest[10] as string,
                 role: rest[11] as string,
-                status: rest[12] as ContactStatus            
+                salutation: rest[12] as string,
+                status: rest[13] as ContactStatus            
             };
         }
         
@@ -1532,6 +1563,7 @@ export class CustomersContacts {
         const organizationId = params.organizationId;
         const phone = params.phone;
         const role = params.role;
+        const salutation = params.salutation;
         const status = params.status;
 
         if (typeof id === 'undefined') {
@@ -1575,6 +1607,9 @@ export class CustomersContacts {
         }
         if (typeof role !== 'undefined') {
             apiPayload['role'] = role;
+        }
+        if (typeof salutation !== 'undefined') {
+            apiPayload['salutation'] = salutation;
         }
         if (typeof status !== 'undefined') {
             apiPayload['status'] = status;
@@ -1702,13 +1737,15 @@ export class CustomersContacts {
      * @param {string} params.contactId - The person dealt with. Must be a contact of this organization.
      * @param {string} params.subject - One line a person can scan in a timeline. Required — an entry nobody can read at a glance is not worth the row.
      * @param {string} params.actor - Who logged it (operator id or email). Free text; this app does not resolve it.
+     * @param {string} params.assignee - Who does the follow-up — a name or a sales-rep code, as the caller names them. Free text; this app does not resolve it.
+     * @param {string} params.dueAt - When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
      * @param {ContactActivityKind} params.kind - What happened. 'system' is deliberately NOT accepted — those rows are the registration decision trail and are written by the approve/reject routes. Default 'note'.
      * @param {string} params.note - The long form. Stored inside the event payload as `note`, not as a column of its own.
      * @param {string} params.occurredAt - When it actually happened. Defaults to now — a call logged on Monday about Friday should say Friday.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactEvent>}
      */
-    customersOrganizationsEventsCreate(params: { organizationId: string, contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string }): Promise<Models.ContactEvent>;
+    customersOrganizationsEventsCreate(params: { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string }): Promise<Models.ContactEvent>;
     /**
      * Same row as the contact route, reached from the organization. 'contact_id' is required and must belong to THIS organization — the picker offering the contacts is not filtered, so the membership check here is what stops a call with one company being filed under someone else's person.
      *
@@ -1716,6 +1753,8 @@ export class CustomersContacts {
      * @param {string} contactId - The person dealt with. Must be a contact of this organization.
      * @param {string} subject - One line a person can scan in a timeline. Required — an entry nobody can read at a glance is not worth the row.
      * @param {string} actor - Who logged it (operator id or email). Free text; this app does not resolve it.
+     * @param {string} assignee - Who does the follow-up — a name or a sales-rep code, as the caller names them. Free text; this app does not resolve it.
+     * @param {string} dueAt - When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
      * @param {ContactActivityKind} kind - What happened. 'system' is deliberately NOT accepted — those rows are the registration decision trail and are written by the approve/reject routes. Default 'note'.
      * @param {string} note - The long form. Stored inside the event payload as `note`, not as a column of its own.
      * @param {string} occurredAt - When it actually happened. Defaults to now — a call logged on Monday about Friday should say Friday.
@@ -1723,24 +1762,26 @@ export class CustomersContacts {
      * @returns {Promise<Models.ContactEvent>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersOrganizationsEventsCreate(organizationId: string, contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string): Promise<Models.ContactEvent>;
+    customersOrganizationsEventsCreate(organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string): Promise<Models.ContactEvent>;
     customersOrganizationsEventsCreate(
-        paramsOrFirst: { organizationId: string, contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (ContactActivityKind)?, (string)?, (string)?]    
+        paramsOrFirst: { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (ContactActivityKind)?, (string)?, (string)?]    
     ): Promise<Models.ContactEvent> {
-        let params: { organizationId: string, contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
+        let params: { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, subject: string, actor?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
+            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
         } else {
             params = {
                 organizationId: paramsOrFirst as string,
                 contactId: rest[0] as string,
                 subject: rest[1] as string,
                 actor: rest[2] as string,
-                kind: rest[3] as ContactActivityKind,
-                note: rest[4] as string,
-                occurredAt: rest[5] as string            
+                assignee: rest[3] as string,
+                dueAt: rest[4] as string,
+                kind: rest[5] as ContactActivityKind,
+                note: rest[6] as string,
+                occurredAt: rest[7] as string            
             };
         }
         
@@ -1748,6 +1789,8 @@ export class CustomersContacts {
         const contactId = params.contactId;
         const subject = params.subject;
         const actor = params.actor;
+        const assignee = params.assignee;
+        const dueAt = params.dueAt;
         const kind = params.kind;
         const note = params.note;
         const occurredAt = params.occurredAt;
@@ -1767,8 +1810,14 @@ export class CustomersContacts {
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
         }
+        if (typeof assignee !== 'undefined') {
+            apiPayload['assignee'] = assignee;
+        }
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
+        }
+        if (typeof dueAt !== 'undefined') {
+            apiPayload['due_at'] = dueAt;
         }
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;

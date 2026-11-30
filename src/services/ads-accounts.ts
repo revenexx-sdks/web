@@ -369,9 +369,9 @@ export class AdsAccounts {
      * What the nightly purge does, callable by hand: every ad account in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    adsAccountsPurge(): Promise<{}> {
+    adsAccountsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/ads/accounts/trash/purge';
         const apiPayload: Payload = {};
@@ -393,21 +393,21 @@ export class AdsAccounts {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    adsAccountsDelete(params: { id: string }): Promise<{}>;
+    adsAccountsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the ad account into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only an account that never booked spend or sent a conversion goes into the trash; one that did is refused (`trash_blocked`, blocker `has_history`) — disconnect it instead. Its audience syncs, conversion rules and campaign links stay untouched and do nothing while it is in the trash; they are deleted with it for good. A DELETE on a ad account already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsDelete(id: string): Promise<{}>;
+    adsAccountsDelete(id: string): Promise<Models.TrashDeleteResult>;
     adsAccountsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

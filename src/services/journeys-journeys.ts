@@ -4,6 +4,7 @@ import type { Models } from '../models';
 
 import { Trashed } from '../enums/trashed';
 import { TriggerKind } from '../enums/trigger-kind';
+import { Lang } from '../enums/lang';
 
 export class JourneysJourneys {
     client: Client;
@@ -13,12 +14,18 @@ export class JourneysJourneys {
     }
 
     /**
-     * Every journey of this tenant, without the trash unless `trashed` asks for it. Filter `?status=live`, `?campaign_ref=` for the journeys a campaign claimed (the calendar reads `live_from`/`live_until`).
+     * Every journey of this tenant, without the trash unless `trashed` asks for it. Filter `?status=live`, `?campaign_ref=` for the journeys a campaign claimed (the calendar reads `live_from`/`live_until`), `running_from`/`running_to` for the journeys live at some moment of a period, `created_from`/`created_to` for those created in it, `audience_id` and `audience_code` for those that name an audience. These are read from at most 1000 candidate rows, newest change first; `capped: true` in the answer says the read was cut and the oldest may be missing.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
      * @param {Trashed} params.trashed - `exclude` (default) leaves the trash out, `only` is the trash itself, `include` lists both.
+     * @param {string} params.runningFrom - Keep journeys live at some moment from this day on: not archived before it (`live_until`). A date is the whole day, UTC; a date-time is taken as it is.
+     * @param {string} params.runningTo - Keep journeys live at some moment up to this day: went live (`live_from`) on or before it. A paused journey counts as live until it is archived.
+     * @param {string} params.createdFrom - Keep journeys created on or after this day.
+     * @param {string} params.createdTo - Keep journeys created on or before this day.
+     * @param {string} params.audienceId - Keep journeys that name this audience: an audience trigger on it, or an add-to-audience step in the live or draft version — what audiences lists as where it is used. Send `audience_code` with it: an audience trigger may name its audience by code alone.
+     * @param {string} params.audienceCode - Keep journeys that name the audience by this code: an audience trigger or an add-to-audience step naming it. With `audience_id` as well, a journey naming either answers.
      * @param {string} params.id - Keep only rows whose `id` equals this.
      * @param {string} params.name - Keep only rows whose `name` equals this.
      * @param {string} params.description - Keep only rows whose `description` equals this.
@@ -36,14 +43,20 @@ export class JourneysJourneys {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    journeysJourneysList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string }): Promise<{}>;
+    journeysJourneysList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string }): Promise<{}>;
     /**
-     * Every journey of this tenant, without the trash unless `trashed` asks for it. Filter `?status=live`, `?campaign_ref=` for the journeys a campaign claimed (the calendar reads `live_from`/`live_until`).
+     * Every journey of this tenant, without the trash unless `trashed` asks for it. Filter `?status=live`, `?campaign_ref=` for the journeys a campaign claimed (the calendar reads `live_from`/`live_until`), `running_from`/`running_to` for the journeys live at some moment of a period, `created_from`/`created_to` for those created in it, `audience_id` and `audience_code` for those that name an audience. These are read from at most 1000 candidate rows, newest change first; `capped: true` in the answer says the read was cut and the oldest may be missing.
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
      * @param {Trashed} trashed - `exclude` (default) leaves the trash out, `only` is the trash itself, `include` lists both.
+     * @param {string} runningFrom - Keep journeys live at some moment from this day on: not archived before it (`live_until`). A date is the whole day, UTC; a date-time is taken as it is.
+     * @param {string} runningTo - Keep journeys live at some moment up to this day: went live (`live_from`) on or before it. A paused journey counts as live until it is archived.
+     * @param {string} createdFrom - Keep journeys created on or after this day.
+     * @param {string} createdTo - Keep journeys created on or before this day.
+     * @param {string} audienceId - Keep journeys that name this audience: an audience trigger on it, or an add-to-audience step in the live or draft version — what audiences lists as where it is used. Send `audience_code` with it: an audience trigger may name its audience by code alone.
+     * @param {string} audienceCode - Keep journeys that name the audience by this code: an audience trigger or an add-to-audience step naming it. With `audience_id` as well, a journey naming either answers.
      * @param {string} id - Keep only rows whose `id` equals this.
      * @param {string} name - Keep only rows whose `name` equals this.
      * @param {string} description - Keep only rows whose `description` equals this.
@@ -62,35 +75,41 @@ export class JourneysJourneys {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string): Promise<{}>;
+    journeysJourneysList(limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string): Promise<{}>;
     journeysJourneysList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string } | number,
-        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string } | number,
+        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
                 offset: rest[0] as number,
                 order: rest[1] as string,
                 trashed: rest[2] as Trashed,
-                id: rest[3] as string,
-                name: rest[4] as string,
-                description: rest[5] as string,
-                status: rest[6] as string,
-                triggerKind: rest[7] as string,
-                reenrol: rest[8] as string,
-                reenrolGapDays: rest[9] as string,
-                campaignRef: rest[10] as string,
-                templateCode: rest[11] as string,
-                currentVersion: rest[12] as string,
-                draftVersion: rest[13] as string,
-                triggerRanOn: rest[14] as string,
-                enrolledCount: rest[15] as string,
-                activeCount: rest[16] as string            
+                runningFrom: rest[3] as string,
+                runningTo: rest[4] as string,
+                createdFrom: rest[5] as string,
+                createdTo: rest[6] as string,
+                audienceId: rest[7] as string,
+                audienceCode: rest[8] as string,
+                id: rest[9] as string,
+                name: rest[10] as string,
+                description: rest[11] as string,
+                status: rest[12] as string,
+                triggerKind: rest[13] as string,
+                reenrol: rest[14] as string,
+                reenrolGapDays: rest[15] as string,
+                campaignRef: rest[16] as string,
+                templateCode: rest[17] as string,
+                currentVersion: rest[18] as string,
+                draftVersion: rest[19] as string,
+                triggerRanOn: rest[20] as string,
+                enrolledCount: rest[21] as string,
+                activeCount: rest[22] as string            
             };
         }
         
@@ -98,6 +117,12 @@ export class JourneysJourneys {
         const offset = params.offset;
         const order = params.order;
         const trashed = params.trashed;
+        const runningFrom = params.runningFrom;
+        const runningTo = params.runningTo;
+        const createdFrom = params.createdFrom;
+        const createdTo = params.createdTo;
+        const audienceId = params.audienceId;
+        const audienceCode = params.audienceCode;
         const id = params.id;
         const name = params.name;
         const description = params.description;
@@ -127,6 +152,24 @@ export class JourneysJourneys {
         }
         if (typeof trashed !== 'undefined') {
             apiPayload['trashed'] = trashed;
+        }
+        if (typeof runningFrom !== 'undefined') {
+            apiPayload['running_from'] = runningFrom;
+        }
+        if (typeof runningTo !== 'undefined') {
+            apiPayload['running_to'] = runningTo;
+        }
+        if (typeof createdFrom !== 'undefined') {
+            apiPayload['created_from'] = createdFrom;
+        }
+        if (typeof createdTo !== 'undefined') {
+            apiPayload['created_to'] = createdTo;
+        }
+        if (typeof audienceId !== 'undefined') {
+            apiPayload['audience_id'] = audienceId;
+        }
+        if (typeof audienceCode !== 'undefined') {
+            apiPayload['audience_code'] = audienceCode;
         }
         if (typeof id !== 'undefined') {
             apiPayload['id'] = id;
@@ -343,9 +386,9 @@ export class JourneysJourneys {
      * What the nightly purge does, callable by hand: every journey in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    journeysJourneysPurge(): Promise<{}> {
+    journeysJourneysPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/journeys/journeys/trash/purge';
         const apiPayload: Payload = {};
@@ -367,21 +410,21 @@ export class JourneysJourneys {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    journeysJourneysDelete(params: { id: string }): Promise<{}>;
+    journeysJourneysDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the journey into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a draft that never went live goes into the trash; a journey people have been through is refused (`trash_blocked`, blocker `journey_published`) — archive it instead. A DELETE on a journey already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysDelete(id: string): Promise<{}>;
+    journeysJourneysDelete(id: string): Promise<Models.TrashDeleteResult>;
     journeysJourneysDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -591,23 +634,23 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyArchived>}
      */
-    journeysJourneysArchive(params: { id: string, data: object }): Promise<{}>;
+    journeysJourneysArchive(params: { id: string, data: object }): Promise<Models.JourneyArchived>;
     /**
      * Nobody enters again; everyone still inside leaves with the reason journey_archived (up to 500 at once, the rest with the next runs).
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyArchived>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysArchive(id: string, data: object): Promise<{}>;
+    journeysJourneysArchive(id: string, data: object): Promise<Models.JourneyArchived>;
     journeysJourneysArchive(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<Models.JourneyArchived> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -878,23 +921,23 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Journey>}
      */
-    journeysJourneysPause(params: { id: string, data: object }): Promise<{}>;
+    journeysJourneysPause(params: { id: string, data: object }): Promise<Models.Journey>;
     /**
      * Nobody enters, nobody moves; everyone stays at their step. Waits that pass during the pause run after resume, in the job's budgeted chunks.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysPause(id: string, data: object): Promise<{}>;
+    journeysJourneysPause(id: string, data: object): Promise<Models.Journey>;
     journeysJourneysPause(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<Models.Journey> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -941,23 +984,23 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyPublished>}
      */
-    journeysJourneysPublish(params: { id: string, data: object }): Promise<{}>;
+    journeysJourneysPublish(params: { id: string, data: object }): Promise<Models.JourneyPublished>;
     /**
      * Checks the draft, the trigger and the goal; makes the draft the live version and retires the one before. Running enrollments finish on their own version. A paused journey stays paused.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyPublished>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysPublish(id: string, data: object): Promise<{}>;
+    journeysJourneysPublish(id: string, data: object): Promise<Models.JourneyPublished>;
     journeysJourneysPublish(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<Models.JourneyPublished> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1004,23 +1047,23 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.version - A version number, `live` (default) or `draft`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyReport>}
      */
-    journeysJourneysReport(params: { id: string, version?: string }): Promise<{}>;
+    journeysJourneysReport(params: { id: string, version?: string }): Promise<Models.JourneyReport>;
     /**
      * Per step: waiting now, entered, passed, sent, skipped and why, failed, exited and why, clicked, goal reached, revenue. Per version: enrolled, active, completed, goal reached, exited, failed, conversion. `step_bars` and `exit_bars` are the same figures as bar-list rows in the language of Accept-Language: who entered each step with the drop-off, and why people left.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} version - A version number, `live` (default) or `draft`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyReport>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysReport(id: string, version?: string): Promise<{}>;
+    journeysJourneysReport(id: string, version?: string): Promise<Models.JourneyReport>;
     journeysJourneysReport(
         paramsOrFirst: { id: string, version?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.JourneyReport> {
         let params: { id: string, version?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1113,22 +1156,22 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Journey>}
      */
-    journeysJourneysResume(params: { id: string, data: object }): Promise<{}>;
+    journeysJourneysResume(params: { id: string, data: object }): Promise<Models.Journey>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysResume(id: string, data: object): Promise<{}>;
+    journeysJourneysResume(id: string, data: object): Promise<Models.Journey>;
     journeysJourneysResume(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<Models.Journey> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1175,23 +1218,23 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.StepRunResult>}
      */
-    journeysJourneysRun(params: { id: string, data: object }): Promise<{}>;
+    journeysJourneysRun(params: { id: string, data: object }): Promise<Models.StepRunResult>;
     /**
      * The step job, limited to one live journey — what the Cockpit offers on a test journey instead of waiting for the next five-minute tick.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.StepRunResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysRun(id: string, data: object): Promise<{}>;
+    journeysJourneysRun(id: string, data: object): Promise<Models.StepRunResult>;
     journeysJourneysRun(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<Models.StepRunResult> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1233,25 +1276,84 @@ export class JourneysJourneys {
     }
 
     /**
+     * The trigger, every step in travel order and the goal as sentences ("Startet, wenn …", "Dann warten: 90 Tage"), each with the gaps it still has and the action that fills them; a Startklar checklist (label, state ok/warning/error, message, action) and a count of what is done and open; and `lines` for a list without a canvas. Worded in the caller language. Decides nothing — publishing refuses on the same problems.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.version - `draft` (default: the draft, else the live version), `live`, or a number.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.JourneyStory>}
+     */
+    journeysJourneysStory(params: { id: string, version?: string }): Promise<Models.JourneyStory>;
+    /**
+     * The trigger, every step in travel order and the goal as sentences ("Startet, wenn …", "Dann warten: 90 Tage"), each with the gaps it still has and the action that fills them; a Startklar checklist (label, state ok/warning/error, message, action) and a count of what is done and open; and `lines` for a list without a canvas. Worded in the caller language. Decides nothing — publishing refuses on the same problems.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {string} version - `draft` (default: the draft, else the live version), `live`, or a number.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.JourneyStory>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    journeysJourneysStory(id: string, version?: string): Promise<Models.JourneyStory>;
+    journeysJourneysStory(
+        paramsOrFirst: { id: string, version?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.JourneyStory> {
+        let params: { id: string, version?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, version?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                version: rest[0] as string            
+            };
+        }
+        
+        const id = params.id;
+        const version = params.version;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/journeys/journeys/{id}/story'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof version !== 'undefined') {
+            apiPayload['version'] = version;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Entries and reached goals per day over all versions, in the tenant time zone, from the first entry to the last with every day between, at most the latest 60 days.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyTimeline>}
      */
-    journeysJourneysTimeline(params: { id: string }): Promise<{}>;
+    journeysJourneysTimeline(params: { id: string }): Promise<Models.JourneyTimeline>;
     /**
      * Entries and reached goals per day over all versions, in the tenant time zone, from the first entry to the last with every day between, at most the latest 60 days.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.JourneyTimeline>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysTimeline(id: string): Promise<{}>;
+    journeysJourneysTimeline(id: string): Promise<Models.JourneyTimeline>;
     journeysJourneysTimeline(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.JourneyTimeline> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1270,6 +1372,72 @@ export class JourneysJourneys {
 
         const apiPath = '/v1/journeys/journeys/{id}/timeline'.replace('{id}', id);
         const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: running automations and the people inside as a KPI, paused automations that still hold people as something that needs attention, the busiest running automations as ongoing items. Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: an automation has no date to plan.
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} params.from - Start of the start page's window; not used.
+     * @param {string} params.to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.JourneySummary>}
+     */
+    journeysJourneysSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.JourneySummary>;
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: running automations and the people inside as a KPI, paused automations that still hold people as something that needs attention, the busiest running automations as ongoing items. Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: an automation has no date to plan.
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} from - Start of the start page's window; not used.
+     * @param {string} to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.JourneySummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    journeysJourneysSummary(lang?: Lang, from?: string, to?: string): Promise<Models.JourneySummary>;
+    journeysJourneysSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.JourneySummary> {
+        let params: { lang?: Lang, from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/journeys/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {

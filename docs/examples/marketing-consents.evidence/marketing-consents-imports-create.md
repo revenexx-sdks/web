@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsEvidence, MarketingConsentsImportsListLegalBasis, ChannelEnum } from "@revenexx/sdk";
+import { Client, MarketingConsentsEvidence, MarketingConsentsImportsListLegalBasis, AudiencesRulesCreateChannel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await marketingConsentsEvidence.marketingConsentsImportsCreate({
     proofNote: 'Altsystem Shopware, Double-Opt-in-Log 2019–2026',
     rows: [],
     subscriptionType: 'newsletter',
-    channel: ChannelEnum.Email, // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
     fileRef: 'newsletter-export-2026-09.csv' // optional
 });
 

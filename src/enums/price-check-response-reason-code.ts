@@ -6,5 +6,6 @@ export enum PriceCheckResponseReasonCode {
     Default = 'default',
     Open = 'open',
     OnRequestEntry = 'on_request_entry',
+    UnitNotConvertible = 'unit_not_convertible',
     NotPriced = 'not_priced',
 }

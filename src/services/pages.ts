@@ -200,6 +200,7 @@ export class Pages {
      * The one write in this app whose blast radius is not a single page. Delivery expands a library reference against this row every time it serves, so replacing `tree` re-renders every page that points at the item — published ones included — without any of them being edited, republished or even touched. Nothing warns you first and no revision records it, because the pages did not change; the item did. Changing `label` or `bundle` only moves the item around the picker. Detaching one page from the item, so it keeps a copy of its own, is an editor mutation and not this route.
      *
      * @param {string} params.id - The library item id.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.bundle - The block type this item instantiates. Changing it moves the item to a different part of the picker.
      * @param {string} params.label - What the item is called in the picker.
      * @param {object} params.metadata - The item's own bag, replaced wholesale. This route is the only way to write it — the library item itself is made by the `make_reusable` editor step, which writes none — so an importer creates the item and then names it here.
@@ -207,11 +208,12 @@ export class Pages {
      * @throws {RevenexxException}
      * @returns {Promise<Models.LibraryItem>}
      */
-    pagesLibraryUpdate(params: { id: string, bundle?: string, label?: string, metadata?: object, tree?: object }): Promise<Models.LibraryItem>;
+    pagesLibraryUpdate(params: { id: string, actor?: object, bundle?: string, label?: string, metadata?: object, tree?: object }): Promise<Models.LibraryItem>;
     /**
      * The one write in this app whose blast radius is not a single page. Delivery expands a library reference against this row every time it serves, so replacing `tree` re-renders every page that points at the item — published ones included — without any of them being edited, republished or even touched. Nothing warns you first and no revision records it, because the pages did not change; the item did. Changing `label` or `bundle` only moves the item around the picker. Detaching one page from the item, so it keeps a copy of its own, is an editor mutation and not this route.
      *
      * @param {string} id - The library item id.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} bundle - The block type this item instantiates. Changing it moves the item to a different part of the picker.
      * @param {string} label - What the item is called in the picker.
      * @param {object} metadata - The item's own bag, replaced wholesale. This route is the only way to write it — the library item itself is made by the `make_reusable` editor step, which writes none — so an importer creates the item and then names it here.
@@ -220,26 +222,28 @@ export class Pages {
      * @returns {Promise<Models.LibraryItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesLibraryUpdate(id: string, bundle?: string, label?: string, metadata?: object, tree?: object): Promise<Models.LibraryItem>;
+    pagesLibraryUpdate(id: string, actor?: object, bundle?: string, label?: string, metadata?: object, tree?: object): Promise<Models.LibraryItem>;
     pagesLibraryUpdate(
-        paramsOrFirst: { id: string, bundle?: string, label?: string, metadata?: object, tree?: object } | string,
-        ...rest: [(string)?, (string)?, (object)?, (object)?]    
+        paramsOrFirst: { id: string, actor?: object, bundle?: string, label?: string, metadata?: object, tree?: object } | string,
+        ...rest: [(object)?, (string)?, (string)?, (object)?, (object)?]    
     ): Promise<Models.LibraryItem> {
-        let params: { id: string, bundle?: string, label?: string, metadata?: object, tree?: object };
+        let params: { id: string, actor?: object, bundle?: string, label?: string, metadata?: object, tree?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, bundle?: string, label?: string, metadata?: object, tree?: object };
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, bundle?: string, label?: string, metadata?: object, tree?: object };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                bundle: rest[0] as string,
-                label: rest[1] as string,
-                metadata: rest[2] as object,
-                tree: rest[3] as object            
+                actor: rest[0] as object,
+                bundle: rest[1] as string,
+                label: rest[2] as string,
+                metadata: rest[3] as object,
+                tree: rest[4] as object            
             };
         }
         
         const id = params.id;
+        const actor = params.actor;
         const bundle = params.bundle;
         const label = params.label;
         const metadata = params.metadata;
@@ -251,6 +255,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/library/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof bundle !== 'undefined') {
             apiPayload['bundle'] = bundle;
         }
@@ -348,40 +355,44 @@ export class Pages {
      *
      * @param {string} params.label - What this menu is called for the people who edit it. Required on a create; an update keeps the label it had when this is left out.
      * @param {string} params.menuKey - The stable slot the theme asks for this menu by. Idempotency is keyed on it: sending an existing key replaces that menu instead of creating a second one.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {Models.PageMenuItem[]} params.items - The ordered navigation tree. Replaces the stored one completely.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Menu>}
      */
-    pagesMenusUpsert(params: { label: string, menuKey: string, items?: Models.PageMenuItem[] }): Promise<Models.Menu>;
+    pagesMenusUpsert(params: { label: string, menuKey: string, actor?: object, items?: Models.PageMenuItem[] }): Promise<Models.Menu>;
     /**
      * Writes a menu by its KEY rather than by its id, which is what makes theme seeding safe to repeat: a key the tenant already has has its label and items replaced in place, a key it does not have is created. `items` is replaced wholesale and never merged, so sending an empty list empties the navigation. One caveat worth reading before you rely on the idempotence: the key's uniqueness is this route's doing and not the database's — `menu_key` carries an index but no unique constraint — so a duplicate key created any other way leaves this route updating whichever row it finds first.
      *
      * @param {string} label - What this menu is called for the people who edit it. Required on a create; an update keeps the label it had when this is left out.
      * @param {string} menuKey - The stable slot the theme asks for this menu by. Idempotency is keyed on it: sending an existing key replaces that menu instead of creating a second one.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {Models.PageMenuItem[]} items - The ordered navigation tree. Replaces the stored one completely.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Menu>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesMenusUpsert(label: string, menuKey: string, items?: Models.PageMenuItem[]): Promise<Models.Menu>;
+    pagesMenusUpsert(label: string, menuKey: string, actor?: object, items?: Models.PageMenuItem[]): Promise<Models.Menu>;
     pagesMenusUpsert(
-        paramsOrFirst: { label: string, menuKey: string, items?: Models.PageMenuItem[] } | string,
-        ...rest: [(string)?, (Models.PageMenuItem[])?]    
+        paramsOrFirst: { label: string, menuKey: string, actor?: object, items?: Models.PageMenuItem[] } | string,
+        ...rest: [(string)?, (object)?, (Models.PageMenuItem[])?]    
     ): Promise<Models.Menu> {
-        let params: { label: string, menuKey: string, items?: Models.PageMenuItem[] };
+        let params: { label: string, menuKey: string, actor?: object, items?: Models.PageMenuItem[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { label: string, menuKey: string, items?: Models.PageMenuItem[] };
+            params = (paramsOrFirst || {}) as { label: string, menuKey: string, actor?: object, items?: Models.PageMenuItem[] };
         } else {
             params = {
                 label: paramsOrFirst as string,
                 menuKey: rest[0] as string,
-                items: rest[1] as Models.PageMenuItem[]            
+                actor: rest[1] as object,
+                items: rest[2] as Models.PageMenuItem[]            
             };
         }
         
         const label = params.label;
         const menuKey = params.menuKey;
+        const actor = params.actor;
         const items = params.items;
 
         if (typeof label === 'undefined') {
@@ -393,6 +404,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/menus';
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof items !== 'undefined') {
             apiPayload['items'] = items;
         }
@@ -519,49 +533,89 @@ export class Pages {
     }
 
     /**
-     * The same write as the upsert, for a caller that already holds the row id — use this when editing a menu a person picked from a list, and the upsert when reconciling a theme's defaults. `menu_key` is deliberately not editable here: the key is the handle every theme reads the menu by, so changing it would empty whatever is rendering that key without anything reporting an error.
+     * The same write as the upsert, for a caller that already holds the row id — use this when editing a menu a person picked from a list, and the upsert when reconciling a theme's defaults. `menu_key` is deliberately not editable here: the key is the handle every theme reads the menu by, so changing it would empty whatever is rendering that key without anything reporting an error. The menu as `GET /pages/menus/{id}` answered it may be sent back whole: `menu_key` and the other fields of the read are dropped when they repeat the record and refused with 400 when they say something else (`store_owned_field` for `id` and `tenant_id`, `read_only_field` for the rest), and a body that changes nothing is answered with the menu. Any other key is refused with 400 `unknown_field`.
      *
      * @param {string} params.id - The menu row id.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {string} params.createdAt - When the menu was created, as the read answered it. Dropped when it is the same instant, however it is spelled; any other is refused with 400 `read_only_field`.
+     * @param {string} params.createdBy - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is who created the menu.
+     * @param {string} params.deletedAt - The tombstone, as the read answered it — `null` on a live menu, and dropped as such. A value is refused with 400 `read_only_field`: a menu goes to the trash through DELETE.
+     * @param {string} params.idBody - The menu id, as the read answered it. Dropped when it is the id in the path; any other id is refused with 400 `store_owned_field`.
      * @param {Models.PageMenuItem[]} params.items - The ordered navigation tree. Replaces the stored one completely.
      * @param {string} params.label - What this menu is called for the people who edit it.
-     * @param {object} params.metadata - The menu's own bag, replaced wholesale. This route is the only way to write it — the upsert reads `menuKey`, `label` and `items` and nothing else — so a caller that seeds a menu by key names its metadata here afterwards.
+     * @param {string} params.menuKey - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — the key is the handle a theme reads the menu by; the upsert by key is where a key is chosen.
+     * @param {object} params.metadata - The menu's own bag, replaced wholesale; `null`, as the read answers a menu without one, clears it. This route is the only way to write it — the upsert reads `menuKey`, `label` and `items` and nothing else — so a caller that seeds a menu by key names its metadata here afterwards.
+     * @param {string} params.purgeAt - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is when a menu in the trash is deleted for good, set by the delete and the nightly purge.
+     * @param {string} params.purgeBlockedReason - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is why the nightly purge could not delete a menu in the trash.
+     * @param {string} params.tenantId - The tenant. A read no longer answers it; a body that still carries it has it dropped when it is the menu's own, and any other is refused with 400 `store_owned_field`.
+     * @param {string} params.updatedAt - When the record last changed, as the read answered it. Always dropped: the change time is stamped by every write, and a cached read carries an older one.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Menu>}
      */
-    pagesMenusUpdate(params: { id: string, items?: Models.PageMenuItem[], label?: string, metadata?: object }): Promise<Models.Menu>;
+    pagesMenusUpdate(params: { id: string, actor?: object, createdAt?: string, createdBy?: string, deletedAt?: string, idBody?: string, items?: Models.PageMenuItem[], label?: string, menuKey?: string, metadata?: object, purgeAt?: string, purgeBlockedReason?: string, tenantId?: string, updatedAt?: string }): Promise<Models.Menu>;
     /**
-     * The same write as the upsert, for a caller that already holds the row id — use this when editing a menu a person picked from a list, and the upsert when reconciling a theme's defaults. `menu_key` is deliberately not editable here: the key is the handle every theme reads the menu by, so changing it would empty whatever is rendering that key without anything reporting an error.
+     * The same write as the upsert, for a caller that already holds the row id — use this when editing a menu a person picked from a list, and the upsert when reconciling a theme's defaults. `menu_key` is deliberately not editable here: the key is the handle every theme reads the menu by, so changing it would empty whatever is rendering that key without anything reporting an error. The menu as `GET /pages/menus/{id}` answered it may be sent back whole: `menu_key` and the other fields of the read are dropped when they repeat the record and refused with 400 when they say something else (`store_owned_field` for `id` and `tenant_id`, `read_only_field` for the rest), and a body that changes nothing is answered with the menu. Any other key is refused with 400 `unknown_field`.
      *
      * @param {string} id - The menu row id.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {string} createdAt - When the menu was created, as the read answered it. Dropped when it is the same instant, however it is spelled; any other is refused with 400 `read_only_field`.
+     * @param {string} createdBy - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is who created the menu.
+     * @param {string} deletedAt - The tombstone, as the read answered it — `null` on a live menu, and dropped as such. A value is refused with 400 `read_only_field`: a menu goes to the trash through DELETE.
+     * @param {string} idBody - The menu id, as the read answered it. Dropped when it is the id in the path; any other id is refused with 400 `store_owned_field`.
      * @param {Models.PageMenuItem[]} items - The ordered navigation tree. Replaces the stored one completely.
      * @param {string} label - What this menu is called for the people who edit it.
-     * @param {object} metadata - The menu's own bag, replaced wholesale. This route is the only way to write it — the upsert reads `menuKey`, `label` and `items` and nothing else — so a caller that seeds a menu by key names its metadata here afterwards.
+     * @param {string} menuKey - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — the key is the handle a theme reads the menu by; the upsert by key is where a key is chosen.
+     * @param {object} metadata - The menu's own bag, replaced wholesale; `null`, as the read answers a menu without one, clears it. This route is the only way to write it — the upsert reads `menuKey`, `label` and `items` and nothing else — so a caller that seeds a menu by key names its metadata here afterwards.
+     * @param {string} purgeAt - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is when a menu in the trash is deleted for good, set by the delete and the nightly purge.
+     * @param {string} purgeBlockedReason - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is why the nightly purge could not delete a menu in the trash.
+     * @param {string} tenantId - The tenant. A read no longer answers it; a body that still carries it has it dropped when it is the menu's own, and any other is refused with 400 `store_owned_field`.
+     * @param {string} updatedAt - When the record last changed, as the read answered it. Always dropped: the change time is stamped by every write, and a cached read carries an older one.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Menu>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesMenusUpdate(id: string, items?: Models.PageMenuItem[], label?: string, metadata?: object): Promise<Models.Menu>;
+    pagesMenusUpdate(id: string, actor?: object, createdAt?: string, createdBy?: string, deletedAt?: string, idBody?: string, items?: Models.PageMenuItem[], label?: string, menuKey?: string, metadata?: object, purgeAt?: string, purgeBlockedReason?: string, tenantId?: string, updatedAt?: string): Promise<Models.Menu>;
     pagesMenusUpdate(
-        paramsOrFirst: { id: string, items?: Models.PageMenuItem[], label?: string, metadata?: object } | string,
-        ...rest: [(Models.PageMenuItem[])?, (string)?, (object)?]    
+        paramsOrFirst: { id: string, actor?: object, createdAt?: string, createdBy?: string, deletedAt?: string, idBody?: string, items?: Models.PageMenuItem[], label?: string, menuKey?: string, metadata?: object, purgeAt?: string, purgeBlockedReason?: string, tenantId?: string, updatedAt?: string } | string,
+        ...rest: [(object)?, (string)?, (string)?, (string)?, (string)?, (Models.PageMenuItem[])?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Menu> {
-        let params: { id: string, items?: Models.PageMenuItem[], label?: string, metadata?: object };
+        let params: { id: string, actor?: object, createdAt?: string, createdBy?: string, deletedAt?: string, idBody?: string, items?: Models.PageMenuItem[], label?: string, menuKey?: string, metadata?: object, purgeAt?: string, purgeBlockedReason?: string, tenantId?: string, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, items?: Models.PageMenuItem[], label?: string, metadata?: object };
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, createdAt?: string, createdBy?: string, deletedAt?: string, idBody?: string, items?: Models.PageMenuItem[], label?: string, menuKey?: string, metadata?: object, purgeAt?: string, purgeBlockedReason?: string, tenantId?: string, updatedAt?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                items: rest[0] as Models.PageMenuItem[],
-                label: rest[1] as string,
-                metadata: rest[2] as object            
+                actor: rest[0] as object,
+                createdAt: rest[1] as string,
+                createdBy: rest[2] as string,
+                deletedAt: rest[3] as string,
+                idBody: rest[4] as string,
+                items: rest[5] as Models.PageMenuItem[],
+                label: rest[6] as string,
+                menuKey: rest[7] as string,
+                metadata: rest[8] as object,
+                purgeAt: rest[9] as string,
+                purgeBlockedReason: rest[10] as string,
+                tenantId: rest[11] as string,
+                updatedAt: rest[12] as string            
             };
         }
         
         const id = params.id;
+        const actor = params.actor;
+        const createdAt = params.createdAt;
+        const createdBy = params.createdBy;
+        const deletedAt = params.deletedAt;
+        const idBody = params.idBody;
         const items = params.items;
         const label = params.label;
+        const menuKey = params.menuKey;
         const metadata = params.metadata;
+        const purgeAt = params.purgeAt;
+        const purgeBlockedReason = params.purgeBlockedReason;
+        const tenantId = params.tenantId;
+        const updatedAt = params.updatedAt;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -569,14 +623,44 @@ export class Pages {
 
         const apiPath = '/v1/pages/menus/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
+        if (typeof createdBy !== 'undefined') {
+            apiPayload['created_by'] = createdBy;
+        }
+        if (typeof deletedAt !== 'undefined') {
+            apiPayload['deleted_at'] = deletedAt;
+        }
+        if (typeof idBody !== 'undefined') {
+            apiPayload['id'] = idBody;
+        }
         if (typeof items !== 'undefined') {
             apiPayload['items'] = items;
         }
         if (typeof label !== 'undefined') {
             apiPayload['label'] = label;
         }
+        if (typeof menuKey !== 'undefined') {
+            apiPayload['menu_key'] = menuKey;
+        }
         if (typeof metadata !== 'undefined') {
             apiPayload['metadata'] = metadata;
+        }
+        if (typeof purgeAt !== 'undefined') {
+            apiPayload['purge_at'] = purgeAt;
+        }
+        if (typeof purgeBlockedReason !== 'undefined') {
+            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
+        }
+        if (typeof tenantId !== 'undefined') {
+            apiPayload['tenant_id'] = tenantId;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -600,7 +684,7 @@ export class Pages {
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. A column this entity does not have, or any other shape, is refused with 400.
      * @param {string} params.bundle - Exact page type. The value set belongs to the active theme, so this app constrains it to a non-empty string and nothing more.
      * @param {PageStatus} params.status - Exact lifecycle status.
-     * @param {string} params.q - Case-insensitive substring search over the page title. Runs in the query, so `page.total` counts the matches. Empty means no search.
+     * @param {string} params.q - Case-insensitive substring search over the page title and the slug: a page matches when either holds it. `%`, `_` and a backslash match themselves; an asterisk matches any one character, itself included. Runs in the query, so `page.total` counts the matches. Empty means no search.
      * @param {Deleted} params.deleted - Send `only` for the trash: soft-deleted pages instead of live ones, default order `deleted_at.desc`. Every other filter, the search and `order` apply as on the live list. Any other value is refused with 400.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
@@ -614,7 +698,7 @@ export class Pages {
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. A column this entity does not have, or any other shape, is refused with 400.
      * @param {string} bundle - Exact page type. The value set belongs to the active theme, so this app constrains it to a non-empty string and nothing more.
      * @param {PageStatus} status - Exact lifecycle status.
-     * @param {string} q - Case-insensitive substring search over the page title. Runs in the query, so `page.total` counts the matches. Empty means no search.
+     * @param {string} q - Case-insensitive substring search over the page title and the slug: a page matches when either holds it. `%`, `_` and a backslash match themselves; an asterisk matches any one character, itself included. Runs in the query, so `page.total` counts the matches. Empty means no search.
      * @param {Deleted} deleted - Send `only` for the trash: soft-deleted pages instead of live ones, default order `deleted_at.desc`. Every other filter, the search and `order` apply as on the live list. Any other value is refused with 400.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
@@ -690,55 +774,63 @@ export class Pages {
      * Writes two rows, not one: the page itself and the translation row for its source language, so a page is never without the language it was authored in and `GET /pages/delivery/page?slug=` can match a localized URL from the first moment. Everything the caller leaves out comes from the tenant's settings, not from a literal in this app: `bundle` from default_page_bundle, `sourceLanguage` from default_source_language (resolved for the request's market), and the status of both the page and its source translation from default_page_status (draft | published).
      *
      * @param {string} params.title - What the page is called, in its source language. Shown in the editorial list and searched by `?q=`.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.bundle - The page type. Omit to take the default_page_bundle setting.
      * @param {object} params.hostOptions - Page-level blökkli display options as a flat `option key → value` map. Theme-defined; usually left out and set later from the editor.
      * @param {object} params.meta - The page's metadata bag (SEO and social fields). Stored and handed back untouched — this app reads no key of it, so the theme decides what goes in.
+     * @param {string} params.route - The storefront route the page is served at, when it is not served at its own slug — `/` for the home. Omit or send null for a page served at its slug. A path starting with `/`, without spaces, `?` or `#`; anything else is refused with 400.
      * @param {string} params.slug - The path segment the storefront routes it under, without a leading slash. Unique per tenant among live pages; omit or send null for a page reached only by id. Nothing here derives one from the title.
      * @param {string} params.sourceLanguage - The language you are authoring in, and the fallback for every later translation. Omit to take the default_source_language setting for the request market.
-     * @param {string} params.templateId - Start from a template instead of an empty page: its blocks become the page's blocks, with new ids, in the template's `field_name` (or `content` when it has none), and the page takes the template's `page_bundle` as its type. Nothing is published — the page starts at default_page_status like any other. `GET /pages/templates?page_bundle=` lists the templates for a type, and `is_default` marks the one to offer first. Omit or send null for an empty page.
+     * @param {string} params.templateId - Start from a template instead of an empty page: its blocks become the page's blocks, with new ids, in the template's `field_name` (or `content` when it has none), and the page takes the template's `page_bundle` as its type. Nothing is published — the page starts at default_page_status like any other. `GET /pages/templates?page_bundle=` lists the templates for a type, and `is_page_default` marks the one to offer first. Omit or send null for an empty page — the starting point of the type is a suggestion for the dialog and is not applied by itself.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Page>}
      */
-    pagesPagesCreate(params: { title: string, bundle?: string, hostOptions?: object, meta?: object, slug?: string, sourceLanguage?: string, templateId?: string }): Promise<Models.Page>;
+    pagesPagesCreate(params: { title: string, actor?: object, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string }): Promise<Models.Page>;
     /**
      * Writes two rows, not one: the page itself and the translation row for its source language, so a page is never without the language it was authored in and `GET /pages/delivery/page?slug=` can match a localized URL from the first moment. Everything the caller leaves out comes from the tenant's settings, not from a literal in this app: `bundle` from default_page_bundle, `sourceLanguage` from default_source_language (resolved for the request's market), and the status of both the page and its source translation from default_page_status (draft | published).
      *
      * @param {string} title - What the page is called, in its source language. Shown in the editorial list and searched by `?q=`.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} bundle - The page type. Omit to take the default_page_bundle setting.
      * @param {object} hostOptions - Page-level blökkli display options as a flat `option key → value` map. Theme-defined; usually left out and set later from the editor.
      * @param {object} meta - The page's metadata bag (SEO and social fields). Stored and handed back untouched — this app reads no key of it, so the theme decides what goes in.
+     * @param {string} route - The storefront route the page is served at, when it is not served at its own slug — `/` for the home. Omit or send null for a page served at its slug. A path starting with `/`, without spaces, `?` or `#`; anything else is refused with 400.
      * @param {string} slug - The path segment the storefront routes it under, without a leading slash. Unique per tenant among live pages; omit or send null for a page reached only by id. Nothing here derives one from the title.
      * @param {string} sourceLanguage - The language you are authoring in, and the fallback for every later translation. Omit to take the default_source_language setting for the request market.
-     * @param {string} templateId - Start from a template instead of an empty page: its blocks become the page's blocks, with new ids, in the template's `field_name` (or `content` when it has none), and the page takes the template's `page_bundle` as its type. Nothing is published — the page starts at default_page_status like any other. `GET /pages/templates?page_bundle=` lists the templates for a type, and `is_default` marks the one to offer first. Omit or send null for an empty page.
+     * @param {string} templateId - Start from a template instead of an empty page: its blocks become the page's blocks, with new ids, in the template's `field_name` (or `content` when it has none), and the page takes the template's `page_bundle` as its type. Nothing is published — the page starts at default_page_status like any other. `GET /pages/templates?page_bundle=` lists the templates for a type, and `is_page_default` marks the one to offer first. Omit or send null for an empty page — the starting point of the type is a suggestion for the dialog and is not applied by itself.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Page>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesCreate(title: string, bundle?: string, hostOptions?: object, meta?: object, slug?: string, sourceLanguage?: string, templateId?: string): Promise<Models.Page>;
+    pagesPagesCreate(title: string, actor?: object, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string): Promise<Models.Page>;
     pagesPagesCreate(
-        paramsOrFirst: { title: string, bundle?: string, hostOptions?: object, meta?: object, slug?: string, sourceLanguage?: string, templateId?: string } | string,
-        ...rest: [(string)?, (object)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { title: string, actor?: object, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string } | string,
+        ...rest: [(object)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Page> {
-        let params: { title: string, bundle?: string, hostOptions?: object, meta?: object, slug?: string, sourceLanguage?: string, templateId?: string };
+        let params: { title: string, actor?: object, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { title: string, bundle?: string, hostOptions?: object, meta?: object, slug?: string, sourceLanguage?: string, templateId?: string };
+            params = (paramsOrFirst || {}) as { title: string, actor?: object, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string };
         } else {
             params = {
                 title: paramsOrFirst as string,
-                bundle: rest[0] as string,
-                hostOptions: rest[1] as object,
-                meta: rest[2] as object,
-                slug: rest[3] as string,
-                sourceLanguage: rest[4] as string,
-                templateId: rest[5] as string            
+                actor: rest[0] as object,
+                bundle: rest[1] as string,
+                hostOptions: rest[2] as object,
+                meta: rest[3] as object,
+                route: rest[4] as string,
+                slug: rest[5] as string,
+                sourceLanguage: rest[6] as string,
+                templateId: rest[7] as string            
             };
         }
         
         const title = params.title;
+        const actor = params.actor;
         const bundle = params.bundle;
         const hostOptions = params.hostOptions;
         const meta = params.meta;
+        const route = params.route;
         const slug = params.slug;
         const sourceLanguage = params.sourceLanguage;
         const templateId = params.templateId;
@@ -749,6 +841,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/pages';
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof bundle !== 'undefined') {
             apiPayload['bundle'] = bundle;
         }
@@ -757,6 +852,9 @@ export class Pages {
         }
         if (typeof meta !== 'undefined') {
             apiPayload['meta'] = meta;
+        }
+        if (typeof route !== 'undefined') {
+            apiPayload['route'] = route;
         }
         if (typeof slug !== 'undefined') {
             apiPayload['slug'] = slug;
@@ -785,7 +883,185 @@ export class Pages {
     }
 
     /**
-     * Writes a tombstone. The page leaves every list, every read and all delivery at once, and its slug is immediately free for another page — the unique index counts live rows only. Nothing is erased: the translations, blocks, edit state, revisions, comments and preview grants that hang off the page all keep their rows, because their `on delete cascade` belongs to a hard delete and this is not one. So a page comes back intact through `POST /pages/pages/{id}/restore`, and until then it is listed in the trash at `GET /pages/pages?deleted=only`.
+     * Every page type at least one live page has, with how many pages have it — what a type filter on the editorial list offers. The value set belongs to the active theme and is never published by this app, so this is the only place a client learns which types a tenant actually uses. A type whose last page was deleted is not listed. With `?deleted=only` the same answer is given over the trash. Sorted by type; `bundle` is the value `GET /pages/pages?bundle=` filters by.
+     *
+     * @param {number} params.limit - Page size (default 50, max 200).
+     * @param {number} params.offset - Row offset for pagination (default 0).
+     * @param {Deleted} params.deleted - Send `only` for the types in the trash instead of the live pages. Any other value is refused with 400.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    pagesPagesBundles(params?: { limit?: number, offset?: number, deleted?: Deleted }): Promise<{}>;
+    /**
+     * Every page type at least one live page has, with how many pages have it — what a type filter on the editorial list offers. The value set belongs to the active theme and is never published by this app, so this is the only place a client learns which types a tenant actually uses. A type whose last page was deleted is not listed. With `?deleted=only` the same answer is given over the trash. Sorted by type; `bundle` is the value `GET /pages/pages?bundle=` filters by.
+     *
+     * @param {number} limit - Page size (default 50, max 200).
+     * @param {number} offset - Row offset for pagination (default 0).
+     * @param {Deleted} deleted - Send `only` for the types in the trash instead of the live pages. Any other value is refused with 400.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pagesPagesBundles(limit?: number, offset?: number, deleted?: Deleted): Promise<{}>;
+    pagesPagesBundles(
+        paramsOrFirst?: { limit?: number, offset?: number, deleted?: Deleted } | number,
+        ...rest: [(number)?, (Deleted)?]    
+    ): Promise<{}> {
+        let params: { limit?: number, offset?: number, deleted?: Deleted };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, deleted?: Deleted };
+        } else {
+            params = {
+                limit: paramsOrFirst as number,
+                offset: rest[0] as number,
+                deleted: rest[1] as Deleted            
+            };
+        }
+        
+        const limit = params.limit;
+        const offset = params.offset;
+        const deleted = params.deleted;
+
+
+        const apiPath = '/v1/pages/pages/bundles';
+        const apiPayload: Payload = {};
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        if (typeof offset !== 'undefined') {
+            apiPayload['offset'] = offset;
+        }
+        if (typeof deleted !== 'undefined') {
+            apiPayload['deleted'] = deleted;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A one-off repair for pages published before version 1.0.1. A publish then kept the status the page's own language was created with, so `GET /pages/delivery/pages` listed a live page's source language as `draft` with no `published_at`. A publish now marks it published; this route does the same for every live, published page whose source language is not, and creates the entry where a page has none. No other language is touched and nothing is published. Each changed page has its `updated_at` stamped, so a reader of the delivery list with `updated_since` picks the change up. A dry run — the default — writes nothing and answers what a real run would change; a second real run finds nothing to change.
+     *
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {boolean} params.dryRun - True (the default) answers what would change and writes nothing. False writes it.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PublishSourceTranslationsResult>}
+     */
+    pagesPagesPublishSourceTranslations(params?: { actor?: object, dryRun?: boolean }): Promise<Models.PublishSourceTranslationsResult>;
+    /**
+     * A one-off repair for pages published before version 1.0.1. A publish then kept the status the page's own language was created with, so `GET /pages/delivery/pages` listed a live page's source language as `draft` with no `published_at`. A publish now marks it published; this route does the same for every live, published page whose source language is not, and creates the entry where a page has none. No other language is touched and nothing is published. Each changed page has its `updated_at` stamped, so a reader of the delivery list with `updated_since` picks the change up. A dry run — the default — writes nothing and answers what a real run would change; a second real run finds nothing to change.
+     *
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {boolean} dryRun - True (the default) answers what would change and writes nothing. False writes it.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PublishSourceTranslationsResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pagesPagesPublishSourceTranslations(actor?: object, dryRun?: boolean): Promise<Models.PublishSourceTranslationsResult>;
+    pagesPagesPublishSourceTranslations(
+        paramsOrFirst?: { actor?: object, dryRun?: boolean } | object,
+        ...rest: [(boolean)?]    
+    ): Promise<Models.PublishSourceTranslationsResult> {
+        let params: { actor?: object, dryRun?: boolean };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('actor' in paramsOrFirst || 'dryRun' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { actor?: object, dryRun?: boolean };
+        } else {
+            params = {
+                actor: paramsOrFirst as object,
+                dryRun: rest[0] as boolean            
+            };
+        }
+        
+        const actor = params.actor;
+        const dryRun = params.dryRun;
+
+
+        const apiPath = '/v1/pages/pages/publish-source-translations';
+        const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Deletes every page in the trash for good, longest deleted first and at most fifty per call. A page deleted for good takes everything that hangs off it — its translations, blocks, edit state and its log, revisions, comments and preview grants — and cannot be restored; each one is announced as `page.deleted`. Live pages are never touched. A page the data backend refuses to remove stays in the trash and is listed in `blocked` with the reason. POST again while `more` is true. The back office's right, never a buyer's.
+     *
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PageTrashEmptyResult>}
+     */
+    pagesPagesTrashEmpty(params?: { actor?: object }): Promise<Models.PageTrashEmptyResult>;
+    /**
+     * Deletes every page in the trash for good, longest deleted first and at most fifty per call. A page deleted for good takes everything that hangs off it — its translations, blocks, edit state and its log, revisions, comments and preview grants — and cannot be restored; each one is announced as `page.deleted`. Live pages are never touched. A page the data backend refuses to remove stays in the trash and is listed in `blocked` with the reason. POST again while `more` is true. The back office's right, never a buyer's.
+     *
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PageTrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pagesPagesTrashEmpty(actor?: object): Promise<Models.PageTrashEmptyResult>;
+    pagesPagesTrashEmpty(
+        paramsOrFirst?: { actor?: object } | object    
+    ): Promise<Models.PageTrashEmptyResult> {
+        let params: { actor?: object };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('actor' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { actor?: object };
+        } else {
+            params = {
+                actor: paramsOrFirst as object            
+            };
+        }
+        
+        const actor = params.actor;
+
+
+        const apiPath = '/v1/pages/pages/trash/empty';
+        const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Writes a tombstone. The page leaves every list, every read and all delivery at once, and its slug is immediately free for another page — the unique index counts live rows only. Nothing is erased: the translations, blocks, edit state, revisions, comments and preview grants that hang off the page all keep their rows, because their `on delete cascade` belongs to a hard delete and this is not one. So a page comes back intact through `POST /pages/pages/{id}/restore`, and until then it is listed in the trash at `GET /pages/pages?deleted=only`; `POST /pages/pages/{id}/purge` or `POST /pages/pages/trash/empty` deletes it for good. Announced as `page.trashed`, with the page id as `topic_id`.
      *
      * @param {string} params.id - The page id.
      * @throws {RevenexxException}
@@ -793,7 +1069,7 @@ export class Pages {
      */
     pagesPagesDelete(params: { id: string }): Promise<{}>;
     /**
-     * Writes a tombstone. The page leaves every list, every read and all delivery at once, and its slug is immediately free for another page — the unique index counts live rows only. Nothing is erased: the translations, blocks, edit state, revisions, comments and preview grants that hang off the page all keep their rows, because their `on delete cascade` belongs to a hard delete and this is not one. So a page comes back intact through `POST /pages/pages/{id}/restore`, and until then it is listed in the trash at `GET /pages/pages?deleted=only`.
+     * Writes a tombstone. The page leaves every list, every read and all delivery at once, and its slug is immediately free for another page — the unique index counts live rows only. Nothing is erased: the translations, blocks, edit state, revisions, comments and preview grants that hang off the page all keep their rows, because their `on delete cascade` belongs to a hard delete and this is not one. So a page comes back intact through `POST /pages/pages/{id}/restore`, and until then it is listed in the trash at `GET /pages/pages?deleted=only`; `POST /pages/pages/{id}/purge` or `POST /pages/pages/trash/empty` deletes it for good. Announced as `page.trashed`, with the page id as `topic_id`.
      *
      * @param {string} id - The page id.
      * @throws {RevenexxException}
@@ -887,57 +1163,121 @@ export class Pages {
     }
 
     /**
-     * Corrects the page RECORD — the five fields an editor changes without opening the visual editor, which are `title`, `slug`, `status`, `meta` and `bundle`, and no others. Anything else in the body is dropped rather than refused, and the block tree is unreachable from here by design: content moves only through the editor's mutation log, so a caller cannot half-edit a page behind the undo history's back. Two consequences worth knowing before you call it: a slug is unique among live pages, so claiming one that is held answers 409; and setting `status` to published does NOT put anything in front of a visitor — delivery needs a revision, which only `POST /pages/editor/{page_id}/publish` writes.
+     * Corrects the page RECORD — the six fields an editor changes without opening the visual editor, which are `title`, `slug`, `route`, `status`, `meta` and `bundle`, and no others. The page as `GET /pages/pages/{id}` answered it may be sent back whole with some of those changed: every other field of the read is dropped when it repeats the record and refused with 400 when it says something else (`store_owned_field` for `id` and `tenant_id`, `read_only_field` for the rest, `details.field` naming it), and a body that changes nothing is answered with the record and writes nothing. A key that is neither one of the six nor a field of the read is refused with 400 (`unknown_field`, naming the keys) and nothing is written — only `_actor` and `at`, which every write may carry, are accepted besides. The block tree is unreachable from here by design: content moves only through the editor's mutation log, so a caller cannot half-edit a page behind the undo history's back. Two consequences worth knowing before you call it: a slug and a route are each unique among live pages, so claiming one that is held answers 409; and a page becomes published only through `POST /pages/editor/{page_id}/publish`, which writes the revision delivery serves — writing `status: published` here onto a page that is not published is refused with 400, while a published page may be sent the status it already has. Setting a published page back to draft announces `page.unpublished`, and archiving a page announces `page.archived`.
      *
      * @param {string} params.id - The page id.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {string[]} params.analyzeIgnored - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — ignored findings change through the editor's `set_ignored_analyze` step.
      * @param {string} params.bundle - The page type. Changing it changes which template the theme renders.
+     * @param {string} params.createdAt - When the page was created, as the read answered it. Dropped when it is the same instant, however it is spelled; any other is refused with 400 `read_only_field`.
+     * @param {string} params.createdBy - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is who created the page.
+     * @param {string} params.deletedAt - The tombstone, as the read answered it — `null` on a live page, and dropped as such. A value is refused with 400 `read_only_field`: a page goes to the trash through DELETE.
+     * @param {object} params.hostOptions - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — display options change through the editor's `update_host_options` step.
+     * @param {string} params.idBody - The page id, as the read answered it. Dropped when it is the id in the path; any other id is refused with 400 `store_owned_field`.
      * @param {object} params.meta - The page's metadata bag. Replaced wholesale, not merged.
+     * @param {string} params.publishedRevisionId - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — only `POST /pages/editor/{page_id}/publish` moves the live revision.
+     * @param {string} params.purgeAt - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is when a page in the trash is deleted for good, set by the delete and the nightly purge.
+     * @param {string} params.purgeBlockedReason - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is why the nightly purge could not delete a page in the trash.
+     * @param {string} params.route - The storefront route the page is served at — `/` makes it the home. A route another live page holds answers 409 naming that page; null or an empty string clears it, and the page is served at its slug again. A path starting with `/`, without spaces, `?` or `#`; anything else is refused with 400.
+     * @param {string} params.searchText - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — the database computes it from the title and the slug.
      * @param {string} params.slug - The path segment the storefront routes it under. Sending a slug another live page holds answers 409; sending null makes the page unreachable by path.
-     * @param {PageStatus} params.status - The lifecycle status. Setting `published` here does NOT publish content — delivery still needs a revision, which only `POST /pages/editor/{page_id}/publish` writes.
+     * @param {string} params.sourceLanguage - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — the language a page is authored in is chosen when it is created.
+     * @param {PageStatus} params.status - The lifecycle status. `draft` and `archived` take a page off the storefront. `published` is refused unless the page already is published — only `POST /pages/editor/{page_id}/publish` makes a page published, because it writes the revision delivery serves.
+     * @param {string} params.tenantId - The tenant. A read no longer answers it; a body that still carries it has it dropped when it is the page's own, and any other is refused with 400 `store_owned_field`.
      * @param {string} params.title - The page title in its source language.
+     * @param {string} params.updatedAt - When the record last changed, as the read answered it. Always dropped: the change time is stamped by every write, and a cached read carries an older one.
+     * @param {string} params.updatedBy - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is stamped from the person acting.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Page>}
      */
-    pagesPagesUpdate(params: { id: string, bundle?: string, meta?: object, slug?: string, status?: PageStatus, title?: string }): Promise<Models.Page>;
+    pagesPagesUpdate(params: { id: string, actor?: object, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string }): Promise<Models.Page>;
     /**
-     * Corrects the page RECORD — the five fields an editor changes without opening the visual editor, which are `title`, `slug`, `status`, `meta` and `bundle`, and no others. Anything else in the body is dropped rather than refused, and the block tree is unreachable from here by design: content moves only through the editor's mutation log, so a caller cannot half-edit a page behind the undo history's back. Two consequences worth knowing before you call it: a slug is unique among live pages, so claiming one that is held answers 409; and setting `status` to published does NOT put anything in front of a visitor — delivery needs a revision, which only `POST /pages/editor/{page_id}/publish` writes.
+     * Corrects the page RECORD — the six fields an editor changes without opening the visual editor, which are `title`, `slug`, `route`, `status`, `meta` and `bundle`, and no others. The page as `GET /pages/pages/{id}` answered it may be sent back whole with some of those changed: every other field of the read is dropped when it repeats the record and refused with 400 when it says something else (`store_owned_field` for `id` and `tenant_id`, `read_only_field` for the rest, `details.field` naming it), and a body that changes nothing is answered with the record and writes nothing. A key that is neither one of the six nor a field of the read is refused with 400 (`unknown_field`, naming the keys) and nothing is written — only `_actor` and `at`, which every write may carry, are accepted besides. The block tree is unreachable from here by design: content moves only through the editor's mutation log, so a caller cannot half-edit a page behind the undo history's back. Two consequences worth knowing before you call it: a slug and a route are each unique among live pages, so claiming one that is held answers 409; and a page becomes published only through `POST /pages/editor/{page_id}/publish`, which writes the revision delivery serves — writing `status: published` here onto a page that is not published is refused with 400, while a published page may be sent the status it already has. Setting a published page back to draft announces `page.unpublished`, and archiving a page announces `page.archived`.
      *
      * @param {string} id - The page id.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {string[]} analyzeIgnored - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — ignored findings change through the editor's `set_ignored_analyze` step.
      * @param {string} bundle - The page type. Changing it changes which template the theme renders.
+     * @param {string} createdAt - When the page was created, as the read answered it. Dropped when it is the same instant, however it is spelled; any other is refused with 400 `read_only_field`.
+     * @param {string} createdBy - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is who created the page.
+     * @param {string} deletedAt - The tombstone, as the read answered it — `null` on a live page, and dropped as such. A value is refused with 400 `read_only_field`: a page goes to the trash through DELETE.
+     * @param {object} hostOptions - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — display options change through the editor's `update_host_options` step.
+     * @param {string} idBody - The page id, as the read answered it. Dropped when it is the id in the path; any other id is refused with 400 `store_owned_field`.
      * @param {object} meta - The page's metadata bag. Replaced wholesale, not merged.
+     * @param {string} publishedRevisionId - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — only `POST /pages/editor/{page_id}/publish` moves the live revision.
+     * @param {string} purgeAt - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is when a page in the trash is deleted for good, set by the delete and the nightly purge.
+     * @param {string} purgeBlockedReason - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is why the nightly purge could not delete a page in the trash.
+     * @param {string} route - The storefront route the page is served at — `/` makes it the home. A route another live page holds answers 409 naming that page; null or an empty string clears it, and the page is served at its slug again. A path starting with `/`, without spaces, `?` or `#`; anything else is refused with 400.
+     * @param {string} searchText - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — the database computes it from the title and the slug.
      * @param {string} slug - The path segment the storefront routes it under. Sending a slug another live page holds answers 409; sending null makes the page unreachable by path.
-     * @param {PageStatus} status - The lifecycle status. Setting `published` here does NOT publish content — delivery still needs a revision, which only `POST /pages/editor/{page_id}/publish` writes.
+     * @param {string} sourceLanguage - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — the language a page is authored in is chosen when it is created.
+     * @param {PageStatus} status - The lifecycle status. `draft` and `archived` take a page off the storefront. `published` is refused unless the page already is published — only `POST /pages/editor/{page_id}/publish` makes a page published, because it writes the revision delivery serves.
+     * @param {string} tenantId - The tenant. A read no longer answers it; a body that still carries it has it dropped when it is the page's own, and any other is refused with 400 `store_owned_field`.
      * @param {string} title - The page title in its source language.
+     * @param {string} updatedAt - When the record last changed, as the read answered it. Always dropped: the change time is stamped by every write, and a cached read carries an older one.
+     * @param {string} updatedBy - As the read answered it. Dropped when it repeats the record; any other value is refused with 400 `read_only_field` — it is stamped from the person acting.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Page>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesUpdate(id: string, bundle?: string, meta?: object, slug?: string, status?: PageStatus, title?: string): Promise<Models.Page>;
+    pagesPagesUpdate(id: string, actor?: object, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string): Promise<Models.Page>;
     pagesPagesUpdate(
-        paramsOrFirst: { id: string, bundle?: string, meta?: object, slug?: string, status?: PageStatus, title?: string } | string,
-        ...rest: [(string)?, (object)?, (string)?, (PageStatus)?, (string)?]    
+        paramsOrFirst: { id: string, actor?: object, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string } | string,
+        ...rest: [(object)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (PageStatus)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Page> {
-        let params: { id: string, bundle?: string, meta?: object, slug?: string, status?: PageStatus, title?: string };
+        let params: { id: string, actor?: object, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, bundle?: string, meta?: object, slug?: string, status?: PageStatus, title?: string };
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                bundle: rest[0] as string,
-                meta: rest[1] as object,
-                slug: rest[2] as string,
-                status: rest[3] as PageStatus,
-                title: rest[4] as string            
+                actor: rest[0] as object,
+                analyzeIgnored: rest[1] as string[],
+                bundle: rest[2] as string,
+                createdAt: rest[3] as string,
+                createdBy: rest[4] as string,
+                deletedAt: rest[5] as string,
+                hostOptions: rest[6] as object,
+                idBody: rest[7] as string,
+                meta: rest[8] as object,
+                publishedRevisionId: rest[9] as string,
+                purgeAt: rest[10] as string,
+                purgeBlockedReason: rest[11] as string,
+                route: rest[12] as string,
+                searchText: rest[13] as string,
+                slug: rest[14] as string,
+                sourceLanguage: rest[15] as string,
+                status: rest[16] as PageStatus,
+                tenantId: rest[17] as string,
+                title: rest[18] as string,
+                updatedAt: rest[19] as string,
+                updatedBy: rest[20] as string            
             };
         }
         
         const id = params.id;
+        const actor = params.actor;
+        const analyzeIgnored = params.analyzeIgnored;
         const bundle = params.bundle;
+        const createdAt = params.createdAt;
+        const createdBy = params.createdBy;
+        const deletedAt = params.deletedAt;
+        const hostOptions = params.hostOptions;
+        const idBody = params.idBody;
         const meta = params.meta;
+        const publishedRevisionId = params.publishedRevisionId;
+        const purgeAt = params.purgeAt;
+        const purgeBlockedReason = params.purgeBlockedReason;
+        const route = params.route;
+        const searchText = params.searchText;
         const slug = params.slug;
+        const sourceLanguage = params.sourceLanguage;
         const status = params.status;
+        const tenantId = params.tenantId;
         const title = params.title;
+        const updatedAt = params.updatedAt;
+        const updatedBy = params.updatedBy;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -945,20 +1285,68 @@ export class Pages {
 
         const apiPath = '/v1/pages/pages/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
+        if (typeof analyzeIgnored !== 'undefined') {
+            apiPayload['analyze_ignored'] = analyzeIgnored;
+        }
         if (typeof bundle !== 'undefined') {
             apiPayload['bundle'] = bundle;
+        }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
+        if (typeof createdBy !== 'undefined') {
+            apiPayload['created_by'] = createdBy;
+        }
+        if (typeof deletedAt !== 'undefined') {
+            apiPayload['deleted_at'] = deletedAt;
+        }
+        if (typeof hostOptions !== 'undefined') {
+            apiPayload['host_options'] = hostOptions;
+        }
+        if (typeof idBody !== 'undefined') {
+            apiPayload['id'] = idBody;
         }
         if (typeof meta !== 'undefined') {
             apiPayload['meta'] = meta;
         }
+        if (typeof publishedRevisionId !== 'undefined') {
+            apiPayload['published_revision_id'] = publishedRevisionId;
+        }
+        if (typeof purgeAt !== 'undefined') {
+            apiPayload['purge_at'] = purgeAt;
+        }
+        if (typeof purgeBlockedReason !== 'undefined') {
+            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
+        }
+        if (typeof route !== 'undefined') {
+            apiPayload['route'] = route;
+        }
+        if (typeof searchText !== 'undefined') {
+            apiPayload['search_text'] = searchText;
+        }
         if (typeof slug !== 'undefined') {
             apiPayload['slug'] = slug;
+        }
+        if (typeof sourceLanguage !== 'undefined') {
+            apiPayload['source_language'] = sourceLanguage;
         }
         if (typeof status !== 'undefined') {
             apiPayload['status'] = status;
         }
+        if (typeof tenantId !== 'undefined') {
+            apiPayload['tenant_id'] = tenantId;
+        }
         if (typeof title !== 'undefined') {
             apiPayload['title'] = title;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
+        }
+        if (typeof updatedBy !== 'undefined') {
+            apiPayload['updated_by'] = updatedBy;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -978,40 +1366,44 @@ export class Pages {
      * Creates a new page from what the source SHOWS: its blocks as they stand, which after a publish are the live tree, every language's title, its type, language, display options and metadata. An open draft on the source is not copied — it lives in the source's edit state, not in its blocks. Every block of the copy gets a new id, so editing the copy never touches the source, while a block that references a library item keeps referencing it. The copy is unpublished, has no revisions and no edit state, and starts at default_page_status. With an empty body (`{}`) its title is the source's plus a copy suffix in the source language and it has no slug, so it collides with nothing.
      *
      * @param {string} params.id - The page to copy.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.slug - The path segment to route the copy under. Omit or send null for none — the source's slug stays the source's. One another live page or a live page's translation holds answers 409.
      * @param {string} params.title - The copy's title in its source language. Omit for the source title plus `(Kopie)` / `(copy)`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Page>}
      */
-    pagesPagesDuplicate(params: { id: string, slug?: string, title?: string }): Promise<Models.Page>;
+    pagesPagesDuplicate(params: { id: string, actor?: object, slug?: string, title?: string }): Promise<Models.Page>;
     /**
      * Creates a new page from what the source SHOWS: its blocks as they stand, which after a publish are the live tree, every language's title, its type, language, display options and metadata. An open draft on the source is not copied — it lives in the source's edit state, not in its blocks. Every block of the copy gets a new id, so editing the copy never touches the source, while a block that references a library item keeps referencing it. The copy is unpublished, has no revisions and no edit state, and starts at default_page_status. With an empty body (`{}`) its title is the source's plus a copy suffix in the source language and it has no slug, so it collides with nothing.
      *
      * @param {string} id - The page to copy.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} slug - The path segment to route the copy under. Omit or send null for none — the source's slug stays the source's. One another live page or a live page's translation holds answers 409.
      * @param {string} title - The copy's title in its source language. Omit for the source title plus `(Kopie)` / `(copy)`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Page>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesDuplicate(id: string, slug?: string, title?: string): Promise<Models.Page>;
+    pagesPagesDuplicate(id: string, actor?: object, slug?: string, title?: string): Promise<Models.Page>;
     pagesPagesDuplicate(
-        paramsOrFirst: { id: string, slug?: string, title?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { id: string, actor?: object, slug?: string, title?: string } | string,
+        ...rest: [(object)?, (string)?, (string)?]    
     ): Promise<Models.Page> {
-        let params: { id: string, slug?: string, title?: string };
+        let params: { id: string, actor?: object, slug?: string, title?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, slug?: string, title?: string };
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, slug?: string, title?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                slug: rest[0] as string,
-                title: rest[1] as string            
+                actor: rest[0] as object,
+                slug: rest[1] as string,
+                title: rest[2] as string            
             };
         }
         
         const id = params.id;
+        const actor = params.actor;
         const slug = params.slug;
         const title = params.title;
 
@@ -1021,6 +1413,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/pages/{id}/duplicate'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof slug !== 'undefined') {
             apiPayload['slug'] = slug;
         }
@@ -1042,7 +1437,67 @@ export class Pages {
     }
 
     /**
-     * Clears the tombstone, and that is the whole restore: a soft delete never touched the translations, blocks, edit state, revisions, comments or preview grants, so the page returns to every list, read and delivery exactly as it was, including its published revision. Only the slug can have moved on — deleting freed it, so another live page may hold it now. Then the page stays in the trash and the call answers 409; free or change the other page's slug and restore again.
+     * Deletes one page in the trash for good, with everything that hangs off it — its translations, blocks, edit state and its log, revisions, comments and preview grants. It cannot be restored afterwards, and it is announced as `page.deleted`. Only a page already in the trash: a live page is refused with 409, so destroying one always takes a DELETE first. The back office's right, never a buyer's.
+     *
+     * @param {string} params.id - The page in the trash, as `GET /pages/pages?deleted=only` lists it.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PagePurgeResult>}
+     */
+    pagesPagesPurge(params: { id: string, actor?: object }): Promise<Models.PagePurgeResult>;
+    /**
+     * Deletes one page in the trash for good, with everything that hangs off it — its translations, blocks, edit state and its log, revisions, comments and preview grants. It cannot be restored afterwards, and it is announced as `page.deleted`. Only a page already in the trash: a live page is refused with 409, so destroying one always takes a DELETE first. The back office's right, never a buyer's.
+     *
+     * @param {string} id - The page in the trash, as `GET /pages/pages?deleted=only` lists it.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PagePurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pagesPagesPurge(id: string, actor?: object): Promise<Models.PagePurgeResult>;
+    pagesPagesPurge(
+        paramsOrFirst: { id: string, actor?: object } | string,
+        ...rest: [(object)?]    
+    ): Promise<Models.PagePurgeResult> {
+        let params: { id: string, actor?: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, actor?: object };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                actor: rest[0] as object            
+            };
+        }
+        
+        const id = params.id;
+        const actor = params.actor;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/pages/pages/{id}/purge'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Clears the tombstone, and that is the whole restore: a soft delete never touched the translations, blocks, edit state, revisions, comments or preview grants, so the page returns to every list, read and delivery exactly as it was, including its published revision. Only the slug and the route can have moved on — deleting freed both, so another live page may hold one now. Then the page stays in the trash and the call answers 409; free or change the other page's slug or route and restore again. A restore is announced as `page.restored`.
      *
      * @param {string} params.id - The deleted page, as the trash lists it.
      * @throws {RevenexxException}
@@ -1050,7 +1505,7 @@ export class Pages {
      */
     pagesPagesRestore(params: { id: string }): Promise<Models.Page>;
     /**
-     * Clears the tombstone, and that is the whole restore: a soft delete never touched the translations, blocks, edit state, revisions, comments or preview grants, so the page returns to every list, read and delivery exactly as it was, including its published revision. Only the slug can have moved on — deleting freed it, so another live page may hold it now. Then the page stays in the trash and the call answers 409; free or change the other page's slug and restore again.
+     * Clears the tombstone, and that is the whole restore: a soft delete never touched the translations, blocks, edit state, revisions, comments or preview grants, so the page returns to every list, read and delivery exactly as it was, including its published revision. Only the slug and the route can have moved on — deleting freed both, so another live page may hold one now. Then the page stays in the trash and the call answers 409; free or change the other page's slug or route and restore again. A restore is announced as `page.restored`.
      *
      * @param {string} id - The deleted page, as the trash lists it.
      * @throws {RevenexxException}
@@ -1270,6 +1725,7 @@ export class Pages {
      * A pop-up is a library item of the bundle `popup`: `tree` is its content (edited like any library item), `popup` how it appears, `campaign_ref` the campaign it counts for. The settings are checked here; the storefront reads the live ones from `GET /pages/delivery/popups`.
      *
      * @param {string} params.label - What the pop-up is called in the library.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.campaignRef - The campaign it belongs to.
      * @param {object} params.metadata - The item's own bag, stored as given.
      * @param {object} params.popup - How a pop-up appears. Unknown keys are refused (400 `invalid_popup`).
@@ -1277,11 +1733,12 @@ export class Pages {
      * @throws {RevenexxException}
      * @returns {Promise<Models.LibraryItem>}
      */
-    pagesPopupsCreate(params: { label: string, campaignRef?: string, metadata?: object, popup?: object, tree?: object }): Promise<Models.LibraryItem>;
+    pagesPopupsCreate(params: { label: string, actor?: object, campaignRef?: string, metadata?: object, popup?: object, tree?: object }): Promise<Models.LibraryItem>;
     /**
      * A pop-up is a library item of the bundle `popup`: `tree` is its content (edited like any library item), `popup` how it appears, `campaign_ref` the campaign it counts for. The settings are checked here; the storefront reads the live ones from `GET /pages/delivery/popups`.
      *
      * @param {string} label - What the pop-up is called in the library.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} campaignRef - The campaign it belongs to.
      * @param {object} metadata - The item's own bag, stored as given.
      * @param {object} popup - How a pop-up appears. Unknown keys are refused (400 `invalid_popup`).
@@ -1290,26 +1747,28 @@ export class Pages {
      * @returns {Promise<Models.LibraryItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPopupsCreate(label: string, campaignRef?: string, metadata?: object, popup?: object, tree?: object): Promise<Models.LibraryItem>;
+    pagesPopupsCreate(label: string, actor?: object, campaignRef?: string, metadata?: object, popup?: object, tree?: object): Promise<Models.LibraryItem>;
     pagesPopupsCreate(
-        paramsOrFirst: { label: string, campaignRef?: string, metadata?: object, popup?: object, tree?: object } | string,
-        ...rest: [(string)?, (object)?, (object)?, (object)?]    
+        paramsOrFirst: { label: string, actor?: object, campaignRef?: string, metadata?: object, popup?: object, tree?: object } | string,
+        ...rest: [(object)?, (string)?, (object)?, (object)?, (object)?]    
     ): Promise<Models.LibraryItem> {
-        let params: { label: string, campaignRef?: string, metadata?: object, popup?: object, tree?: object };
+        let params: { label: string, actor?: object, campaignRef?: string, metadata?: object, popup?: object, tree?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { label: string, campaignRef?: string, metadata?: object, popup?: object, tree?: object };
+            params = (paramsOrFirst || {}) as { label: string, actor?: object, campaignRef?: string, metadata?: object, popup?: object, tree?: object };
         } else {
             params = {
                 label: paramsOrFirst as string,
-                campaignRef: rest[0] as string,
-                metadata: rest[1] as object,
-                popup: rest[2] as object,
-                tree: rest[3] as object            
+                actor: rest[0] as object,
+                campaignRef: rest[1] as string,
+                metadata: rest[2] as object,
+                popup: rest[3] as object,
+                tree: rest[4] as object            
             };
         }
         
         const label = params.label;
+        const actor = params.actor;
         const campaignRef = params.campaignRef;
         const metadata = params.metadata;
         const popup = params.popup;
@@ -1321,6 +1780,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/popups';
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
         }
@@ -1354,6 +1816,7 @@ export class Pages {
      * Partial update. `popup` is merged over what is stored and then checked whole, so a caller may send only what it changes; `campaign_ref: null` releases it from its campaign.
      *
      * @param {string} params.id - The pop-up (library item) id.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.campaignRef - Claim for a campaign, or null to release.
      * @param {string} params.label - A new name.
      * @param {object} params.metadata - Replace the bag.
@@ -1362,11 +1825,12 @@ export class Pages {
      * @throws {RevenexxException}
      * @returns {Promise<Models.LibraryItem>}
      */
-    pagesPopupsUpdate(params: { id: string, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object }): Promise<Models.LibraryItem>;
+    pagesPopupsUpdate(params: { id: string, actor?: object, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object }): Promise<Models.LibraryItem>;
     /**
      * Partial update. `popup` is merged over what is stored and then checked whole, so a caller may send only what it changes; `campaign_ref: null` releases it from its campaign.
      *
      * @param {string} id - The pop-up (library item) id.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} campaignRef - Claim for a campaign, or null to release.
      * @param {string} label - A new name.
      * @param {object} metadata - Replace the bag.
@@ -1376,27 +1840,29 @@ export class Pages {
      * @returns {Promise<Models.LibraryItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPopupsUpdate(id: string, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object): Promise<Models.LibraryItem>;
+    pagesPopupsUpdate(id: string, actor?: object, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object): Promise<Models.LibraryItem>;
     pagesPopupsUpdate(
-        paramsOrFirst: { id: string, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object } | string,
-        ...rest: [(string)?, (string)?, (object)?, (object)?, (object)?]    
+        paramsOrFirst: { id: string, actor?: object, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object } | string,
+        ...rest: [(object)?, (string)?, (string)?, (object)?, (object)?, (object)?]    
     ): Promise<Models.LibraryItem> {
-        let params: { id: string, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object };
+        let params: { id: string, actor?: object, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object };
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, campaignRef?: string, label?: string, metadata?: object, popup?: object, tree?: object };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                campaignRef: rest[0] as string,
-                label: rest[1] as string,
-                metadata: rest[2] as object,
-                popup: rest[3] as object,
-                tree: rest[4] as object            
+                actor: rest[0] as object,
+                campaignRef: rest[1] as string,
+                label: rest[2] as string,
+                metadata: rest[3] as object,
+                popup: rest[4] as object,
+                tree: rest[5] as object            
             };
         }
         
         const id = params.id;
+        const actor = params.actor;
         const campaignRef = params.campaignRef;
         const label = params.label;
         const metadata = params.metadata;
@@ -1409,6 +1875,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/popups/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
         }
@@ -1441,6 +1910,7 @@ export class Pages {
     /**
      * The target of a theme install: hand it the theme's default pages, menus, library items and site settings. In `fill` mode — the default — it creates whatever is missing and leaves everything else alone: idempotent by page `slug`, menu key, library item label and setting key, so re-running after a theme update adds only the new ones and never overwrites what an editor has since changed, and a setting the tenant has set keeps its value. In `reset` mode every section the body carries REPLACES the tenant's own content of that kind: the live pages, menus or library items are soft-deleted first, exactly as their delete does it — so they wait in the trash and can be restored — and the site settings are removed, then the section is seeded as in fill. A section the body leaves out is not touched in either mode, and nothing reaches beyond the calling tenant. A seeded page is published on the spot, immediately servable by delivery: the default_page_status setting deliberately does not apply, because a theme that activates with invisible pages looks broken.
      *
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {object[]} params.library - The reusable blocks to create. Idempotent by label among live items. One without a label or without a block tree is reported under `skipped`.
      * @param {object[]} params.menus - The menus to create. One with no key or no label is reported under `skipped`.
      * @param {PagesSeedMode} params.mode - `fill` (the default) adds what is missing and keeps everything that exists. `reset` replaces every section that is sent — pages, menus and library items go to the trash first, site settings are removed — and must be asked for by name.
@@ -1449,10 +1919,11 @@ export class Pages {
      * @throws {RevenexxException}
      * @returns {Promise<Models.SeedResult>}
      */
-    pagesSeed(params?: { library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object }): Promise<Models.SeedResult>;
+    pagesSeed(params?: { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object }): Promise<Models.SeedResult>;
     /**
      * The target of a theme install: hand it the theme's default pages, menus, library items and site settings. In `fill` mode — the default — it creates whatever is missing and leaves everything else alone: idempotent by page `slug`, menu key, library item label and setting key, so re-running after a theme update adds only the new ones and never overwrites what an editor has since changed, and a setting the tenant has set keeps its value. In `reset` mode every section the body carries REPLACES the tenant's own content of that kind: the live pages, menus or library items are soft-deleted first, exactly as their delete does it — so they wait in the trash and can be restored — and the site settings are removed, then the section is seeded as in fill. A section the body leaves out is not touched in either mode, and nothing reaches beyond the calling tenant. A seeded page is published on the spot, immediately servable by delivery: the default_page_status setting deliberately does not apply, because a theme that activates with invisible pages looks broken.
      *
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {object[]} library - The reusable blocks to create. Idempotent by label among live items. One without a label or without a block tree is reported under `skipped`.
      * @param {object[]} menus - The menus to create. One with no key or no label is reported under `skipped`.
      * @param {PagesSeedMode} mode - `fill` (the default) adds what is missing and keeps everything that exists. `reset` replaces every section that is sent — pages, menus and library items go to the trash first, site settings are removed — and must be asked for by name.
@@ -1462,25 +1933,27 @@ export class Pages {
      * @returns {Promise<Models.SeedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesSeed(library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object): Promise<Models.SeedResult>;
+    pagesSeed(actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object): Promise<Models.SeedResult>;
     pagesSeed(
-        paramsOrFirst?: { library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object } | object[],
-        ...rest: [(object[])?, (PagesSeedMode)?, (object[])?, (object)?]    
+        paramsOrFirst?: { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object } | object,
+        ...rest: [(object[])?, (object[])?, (PagesSeedMode)?, (object[])?, (object)?]    
     ): Promise<Models.SeedResult> {
-        let params: { library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object };
+        let params: { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('library' in paramsOrFirst || 'menus' in paramsOrFirst || 'mode' in paramsOrFirst || 'pages' in paramsOrFirst || 'settings' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('actor' in paramsOrFirst || 'library' in paramsOrFirst || 'menus' in paramsOrFirst || 'mode' in paramsOrFirst || 'pages' in paramsOrFirst || 'settings' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object };
         } else {
             params = {
-                library: paramsOrFirst as object[],
-                menus: rest[0] as object[],
-                mode: rest[1] as PagesSeedMode,
-                pages: rest[2] as object[],
-                settings: rest[3] as object            
+                actor: paramsOrFirst as object,
+                library: rest[0] as object[],
+                menus: rest[1] as object[],
+                mode: rest[2] as PagesSeedMode,
+                pages: rest[3] as object[],
+                settings: rest[4] as object            
             };
         }
         
+        const actor = params.actor;
         const library = params.library;
         const menus = params.menus;
         const mode = params.mode;
@@ -1490,6 +1963,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/seed';
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof library !== 'undefined') {
             apiPayload['library'] = Client.toWireKeys(library, {"tree":{"wire":"tree","children":{"fragmentName":{"wire":"fragment_name","children":null},"propsI18n":{"wire":"props_i18n","children":null}}}});
         }
@@ -1645,41 +2121,45 @@ export class Pages {
     }
 
     /**
-     * Stores the value under the key, creating the key or replacing its value — both answer 200 with the stored row, because after either call the key holds exactly what was sent. The value is replaced whole, never merged, and it is not checked against what a theme expects: this app stores JSON and the theme reading the key decides its shape. It reaches every storefront of the tenant at once, through `GET /pages/delivery/site-settings`.
+     * Stores the value under the key, creating the key or replacing its value — both answer 200 with the stored row, because after either call the key holds exactly what was sent. The value is replaced whole, never merged. A key of the tenant's own holds any JSON; the three keys every storefront theme reads are refused in another shape — `appearance` and `design` take an object, `customCss` a string. A tenant holds at most 200 keys, the most one read answers: a new key beyond them is refused with 409, while the keys already held can always be set again. It reaches every storefront of the tenant at once, through `GET /pages/delivery/site-settings`.
      *
      * @param {string} params.key - The setting key: a lower-case letter, then letters and digits, 64 characters at most. The storefront themes read `appearance`, `design` and `customCss`.
      * @param {object} params.value - The value, as JSON. `appearance` and `design` hold objects, `customCss` a string; any other key holds whatever the theme reading it expects. At most 128 KiB serialized.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SiteSetting>}
      */
-    pagesSettingsSitePut(params: { key: string, value: object }): Promise<Models.SiteSetting>;
+    pagesSettingsSitePut(params: { key: string, value: object, actor?: object }): Promise<Models.SiteSetting>;
     /**
-     * Stores the value under the key, creating the key or replacing its value — both answer 200 with the stored row, because after either call the key holds exactly what was sent. The value is replaced whole, never merged, and it is not checked against what a theme expects: this app stores JSON and the theme reading the key decides its shape. It reaches every storefront of the tenant at once, through `GET /pages/delivery/site-settings`.
+     * Stores the value under the key, creating the key or replacing its value — both answer 200 with the stored row, because after either call the key holds exactly what was sent. The value is replaced whole, never merged. A key of the tenant's own holds any JSON; the three keys every storefront theme reads are refused in another shape — `appearance` and `design` take an object, `customCss` a string. A tenant holds at most 200 keys, the most one read answers: a new key beyond them is refused with 409, while the keys already held can always be set again. It reaches every storefront of the tenant at once, through `GET /pages/delivery/site-settings`.
      *
      * @param {string} key - The setting key: a lower-case letter, then letters and digits, 64 characters at most. The storefront themes read `appearance`, `design` and `customCss`.
      * @param {object} value - The value, as JSON. `appearance` and `design` hold objects, `customCss` a string; any other key holds whatever the theme reading it expects. At most 128 KiB serialized.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SiteSetting>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesSettingsSitePut(key: string, value: object): Promise<Models.SiteSetting>;
+    pagesSettingsSitePut(key: string, value: object, actor?: object): Promise<Models.SiteSetting>;
     pagesSettingsSitePut(
-        paramsOrFirst: { key: string, value: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { key: string, value: object, actor?: object } | string,
+        ...rest: [(object)?, (object)?]    
     ): Promise<Models.SiteSetting> {
-        let params: { key: string, value: object };
+        let params: { key: string, value: object, actor?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { key: string, value: object };
+            params = (paramsOrFirst || {}) as { key: string, value: object, actor?: object };
         } else {
             params = {
                 key: paramsOrFirst as string,
-                value: rest[0] as object            
+                value: rest[0] as object,
+                actor: rest[1] as object            
             };
         }
         
         const key = params.key;
         const value = params.value;
+        const actor = params.actor;
 
         if (typeof key === 'undefined') {
             throw new RevenexxException('Missing required parameter: "key"');
@@ -1690,6 +2170,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/settings/site/{key}'.replace('{key}', key);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof value !== 'undefined') {
             apiPayload['value'] = value;
         }
@@ -1852,40 +2335,44 @@ export class Pages {
      * @param {string} params.resourceType - The kind of record: `product`, `category`, … Lower case.
      * @param {string} params.resourceId - The record's id in the app that owns it. This app never looks it up.
      * @param {string} params.pageSlug - The slug of the page that renders as this record's template.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TemplateAssignment>}
      */
-    pagesTemplateAssignmentsPut(params: { resourceType: string, resourceId: string, pageSlug: string }): Promise<Models.TemplateAssignment>;
+    pagesTemplateAssignmentsPut(params: { resourceType: string, resourceId: string, pageSlug: string, actor?: object }): Promise<Models.TemplateAssignment>;
     /**
      * Makes a page the template one record renders with, replacing any page assigned before — the record is the address, so a second PUT moves it rather than adding another. The page is named by its slug and has to be a live page when the call is made; it need not be published yet, but the storefront only uses it once it is. Answers 200 with the stored assignment either way.
      *
      * @param {string} resourceType - The kind of record: `product`, `category`, … Lower case.
      * @param {string} resourceId - The record's id in the app that owns it. This app never looks it up.
      * @param {string} pageSlug - The slug of the page that renders as this record's template.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TemplateAssignment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesTemplateAssignmentsPut(resourceType: string, resourceId: string, pageSlug: string): Promise<Models.TemplateAssignment>;
+    pagesTemplateAssignmentsPut(resourceType: string, resourceId: string, pageSlug: string, actor?: object): Promise<Models.TemplateAssignment>;
     pagesTemplateAssignmentsPut(
-        paramsOrFirst: { resourceType: string, resourceId: string, pageSlug: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { resourceType: string, resourceId: string, pageSlug: string, actor?: object } | string,
+        ...rest: [(string)?, (string)?, (object)?]    
     ): Promise<Models.TemplateAssignment> {
-        let params: { resourceType: string, resourceId: string, pageSlug: string };
+        let params: { resourceType: string, resourceId: string, pageSlug: string, actor?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { resourceType: string, resourceId: string, pageSlug: string };
+            params = (paramsOrFirst || {}) as { resourceType: string, resourceId: string, pageSlug: string, actor?: object };
         } else {
             params = {
                 resourceType: paramsOrFirst as string,
                 resourceId: rest[0] as string,
-                pageSlug: rest[1] as string            
+                pageSlug: rest[1] as string,
+                actor: rest[2] as object            
             };
         }
         
         const resourceType = params.resourceType;
         const resourceId = params.resourceId;
         const pageSlug = params.pageSlug;
+        const actor = params.actor;
 
         if (typeof resourceType === 'undefined') {
             throw new RevenexxException('Missing required parameter: "resourceType"');
@@ -1899,6 +2386,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/template-assignments/{resource_type}/{resource_id}'.replace('{resource_type}', resourceType).replace('{resource_id}', resourceId);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof pageSlug !== 'undefined') {
             apiPayload['pageSlug'] = pageSlug;
         }
@@ -1917,7 +2407,7 @@ export class Pages {
     }
 
     /**
-     * Every column of a template is an exact-match filter here: `?page_bundle=standard&field_name=content` is how a picker asks for the templates offered in one place, and `?is_default=true` is how a "new page" flow finds the one to start from.
+     * The filters are the ones listed here and no others — any other query key is refused with 400 (`unknown_filter`), the blocks (`tree`) among them. Each is an exact match: `?page_bundle=standard&field_name=content` is how a picker asks for the templates offered in one place, and `?page_bundle=standard&is_page_default=true` is how a "new page" flow finds the one to suggest — at most one per type. `?is_default=true` lists the editor's block defaults, which are never a page's starting point.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -1927,16 +2417,17 @@ export class Pages {
      * @param {string} params.description - Exact description text. An equality, so it is the round-trip of the value a picker already showed, not a search.
      * @param {string} params.pageBundle - Exact page type the template is offered on. A template offered everywhere has no page_bundle and is not returned by this filter.
      * @param {string} params.fieldName - Exact field the template is offered in.
-     * @param {boolean} params.isDefault - Whether the template is the starting point for new pages of its bundle.
+     * @param {boolean} params.isDefault - Whether the template is the page editor's block default: auto-applied when a block of its type is added. Says nothing about new pages.
+     * @param {boolean} params.isPageDefault - Whether the template is the starting point for new pages of its page_bundle. With `page_bundle`, it answers at most one template.
      * @param {string} params.createdBy - Exact user id of whoever saved the template.
      * @param {string} params.createdAt - Exact creation timestamp, RFC 3339. Equality only — there is no range operator here, so walk the list with `order` instead.
      * @param {string} params.updatedAt - Exact last-change timestamp, RFC 3339. Equality only.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pagesTemplatesList(params?: { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    pagesTemplatesList(params?: { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
     /**
-     * Every column of a template is an exact-match filter here: `?page_bundle=standard&field_name=content` is how a picker asks for the templates offered in one place, and `?is_default=true` is how a "new page" flow finds the one to start from.
+     * The filters are the ones listed here and no others — any other query key is refused with 400 (`unknown_filter`), the blocks (`tree`) among them. Each is an exact match: `?page_bundle=standard&field_name=content` is how a picker asks for the templates offered in one place, and `?page_bundle=standard&is_page_default=true` is how a "new page" flow finds the one to suggest — at most one per type. `?is_default=true` lists the editor's block defaults, which are never a page's starting point.
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
@@ -1946,7 +2437,8 @@ export class Pages {
      * @param {string} description - Exact description text. An equality, so it is the round-trip of the value a picker already showed, not a search.
      * @param {string} pageBundle - Exact page type the template is offered on. A template offered everywhere has no page_bundle and is not returned by this filter.
      * @param {string} fieldName - Exact field the template is offered in.
-     * @param {boolean} isDefault - Whether the template is the starting point for new pages of its bundle.
+     * @param {boolean} isDefault - Whether the template is the page editor's block default: auto-applied when a block of its type is added. Says nothing about new pages.
+     * @param {boolean} isPageDefault - Whether the template is the starting point for new pages of its page_bundle. With `page_bundle`, it answers at most one template.
      * @param {string} createdBy - Exact user id of whoever saved the template.
      * @param {string} createdAt - Exact creation timestamp, RFC 3339. Equality only — there is no range operator here, so walk the list with `order` instead.
      * @param {string} updatedAt - Exact last-change timestamp, RFC 3339. Equality only.
@@ -1954,15 +2446,15 @@ export class Pages {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesTemplatesList(limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    pagesTemplatesList(limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
     pagesTemplatesList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, label?: string, description?: string, pageBundle?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, createdBy?: string, createdAt?: string, updatedAt?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -1974,9 +2466,10 @@ export class Pages {
                 pageBundle: rest[5] as string,
                 fieldName: rest[6] as string,
                 isDefault: rest[7] as boolean,
-                createdBy: rest[8] as string,
-                createdAt: rest[9] as string,
-                updatedAt: rest[10] as string            
+                isPageDefault: rest[8] as boolean,
+                createdBy: rest[9] as string,
+                createdAt: rest[10] as string,
+                updatedAt: rest[11] as string            
             };
         }
         
@@ -1989,6 +2482,7 @@ export class Pages {
         const pageBundle = params.pageBundle;
         const fieldName = params.fieldName;
         const isDefault = params.isDefault;
+        const isPageDefault = params.isPageDefault;
         const createdBy = params.createdBy;
         const createdAt = params.createdAt;
         const updatedAt = params.updatedAt;
@@ -2022,6 +2516,9 @@ export class Pages {
         }
         if (typeof isDefault !== 'undefined') {
             apiPayload['is_default'] = isDefault;
+        }
+        if (typeof isPageDefault !== 'undefined') {
+            apiPayload['is_page_default'] = isPageDefault;
         }
         if (typeof createdBy !== 'undefined') {
             apiPayload['created_by'] = createdBy;
@@ -2101,21 +2598,21 @@ export class Pages {
      *
      * @param {string} params.id - The template id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Template>}
+     * @returns {Promise<Models.PageTemplate>}
      */
-    pagesTemplatesGet(params: { id: string }): Promise<Models.Template>;
+    pagesTemplatesGet(params: { id: string }): Promise<Models.PageTemplate>;
     /**
      * The blocks a page would START from if an editor picked this template — read it to preview the insert. A template is a COPY source, the opposite of a library item: nothing links back from the pages already built from it, so this tells you what future pages get and nothing about existing ones.
      *
      * @param {string} id - The template id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Template>}
+     * @returns {Promise<Models.PageTemplate>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesTemplatesGet(id: string): Promise<Models.Template>;
+    pagesTemplatesGet(id: string): Promise<Models.PageTemplate>;
     pagesTemplatesGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.Template> {
+    ): Promise<Models.PageTemplate> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2148,58 +2645,66 @@ export class Pages {
     }
 
     /**
-     * Edits what a future page will start from. Because templates copy rather than share, this reaches nothing that already exists — pages built from it keep the blocks they were handed, which is exactly the property that makes a template safe to edit and a library item dangerous. `is_default` is the one field with an effect past the picker: it decides what a new page of `page_bundle` starts with, and nothing here stops two templates of the same bundle from both claiming it, so which one wins is left to whoever reads the list.
+     * Edits what a future page will start from. Because templates copy rather than share, this reaches nothing that already exists — pages built from it keep the blocks they were handed, which is exactly the property that makes a template safe to edit and a library item dangerous. Two fields mark a template, and they mean different things: `is_default` is the page editor's block default (auto-applied when a block of its type is added, so only for a single-block template), and `is_page_default` is the starting point a "new page" dialog suggests for its `page_bundle`. A type has at most one starting point: naming a second answers 409 with the one in the way in `details.existing`, so unset it there first.
      *
      * @param {string} params.id - The template id.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} params.description - A sentence about when to reach for it, shown next to the label.
      * @param {string} params.fieldName - The field this template is offered in. Null offers it in every field.
-     * @param {boolean} params.isDefault - Whether a new page of this bundle starts from this template.
+     * @param {boolean} params.isDefault - The page editor's block default: auto-apply this template when a block of its type is added. Only for a single-block template; true on a template of several blocks answers 400.
+     * @param {boolean} params.isPageDefault - Make this template the starting point a "new page" dialog suggests for its `page_bundle`, or stop it being one. Null means false. Needs a `page_bundle`; a second starting point for the same type answers 409.
      * @param {string} params.label - What the template is called in the picker.
-     * @param {string} params.pageBundle - The page type this template is offered on. Null offers it on every page type.
+     * @param {string} params.pageBundle - The page type this template is offered on. Null offers it on every page type — refused while the template is the starting point of its type.
      * @param {Models.PageBlockTree[]} params.tree - The blocks the template inserts, in order. Replaces the stored tree completely.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Template>}
+     * @returns {Promise<Models.PageTemplate>}
      */
-    pagesTemplatesUpdate(params: { id: string, description?: string, fieldName?: string, isDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] }): Promise<Models.Template>;
+    pagesTemplatesPatch(params: { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] }): Promise<Models.PageTemplate>;
     /**
-     * Edits what a future page will start from. Because templates copy rather than share, this reaches nothing that already exists — pages built from it keep the blocks they were handed, which is exactly the property that makes a template safe to edit and a library item dangerous. `is_default` is the one field with an effect past the picker: it decides what a new page of `page_bundle` starts with, and nothing here stops two templates of the same bundle from both claiming it, so which one wins is left to whoever reads the list.
+     * Edits what a future page will start from. Because templates copy rather than share, this reaches nothing that already exists — pages built from it keep the blocks they were handed, which is exactly the property that makes a template safe to edit and a library item dangerous. Two fields mark a template, and they mean different things: `is_default` is the page editor's block default (auto-applied when a block of its type is added, so only for a single-block template), and `is_page_default` is the starting point a "new page" dialog suggests for its `page_bundle`. A type has at most one starting point: naming a second answers 409 with the one in the way in `details.existing`, so unset it there first.
      *
      * @param {string} id - The template id.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
      * @param {string} description - A sentence about when to reach for it, shown next to the label.
      * @param {string} fieldName - The field this template is offered in. Null offers it in every field.
-     * @param {boolean} isDefault - Whether a new page of this bundle starts from this template.
+     * @param {boolean} isDefault - The page editor's block default: auto-apply this template when a block of its type is added. Only for a single-block template; true on a template of several blocks answers 400.
+     * @param {boolean} isPageDefault - Make this template the starting point a "new page" dialog suggests for its `page_bundle`, or stop it being one. Null means false. Needs a `page_bundle`; a second starting point for the same type answers 409.
      * @param {string} label - What the template is called in the picker.
-     * @param {string} pageBundle - The page type this template is offered on. Null offers it on every page type.
+     * @param {string} pageBundle - The page type this template is offered on. Null offers it on every page type — refused while the template is the starting point of its type.
      * @param {Models.PageBlockTree[]} tree - The blocks the template inserts, in order. Replaces the stored tree completely.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Template>}
+     * @returns {Promise<Models.PageTemplate>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesTemplatesUpdate(id: string, description?: string, fieldName?: string, isDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[]): Promise<Models.Template>;
-    pagesTemplatesUpdate(
-        paramsOrFirst: { id: string, description?: string, fieldName?: string, isDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] } | string,
-        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?, (Models.PageBlockTree[])?]    
-    ): Promise<Models.Template> {
-        let params: { id: string, description?: string, fieldName?: string, isDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] };
+    pagesTemplatesPatch(id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[]): Promise<Models.PageTemplate>;
+    pagesTemplatesPatch(
+        paramsOrFirst: { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] } | string,
+        ...rest: [(object)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (string)?, (Models.PageBlockTree[])?]    
+    ): Promise<Models.PageTemplate> {
+        let params: { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, description?: string, fieldName?: string, isDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] };
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                description: rest[0] as string,
-                fieldName: rest[1] as string,
-                isDefault: rest[2] as boolean,
-                label: rest[3] as string,
-                pageBundle: rest[4] as string,
-                tree: rest[5] as Models.PageBlockTree[]            
+                actor: rest[0] as object,
+                description: rest[1] as string,
+                fieldName: rest[2] as string,
+                isDefault: rest[3] as boolean,
+                isPageDefault: rest[4] as boolean,
+                label: rest[5] as string,
+                pageBundle: rest[6] as string,
+                tree: rest[7] as Models.PageBlockTree[]            
             };
         }
         
         const id = params.id;
+        const actor = params.actor;
         const description = params.description;
         const fieldName = params.fieldName;
         const isDefault = params.isDefault;
+        const isPageDefault = params.isPageDefault;
         const label = params.label;
         const pageBundle = params.pageBundle;
         const tree = params.tree;
@@ -2210,6 +2715,9 @@ export class Pages {
 
         const apiPath = '/v1/pages/templates/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
@@ -2218,6 +2726,118 @@ export class Pages {
         }
         if (typeof isDefault !== 'undefined') {
             apiPayload['is_default'] = isDefault;
+        }
+        if (typeof isPageDefault !== 'undefined') {
+            apiPayload['is_page_default'] = isPageDefault;
+        }
+        if (typeof label !== 'undefined') {
+            apiPayload['label'] = label;
+        }
+        if (typeof pageBundle !== 'undefined') {
+            apiPayload['page_bundle'] = pageBundle;
+        }
+        if (typeof tree !== 'undefined') {
+            apiPayload['tree'] = Client.toWireKeys(tree, {"fragmentName":{"wire":"fragment_name","children":null},"propsI18n":{"wire":"props_i18n","children":null}});
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'patch',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Edits what a future page will start from. Because templates copy rather than share, this reaches nothing that already exists — pages built from it keep the blocks they were handed, which is exactly the property that makes a template safe to edit and a library item dangerous. Two fields mark a template, and they mean different things: `is_default` is the page editor's block default (auto-applied when a block of its type is added, so only for a single-block template), and `is_page_default` is the starting point a "new page" dialog suggests for its `page_bundle`. A type has at most one starting point: naming a second answers 409 with the one in the way in `details.existing`, so unset it there first.
+     *
+     * @param {string} params.id - The template id.
+     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {string} params.description - A sentence about when to reach for it, shown next to the label.
+     * @param {string} params.fieldName - The field this template is offered in. Null offers it in every field.
+     * @param {boolean} params.isDefault - The page editor's block default: auto-apply this template when a block of its type is added. Only for a single-block template; true on a template of several blocks answers 400.
+     * @param {boolean} params.isPageDefault - Make this template the starting point a "new page" dialog suggests for its `page_bundle`, or stop it being one. Null means false. Needs a `page_bundle`; a second starting point for the same type answers 409.
+     * @param {string} params.label - What the template is called in the picker.
+     * @param {string} params.pageBundle - The page type this template is offered on. Null offers it on every page type — refused while the template is the starting point of its type.
+     * @param {Models.PageBlockTree[]} params.tree - The blocks the template inserts, in order. Replaces the stored tree completely.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PageTemplate>}
+     */
+    pagesTemplatesUpdate(params: { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] }): Promise<Models.PageTemplate>;
+    /**
+     * Edits what a future page will start from. Because templates copy rather than share, this reaches nothing that already exists — pages built from it keep the blocks they were handed, which is exactly the property that makes a template safe to edit and a library item dangerous. Two fields mark a template, and they mean different things: `is_default` is the page editor's block default (auto-applied when a block of its type is added, so only for a single-block template), and `is_page_default` is the starting point a "new page" dialog suggests for its `page_bundle`. A type has at most one starting point: naming a second answers 409 with the one in the way in `details.existing`, so unset it there first.
+     *
+     * @param {string} id - The template id.
+     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
+     * @param {string} description - A sentence about when to reach for it, shown next to the label.
+     * @param {string} fieldName - The field this template is offered in. Null offers it in every field.
+     * @param {boolean} isDefault - The page editor's block default: auto-apply this template when a block of its type is added. Only for a single-block template; true on a template of several blocks answers 400.
+     * @param {boolean} isPageDefault - Make this template the starting point a "new page" dialog suggests for its `page_bundle`, or stop it being one. Null means false. Needs a `page_bundle`; a second starting point for the same type answers 409.
+     * @param {string} label - What the template is called in the picker.
+     * @param {string} pageBundle - The page type this template is offered on. Null offers it on every page type — refused while the template is the starting point of its type.
+     * @param {Models.PageBlockTree[]} tree - The blocks the template inserts, in order. Replaces the stored tree completely.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PageTemplate>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pagesTemplatesUpdate(id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[]): Promise<Models.PageTemplate>;
+    pagesTemplatesUpdate(
+        paramsOrFirst: { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] } | string,
+        ...rest: [(object)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (string)?, (Models.PageBlockTree[])?]    
+    ): Promise<Models.PageTemplate> {
+        let params: { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, actor?: object, description?: string, fieldName?: string, isDefault?: boolean, isPageDefault?: boolean, label?: string, pageBundle?: string, tree?: Models.PageBlockTree[] };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                actor: rest[0] as object,
+                description: rest[1] as string,
+                fieldName: rest[2] as string,
+                isDefault: rest[3] as boolean,
+                isPageDefault: rest[4] as boolean,
+                label: rest[5] as string,
+                pageBundle: rest[6] as string,
+                tree: rest[7] as Models.PageBlockTree[]            
+            };
+        }
+        
+        const id = params.id;
+        const actor = params.actor;
+        const description = params.description;
+        const fieldName = params.fieldName;
+        const isDefault = params.isDefault;
+        const isPageDefault = params.isPageDefault;
+        const label = params.label;
+        const pageBundle = params.pageBundle;
+        const tree = params.tree;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/pages/templates/{id}'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['_actor'] = actor;
+        }
+        if (typeof description !== 'undefined') {
+            apiPayload['description'] = description;
+        }
+        if (typeof fieldName !== 'undefined') {
+            apiPayload['field_name'] = fieldName;
+        }
+        if (typeof isDefault !== 'undefined') {
+            apiPayload['is_default'] = isDefault;
+        }
+        if (typeof isPageDefault !== 'undefined') {
+            apiPayload['is_page_default'] = isPageDefault;
         }
         if (typeof label !== 'undefined') {
             apiPayload['label'] = label;

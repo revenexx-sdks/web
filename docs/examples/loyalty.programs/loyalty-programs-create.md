@@ -10,11 +10,11 @@ const client = new Client()
 const loyaltyPrograms = new LoyaltyPrograms(client);
 
 const result = await loyaltyPrograms.loyaltyProgramsCreate({
-    code: '',
     kind: LoyaltyProgramsCreateKind.Points,
     labels: null,
     active: true, // optional
     autoEnroll: true, // optional
+    code: '', // optional
     currency: '', // optional
     description: '', // optional
     externalId: '', // optional

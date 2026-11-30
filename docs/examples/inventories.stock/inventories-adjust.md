@@ -10,6 +10,7 @@ const client = new Client()
 const inventoriesStock = new InventoriesStock(client);
 
 const result = await inventoriesStock.inventoriesAdjust({
+    externalRef: 'ERP-GR-2026-000481', // optional
     items: [], // optional
     locationCode: 'main', // optional
     productId: '', // optional

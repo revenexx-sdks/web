@@ -22,7 +22,8 @@ const result = await productsDataModel.productsAssetFamiliesCreate({
             "png"
         ],
         "pattern": "{sku}_{index}",
-        "source": "sku"
+        "source": "sku",
+        "target_attribute": "images"
     } // optional
 });
 

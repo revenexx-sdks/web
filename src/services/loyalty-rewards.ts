@@ -551,9 +551,9 @@ export class LoyaltyRewards {
      * What the nightly purge does, callable by hand: every reward in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    loyaltyRewardsPurge(): Promise<{}> {
+    loyaltyRewardsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/loyalty/rewards/trash/purge';
         const apiPayload: Payload = {};
@@ -575,21 +575,21 @@ export class LoyaltyRewards {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    loyaltyRewardsDelete(params: { id: string }): Promise<{}>;
+    loyaltyRewardsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the reward into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A redeemed reward is refused (`trash_blocked`, blocker `redeemed`) — deactivate it instead. Restoring waits for its programme to be restored (`parent_in_trash`). A DELETE on a reward already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyRewardsDelete(id: string): Promise<{}>;
+    loyaltyRewardsDelete(id: string): Promise<Models.TrashDeleteResult>;
     loyaltyRewardsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

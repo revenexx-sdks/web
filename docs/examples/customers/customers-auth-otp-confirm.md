@@ -10,8 +10,8 @@ const client = new Client()
 const customers = new Customers(client);
 
 const result = await customers.customersAuthOtpConfirm({
-    secret: '',
-    userId: ''
+    email: 'einkauf@example.com',
+    secret: ''
 });
 
 console.log(result);

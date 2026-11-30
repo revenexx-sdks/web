@@ -315,21 +315,21 @@ export class MailingsAnalysis {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingClickMap>}
      */
-    mailingsAnalysisClicks(params: { id: string }): Promise<{}>;
+    mailingsAnalysisClicks(params: { id: string }): Promise<Models.MailingClickMap>;
     /**
      * Every clicked link with clicks, unique clickers and its share of all clicks, the most clicked first. `top` carries the most clicked links as rows of label and value, worded in the caller language.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingClickMap>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsAnalysisClicks(id: string): Promise<{}>;
+    mailingsAnalysisClicks(id: string): Promise<Models.MailingClickMap>;
     mailingsAnalysisClicks(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.MailingClickMap> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -362,25 +362,25 @@ export class MailingsAnalysis {
     }
 
     /**
-     * Recipient outcomes, deliveries, bounces, opens by people and by machines apart, clicks, click rate, click-to-open, unsubscribes, complaints and revenue. Rates are computed from unique clicks and human opens only. `funnel`, `attention` and `outcomes` carry the same figures as rows of label and value, worded in the caller language.
+     * Recipient outcomes, deliveries, bounces, opens by people and by machines apart, clicks, click rate, click-to-open, unsubscribes, complaints and revenue. Rates are computed from unique clicks and human opens only. `funnel`, `attention` and `outcomes` carry the same figures as rows of label and value, worded in the caller language. A mailing with A/B variants also answers `ab` (rule, state, winner, how and when it was decided) and `variants` with the figures of each.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingStatsAnswer>}
      */
-    mailingsAnalysisStats(params: { id: string }): Promise<{}>;
+    mailingsAnalysisStats(params: { id: string }): Promise<Models.MailingStatsAnswer>;
     /**
-     * Recipient outcomes, deliveries, bounces, opens by people and by machines apart, clicks, click rate, click-to-open, unsubscribes, complaints and revenue. Rates are computed from unique clicks and human opens only. `funnel`, `attention` and `outcomes` carry the same figures as rows of label and value, worded in the caller language.
+     * Recipient outcomes, deliveries, bounces, opens by people and by machines apart, clicks, click rate, click-to-open, unsubscribes, complaints and revenue. Rates are computed from unique clicks and human opens only. `funnel`, `attention` and `outcomes` carry the same figures as rows of label and value, worded in the caller language. A mailing with A/B variants also answers `ab` (rule, state, winner, how and when it was decided) and `variants` with the figures of each.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingStatsAnswer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsAnalysisStats(id: string): Promise<{}>;
+    mailingsAnalysisStats(id: string): Promise<Models.MailingStatsAnswer>;
     mailingsAnalysisStats(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.MailingStatsAnswer> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -417,21 +417,21 @@ export class MailingsAnalysis {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingTimeline>}
      */
-    mailingsAnalysisTimeline(params: { id: string }): Promise<{}>;
+    mailingsAnalysisTimeline(params: { id: string }): Promise<Models.MailingTimeline>;
     /**
      * Human opens and clicks per day in the tenant time zone, from the first reaction to the last with every day between, at most the latest 60 days. Machine opens are left out.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingTimeline>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsAnalysisTimeline(id: string): Promise<{}>;
+    mailingsAnalysisTimeline(id: string): Promise<Models.MailingTimeline>;
     mailingsAnalysisTimeline(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.MailingTimeline> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -548,21 +548,21 @@ export class MailingsAnalysis {
      *
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingStatsSweepResult>}
      */
-    mailingsAnalysisSweep(params: { data: object }): Promise<{}>;
+    mailingsAnalysisSweep(params: { data: object }): Promise<Models.MailingStatsSweepResult>;
     /**
      * The hourly schedule, callable by hand: recomputes revenue from the campaigns ledger and lifts delivered and clicked figures to what the sequencer messages say.
      *
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MailingStatsSweepResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsAnalysisSweep(data: object): Promise<{}>;
+    mailingsAnalysisSweep(data: object): Promise<Models.MailingStatsSweepResult>;
     mailingsAnalysisSweep(
         paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
+    ): Promise<Models.MailingStatsSweepResult> {
         let params: { data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, DocumentsRegister, DocumentsDocumentsListSource, Visibility } from "@revenexx/sdk";
+import { Client, DocumentsRegister, DocumentsDocumentsListSource, Visibility, DocumentTrashedMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -32,6 +32,13 @@ const result = await documentsRegister.documentsDocumentsList({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
+    deletedAt: '2026-01-01T12:00:00Z', // optional
+    deletedBy: 'ops@example.test', // optional
+    deletedById: '', // optional
+    trashBatch: '', // optional
+    purgeAt: '2026-01-01T12:00:00Z', // optional
+    purgeBlockedReason: '', // optional
+    trashed: DocumentTrashedMode.Exclude, // optional
     limit: 50, // optional
     offset: 0, // optional
     order: 'created_at.desc' // optional

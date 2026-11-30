@@ -3,6 +3,8 @@ import { RevenexxException, Client, type Payload, UploadProgress } from '../clie
 import type { Models } from '../models';
 
 import { Trashed } from '../enums/trashed';
+import { Locale } from '../enums/locale';
+import { Locales } from '../enums/locales';
 import { Channels } from '../enums/channels';
 import { MarketingConsentsVocabulariesGetName } from '../enums/marketing-consents-vocabularies-get-name';
 
@@ -268,6 +270,57 @@ export class MarketingConsentsTypes {
     }
 
     /**
+     * A short, plain B2B consent text — what the person agrees to, that a confirmation mail follows (double opt-in) and that they can withdraw at any time — plus the objection notice the checkout shows for the existing-customer basis (§ 7 Abs. 3 UWG), which is not consent. Names the mail sender's name from mailings as the company, or a placeholder to fill in. Always "Vorschlag, vor Verwendung rechtlich prüfen" / "Suggestion — have it checked legally before use": the wording is a starting point to edit and have checked, never legal advice.
+     *
+     * @param {Locale} params.locale - Language; Accept-Language otherwise, de unless en.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConsentTextSuggestion>}
+     */
+    marketingConsentsConsentTextsSuggestion(params?: { locale?: Locale }): Promise<Models.ConsentTextSuggestion>;
+    /**
+     * A short, plain B2B consent text — what the person agrees to, that a confirmation mail follows (double opt-in) and that they can withdraw at any time — plus the objection notice the checkout shows for the existing-customer basis (§ 7 Abs. 3 UWG), which is not consent. Names the mail sender's name from mailings as the company, or a placeholder to fill in. Always "Vorschlag, vor Verwendung rechtlich prüfen" / "Suggestion — have it checked legally before use": the wording is a starting point to edit and have checked, never legal advice.
+     *
+     * @param {Locale} locale - Language; Accept-Language otherwise, de unless en.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConsentTextSuggestion>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsConsentTextsSuggestion(locale?: Locale): Promise<Models.ConsentTextSuggestion>;
+    marketingConsentsConsentTextsSuggestion(
+        paramsOrFirst?: { locale?: Locale } | Locale    
+    ): Promise<Models.ConsentTextSuggestion> {
+        let params: { locale?: Locale };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('locale' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { locale?: Locale };
+        } else {
+            params = {
+                locale: paramsOrFirst as Locale            
+            };
+        }
+        
+        const locale = params.locale;
+
+
+        const apiPath = '/v1/marketing-consents/consent-texts/suggestion';
+        const apiPayload: Payload = {};
+        if (typeof locale !== 'undefined') {
+            apiPayload['locale'] = locale;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Every consent text in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
      * @throws {RevenexxException}
@@ -294,9 +347,9 @@ export class MarketingConsentsTypes {
      * What the nightly purge does, callable by hand: every consent text in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    marketingConsentsConsentTextsPurge(): Promise<{}> {
+    marketingConsentsConsentTextsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/marketing-consents/consent-texts/trash/purge';
         const apiPayload: Payload = {};
@@ -318,21 +371,21 @@ export class MarketingConsentsTypes {
      *
      * @param {string} params.id - The consent text.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    marketingConsentsConsentTextsDelete(params: { id: string }): Promise<{}>;
+    marketingConsentsConsentTextsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the consent text into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a draft goes in; a published version is proof and is refused (`trash_blocked`, blocker `text_published`). A draft whose type is in the trash comes back only after the type (`parent_in_trash`). A DELETE on a consent text already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The consent text.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsConsentTextsDelete(id: string): Promise<{}>;
+    marketingConsentsConsentTextsDelete(id: string): Promise<Models.TrashDeleteResult>;
     marketingConsentsConsentTextsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -582,6 +635,66 @@ export class MarketingConsentsTypes {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Writes the suggestion as a DRAFT consent text per language for the named Verteiler (or the first one on email), where that language has no text yet. Never publishes: a person edits it, has it checked and publishes it. Always "Vorschlag, vor Verwendung rechtlich prüfen" / "Suggestion — have it checked legally before use": the wording is a starting point to edit and have checked, never legal advice.
+     *
+     * @param {Locales[]} params.locales - Default ["de", "en"].
+     * @param {string} params.subscriptionTypeId - The Verteiler; the first live one on email when left out.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SetupConsentTextsResponse>}
+     */
+    marketingConsentsSetupConsentTexts(params?: { locales?: Locales[], subscriptionTypeId?: string }): Promise<Models.SetupConsentTextsResponse>;
+    /**
+     * Writes the suggestion as a DRAFT consent text per language for the named Verteiler (or the first one on email), where that language has no text yet. Never publishes: a person edits it, has it checked and publishes it. Always "Vorschlag, vor Verwendung rechtlich prüfen" / "Suggestion — have it checked legally before use": the wording is a starting point to edit and have checked, never legal advice.
+     *
+     * @param {Locales[]} locales - Default ["de", "en"].
+     * @param {string} subscriptionTypeId - The Verteiler; the first live one on email when left out.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SetupConsentTextsResponse>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsSetupConsentTexts(locales?: Locales[], subscriptionTypeId?: string): Promise<Models.SetupConsentTextsResponse>;
+    marketingConsentsSetupConsentTexts(
+        paramsOrFirst?: { locales?: Locales[], subscriptionTypeId?: string } | Locales[],
+        ...rest: [(string)?]    
+    ): Promise<Models.SetupConsentTextsResponse> {
+        let params: { locales?: Locales[], subscriptionTypeId?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('locales' in paramsOrFirst || 'subscriptionTypeId' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { locales?: Locales[], subscriptionTypeId?: string };
+        } else {
+            params = {
+                locales: paramsOrFirst as Locales[],
+                subscriptionTypeId: rest[0] as string            
+            };
+        }
+        
+        const locales = params.locales;
+        const subscriptionTypeId = params.subscriptionTypeId;
+
+
+        const apiPath = '/v1/marketing-consents/setup/consent-texts';
+        const apiPayload: Payload = {};
+        if (typeof locales !== 'undefined') {
+            apiPayload['locales'] = locales;
+        }
+        if (typeof subscriptionTypeId !== 'undefined') {
+            apiPayload['subscription_type_id'] = subscriptionTypeId;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
         }
 
         return this.client.call(
@@ -912,9 +1025,9 @@ export class MarketingConsentsTypes {
      * What the nightly purge does, callable by hand: every subscription type in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    marketingConsentsSubscriptionTypesPurge(): Promise<{}> {
+    marketingConsentsSubscriptionTypesPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/marketing-consents/subscription-types/trash/purge';
         const apiPayload: Payload = {};
@@ -936,21 +1049,21 @@ export class MarketingConsentsTypes {
      *
      * @param {string} params.id - The subscription type.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    marketingConsentsSubscriptionTypesDelete(params: { id: string }): Promise<{}>;
+    marketingConsentsSubscriptionTypesDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the subscription type into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a type with neither subscriptions nor published consent texts goes in, and its drafts stay with it; one with proof is refused (`trash_blocked`, blocker `type_in_use`) — archive it instead. In the trash it takes no sign-ups, answers no eligibility and keeps its code reserved. Its drafts go with the final delete. A DELETE on a subscription type already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The subscription type.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionTypesDelete(id: string): Promise<{}>;
+    marketingConsentsSubscriptionTypesDelete(id: string): Promise<Models.TrashDeleteResult>;
     marketingConsentsSubscriptionTypesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

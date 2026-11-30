@@ -5,7 +5,7 @@
 Read every dated campaign activity in a range
 
 ```javascript
-import { Client, CampaignsCalendar } from "@revenexx/sdk";
+import { Client, CampaignsCalendar, Scope } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -21,7 +21,9 @@ const result = await campaignsCalendar.campaignsCalendarRead({
     type: '', // optional
     market: '', // optional
     status: '', // optional
-    ownerId: '' // optional
+    ownerId: '', // optional
+    campaignId: '', // optional
+    scope: Scope.All // optional
 });
 
 console.log(result);

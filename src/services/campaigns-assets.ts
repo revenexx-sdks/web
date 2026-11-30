@@ -187,23 +187,23 @@ export class CampaignsAssets {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignAssetDetached>}
      */
-    campaignsAssetsDetach(params: { id: string, data: object }): Promise<{}>;
+    campaignsAssetsDetach(params: { id: string, data: object }): Promise<Models.CampaignAssetDetached>;
     /**
      * The same as detaching from the campaign, addressed by the asset row — what a list row offers.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.CampaignAssetDetached>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsAssetsDetach(id: string, data: object): Promise<{}>;
+    campaignsAssetsDetach(id: string, data: object): Promise<Models.CampaignAssetDetached>;
     campaignsAssetsDetach(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<Models.CampaignAssetDetached> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

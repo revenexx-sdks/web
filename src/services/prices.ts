@@ -3,11 +3,12 @@ import { RevenexxException, Client, type Payload, UploadProgress } from '../clie
 import type { Models } from '../models';
 
 import { Lang } from '../enums/lang';
+import { PriceEntryType } from '../enums/price-entry-type';
 import { PriceListStatus } from '../enums/price-list-status';
+import { PriceListKind } from '../enums/price-list-kind';
 import { PriceListTaxBasis } from '../enums/price-list-tax-basis';
 import { PriceListTrashed } from '../enums/price-list-trashed';
 import { Parts } from '../enums/parts';
-import { PriceEntryType } from '../enums/price-entry-type';
 import { PriceEndingRule } from '../enums/price-ending-rule';
 import { PriceEntriesBulkMode } from '../enums/price-entries-bulk-mode';
 import { PricesVocabulariesGetName } from '../enums/prices-vocabularies-get-name';
@@ -147,6 +148,449 @@ export class Prices {
     }
 
     /**
+     * The same add as `POST /prices/lists/{list_id}/entries`, with the list named in the body instead of the path — the address the Cockpit writes a new entry through, because a form knows the list as a field it filled in, not as part of a route. Every rule of the nested add applies unchanged: the product named for a SKU-only entry, the write rules, the trash check and the `price_list.entries_changed` event.
+     * 
+     * `price_list_id` is required and must name a list of this tenant; a list id nobody has answers 404 rather than attaching a price to nothing. The `unit_price` default of 0 warned about on the nested add applies here too.
+     *
+     * @param {string} params.priceListId - The price list this entry belongs to — its currency and tax basis are the ones the amount is quoted in.
+     * @param {string} params.description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
+     * @param {number} params.discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
+     * @param {object} params.metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
+     * @param {number} params.priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} params.priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
+     * @param {PriceEntryType} params.priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
+     * @param {string} params.productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
+     * @param {number} params.quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} params.referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
+     * @param {string} params.sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
+     * @param {string} params.unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
+     * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
+     * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceEntry>}
+     */
+    pricesEntryCreate(params: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    /**
+     * The same add as `POST /prices/lists/{list_id}/entries`, with the list named in the body instead of the path — the address the Cockpit writes a new entry through, because a form knows the list as a field it filled in, not as part of a route. Every rule of the nested add applies unchanged: the product named for a SKU-only entry, the write rules, the trash check and the `price_list.entries_changed` event.
+     * 
+     * `price_list_id` is required and must name a list of this tenant; a list id nobody has answers 404 rather than attaching a price to nothing. The `unit_price` default of 0 warned about on the nested add applies here too.
+     *
+     * @param {string} priceListId - The price list this entry belongs to — its currency and tax basis are the ones the amount is quoted in.
+     * @param {string} description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
+     * @param {number} discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
+     * @param {object} metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
+     * @param {number} priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
+     * @param {PriceEntryType} priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
+     * @param {string} productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
+     * @param {number} quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
+     * @param {string} sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
+     * @param {string} unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
+     * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
+     * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceEntry>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pricesEntryCreate(priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntryCreate(
+        paramsOrFirst: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
+        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+    ): Promise<Models.PriceEntry> {
+        let params: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        } else {
+            params = {
+                priceListId: paramsOrFirst as string,
+                description: rest[0] as string,
+                discountPercent: rest[1] as number,
+                metadata: rest[2] as object,
+                priceQuantity: rest[3] as number,
+                priceQuantityUnit: rest[4] as string,
+                priceType: rest[5] as PriceEntryType,
+                productId: rest[6] as string,
+                quantityMin: rest[7] as number,
+                referencePrice: rest[8] as number,
+                sku: rest[9] as string,
+                unit: rest[10] as string,
+                unitPrice: rest[11] as number,
+                validFrom: rest[12] as string,
+                validUntil: rest[13] as string            
+            };
+        }
+        
+        const priceListId = params.priceListId;
+        const description = params.description;
+        const discountPercent = params.discountPercent;
+        const metadata = params.metadata;
+        const priceQuantity = params.priceQuantity;
+        const priceQuantityUnit = params.priceQuantityUnit;
+        const priceType = params.priceType;
+        const productId = params.productId;
+        const quantityMin = params.quantityMin;
+        const referencePrice = params.referencePrice;
+        const sku = params.sku;
+        const unit = params.unit;
+        const unitPrice = params.unitPrice;
+        const validFrom = params.validFrom;
+        const validUntil = params.validUntil;
+
+        if (typeof priceListId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "priceListId"');
+        }
+
+        const apiPath = '/v1/prices/entries';
+        const apiPayload: Payload = {};
+        if (typeof description !== 'undefined') {
+            apiPayload['description'] = description;
+        }
+        if (typeof discountPercent !== 'undefined') {
+            apiPayload['discount_percent'] = discountPercent;
+        }
+        if (typeof metadata !== 'undefined') {
+            apiPayload['metadata'] = metadata;
+        }
+        if (typeof priceListId !== 'undefined') {
+            apiPayload['price_list_id'] = priceListId;
+        }
+        if (typeof priceQuantity !== 'undefined') {
+            apiPayload['price_quantity'] = priceQuantity;
+        }
+        if (typeof priceQuantityUnit !== 'undefined') {
+            apiPayload['price_quantity_unit'] = priceQuantityUnit;
+        }
+        if (typeof priceType !== 'undefined') {
+            apiPayload['price_type'] = priceType;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof quantityMin !== 'undefined') {
+            apiPayload['quantity_min'] = quantityMin;
+        }
+        if (typeof referencePrice !== 'undefined') {
+            apiPayload['reference_price'] = referencePrice;
+        }
+        if (typeof sku !== 'undefined') {
+            apiPayload['sku'] = sku;
+        }
+        if (typeof unit !== 'undefined') {
+            apiPayload['unit'] = unit;
+        }
+        if (typeof unitPrice !== 'undefined') {
+            apiPayload['unit_price'] = unitPrice;
+        }
+        if (typeof validFrom !== 'undefined') {
+            apiPayload['valid_from'] = validFrom;
+        }
+        if (typeof validUntil !== 'undefined') {
+            apiPayload['valid_until'] = validUntil;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A one-off, by-hand migration (RAD-387). An entry may name its item by SKU alone, and such an entry shows no product in any list that labels it by product. Since 3.4.0 an entry written through this app is linked when it is written; this route links the entries written before that, across every list of the tenant.
+     * 
+     * It walks the entries that carry a SKU and no `product_id`, in id order, and asks the products app (`products.batch`) which product carries each SKU — an exact match. Caller-driven and chunked: one call works for about six seconds and answers a `cursor`; send it back until `done` is true.
+     * 
+     * `dry_run` defaults to TRUE, so a call that forgets it writes nothing and answers what it would link. A real run (`dry_run: false`) writes each link with a compare-and-set on `product_id is null`: an entry somebody linked in the meantime keeps its link, and a second run links nothing twice. A SKU the catalogue does not know is left as it is and named in `unresolved_skus`; an entry of a list in the trash is counted under `in_trash` and not written until the list is restored.
+     * 
+     * A real run publishes one `price_list.entries_changed` (operation `link_products`) per list it linked rungs of: a resolve by product id finds those rungs from now on.
+     *
+     * @param {string} params.cursor - Where to resume: the `cursor` the previous call answered. Omit it, or send null, to start at the first entry.
+     * @param {boolean} params.dryRun - True (the default) writes nothing and answers what a real run would link.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceEntryProductLinkResult>}
+     */
+    pricesEntriesMigrateProducts(params?: { cursor?: string, dryRun?: boolean }): Promise<Models.PriceEntryProductLinkResult>;
+    /**
+     * A one-off, by-hand migration (RAD-387). An entry may name its item by SKU alone, and such an entry shows no product in any list that labels it by product. Since 3.4.0 an entry written through this app is linked when it is written; this route links the entries written before that, across every list of the tenant.
+     * 
+     * It walks the entries that carry a SKU and no `product_id`, in id order, and asks the products app (`products.batch`) which product carries each SKU — an exact match. Caller-driven and chunked: one call works for about six seconds and answers a `cursor`; send it back until `done` is true.
+     * 
+     * `dry_run` defaults to TRUE, so a call that forgets it writes nothing and answers what it would link. A real run (`dry_run: false`) writes each link with a compare-and-set on `product_id is null`: an entry somebody linked in the meantime keeps its link, and a second run links nothing twice. A SKU the catalogue does not know is left as it is and named in `unresolved_skus`; an entry of a list in the trash is counted under `in_trash` and not written until the list is restored.
+     * 
+     * A real run publishes one `price_list.entries_changed` (operation `link_products`) per list it linked rungs of: a resolve by product id finds those rungs from now on.
+     *
+     * @param {string} cursor - Where to resume: the `cursor` the previous call answered. Omit it, or send null, to start at the first entry.
+     * @param {boolean} dryRun - True (the default) writes nothing and answers what a real run would link.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceEntryProductLinkResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pricesEntriesMigrateProducts(cursor?: string, dryRun?: boolean): Promise<Models.PriceEntryProductLinkResult>;
+    pricesEntriesMigrateProducts(
+        paramsOrFirst?: { cursor?: string, dryRun?: boolean } | string,
+        ...rest: [(boolean)?]    
+    ): Promise<Models.PriceEntryProductLinkResult> {
+        let params: { cursor?: string, dryRun?: boolean };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string,
+                dryRun: rest[0] as boolean            
+            };
+        }
+        
+        const cursor = params.cursor;
+        const dryRun = params.dryRun;
+
+
+        const apiPath = '/v1/prices/entries/migrate-products';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The same delete as `DELETE /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address the Cockpit removes an entry through. What removing a tier does to the price a buyer sees is described there: below the first remaining tier the first one applies, and an item whose last tier goes falls through to the next list or comes back on request, never €0.
+     *
+     * @param {string} params.id - The price entry, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceDeleted>}
+     */
+    pricesEntryDelete(params: { id: string }): Promise<Models.PriceDeleted>;
+    /**
+     * The same delete as `DELETE /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address the Cockpit removes an entry through. What removing a tier does to the price a buyer sees is described there: below the first remaining tier the first one applies, and an item whose last tier goes falls through to the next list or comes back on request, never €0.
+     *
+     * @param {string} id - The price entry, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceDeleted>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pricesEntryDelete(id: string): Promise<Models.PriceDeleted>;
+    pricesEntryDelete(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.PriceDeleted> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/prices/entries/{id}'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The same partial update as `PUT /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address every Cockpit surface writes an entry through, a single edited cell as much as the edit form, because a surface writing one entry always knows its id and not always its list. Send only what changes; `null` clears an optional field. An entry left without a product names the catalogue product of its SKU, as on the nested update.
+     * 
+     * An entry stays on its list: `price_list_id` may be echoed as stored and is refused with 400 `entry_list_fixed` when it names another list, because the amount is quoted in the list's currency and on its basis and a move would reinterpret it.
+     *
+     * @param {string} params.id - The price entry, by id.
+     * @param {string} params.description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
+     * @param {number} params.discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
+     * @param {object} params.metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
+     * @param {string} params.priceListId - Echo only: the list the entry is on. Another list is refused with 400 `entry_list_fixed` — an entry stays on its list.
+     * @param {number} params.priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} params.priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
+     * @param {PriceEntryType} params.priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
+     * @param {string} params.productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
+     * @param {number} params.quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} params.referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
+     * @param {string} params.sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
+     * @param {string} params.unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
+     * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
+     * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceEntry>}
+     */
+    pricesEntryUpdate(params: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    /**
+     * The same partial update as `PUT /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address every Cockpit surface writes an entry through, a single edited cell as much as the edit form, because a surface writing one entry always knows its id and not always its list. Send only what changes; `null` clears an optional field. An entry left without a product names the catalogue product of its SKU, as on the nested update.
+     * 
+     * An entry stays on its list: `price_list_id` may be echoed as stored and is refused with 400 `entry_list_fixed` when it names another list, because the amount is quoted in the list's currency and on its basis and a move would reinterpret it.
+     *
+     * @param {string} id - The price entry, by id.
+     * @param {string} description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
+     * @param {number} discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
+     * @param {object} metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
+     * @param {string} priceListId - Echo only: the list the entry is on. Another list is refused with 400 `entry_list_fixed` — an entry stays on its list.
+     * @param {number} priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
+     * @param {PriceEntryType} priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
+     * @param {string} productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
+     * @param {number} quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
+     * @param {string} sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
+     * @param {string} unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
+     * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
+     * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceEntry>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pricesEntryUpdate(id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntryUpdate(
+        paramsOrFirst: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
+        ...rest: [(string)?, (number)?, (object)?, (string)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+    ): Promise<Models.PriceEntry> {
+        let params: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                description: rest[0] as string,
+                discountPercent: rest[1] as number,
+                metadata: rest[2] as object,
+                priceListId: rest[3] as string,
+                priceQuantity: rest[4] as number,
+                priceQuantityUnit: rest[5] as string,
+                priceType: rest[6] as PriceEntryType,
+                productId: rest[7] as string,
+                quantityMin: rest[8] as number,
+                referencePrice: rest[9] as number,
+                sku: rest[10] as string,
+                unit: rest[11] as string,
+                unitPrice: rest[12] as number,
+                validFrom: rest[13] as string,
+                validUntil: rest[14] as string            
+            };
+        }
+        
+        const id = params.id;
+        const description = params.description;
+        const discountPercent = params.discountPercent;
+        const metadata = params.metadata;
+        const priceListId = params.priceListId;
+        const priceQuantity = params.priceQuantity;
+        const priceQuantityUnit = params.priceQuantityUnit;
+        const priceType = params.priceType;
+        const productId = params.productId;
+        const quantityMin = params.quantityMin;
+        const referencePrice = params.referencePrice;
+        const sku = params.sku;
+        const unit = params.unit;
+        const unitPrice = params.unitPrice;
+        const validFrom = params.validFrom;
+        const validUntil = params.validUntil;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/prices/entries/{id}'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof description !== 'undefined') {
+            apiPayload['description'] = description;
+        }
+        if (typeof discountPercent !== 'undefined') {
+            apiPayload['discount_percent'] = discountPercent;
+        }
+        if (typeof metadata !== 'undefined') {
+            apiPayload['metadata'] = metadata;
+        }
+        if (typeof priceListId !== 'undefined') {
+            apiPayload['price_list_id'] = priceListId;
+        }
+        if (typeof priceQuantity !== 'undefined') {
+            apiPayload['price_quantity'] = priceQuantity;
+        }
+        if (typeof priceQuantityUnit !== 'undefined') {
+            apiPayload['price_quantity_unit'] = priceQuantityUnit;
+        }
+        if (typeof priceType !== 'undefined') {
+            apiPayload['price_type'] = priceType;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof quantityMin !== 'undefined') {
+            apiPayload['quantity_min'] = quantityMin;
+        }
+        if (typeof referencePrice !== 'undefined') {
+            apiPayload['reference_price'] = referencePrice;
+        }
+        if (typeof sku !== 'undefined') {
+            apiPayload['sku'] = sku;
+        }
+        if (typeof unit !== 'undefined') {
+            apiPayload['unit'] = unit;
+        }
+        if (typeof unitPrice !== 'undefined') {
+            apiPayload['unit_price'] = unitPrice;
+        }
+        if (typeof validFrom !== 'undefined') {
+            apiPayload['valid_from'] = validFrom;
+        }
+        if (typeof validUntil !== 'undefined') {
+            apiPayload['valid_until'] = validUntil;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * One page of the tenant's price list HEADERS — code, currency, tax basis, status, priority, validity window, buyer scope and the default flag. Never the prices themselves: those are a separate page per list (`GET /prices/lists/{list_id}/entries`).
      * 
      * Every filter is an EXACT match on a column, ANDed together; a query key that is not a column is dropped in silence, which is why the answer echoes `filter`. The scope, currency and status filters are the useful ones, because between them they narrow the set to the candidates a resolve call in a given currency for a given buyer can draw on at all.
@@ -159,6 +603,7 @@ export class Prices {
      * @param {string} params.description - Filter by the exact description text. Exact match, not a search.
      * @param {string} params.currency - Filter to one ISO 4217 currency. Resolution only ever considers lists in the currency of the call, so this is how to see the set a given quote can draw on.
      * @param {PriceListStatus} params.status - Filter by status. Only `active` lists take part in resolution, so `?status=active` is the candidate set.
+     * @param {PriceListKind} params.kind - Filter by kind. `?kind=promotion` is every promotion list — the lists whose win makes resolve answer a compare price with reason `promotion`.
      * @param {number} params.priority - Filter to one exact priority value — the tie-break within a specificity group.
      * @param {boolean} params.isDefault - Filter to the default list — the one `prices.lists.make-default` moves the flag onto. `?is_default=true` should answer exactly one row; two is the state that leaves a tie unsettled.
      * @param {PriceListTaxBasis} params.taxBasis - Filter by declared basis. `?tax_basis=` cannot select the lists that state NONE (a filter is an equality, never a null test) — those are the lists that inherit the tenant’s `tax_inclusive_default`, and the resolve answer names them with `tax_basis_source: "tenant"`.
@@ -181,7 +626,7 @@ export class Prices {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pricesListsList(params?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    pricesListsList(params?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
      * One page of the tenant's price list HEADERS — code, currency, tax basis, status, priority, validity window, buyer scope and the default flag. Never the prices themselves: those are a separate page per list (`GET /prices/lists/{list_id}/entries`).
      * 
@@ -195,6 +640,7 @@ export class Prices {
      * @param {string} description - Filter by the exact description text. Exact match, not a search.
      * @param {string} currency - Filter to one ISO 4217 currency. Resolution only ever considers lists in the currency of the call, so this is how to see the set a given quote can draw on.
      * @param {PriceListStatus} status - Filter by status. Only `active` lists take part in resolution, so `?status=active` is the candidate set.
+     * @param {PriceListKind} kind - Filter by kind. `?kind=promotion` is every promotion list — the lists whose win makes resolve answer a compare price with reason `promotion`.
      * @param {number} priority - Filter to one exact priority value — the tie-break within a specificity group.
      * @param {boolean} isDefault - Filter to the default list — the one `prices.lists.make-default` moves the flag onto. `?is_default=true` should answer exactly one row; two is the state that leaves a tie unsettled.
      * @param {PriceListTaxBasis} taxBasis - Filter by declared basis. `?tax_basis=` cannot select the lists that state NONE (a filter is an equality, never a null test) — those are the lists that inherit the tenant’s `tax_inclusive_default`, and the resolve answer names them with `tax_basis_source: "tenant"`.
@@ -218,15 +664,15 @@ export class Prices {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsList(id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string): Promise<{}>;
+    pricesListsList(id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string): Promise<{}>;
     pricesListsList(
-        paramsOrFirst?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (PriceListStatus)?, (number)?, (boolean)?, (PriceListTaxBasis)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (PriceListTrashed)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (PriceListStatus)?, (PriceListKind)?, (number)?, (boolean)?, (PriceListTaxBasis)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (PriceListTrashed)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -235,25 +681,26 @@ export class Prices {
                 description: rest[2] as string,
                 currency: rest[3] as string,
                 status: rest[4] as PriceListStatus,
-                priority: rest[5] as number,
-                isDefault: rest[6] as boolean,
-                taxBasis: rest[7] as PriceListTaxBasis,
-                taxIncluded: rest[8] as boolean,
-                requiresAuth: rest[9] as boolean,
-                contactId: rest[10] as string,
-                organizationId: rest[11] as string,
-                segmentCode: rest[12] as string,
-                channelId: rest[13] as string,
-                validFrom: rest[14] as string,
-                validUntil: rest[15] as string,
-                createdAt: rest[16] as string,
-                updatedAt: rest[17] as string,
-                externalId: rest[18] as string,
-                sourceSyncedAt: rest[19] as string,
-                trashed: rest[20] as PriceListTrashed,
-                limit: rest[21] as number,
-                offset: rest[22] as number,
-                order: rest[23] as string            
+                kind: rest[5] as PriceListKind,
+                priority: rest[6] as number,
+                isDefault: rest[7] as boolean,
+                taxBasis: rest[8] as PriceListTaxBasis,
+                taxIncluded: rest[9] as boolean,
+                requiresAuth: rest[10] as boolean,
+                contactId: rest[11] as string,
+                organizationId: rest[12] as string,
+                segmentCode: rest[13] as string,
+                channelId: rest[14] as string,
+                validFrom: rest[15] as string,
+                validUntil: rest[16] as string,
+                createdAt: rest[17] as string,
+                updatedAt: rest[18] as string,
+                externalId: rest[19] as string,
+                sourceSyncedAt: rest[20] as string,
+                trashed: rest[21] as PriceListTrashed,
+                limit: rest[22] as number,
+                offset: rest[23] as number,
+                order: rest[24] as string            
             };
         }
         
@@ -263,6 +710,7 @@ export class Prices {
         const description = params.description;
         const currency = params.currency;
         const status = params.status;
+        const kind = params.kind;
         const priority = params.priority;
         const isDefault = params.isDefault;
         const taxBasis = params.taxBasis;
@@ -303,6 +751,9 @@ export class Prices {
         }
         if (typeof status !== 'undefined') {
             apiPayload['status'] = status;
+        }
+        if (typeof kind !== 'undefined') {
+            apiPayload['kind'] = kind;
         }
         if (typeof priority !== 'undefined') {
             apiPayload['priority'] = priority;
@@ -392,6 +843,7 @@ export class Prices {
      * @param {string} params.currency - ISO 4217 code (default EUR) — the currency of EVERY amount in this list, since entries carry none of their own. Resolution only considers lists matching the currency of the call; nothing is ever converted.
      * @param {string} params.description - Free text for whoever maintains the list — why it exists and who it is for. Never shown to a buyer.
      * @param {boolean} params.isDefault - The fallback list. Within its group it sorts LAST, so it wins only where nothing more specific priced the item. Taken on a create only while no list carries the flag (409 default_exists otherwise); a change may restate it but never move it (400 default_via_make_default). prices.lists.make-default moves it.
+     * @param {PriceListKind} params.kind - Default 'standard'. 'promotion' marks the list's prices as a promotion: when it prices an item, resolve can answer the price without any promotion list as the compare price (setting compare_price_promotion). Anything else is refused with 400 invalid_kind.
      * @param {object} params.labels - Localised names, keyed by language tag — {"de": "Händlerpreise", "en": "Dealer prices"}. Omit to show `name` everywhere.
      * @param {object} params.metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours — ERP provenance is the usual content.
      * @param {string} params.organizationId - Scope: only buyers of this organization. Beats channel-scoped and open lists.
@@ -406,7 +858,7 @@ export class Prices {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceList>}
      */
-    pricesListsCreate(params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string }): Promise<Models.PriceList>;
+    pricesListsCreate(params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string }): Promise<Models.PriceList>;
     /**
      * Opens an empty book, and states in one row the four things that decide whether it will ever price anything: its currency, its priority within a specificity group, its validity window, and its buyer scope (contact, organization or channel — leave all three empty for a list open to everyone).
      * 
@@ -425,6 +877,7 @@ export class Prices {
      * @param {string} currency - ISO 4217 code (default EUR) — the currency of EVERY amount in this list, since entries carry none of their own. Resolution only considers lists matching the currency of the call; nothing is ever converted.
      * @param {string} description - Free text for whoever maintains the list — why it exists and who it is for. Never shown to a buyer.
      * @param {boolean} isDefault - The fallback list. Within its group it sorts LAST, so it wins only where nothing more specific priced the item. Taken on a create only while no list carries the flag (409 default_exists otherwise); a change may restate it but never move it (400 default_via_make_default). prices.lists.make-default moves it.
+     * @param {PriceListKind} kind - Default 'standard'. 'promotion' marks the list's prices as a promotion: when it prices an item, resolve can answer the price without any promotion list as the compare price (setting compare_price_promotion). Anything else is refused with 400 invalid_kind.
      * @param {object} labels - Localised names, keyed by language tag — {"de": "Händlerpreise", "en": "Dealer prices"}. Omit to show `name` everywhere.
      * @param {object} metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours — ERP provenance is the usual content.
      * @param {string} organizationId - Scope: only buyers of this organization. Beats channel-scoped and open lists.
@@ -440,15 +893,15 @@ export class Prices {
      * @returns {Promise<Models.PriceList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsCreate(code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string): Promise<Models.PriceList>;
+    pricesListsCreate(code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string): Promise<Models.PriceList>;
     pricesListsCreate(
-        paramsOrFirst: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (object)?, (object)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (PriceListKind)?, (object)?, (object)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?]    
     ): Promise<Models.PriceList> {
-        let params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+        let params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -458,17 +911,18 @@ export class Prices {
                 currency: rest[3] as string,
                 description: rest[4] as string,
                 isDefault: rest[5] as boolean,
-                labels: rest[6] as object,
-                metadata: rest[7] as object,
-                organizationId: rest[8] as string,
-                priority: rest[9] as number,
-                requiresAuth: rest[10] as boolean,
-                segmentCode: rest[11] as string,
-                status: rest[12] as PriceListStatus,
-                taxBasis: rest[13] as PriceListTaxBasis,
-                taxIncluded: rest[14] as boolean,
-                validFrom: rest[15] as string,
-                validUntil: rest[16] as string            
+                kind: rest[6] as PriceListKind,
+                labels: rest[7] as object,
+                metadata: rest[8] as object,
+                organizationId: rest[9] as string,
+                priority: rest[10] as number,
+                requiresAuth: rest[11] as boolean,
+                segmentCode: rest[12] as string,
+                status: rest[13] as PriceListStatus,
+                taxBasis: rest[14] as PriceListTaxBasis,
+                taxIncluded: rest[15] as boolean,
+                validFrom: rest[16] as string,
+                validUntil: rest[17] as string            
             };
         }
         
@@ -479,6 +933,7 @@ export class Prices {
         const currency = params.currency;
         const description = params.description;
         const isDefault = params.isDefault;
+        const kind = params.kind;
         const labels = params.labels;
         const metadata = params.metadata;
         const organizationId = params.organizationId;
@@ -517,6 +972,9 @@ export class Prices {
         }
         if (typeof isDefault !== 'undefined') {
             apiPayload['is_default'] = isDefault;
+        }
+        if (typeof kind !== 'undefined') {
+            apiPayload['kind'] = kind;
         }
         if (typeof labels !== 'undefined') {
             apiPayload['labels'] = labels;
@@ -763,7 +1221,7 @@ export class Prices {
     /**
      * A partial update: send only what changes, omitted fields keep their value, and a payload with no updatable column at all is refused rather than answered with an unchanged row. There is no draft and no publish step — the next resolve call reads what this one wrote.
      * 
-     * Three edits do more than their field names suggest. `currency` re-denominates without converting: entries carry no currency of their own, so 19.90 EUR becomes 19.90 CHF and the whole book is re-priced by one edit. `status: "inactive"` takes the list out of every quote immediately while keeping its prices — the reversible way to stop selling on a list, and the one to reach for instead of deleting it. `code` is the handle imports and integrations address the list by, and a code another list already holds is a 409.
+     * Three edits do more than their field names suggest. `currency` is the currency of every amount in the list, and entries carry none of their own, so once the list holds a non-zero amount a change to another currency is refused with 409 `currency_immutable`, naming the list and the currency it stays in — nothing converts, and a re-denomination would silently re-price the whole book. `status: "inactive"` takes the list out of every quote immediately while keeping its prices — the reversible way to stop selling on a list, and the one to reach for instead of deleting it. `code` is the handle imports and integrations address the list by, and a code another list already holds is a 409.
      * 
      * `is_default` may be restated as it stands, never changed: a change that sets or clears it is refused with 400 `default_via_make_default`. `POST /prices/lists/{list_id}/make-default` moves the flag and demotes in the same call. On every write rule a change is checked only where a value changes, so a list stored before a rule existed can be saved back as it is.
      *
@@ -774,6 +1232,7 @@ export class Prices {
      * @param {string} params.currency - ISO 4217 code (default EUR) — the currency of EVERY amount in this list, since entries carry none of their own. Resolution only considers lists matching the currency of the call; nothing is ever converted.
      * @param {string} params.description - Free text for whoever maintains the list — why it exists and who it is for. Never shown to a buyer.
      * @param {boolean} params.isDefault - The fallback list. Within its group it sorts LAST, so it wins only where nothing more specific priced the item. Taken on a create only while no list carries the flag (409 default_exists otherwise); a change may restate it but never move it (400 default_via_make_default). prices.lists.make-default moves it.
+     * @param {PriceListKind} params.kind - Default 'standard'. 'promotion' marks the list's prices as a promotion: when it prices an item, resolve can answer the price without any promotion list as the compare price (setting compare_price_promotion). Anything else is refused with 400 invalid_kind.
      * @param {object} params.labels - Localised names, keyed by language tag — {"de": "Händlerpreise", "en": "Dealer prices"}. Omit to show `name` everywhere.
      * @param {object} params.metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours — ERP provenance is the usual content.
      * @param {string} params.name - Operator-facing name, shown wherever a human picks a list.
@@ -789,11 +1248,11 @@ export class Prices {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceList>}
      */
-    pricesListsUpdate(params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string }): Promise<Models.PriceList>;
+    pricesListsUpdate(params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string }): Promise<Models.PriceList>;
     /**
      * A partial update: send only what changes, omitted fields keep their value, and a payload with no updatable column at all is refused rather than answered with an unchanged row. There is no draft and no publish step — the next resolve call reads what this one wrote.
      * 
-     * Three edits do more than their field names suggest. `currency` re-denominates without converting: entries carry no currency of their own, so 19.90 EUR becomes 19.90 CHF and the whole book is re-priced by one edit. `status: "inactive"` takes the list out of every quote immediately while keeping its prices — the reversible way to stop selling on a list, and the one to reach for instead of deleting it. `code` is the handle imports and integrations address the list by, and a code another list already holds is a 409.
+     * Three edits do more than their field names suggest. `currency` is the currency of every amount in the list, and entries carry none of their own, so once the list holds a non-zero amount a change to another currency is refused with 409 `currency_immutable`, naming the list and the currency it stays in — nothing converts, and a re-denomination would silently re-price the whole book. `status: "inactive"` takes the list out of every quote immediately while keeping its prices — the reversible way to stop selling on a list, and the one to reach for instead of deleting it. `code` is the handle imports and integrations address the list by, and a code another list already holds is a 409.
      * 
      * `is_default` may be restated as it stands, never changed: a change that sets or clears it is refused with 400 `default_via_make_default`. `POST /prices/lists/{list_id}/make-default` moves the flag and demotes in the same call. On every write rule a change is checked only where a value changes, so a list stored before a rule existed can be saved back as it is.
      *
@@ -804,6 +1263,7 @@ export class Prices {
      * @param {string} currency - ISO 4217 code (default EUR) — the currency of EVERY amount in this list, since entries carry none of their own. Resolution only considers lists matching the currency of the call; nothing is ever converted.
      * @param {string} description - Free text for whoever maintains the list — why it exists and who it is for. Never shown to a buyer.
      * @param {boolean} isDefault - The fallback list. Within its group it sorts LAST, so it wins only where nothing more specific priced the item. Taken on a create only while no list carries the flag (409 default_exists otherwise); a change may restate it but never move it (400 default_via_make_default). prices.lists.make-default moves it.
+     * @param {PriceListKind} kind - Default 'standard'. 'promotion' marks the list's prices as a promotion: when it prices an item, resolve can answer the price without any promotion list as the compare price (setting compare_price_promotion). Anything else is refused with 400 invalid_kind.
      * @param {object} labels - Localised names, keyed by language tag — {"de": "Händlerpreise", "en": "Dealer prices"}. Omit to show `name` everywhere.
      * @param {object} metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours — ERP provenance is the usual content.
      * @param {string} name - Operator-facing name, shown wherever a human picks a list.
@@ -820,15 +1280,15 @@ export class Prices {
      * @returns {Promise<Models.PriceList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsUpdate(id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string): Promise<Models.PriceList>;
+    pricesListsUpdate(id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string): Promise<Models.PriceList>;
     pricesListsUpdate(
-        paramsOrFirst: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (object)?, (object)?, (string)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (PriceListKind)?, (object)?, (object)?, (string)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?]    
     ): Promise<Models.PriceList> {
-        let params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+        let params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -838,18 +1298,19 @@ export class Prices {
                 currency: rest[3] as string,
                 description: rest[4] as string,
                 isDefault: rest[5] as boolean,
-                labels: rest[6] as object,
-                metadata: rest[7] as object,
-                name: rest[8] as string,
-                organizationId: rest[9] as string,
-                priority: rest[10] as number,
-                requiresAuth: rest[11] as boolean,
-                segmentCode: rest[12] as string,
-                status: rest[13] as PriceListStatus,
-                taxBasis: rest[14] as PriceListTaxBasis,
-                taxIncluded: rest[15] as boolean,
-                validFrom: rest[16] as string,
-                validUntil: rest[17] as string            
+                kind: rest[6] as PriceListKind,
+                labels: rest[7] as object,
+                metadata: rest[8] as object,
+                name: rest[9] as string,
+                organizationId: rest[10] as string,
+                priority: rest[11] as number,
+                requiresAuth: rest[12] as boolean,
+                segmentCode: rest[13] as string,
+                status: rest[14] as PriceListStatus,
+                taxBasis: rest[15] as PriceListTaxBasis,
+                taxIncluded: rest[16] as boolean,
+                validFrom: rest[17] as string,
+                validUntil: rest[18] as string            
             };
         }
         
@@ -860,6 +1321,7 @@ export class Prices {
         const currency = params.currency;
         const description = params.description;
         const isDefault = params.isDefault;
+        const kind = params.kind;
         const labels = params.labels;
         const metadata = params.metadata;
         const name = params.name;
@@ -896,6 +1358,9 @@ export class Prices {
         }
         if (typeof isDefault !== 'undefined') {
             apiPayload['is_default'] = isDefault;
+        }
+        if (typeof kind !== 'undefined') {
+            apiPayload['kind'] = kind;
         }
         if (typeof labels !== 'undefined') {
             apiPayload['labels'] = labels;
@@ -1095,6 +1560,7 @@ export class Prices {
      * @param {string} params.unit - Filter by exact unit of measure.
      * @param {number} params.priceQuantity - Filter to the entries whose amount is the price of exactly this many units — `?price_quantity=100` is every line priced per hundred. Equality, not a range.
      * @param {string} params.priceQuantityUnit - Filter by the exact unit the price quantity counts in. It is not the same column as `unit`: a line can be priced per 100 kg for an article sold by the piece.
+     * @param {number} params.referencePrice - Filter to the entries stating exactly this reference price (RRP). Equality, not a range. The column is never priced with; it only feeds the compare price.
      * @param {number} params.discountPercent - Filter to the entries carrying exactly this stated line discount. The column is never applied to a price, so this audits what a source sent, not what a buyer pays.
      * @param {string} params.description - Filter by the exact label the source gave the line. Exact match, not a search.
      * @param {string} params.validFrom - Exact equality on the start of the entry’s own validity — matched to the stored microsecond, not a range. This app publishes no from/until query; narrow a period client-side, or by `order` plus `limit`.
@@ -1109,7 +1575,7 @@ export class Prices {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    pricesEntriesList(params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    pricesEntriesList(params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
      * The prices inside one list, a page at a time. An entry is a rung rather than "the price of a product": it carries a quantity threshold, an amount and a unit, its own validity window, and — where the answer is deliberately no number at all — an `on_request` marker instead of one. So this page is where the quantity tiers, the promo windows and the "ask us" markers of a book are read.
      * 
@@ -1125,6 +1591,7 @@ export class Prices {
      * @param {string} unit - Filter by exact unit of measure.
      * @param {number} priceQuantity - Filter to the entries whose amount is the price of exactly this many units — `?price_quantity=100` is every line priced per hundred. Equality, not a range.
      * @param {string} priceQuantityUnit - Filter by the exact unit the price quantity counts in. It is not the same column as `unit`: a line can be priced per 100 kg for an article sold by the piece.
+     * @param {number} referencePrice - Filter to the entries stating exactly this reference price (RRP). Equality, not a range. The column is never priced with; it only feeds the compare price.
      * @param {number} discountPercent - Filter to the entries carrying exactly this stated line discount. The column is never applied to a price, so this audits what a source sent, not what a buyer pays.
      * @param {string} description - Filter by the exact label the source gave the line. Exact match, not a search.
      * @param {string} validFrom - Exact equality on the start of the entry’s own validity — matched to the stored microsecond, not a range. This app publishes no from/until query; narrow a period client-side, or by `order` plus `limit`.
@@ -1140,15 +1607,15 @@ export class Prices {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesList(listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    pricesEntriesList(listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
     pricesEntriesList(
-        paramsOrFirst: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (PriceEntryType)?, (number)?, (number)?, (string)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (PriceEntryType)?, (number)?, (number)?, (string)?, (number)?, (string)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string };
+        let params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
@@ -1161,17 +1628,18 @@ export class Prices {
                 unit: rest[6] as string,
                 priceQuantity: rest[7] as number,
                 priceQuantityUnit: rest[8] as string,
-                discountPercent: rest[9] as number,
-                description: rest[10] as string,
-                validFrom: rest[11] as string,
-                validUntil: rest[12] as string,
-                createdAt: rest[13] as string,
-                updatedAt: rest[14] as string,
-                externalId: rest[15] as string,
-                sourceSyncedAt: rest[16] as string,
-                limit: rest[17] as number,
-                offset: rest[18] as number,
-                order: rest[19] as string            
+                referencePrice: rest[9] as number,
+                discountPercent: rest[10] as number,
+                description: rest[11] as string,
+                validFrom: rest[12] as string,
+                validUntil: rest[13] as string,
+                createdAt: rest[14] as string,
+                updatedAt: rest[15] as string,
+                externalId: rest[16] as string,
+                sourceSyncedAt: rest[17] as string,
+                limit: rest[18] as number,
+                offset: rest[19] as number,
+                order: rest[20] as string            
             };
         }
         
@@ -1185,6 +1653,7 @@ export class Prices {
         const unit = params.unit;
         const priceQuantity = params.priceQuantity;
         const priceQuantityUnit = params.priceQuantityUnit;
+        const referencePrice = params.referencePrice;
         const discountPercent = params.discountPercent;
         const description = params.description;
         const validFrom = params.validFrom;
@@ -1229,6 +1698,9 @@ export class Prices {
         }
         if (typeof priceQuantityUnit !== 'undefined') {
             apiPayload['price_quantity_unit'] = priceQuantityUnit;
+        }
+        if (typeof referencePrice !== 'undefined') {
+            apiPayload['reference_price'] = referencePrice;
         }
         if (typeof discountPercent !== 'undefined') {
             apiPayload['discount_percent'] = discountPercent;
@@ -1289,20 +1761,21 @@ export class Prices {
      * @param {string} params.description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
      * @param {number} params.discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
      * @param {object} params.metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
-     * @param {number} params.priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. Nothing divides by it: unit_price stays the number a resolve answer quotes.
-     * @param {string} params.priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line.
+     * @param {number} params.priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} params.priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
      * @param {PriceEntryType} params.priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
      * @param {string} params.productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
      * @param {number} params.quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} params.referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
      * @param {string} params.sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
      * @param {string} params.unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
-     * @param {number} params.unitPrice - Price for ONE unit of `unit`, in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      */
-    pricesEntriesCreate(params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    pricesEntriesCreate(params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
     /**
      * Adds ONE rung to one item's quantity ladder in this list. The only thing an entry must have is an identity — `product_id` or `sku`, which the row CHECK enforces; everything else defaults, and one of those defaults deserves a warning.
      * 
@@ -1316,29 +1789,30 @@ export class Prices {
      * @param {string} description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
      * @param {number} discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
      * @param {object} metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
-     * @param {number} priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. Nothing divides by it: unit_price stays the number a resolve answer quotes.
-     * @param {string} priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line.
+     * @param {number} priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
      * @param {PriceEntryType} priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
      * @param {string} productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
      * @param {number} quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
      * @param {string} sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
      * @param {string} unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
-     * @param {number} unitPrice - Price for ONE unit of `unit`, in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesCreate(listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntriesCreate(listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
     pricesEntriesCreate(
-        paramsOrFirst: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
+        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntry> {
-        let params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        let params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
@@ -1350,11 +1824,12 @@ export class Prices {
                 priceType: rest[5] as PriceEntryType,
                 productId: rest[6] as string,
                 quantityMin: rest[7] as number,
-                sku: rest[8] as string,
-                unit: rest[9] as string,
-                unitPrice: rest[10] as number,
-                validFrom: rest[11] as string,
-                validUntil: rest[12] as string            
+                referencePrice: rest[8] as number,
+                sku: rest[9] as string,
+                unit: rest[10] as string,
+                unitPrice: rest[11] as number,
+                validFrom: rest[12] as string,
+                validUntil: rest[13] as string            
             };
         }
         
@@ -1367,6 +1842,7 @@ export class Prices {
         const priceType = params.priceType;
         const productId = params.productId;
         const quantityMin = params.quantityMin;
+        const referencePrice = params.referencePrice;
         const sku = params.sku;
         const unit = params.unit;
         const unitPrice = params.unitPrice;
@@ -1402,6 +1878,9 @@ export class Prices {
         }
         if (typeof quantityMin !== 'undefined') {
             apiPayload['quantity_min'] = quantityMin;
+        }
+        if (typeof referencePrice !== 'undefined') {
+            apiPayload['reference_price'] = referencePrice;
         }
         if (typeof sku !== 'undefined') {
             apiPayload['sku'] = sku;
@@ -1487,7 +1966,7 @@ export class Prices {
         const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', listId);
         const apiPayload: Payload = {};
         if (typeof entries !== 'undefined') {
-            apiPayload['entries'] = Client.toWireKeys(entries, {"discountPercent":{"wire":"discount_percent","children":null},"priceQuantity":{"wire":"price_quantity","children":null},"priceQuantityUnit":{"wire":"price_quantity_unit","children":null},"priceType":{"wire":"price_type","children":null},"productId":{"wire":"product_id","children":null},"quantityMin":{"wire":"quantity_min","children":null},"unitPrice":{"wire":"unit_price","children":null},"validFrom":{"wire":"valid_from","children":null},"validUntil":{"wire":"valid_until","children":null}});
+            apiPayload['entries'] = Client.toWireKeys(entries, {"discountPercent":{"wire":"discount_percent","children":null},"priceQuantity":{"wire":"price_quantity","children":null},"priceQuantityUnit":{"wire":"price_quantity_unit","children":null},"priceType":{"wire":"price_type","children":null},"productId":{"wire":"product_id","children":null},"quantityMin":{"wire":"quantity_min","children":null},"referencePrice":{"wire":"reference_price","children":null},"unitPrice":{"wire":"unit_price","children":null},"validFrom":{"wire":"valid_from","children":null},"validUntil":{"wire":"valid_until","children":null}});
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1650,7 +2129,7 @@ export class Prices {
         const apiPath = '/v1/prices/lists/{list_id}/entries/bulk'.replace('{list_id}', listId);
         const apiPayload: Payload = {};
         if (typeof entries !== 'undefined') {
-            apiPayload['entries'] = Client.toWireKeys(entries, {"discountPercent":{"wire":"discount_percent","children":null},"priceQuantity":{"wire":"price_quantity","children":null},"priceQuantityUnit":{"wire":"price_quantity_unit","children":null},"priceType":{"wire":"price_type","children":null},"productId":{"wire":"product_id","children":null},"quantityMin":{"wire":"quantity_min","children":null},"unitPrice":{"wire":"unit_price","children":null},"validFrom":{"wire":"valid_from","children":null},"validUntil":{"wire":"valid_until","children":null}});
+            apiPayload['entries'] = Client.toWireKeys(entries, {"discountPercent":{"wire":"discount_percent","children":null},"priceQuantity":{"wire":"price_quantity","children":null},"priceQuantityUnit":{"wire":"price_quantity_unit","children":null},"priceType":{"wire":"price_type","children":null},"productId":{"wire":"product_id","children":null},"quantityMin":{"wire":"quantity_min","children":null},"referencePrice":{"wire":"reference_price","children":null},"unitPrice":{"wire":"unit_price","children":null},"validFrom":{"wire":"valid_from","children":null},"validUntil":{"wire":"valid_until","children":null}});
         }
         if (typeof mode !== 'undefined') {
             apiPayload['mode'] = mode;
@@ -1849,7 +2328,7 @@ export class Prices {
     }
 
     /**
-     * One rung of one ladder, exactly as stored — nothing is rounded, converted or taxed on the way out. `unit_price` is per ONE unit of `unit`, in the LIST's currency and on the LIST's tax basis; the entry itself carries neither, which is why a rung read on its own is not yet a price you can show a buyer. `POST /prices/resolve` is what turns it into one: it picks the rung that applies to a quantity, names the basis, and adds the net/gross pair and the tax rate. The id is checked against the list in the path, so an entry belonging to another list answers 404 rather than being read through the wrong parent.
+     * One rung of one ladder, exactly as stored — nothing is rounded, converted or taxed on the way out. `unit_price` is the price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST's currency and on the LIST's tax basis; the entry itself carries neither, which is why a rung read on its own is not yet a price you can show a buyer. `POST /prices/resolve` is what turns it into one: it picks the rung that applies to a quantity, names the basis, and adds the net/gross pair and the tax rate. The id is checked against the list in the path, so an entry belonging to another list answers 404 rather than being read through the wrong parent.
      *
      * @param {string} params.listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {string} params.id - The price entry, by id. An entry that belongs to a different list answers 404.
@@ -1858,7 +2337,7 @@ export class Prices {
      */
     pricesEntriesGet(params: { listId: string, id: string }): Promise<Models.PriceEntry>;
     /**
-     * One rung of one ladder, exactly as stored — nothing is rounded, converted or taxed on the way out. `unit_price` is per ONE unit of `unit`, in the LIST's currency and on the LIST's tax basis; the entry itself carries neither, which is why a rung read on its own is not yet a price you can show a buyer. `POST /prices/resolve` is what turns it into one: it picks the rung that applies to a quantity, names the basis, and adds the net/gross pair and the tax rate. The id is checked against the list in the path, so an entry belonging to another list answers 404 rather than being read through the wrong parent.
+     * One rung of one ladder, exactly as stored — nothing is rounded, converted or taxed on the way out. `unit_price` is the price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST's currency and on the LIST's tax basis; the entry itself carries neither, which is why a rung read on its own is not yet a price you can show a buyer. `POST /prices/resolve` is what turns it into one: it picks the rung that applies to a quantity, names the basis, and adds the net/gross pair and the tax rate. The id is checked against the list in the path, so an entry belonging to another list answers 404 rather than being read through the wrong parent.
      *
      * @param {string} listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {string} id - The price entry, by id. An entry that belongs to a different list answers 404.
@@ -1919,20 +2398,21 @@ export class Prices {
      * @param {string} params.description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
      * @param {number} params.discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
      * @param {object} params.metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
-     * @param {number} params.priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. Nothing divides by it: unit_price stays the number a resolve answer quotes.
-     * @param {string} params.priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line.
+     * @param {number} params.priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} params.priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
      * @param {PriceEntryType} params.priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
      * @param {string} params.productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
      * @param {number} params.quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} params.referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
      * @param {string} params.sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
      * @param {string} params.unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
-     * @param {number} params.unitPrice - Price for ONE unit of `unit`, in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      */
-    pricesEntriesUpdate(params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    pricesEntriesUpdate(params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
     /**
      * A partial update of one rung: send only what changes, a payload with no updatable column at all is refused, and the next resolve call reads what this one wrote.
      * 
@@ -1945,29 +2425,30 @@ export class Prices {
      * @param {string} description - The source’s own label for this price line — what a price book prints next to the amount. Free text, never read into a price, and not the LIST’s description.
      * @param {number} discountPercent - The line discount the SOURCE stated, kept so a document can show it. NEVER APPLIED: unit_price is the authoritative amount and resolution never computes with this field. Import it as it arrived and subtract nothing.
      * @param {object} metadata - Free-form bag: whatever JSON object you write round-trips exactly, and this app never reads it. Its keys are yours.
-     * @param {number} priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. Nothing divides by it: unit_price stays the number a resolve answer quotes.
-     * @param {string} priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line.
+     * @param {number} priceQuantity - How many units unit_price is the price OF — 100 for a price per 100 m. Omit (null) for one, the ordinary case. A resolution divides unit_price by it to answer the price of one unit.
+     * @param {string} priceQuantityUnit - The unit price_quantity counts in — NOT a duplicate of `unit`. A line can be priced per 100 kg for an article sold by the piece, and both come off the same source line. A resolution converts it into `unit` within one family — mass (mg, g, kg, t), length (mm, cm, dm, m, km), area (mm2, cm2, dm2, m2) and volume (ml, cl, dl, l, hl, cm3, dm3, m3), by symbol or UN/ECE code (KGM, MTR, LTR, …) — and answers an item whose two units no factor joins `on_request` with `unit_not_convertible`, never a wrong price.
      * @param {PriceEntryType} priceType - Default 'standard'; 'on_request' is the explicit no-price marker — it STOPS resolution for this item on this list and answers "price on request" even where a cheaper list exists.
      * @param {string} productId - The product this rung prices. An entry needs product_id or sku — the row CHECK enforces it.
      * @param {number} quantityMin - Tier threshold (Staffelpreis): this price applies from this quantity upwards (default 1). The rungs of one item are the entries sharing its identity; the highest threshold at or below the requested quantity wins.
+     * @param {number} referencePrice - The recommended retail price (RRP) the source stated for this line, on the same terms as unit_price (per price_quantity units, list currency, list tax basis). Never priced with: resolve answers it as the compare price with reason rrp when the compare_price_rrp setting is on and it is higher than the price. Below 0 is refused with 400 invalid_reference_price.
      * @param {string} sku - The article number this rung prices (alternative to product_id). Matched exactly on resolve — never normalised or case-folded.
      * @param {string} unit - Unit of measure the price is per — free text, neither validated nor converted here. A resolve call’s `quantity` is counted in it.
-     * @param {number} unitPrice - Price for ONE unit of `unit`, in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
+     * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesUpdate(listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntriesUpdate(listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
     pricesEntriesUpdate(
-        paramsOrFirst: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
+        ...rest: [(string)?, (string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntry> {
-        let params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        let params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
@@ -1980,11 +2461,12 @@ export class Prices {
                 priceType: rest[6] as PriceEntryType,
                 productId: rest[7] as string,
                 quantityMin: rest[8] as number,
-                sku: rest[9] as string,
-                unit: rest[10] as string,
-                unitPrice: rest[11] as number,
-                validFrom: rest[12] as string,
-                validUntil: rest[13] as string            
+                referencePrice: rest[9] as number,
+                sku: rest[10] as string,
+                unit: rest[11] as string,
+                unitPrice: rest[12] as number,
+                validFrom: rest[13] as string,
+                validUntil: rest[14] as string            
             };
         }
         
@@ -1998,6 +2480,7 @@ export class Prices {
         const priceType = params.priceType;
         const productId = params.productId;
         const quantityMin = params.quantityMin;
+        const referencePrice = params.referencePrice;
         const sku = params.sku;
         const unit = params.unit;
         const unitPrice = params.unitPrice;
@@ -2036,6 +2519,9 @@ export class Prices {
         }
         if (typeof quantityMin !== 'undefined') {
             apiPayload['quantity_min'] = quantityMin;
+        }
+        if (typeof referencePrice !== 'undefined') {
+            apiPayload['reference_price'] = referencePrice;
         }
         if (typeof sku !== 'undefined') {
             apiPayload['sku'] = sku;
@@ -2144,9 +2630,9 @@ export class Prices {
      * 4. **A genuine tie** (same specificity, same priority, same default flag) is settled by the tenant’s `price_list_priority_tiebreak` setting — `lowest_price`, `highest_price`, `newest` or `code` — never by the order the database happened to return rows in. The setting in force is echoed in `basis.price_list_priority_tiebreak`.
      * 5. **The first list that prices the item wins, and the search stops there** — even if a later, less specific list is cheaper. Its FULL tier ladder comes back in `tiers`; the rung with the highest `quantity_min` at or below the requested `quantity` sets `unit_price`, and below the first rung the first rung applies.
      * 6. **An `on_request` entry stops the search too**, and inside a tie it outranks every price: a list that says "ask us" for this buyer is authoritative, and cannot be undercut by a list that happens to sort after it.
-     * 7. **Nothing found → `on_request`, never 0**, with a reason (`not_priced`, `on_request_entry`, `anonymous_denied`, `no_identity`). A storefront shows "price on request"; it must never show €0.
+     * 7. **Nothing found → `on_request`, never 0**, with a reason (`not_priced`, `on_request_entry`, `unit_not_convertible`, `anonymous_denied`, `no_identity`). A storefront shows "price on request"; it must never show €0.
      * 
-     * Amounts: `unit_price` is per ONE unit of the entry’s `unit`, in `currency`, as a decimal in MAJOR units (19.90) — never minor units/cents — and on the basis `tax_basis` names. `tax_basis` comes from the list’s own column, else from a legacy `tax_included: true` on it, else from the tenant’s `tax_inclusive_default`; `tax_basis_source` says which of the three. Read `unit_price_net`/`unit_price_gross` where you need an unambiguous number.
+     * Amounts: `unit_price` is per ONE unit of the entry’s `unit` — a rung stated per `price_quantity` units is divided by it and rounded to `basis.price_precision` — in `currency`, as a decimal in MAJOR units (19.90) — never minor units/cents — and on the basis `tax_basis` names. `tax_basis` comes from the list’s own column, else from a legacy `tax_included: true` on it, else from the tenant’s `tax_inclusive_default`; `tax_basis_source` says which of the three. Read `unit_price_net`/`unit_price_gross` where you need an unambiguous number.
      * 
      * Whose prices: a request acting for a contact (the gateway resolved the principal) is priced for THAT contact and its organization, taken from the platform. The body may restate them; a `contact_id` or `organization_id` naming anybody else is refused with 400 `buyer_mismatch`, and `segment_codes` with 400 `segments_not_accepted`, because the platform does not state segment membership yet. A call acting for no contact — the back office, another app — states its buyer context in the body. The market and the channel are the caller's to choose on either plane.
      * 
@@ -2154,7 +2640,7 @@ export class Prices {
      * 
      * An item that cannot be priced never fails the call: it comes back on_request with its reason, so one bad line in a cart does not cost the other lines their prices.
      * 
-     * One last thing worth knowing before you build on it. This is the most customised surface this app has in the field: pricing is where a tenant's ERP usually has the last word, and a tenant whose prices are computed there does not want this app's resolution order at all. So the route is deliberately shaped to be REPLACED — one required field, no rejection of an item the caller got wrong, an answer that stands on its own — and it is designed to be swapped 1:1 for a custom app through the gateway's capability override. An ERP-priced tenant overrides `prices.resolve` alone: the same path, the same request and the same response, answered by their own service, while every configuration route here (lists, entries, ladders, bulk changes, vocabularies) stays standard and keeps working. That is why the contract below is smaller than the machinery behind it, and why it changes reluctantly.
+     * One last thing worth knowing before you build on it. This is the most customised surface this app has in the field: pricing is where a tenant's ERP usually has the last word, and a tenant whose prices are computed there does not want this app's resolution order at all. So the route is deliberately shaped to be REPLACED — one required field, no rejection of an item the caller got wrong, an answer that stands on its own — and it is designed to be swapped 1:1 for a custom app through the gateway's capability override. An ERP-priced tenant overrides `prices.resolve` alone: the same path, the same request and the same response, answered by their own service, while every configuration route here (lists, entries, ladders, bulk changes, vocabularies) stays standard and keeps working. That is why the contract below is smaller than the machinery behind it, and why it changes reluctantly. A SALES REP (a caller the rep portal asserts) prices for one of the organizations they cover in sales-reps, named in `organization_id`, or with none for the prices anyone may see. An organization the rep does not cover is answered 404 `organization_not_found` and never priced; a rep names no `contact_id` and no `segment_codes` (400).
      *
      * @param {Models.PriceResolveItem[]} params.items - Items to price, at most 200 per call — a whole cart or a whole product listing in one round trip. The answer holds one entry per item, in this order.
      * @param {string} params.at - The instant every validity window — list and entry — is evaluated at (ISO 8601). Default now. This is how a promo price is previewed before it starts, and it is echoed as `basis.evaluated_at`.
@@ -2179,9 +2665,9 @@ export class Prices {
      * 4. **A genuine tie** (same specificity, same priority, same default flag) is settled by the tenant’s `price_list_priority_tiebreak` setting — `lowest_price`, `highest_price`, `newest` or `code` — never by the order the database happened to return rows in. The setting in force is echoed in `basis.price_list_priority_tiebreak`.
      * 5. **The first list that prices the item wins, and the search stops there** — even if a later, less specific list is cheaper. Its FULL tier ladder comes back in `tiers`; the rung with the highest `quantity_min` at or below the requested `quantity` sets `unit_price`, and below the first rung the first rung applies.
      * 6. **An `on_request` entry stops the search too**, and inside a tie it outranks every price: a list that says "ask us" for this buyer is authoritative, and cannot be undercut by a list that happens to sort after it.
-     * 7. **Nothing found → `on_request`, never 0**, with a reason (`not_priced`, `on_request_entry`, `anonymous_denied`, `no_identity`). A storefront shows "price on request"; it must never show €0.
+     * 7. **Nothing found → `on_request`, never 0**, with a reason (`not_priced`, `on_request_entry`, `unit_not_convertible`, `anonymous_denied`, `no_identity`). A storefront shows "price on request"; it must never show €0.
      * 
-     * Amounts: `unit_price` is per ONE unit of the entry’s `unit`, in `currency`, as a decimal in MAJOR units (19.90) — never minor units/cents — and on the basis `tax_basis` names. `tax_basis` comes from the list’s own column, else from a legacy `tax_included: true` on it, else from the tenant’s `tax_inclusive_default`; `tax_basis_source` says which of the three. Read `unit_price_net`/`unit_price_gross` where you need an unambiguous number.
+     * Amounts: `unit_price` is per ONE unit of the entry’s `unit` — a rung stated per `price_quantity` units is divided by it and rounded to `basis.price_precision` — in `currency`, as a decimal in MAJOR units (19.90) — never minor units/cents — and on the basis `tax_basis` names. `tax_basis` comes from the list’s own column, else from a legacy `tax_included: true` on it, else from the tenant’s `tax_inclusive_default`; `tax_basis_source` says which of the three. Read `unit_price_net`/`unit_price_gross` where you need an unambiguous number.
      * 
      * Whose prices: a request acting for a contact (the gateway resolved the principal) is priced for THAT contact and its organization, taken from the platform. The body may restate them; a `contact_id` or `organization_id` naming anybody else is refused with 400 `buyer_mismatch`, and `segment_codes` with 400 `segments_not_accepted`, because the platform does not state segment membership yet. A call acting for no contact — the back office, another app — states its buyer context in the body. The market and the channel are the caller's to choose on either plane.
      * 
@@ -2189,7 +2675,7 @@ export class Prices {
      * 
      * An item that cannot be priced never fails the call: it comes back on_request with its reason, so one bad line in a cart does not cost the other lines their prices.
      * 
-     * One last thing worth knowing before you build on it. This is the most customised surface this app has in the field: pricing is where a tenant's ERP usually has the last word, and a tenant whose prices are computed there does not want this app's resolution order at all. So the route is deliberately shaped to be REPLACED — one required field, no rejection of an item the caller got wrong, an answer that stands on its own — and it is designed to be swapped 1:1 for a custom app through the gateway's capability override. An ERP-priced tenant overrides `prices.resolve` alone: the same path, the same request and the same response, answered by their own service, while every configuration route here (lists, entries, ladders, bulk changes, vocabularies) stays standard and keeps working. That is why the contract below is smaller than the machinery behind it, and why it changes reluctantly.
+     * One last thing worth knowing before you build on it. This is the most customised surface this app has in the field: pricing is where a tenant's ERP usually has the last word, and a tenant whose prices are computed there does not want this app's resolution order at all. So the route is deliberately shaped to be REPLACED — one required field, no rejection of an item the caller got wrong, an answer that stands on its own — and it is designed to be swapped 1:1 for a custom app through the gateway's capability override. An ERP-priced tenant overrides `prices.resolve` alone: the same path, the same request and the same response, answered by their own service, while every configuration route here (lists, entries, ladders, bulk changes, vocabularies) stays standard and keeps working. That is why the contract below is smaller than the machinery behind it, and why it changes reluctantly. A SALES REP (a caller the rep portal asserts) prices for one of the organizations they cover in sales-reps, named in `organization_id`, or with none for the prices anyone may see. An organization the rep does not cover is answered 404 `organization_not_found` and never priced; a rep names no `contact_id` and no `segment_codes` (400).
      *
      * @param {Models.PriceResolveItem[]} items - Items to price, at most 200 per call — a whole cart or a whole product listing in one round trip. The answer holds one entry per item, in this order.
      * @param {string} at - The instant every validity window — list and entry — is evaluated at (ISO 8601). Default now. This is how a promo price is previewed before it starts, and it is echoed as `basis.evaluated_at`.
@@ -2279,7 +2765,7 @@ export class Prices {
     }
 
     /**
-     * Discovery for the vocabulary routes: the enums this app enforces, each with its name, its title and its description — and deliberately WITHOUT its values, so a UI can cache this one small answer and then fetch only the value sets it actually renders. Names: list-statuses, price-types, tax-bases. Fetch one with GET /prices/vocabularies/{name}; a client holding the qualified pair 'prices.<name>' builds that URL from the pair alone.
+     * Discovery for the vocabulary routes: the enums this app enforces, each with its name, its title and its description — and deliberately WITHOUT its values, so a UI can cache this one small answer and then fetch only the value sets it actually renders. Names: list-kinds, list-statuses, price-types, tax-bases. Fetch one with GET /prices/vocabularies/{name}; a client holding the qualified pair 'prices.<name>' builds that URL from the pair alone.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceVocabularyIndex>}
@@ -2302,7 +2788,7 @@ export class Prices {
     }
 
     /**
-     * One vocabulary in full: every permitted value, each with the title and description a human reads for it and the badge tone a UI colours it with — enough to render a select or a status chip without keeping a private copy of an enum this app enforces. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is the order a select should offer. 'closed' says the set is exhaustive, so a value outside it is stale data rather than a missing label. Answers 404 for an unknown name. Names: list-statuses, price-types, tax-bases.
+     * One vocabulary in full: every permitted value, each with the title and description a human reads for it and the badge tone a UI colours it with — enough to render a select or a status chip without keeping a private copy of an enum this app enforces. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is the order a select should offer. 'closed' says the set is exhaustive, so a value outside it is stale data rather than a missing label. Answers 404 for an unknown name. Names: list-kinds, list-statuses, price-types, tax-bases.
      *
      * @param {PricesVocabulariesGetName} params.name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
@@ -2310,7 +2796,7 @@ export class Prices {
      */
     pricesVocabulariesGet(params: { name: PricesVocabulariesGetName }): Promise<Models.PriceVocabulary>;
     /**
-     * One vocabulary in full: every permitted value, each with the title and description a human reads for it and the badge tone a UI colours it with — enough to render a select or a status chip without keeping a private copy of an enum this app enforces. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is the order a select should offer. 'closed' says the set is exhaustive, so a value outside it is stale data rather than a missing label. Answers 404 for an unknown name. Names: list-statuses, price-types, tax-bases.
+     * One vocabulary in full: every permitted value, each with the title and description a human reads for it and the badge tone a UI colours it with — enough to render a select or a status chip without keeping a private copy of an enum this app enforces. The values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift — a value added to the constraint appears here even before anyone labels it, titled from its own key. Values come back in constraint order, which is the order a select should offer. 'closed' says the set is exhaustive, so a value outside it is stale data rather than a missing label. Answers 404 for an unknown name. Names: list-kinds, list-statuses, price-types, tax-bases.
      *
      * @param {PricesVocabulariesGetName} name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}

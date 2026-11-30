@@ -738,7 +738,7 @@ console.log(result);
 Who is not being mailed, and why. Newest first
 
 ```javascript
-import { Client, Messaging, Scope, SuppressionIndexReason } from "@revenexx/sdk";
+import { Client, Messaging, SuppressionIndexScope, SuppressionIndexReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -750,7 +750,7 @@ const messaging = new Messaging(client);
 
 const result = await messaging.suppressionIndex({
     channel: '', // optional
-    scope: Scope.All, // optional
+    scope: SuppressionIndexScope.All, // optional
     reason: SuppressionIndexReason.HardBounce, // optional
     address: '', // optional
     limit: 1 // optional
@@ -764,7 +764,7 @@ console.log(result);
 Suppress an address by hand
 
 ```javascript
-import { Client, Messaging, SuppressionIndexReason, Scope } from "@revenexx/sdk";
+import { Client, Messaging, SuppressionIndexReason, SuppressionIndexScope } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -780,7 +780,7 @@ const result = await messaging.suppressionStore({
     reason: SuppressionIndexReason.HardBounce,
     expiresAt: '2026-01-01T12:00:00Z', // optional
     note: '', // optional
-    scope: Scope.All // optional
+    scope: SuppressionIndexScope.All // optional
 });
 
 console.log(result);

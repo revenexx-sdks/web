@@ -224,20 +224,20 @@ export class JourneysWatches {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      */
-    journeysWatchesDelete(params: { id: string }): Promise<{}>;
+    journeysWatchesDelete(params: { id: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysWatchesDelete(id: string): Promise<{}>;
+    journeysWatchesDelete(id: string): Promise<Models.DeleteResult>;
     journeysWatchesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

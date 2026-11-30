@@ -73,6 +73,29 @@ const result = await orderlists.orderlistsCreate({
 console.log(result);
 ```
 
+## orderlists-backfill-owner-names
+
+Backfill owner names stored as addresses
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsBackfillOwnerNames({
+    limit: 1, // optional
+    offset: 1 // optional
+});
+
+console.log(result);
+```
+
 ## orderlists-defaults
 
 Seed the tenant list kinds
@@ -89,6 +112,132 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsDefaults();
+
+console.log(result);
+```
+
+## orderlists-item-create
+
+Add a position to the list named in the body
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsItemCreate({
+    listId: '7f3c2a10-5b1e-4c8a-9d2f-1a2b3c4d5e6f',
+    name: 'Copy paper A4, 80 g/m², white',
+    categorySlug: 'office-supplies', // optional
+    costCenterId: 'CC-100', // optional
+    currency: 'EUR', // optional
+    customSku: 'CUST-4711', // optional
+    externalId: 'MERKZETTEL-20481/7', // optional
+    externalRefs: {
+        "legacy_shop": "MERKZETTEL-20481\/7"
+    }, // optional
+    image: 'https://cdn.example.com/catalog/acme-4711-blk.jpg', // optional
+    metadata: {
+        "erp_line_ref": "4711-01"
+    }, // optional
+    position: 0, // optional
+    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    price: 3.49, // optional
+    productId: '', // optional
+    quantity: 12, // optional
+    sku: 'ACME-4711-BLK', // optional
+    sourceData: {
+        "etag": "W\/\"JzQ0O0c2\"",
+        "raw": {
+            "merkzettel_id": 20481
+        },
+        "system": "legacy_shop"
+    }, // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    subcategorySlug: 'paper', // optional
+    taxRate: 19, // optional
+    unit: 'piece' // optional
+});
+
+console.log(result);
+```
+
+## orderlists-item-delete
+
+Remove a position by its own id
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsItemDelete({
+    id: ''
+});
+
+console.log(result);
+```
+
+## orderlists-item-update
+
+Update a position by its own id
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsItemUpdate({
+    id: '',
+    categorySlug: 'office-supplies', // optional
+    costCenterId: 'CC-100', // optional
+    currency: 'EUR', // optional
+    customSku: 'CUST-4711', // optional
+    externalId: 'MERKZETTEL-20481/7', // optional
+    externalRefs: {
+        "legacy_shop": "MERKZETTEL-20481\/7"
+    }, // optional
+    image: 'https://cdn.example.com/catalog/acme-4711-blk.jpg', // optional
+    metadata: {
+        "erp_line_ref": "4711-01"
+    }, // optional
+    name: 'Copy paper A4, 80 g/m², white', // optional
+    position: 0, // optional
+    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    price: 3.49, // optional
+    productId: '', // optional
+    quantity: 12, // optional
+    sku: 'ACME-4711-BLK', // optional
+    sourceData: {
+        "etag": "W\/\"JzQ0O0c2\"",
+        "raw": {
+            "merkzettel_id": 20481
+        },
+        "system": "legacy_shop"
+    }, // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    subcategorySlug: 'paper', // optional
+    taxRate: 19, // optional
+    unit: 'piece' // optional
+});
 
 console.log(result);
 ```
@@ -256,6 +405,73 @@ const result = await orderlists.orderlistsKindsMakeDefault({
 console.log(result);
 ```
 
+## orderlists-preferences-get
+
+Read a buyer's promotion notice switch
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsPreferencesGet({
+    contactId: ''
+});
+
+console.log(result);
+```
+
+## orderlists-preferences-update
+
+Switch a buyer's promotion notice on or off
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsPreferencesUpdate({
+    contactId: '',
+    promotionAlerts: true
+});
+
+console.log(result);
+```
+
+## orderlists-promotion-digest-run
+
+Send today's promotion notice now
+
+```javascript
+import { Client, Orderlists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const orderlists = new Orderlists(client);
+
+const result = await orderlists.orderlistsPromotionDigestRun({
+    data: {}
+});
+
+console.log(result);
+```
+
 ## orderlists-vocabularies-list
 
 List vocabularies
@@ -292,7 +508,7 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsVocabulariesGet({
-    name: OrderlistsVocabulariesGetName.Kinds
+    name: OrderlistsVocabulariesGetName.Digeststatuses
 });
 
 console.log(result);

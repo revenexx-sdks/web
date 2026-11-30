@@ -1,5 +1,25 @@
 # campaigns.tasks
 
+## campaigns-tasks-assignees
+
+List the Cockpit team members a task can be assigned to
+
+```javascript
+import { Client, CampaignsTasks } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const campaignsTasks = new CampaignsTasks(client);
+
+const result = await campaignsTasks.campaignsTasksAssignees();
+
+console.log(result);
+```
+
 ## campaigns-tasks-list
 
 List campaign tasks
@@ -23,7 +43,8 @@ const result = await campaignsTasks.campaignsTasksList({
     campaignId: '', // optional
     title: '', // optional
     notes: '', // optional
-    assignee: '' // optional
+    assignee: '', // optional
+    assigneeUserId: '' // optional
 });
 
 console.log(result);
@@ -48,6 +69,7 @@ const result = await campaignsTasks.campaignsTasksCreate({
     campaignId: '',
     title: '',
     assignee: '', // optional
+    assigneeUserId: '', // optional
     doneAt: '2026-01-01T12:00:00Z', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional
     notes: '' // optional
@@ -118,6 +140,7 @@ const campaignsTasks = new CampaignsTasks(client);
 const result = await campaignsTasks.campaignsTasksUpdate({
     id: '',
     assignee: '', // optional
+    assigneeUserId: '', // optional
     campaignId: '', // optional
     doneAt: '2026-01-01T12:00:00Z', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional

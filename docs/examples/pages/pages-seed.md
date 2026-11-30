@@ -10,6 +10,7 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesSeed({
+    actor: {}, // optional
     library: [], // optional
     menus: [], // optional
     mode: PagesSeedMode.Fill, // optional

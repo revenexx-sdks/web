@@ -5,6 +5,7 @@ import type { Models } from '../models';
 import { FormStatus } from '../enums/form-status';
 import { FormSubmissionStatus } from '../enums/form-submission-status';
 import { FormsSubmissionsPruneStatus } from '../enums/forms-submissions-prune-status';
+import { Lang } from '../enums/lang';
 import { FormsVocabulariesGetName } from '../enums/forms-vocabularies-get-name';
 
 export class Forms {
@@ -147,12 +148,11 @@ export class Forms {
     /**
      * A form is born a `draft` and stays off the storefront until somebody moves it to `live`, so creating one is safe: the cover BFF resolves live forms only, and nothing renders until the status says it may. `definition` may be omitted entirely — the row is then the empty shell the Form Builder fills in.
      * 
-     * `slug` is the one field that is not free. It is unique per tenant and it is what a storefront resolves a form by, so a create that reuses one is a 409 rather than a second form answering to the same page — and the collision is often with a form the caller has never opened. `name` is operator-facing only and may be anything.
+     * `slug` is the one field that is not free. It is unique per tenant and it is what a storefront resolves a form by, so a create that reuses one is a 409 rather than a second form answering to the same page — and the collision is often with a form the caller has never opened. Since 4.1.0 it may be left out: the app then makes one from `name` and appends `-2`, `-3` … until it is free, so only a slug the caller names can collide. `name` is operator-facing only and may be anything.
      * 
      * An unbounded definition is a storefront page nobody can load, so the tenant sets a ceiling on how many named inputs one form may declare. Only nodes carrying a non-empty `name` count against it: a form with twenty paragraphs of legal text and three inputs is a three-field form. A definition over the ceiling is a 422 and not a 400 — the payload is well formed and would have been accepted under a higher limit — and the body names both the count and the limit.
      *
      * @param {string} params.name - What this form is called in the Cockpit's form list. Operator-facing only — the storefront never renders it, so renaming a form breaks no page.
-     * @param {string} params.slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form.
      * @param {string} params.campaignRef - The campaign this form belongs to — the id of a campaign in the campaigns app, written by that app when it claims the form (`PUT /v1/forms/{id} { campaign_ref }`, null releases it). Copied onto every submission as `campaign_ref`, and used as the contact's `lead_source_ref`. Null for a form no campaign claimed. Not a uuid → 400.
      * @param {object[]} params.definition - The form itself: a FormKit schema, held as a flat ARRAY of nodes (it defaults to `[]`, never to an object) and rendered verbatim by the storefront.
 
@@ -163,21 +163,21 @@ See the `FormKitNode` schema for what a node may carry.
 On the way IN a node is any object: this is unconstrained jsonb, FormKit owns the grammar, and the one rule this app applies is the tenant's `max_form_fields` ceiling counted over the nodes with a non-empty `name`. Anything that is not an array at all is a 400.
      * @param {string} params.leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} params.metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
-     * @param {object} params.settings - Submit label, success message, per-form notify email, post-submit actions, translations — see the `FormSettings` schema for every key that is read. Unconstrained jsonb on the way in: nothing here is required and no key is refused.
+     * @param {object} params.settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
+     * @param {string} params.slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form. Optional on a create: left out, it is made from `name` — lowercase, umlauts spelled out, every other run of characters a hyphen — with `-2`, `-3` … appended when that slug is taken.
      * @param {FormStatus} params.status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Form>}
      */
-    formsCreate(params: { name: string, slug: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, status?: FormStatus }): Promise<Models.Form>;
+    formsCreate(params: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus }): Promise<Models.Form>;
     /**
      * A form is born a `draft` and stays off the storefront until somebody moves it to `live`, so creating one is safe: the cover BFF resolves live forms only, and nothing renders until the status says it may. `definition` may be omitted entirely — the row is then the empty shell the Form Builder fills in.
      * 
-     * `slug` is the one field that is not free. It is unique per tenant and it is what a storefront resolves a form by, so a create that reuses one is a 409 rather than a second form answering to the same page — and the collision is often with a form the caller has never opened. `name` is operator-facing only and may be anything.
+     * `slug` is the one field that is not free. It is unique per tenant and it is what a storefront resolves a form by, so a create that reuses one is a 409 rather than a second form answering to the same page — and the collision is often with a form the caller has never opened. Since 4.1.0 it may be left out: the app then makes one from `name` and appends `-2`, `-3` … until it is free, so only a slug the caller names can collide. `name` is operator-facing only and may be anything.
      * 
      * An unbounded definition is a storefront page nobody can load, so the tenant sets a ceiling on how many named inputs one form may declare. Only nodes carrying a non-empty `name` count against it: a form with twenty paragraphs of legal text and three inputs is a three-field form. A definition over the ceiling is a 422 and not a 400 — the payload is well formed and would have been accepted under a higher limit — and the body names both the count and the limit.
      *
      * @param {string} name - What this form is called in the Cockpit's form list. Operator-facing only — the storefront never renders it, so renaming a form breaks no page.
-     * @param {string} slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form.
      * @param {string} campaignRef - The campaign this form belongs to — the id of a campaign in the campaigns app, written by that app when it claims the form (`PUT /v1/forms/{id} { campaign_ref }`, null releases it). Copied onto every submission as `campaign_ref`, and used as the contact's `lead_source_ref`. Null for a form no campaign claimed. Not a uuid → 400.
      * @param {object[]} definition - The form itself: a FormKit schema, held as a flat ARRAY of nodes (it defaults to `[]`, never to an object) and rendered verbatim by the storefront.
 
@@ -188,48 +188,46 @@ See the `FormKitNode` schema for what a node may carry.
 On the way IN a node is any object: this is unconstrained jsonb, FormKit owns the grammar, and the one rule this app applies is the tenant's `max_form_fields` ceiling counted over the nodes with a non-empty `name`. Anything that is not an array at all is a 400.
      * @param {string} leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
-     * @param {object} settings - Submit label, success message, per-form notify email, post-submit actions, translations — see the `FormSettings` schema for every key that is read. Unconstrained jsonb on the way in: nothing here is required and no key is refused.
+     * @param {object} settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
+     * @param {string} slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form. Optional on a create: left out, it is made from `name` — lowercase, umlauts spelled out, every other run of characters a hyphen — with `-2`, `-3` … appended when that slug is taken.
      * @param {FormStatus} status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Form>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsCreate(name: string, slug: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, status?: FormStatus): Promise<Models.Form>;
+    formsCreate(name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus): Promise<Models.Form>;
     formsCreate(
-        paramsOrFirst: { name: string, slug: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, status?: FormStatus } | string,
-        ...rest: [(string)?, (string)?, (object[])?, (string)?, (object)?, (object)?, (FormStatus)?]    
+        paramsOrFirst: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus } | string,
+        ...rest: [(string)?, (object[])?, (string)?, (object)?, (object)?, (string)?, (FormStatus)?]    
     ): Promise<Models.Form> {
-        let params: { name: string, slug: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, status?: FormStatus };
+        let params: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, slug: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, status?: FormStatus };
+            params = (paramsOrFirst || {}) as { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus };
         } else {
             params = {
                 name: paramsOrFirst as string,
-                slug: rest[0] as string,
-                campaignRef: rest[1] as string,
-                definition: rest[2] as object[],
-                leadStage: rest[3] as string,
-                metadata: rest[4] as object,
-                settings: rest[5] as object,
+                campaignRef: rest[0] as string,
+                definition: rest[1] as object[],
+                leadStage: rest[2] as string,
+                metadata: rest[3] as object,
+                settings: rest[4] as object,
+                slug: rest[5] as string,
                 status: rest[6] as FormStatus            
             };
         }
         
         const name = params.name;
-        const slug = params.slug;
         const campaignRef = params.campaignRef;
         const definition = params.definition;
         const leadStage = params.leadStage;
         const metadata = params.metadata;
         const settings = params.settings;
+        const slug = params.slug;
         const status = params.status;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
-        }
-        if (typeof slug === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "slug"');
         }
 
         const apiPath = '/v1/forms';
@@ -250,7 +248,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             apiPayload['name'] = name;
         }
         if (typeof settings !== 'undefined') {
-            apiPayload['settings'] = settings;
+            apiPayload['settings'] = Client.toWireKeys(settings, {"defaultLocale":{"wire":"default_locale","children":null},"eventName":{"wire":"event_name","children":null},"notifyEmail":{"wire":"notify_email","children":null},"submitLabel":{"wire":"submit_label","children":null},"successMessage":{"wire":"success_message","children":null}});
         }
         if (typeof slug !== 'undefined') {
             apiPayload['slug'] = slug;
@@ -273,11 +271,66 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
     }
 
     /**
+     * The building blocks a Form Builder palette inserts as they are: the consent checkbox first, then the e-mail input it needs beside it.
+     * 
+     * The consent block is a FormKit checkbox carrying `consent: { subscription_type, channel }` — the node that makes a submission a sign-up request to the consent app. Its words are German, with English as a form translation in the shape `settings.i18n` keeps. It signs up for `newsletter` by e-mail unless `subscription_type` names another code of the consent app. Saved without an e-mail or phone input, a form with it is refused with 422 `invalid_consent_field`, so `requires` names the e-mail block.
+     *
+     * @param {string} params.subscriptionType - The subscription type the consent block signs up for. Default `newsletter`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormBlocks>}
+     */
+    formsBlocks(params?: { subscriptionType?: string }): Promise<Models.FormBlocks>;
+    /**
+     * The building blocks a Form Builder palette inserts as they are: the consent checkbox first, then the e-mail input it needs beside it.
+     * 
+     * The consent block is a FormKit checkbox carrying `consent: { subscription_type, channel }` — the node that makes a submission a sign-up request to the consent app. Its words are German, with English as a form translation in the shape `settings.i18n` keeps. It signs up for `newsletter` by e-mail unless `subscription_type` names another code of the consent app. Saved without an e-mail or phone input, a form with it is refused with 422 `invalid_consent_field`, so `requires` names the e-mail block.
+     *
+     * @param {string} subscriptionType - The subscription type the consent block signs up for. Default `newsletter`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormBlocks>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsBlocks(subscriptionType?: string): Promise<Models.FormBlocks>;
+    formsBlocks(
+        paramsOrFirst?: { subscriptionType?: string } | string    
+    ): Promise<Models.FormBlocks> {
+        let params: { subscriptionType?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { subscriptionType?: string };
+        } else {
+            params = {
+                subscriptionType: paramsOrFirst as string            
+            };
+        }
+        
+        const subscriptionType = params.subscriptionType;
+
+
+        const apiPath = '/v1/forms/blocks';
+        const apiPayload: Payload = {};
+        if (typeof subscriptionType !== 'undefined') {
+            apiPayload['subscription_type'] = subscriptionType;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Every tenant starts with one sample form so the Form Builder is never empty and there is a live render and submit target from the first minute — the `contact` slug the read examples throughout this document resolve against.
      * 
-     * Normally nobody calls it. The same seeding runs on `app.installed`, so a tenant that has had the app for more than a moment already has the sample; this route is the manual re-run, for a tenant installed before the sample existed or one that removed it and wants it back.
+     * Normally nobody calls it. The same seeding runs on `app.installed`, so a tenant that has had the app for more than a moment already has the sample.
      * 
-     * It is idempotent, and keyed on the SLUG rather than on content: a slug that is already taken is left exactly as it stands, so a sample form the merchant has since rewritten is never overwritten and a second call creates nothing at all. The answer says which of the two happened, slug by slug — `created` names what this call wrote, `existing` what was already there — and on a settled tenant `created` is empty.
+     * It seeds ONCE per tenant (4.0.0). The sample is created as a draft, and the app records that it did; a sample the merchant has rewritten is never overwritten, and one the merchant deleted is not put back — by this call or by a reinstall. A tenant that holds any form or submission already counts as seeded. The answer says what happened, slug by slug: `created` names what this call wrote, `existing` what is still there, `withheld` a sample seeded before and since deleted.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormDefaultsResult>}
@@ -315,6 +368,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {string} params.pageUrl - Filter to one page, by its exact URL.
      * @param {string} params.campaignRef - Filter to the submissions one campaign brought in.
      * @param {string} params.leadStage - Filter to the submissions filed at one contact stage.
+     * @param {boolean} params.isPreview - Filter to the test submissions sent from a form preview (`?is_preview=true`), or to the real ones (`?is_preview=false`).
      * @param {string} params.createdAt - Filter to submissions that arrived at EXACTLY this instant. Equality, not a range, so this is not how a date span is read — sort (`order=created_at.desc`) and page for that, and use POST /forms/submissions/prune for anything age-based.
      * @param {string} params.updatedAt - Filter to submissions last written at EXACTLY this instant — the same equality-not-range caveat as `created_at`.
      * @param {number} params.limit - Page size. Default 50; a value above 200 is clamped to 200 rather than refused, and `page.limit` says what was applied.
@@ -323,7 +377,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    formsSubmissionsList(params?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    formsSubmissionsList(params?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
      * The inbox: every submission this tenant has received, a page at a time. A row is the whole submission, `data` included, so the list is the inbox and the detail view at once — nothing has to be fetched per row to show what somebody wrote. Treat all of it as END-USER data.
      * 
@@ -340,6 +394,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {string} pageUrl - Filter to one page, by its exact URL.
      * @param {string} campaignRef - Filter to the submissions one campaign brought in.
      * @param {string} leadStage - Filter to the submissions filed at one contact stage.
+     * @param {boolean} isPreview - Filter to the test submissions sent from a form preview (`?is_preview=true`), or to the real ones (`?is_preview=false`).
      * @param {string} createdAt - Filter to submissions that arrived at EXACTLY this instant. Equality, not a range, so this is not how a date span is read — sort (`order=created_at.desc`) and page for that, and use POST /forms/submissions/prune for anything age-based.
      * @param {string} updatedAt - Filter to submissions last written at EXACTLY this instant — the same equality-not-range caveat as `created_at`.
      * @param {number} limit - Page size. Default 50; a value above 200 is clamped to 200 rather than refused, and `page.limit` says what was applied.
@@ -349,15 +404,15 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsList(id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    formsSubmissionsList(id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
     formsSubmissionsList(
-        paramsOrFirst?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (FormSubmissionStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (FormSubmissionStatus)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -369,11 +424,12 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
                 pageUrl: rest[5] as string,
                 campaignRef: rest[6] as string,
                 leadStage: rest[7] as string,
-                createdAt: rest[8] as string,
-                updatedAt: rest[9] as string,
-                limit: rest[10] as number,
-                offset: rest[11] as number,
-                order: rest[12] as string            
+                isPreview: rest[8] as boolean,
+                createdAt: rest[9] as string,
+                updatedAt: rest[10] as string,
+                limit: rest[11] as number,
+                offset: rest[12] as number,
+                order: rest[13] as string            
             };
         }
         
@@ -386,6 +442,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         const pageUrl = params.pageUrl;
         const campaignRef = params.campaignRef;
         const leadStage = params.leadStage;
+        const isPreview = params.isPreview;
         const createdAt = params.createdAt;
         const updatedAt = params.updatedAt;
         const limit = params.limit;
@@ -422,6 +479,9 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         if (typeof leadStage !== 'undefined') {
             apiPayload['lead_stage'] = leadStage;
         }
+        if (typeof isPreview !== 'undefined') {
+            apiPayload['is_preview'] = isPreview;
+        }
         if (typeof createdAt !== 'undefined') {
             apiPayload['created_at'] = createdAt;
         }
@@ -453,9 +513,11 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
     /**
      * The storefront's path, and the moment a lead enters the platform. A stored submission emits `form.submitted` onto the tenant event bus with the row itself as the payload — that is the event an Integration Studio workflow or a notification email listens to, and it is the only event this app raises about a submission. A call that is refused therefore leaves no trace anywhere: no row, and no automation that ever hears about it.
      * 
-     * Only a `live` form accepts submissions: a draft is still being built and an archived form is no longer offered, so either is a 422 and nothing is stored. A submission arrives `new` — or `spam` when the honeypot caught it — and is filed under its form's own slug; a body that names a `status` or a `form_slug` is not refused, and neither is read. Triage is the inbox's, and which form collected a lead is the form's.
+     * Only a `live` form accepts submissions: a draft is still being built and an archived form is no longer offered, so either is a 422 and nothing is stored. The exception is a preview: a draft accepts a submission that carries `preview_token`, a valid grant for that form from `POST /v1/forms/{id}/preview-grant`. It is recorded with `is_preview: true`, announced like any other, files no contact and signs nobody up. An archived form refuses it all the same. A submission arrives `new` — or `spam` when the honeypot caught it — and is filed under its form's own slug; a body that names a `status` or a `form_slug` is not refused, and neither is read. Triage is the inbox's, and which form collected a lead is the form's.
      * 
      * It is also the only moment anything is known about a submission, so the tenant's policy is applied here. If honeypot_field names a decoy and the submission filled it in, the field is stripped — it is a trap, not an answer the visitor gave, so it never reaches `data` — and spam_handling (flag | reject) decides between storing the row as 'spam' and refusing outright with 422.
+     * 
+     * The answers are checked against the form's own definition (4.0.0): every key in `data` has to be the `name` of one of its inputs, every input whose `validation` says `required` has to be answered — unless it carries an `if` condition this app does not evaluate — and a value has to have the shape of its input type, as far as the type is one whose shape is unambiguous. An input type this app does not know takes any value. The honeypot decoy is stripped before the check, so it is never an unknown field.
      * 
      * The notification recipient is resolved once, here: the form's own notify_email, else the tenant's, stamped into metadata.notify_email with metadata.notify_source naming which of the two won. It is resolved at insert rather than at delivery because the row IS the event payload — a workflow reads the address off the event instead of re-resolving a form's settings that may since have changed.
      *
@@ -467,23 +529,27 @@ The VALUE type follows the input type, which is why this object is not typed fur
 
 Two values are NOT here: the honeypot field, if the tenant configured one, is stripped before the row is written (it is a trap, not an answer the visitor gave), and the resolved notification recipient lives in `metadata`, not in what somebody typed.
      * @param {string} params.formId - The form this submission was made against. It is resolved at insert, so an id no form in this tenant holds is a 404 and nothing is stored — a submission with no form is a lead nobody can read. Required on a create: it is the only thing that says which form was filled in.
+     * @param {object} params.attribution - Create only: where the visitor came from — the storefront's attribution object, the same one a cart carries (UTM values, `click_id` with its `click_id_kind`, `consent: { ads, analytics, policy_version, purposes? }`). An unknown key, a click id without its kind or a malformed value is refused with 400 and the field named; nothing is stored then. Stored as `attribution`, and handed with each ticked consent to the consent app.
      * @param {string} params.campaignRef - Create only: the campaign the visitor came through, when the storefront resolved one from the UTM campaign. Used only when the form itself belongs to no campaign.
      * @param {string} params.ip - Create only: the visitor's address, handed to the consent app as proof of the opt-in and NOT stored on the submission.
      * @param {string} params.locale - Create only: the language the visitor read the form in — handed to the consent app for the confirmation mail.
      * @param {object} params.metadata - Free-form metadata, yours to key as an integration needs. The resolved notification recipient is merged OVER it at insert, so `notify_email` and `notify_source` sent here are overwritten — see the `FormSubmissionMetadata` schema.
      * @param {string} params.pageUrl - Create only: the page the form was sent from. Stored as `page_url`.
-     * @param {string} params.source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none.
+     * @param {string} params.previewToken - Create only: the token of a preview grant from `POST /v1/forms/{id}/preview-grant`. With a valid one for this form, a draft form accepts the submission and it is recorded as a test submission (`is_preview: true`). A token that is expired, unknown or issued for another form is refused with 422, on a live form too. Not stored on the submission.
+     * @param {string} params.source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {string} params.userAgent - Create only: the visitor's browser, handed to the consent app with the opt-in and NOT stored on the submission.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
      */
-    formsSubmissionsCreate(params: { data: object, formId: string, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, source?: string, userAgent?: string }): Promise<Models.FormSubmission>;
+    formsSubmissionsCreate(params: { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string }): Promise<Models.FormSubmission>;
     /**
      * The storefront's path, and the moment a lead enters the platform. A stored submission emits `form.submitted` onto the tenant event bus with the row itself as the payload — that is the event an Integration Studio workflow or a notification email listens to, and it is the only event this app raises about a submission. A call that is refused therefore leaves no trace anywhere: no row, and no automation that ever hears about it.
      * 
-     * Only a `live` form accepts submissions: a draft is still being built and an archived form is no longer offered, so either is a 422 and nothing is stored. A submission arrives `new` — or `spam` when the honeypot caught it — and is filed under its form's own slug; a body that names a `status` or a `form_slug` is not refused, and neither is read. Triage is the inbox's, and which form collected a lead is the form's.
+     * Only a `live` form accepts submissions: a draft is still being built and an archived form is no longer offered, so either is a 422 and nothing is stored. The exception is a preview: a draft accepts a submission that carries `preview_token`, a valid grant for that form from `POST /v1/forms/{id}/preview-grant`. It is recorded with `is_preview: true`, announced like any other, files no contact and signs nobody up. An archived form refuses it all the same. A submission arrives `new` — or `spam` when the honeypot caught it — and is filed under its form's own slug; a body that names a `status` or a `form_slug` is not refused, and neither is read. Triage is the inbox's, and which form collected a lead is the form's.
      * 
      * It is also the only moment anything is known about a submission, so the tenant's policy is applied here. If honeypot_field names a decoy and the submission filled it in, the field is stripped — it is a trap, not an answer the visitor gave, so it never reaches `data` — and spam_handling (flag | reject) decides between storing the row as 'spam' and refusing outright with 422.
+     * 
+     * The answers are checked against the form's own definition (4.0.0): every key in `data` has to be the `name` of one of its inputs, every input whose `validation` says `required` has to be answered — unless it carries an `if` condition this app does not evaluate — and a value has to have the shape of its input type, as far as the type is one whose shape is unambiguous. An input type this app does not know takes any value. The honeypot decoy is stripped before the check, so it is never an unknown field.
      * 
      * The notification recipient is resolved once, here: the form's own notify_email, else the tenant's, stamped into metadata.notify_email with metadata.notify_source naming which of the two won. It is resolved at insert rather than at delivery because the row IS the event payload — a workflow reads the address off the event instead of re-resolving a form's settings that may since have changed.
      *
@@ -495,47 +561,53 @@ The VALUE type follows the input type, which is why this object is not typed fur
 
 Two values are NOT here: the honeypot field, if the tenant configured one, is stripped before the row is written (it is a trap, not an answer the visitor gave), and the resolved notification recipient lives in `metadata`, not in what somebody typed.
      * @param {string} formId - The form this submission was made against. It is resolved at insert, so an id no form in this tenant holds is a 404 and nothing is stored — a submission with no form is a lead nobody can read. Required on a create: it is the only thing that says which form was filled in.
+     * @param {object} attribution - Create only: where the visitor came from — the storefront's attribution object, the same one a cart carries (UTM values, `click_id` with its `click_id_kind`, `consent: { ads, analytics, policy_version, purposes? }`). An unknown key, a click id without its kind or a malformed value is refused with 400 and the field named; nothing is stored then. Stored as `attribution`, and handed with each ticked consent to the consent app.
      * @param {string} campaignRef - Create only: the campaign the visitor came through, when the storefront resolved one from the UTM campaign. Used only when the form itself belongs to no campaign.
      * @param {string} ip - Create only: the visitor's address, handed to the consent app as proof of the opt-in and NOT stored on the submission.
      * @param {string} locale - Create only: the language the visitor read the form in — handed to the consent app for the confirmation mail.
      * @param {object} metadata - Free-form metadata, yours to key as an integration needs. The resolved notification recipient is merged OVER it at insert, so `notify_email` and `notify_source` sent here are overwritten — see the `FormSubmissionMetadata` schema.
      * @param {string} pageUrl - Create only: the page the form was sent from. Stored as `page_url`.
-     * @param {string} source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none.
+     * @param {string} previewToken - Create only: the token of a preview grant from `POST /v1/forms/{id}/preview-grant`. With a valid one for this form, a draft form accepts the submission and it is recorded as a test submission (`is_preview: true`). A token that is expired, unknown or issued for another form is refused with 422, on a live form too. Not stored on the submission.
+     * @param {string} source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {string} userAgent - Create only: the visitor's browser, handed to the consent app with the opt-in and NOT stored on the submission.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsCreate(data: object, formId: string, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, source?: string, userAgent?: string): Promise<Models.FormSubmission>;
+    formsSubmissionsCreate(data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string): Promise<Models.FormSubmission>;
     formsSubmissionsCreate(
-        paramsOrFirst: { data: object, formId: string, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, source?: string, userAgent?: string } | object,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string } | object,
+        ...rest: [(string)?, (object)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.FormSubmission> {
-        let params: { data: object, formId: string, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, source?: string, userAgent?: string };
+        let params: { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'formId' in paramsOrFirst || 'campaignRef' in paramsOrFirst || 'ip' in paramsOrFirst || 'locale' in paramsOrFirst || 'metadata' in paramsOrFirst || 'pageUrl' in paramsOrFirst || 'source' in paramsOrFirst || 'userAgent' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object, formId: string, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, source?: string, userAgent?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'formId' in paramsOrFirst || 'attribution' in paramsOrFirst || 'campaignRef' in paramsOrFirst || 'ip' in paramsOrFirst || 'locale' in paramsOrFirst || 'metadata' in paramsOrFirst || 'pageUrl' in paramsOrFirst || 'previewToken' in paramsOrFirst || 'source' in paramsOrFirst || 'userAgent' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string };
         } else {
             params = {
                 data: paramsOrFirst as object,
                 formId: rest[0] as string,
-                campaignRef: rest[1] as string,
-                ip: rest[2] as string,
-                locale: rest[3] as string,
-                metadata: rest[4] as object,
-                pageUrl: rest[5] as string,
-                source: rest[6] as string,
-                userAgent: rest[7] as string            
+                attribution: rest[1] as object,
+                campaignRef: rest[2] as string,
+                ip: rest[3] as string,
+                locale: rest[4] as string,
+                metadata: rest[5] as object,
+                pageUrl: rest[6] as string,
+                previewToken: rest[7] as string,
+                source: rest[8] as string,
+                userAgent: rest[9] as string            
             };
         }
         
         const data = params.data;
         const formId = params.formId;
+        const attribution = params.attribution;
         const campaignRef = params.campaignRef;
         const ip = params.ip;
         const locale = params.locale;
         const metadata = params.metadata;
         const pageUrl = params.pageUrl;
+        const previewToken = params.previewToken;
         const source = params.source;
         const userAgent = params.userAgent;
 
@@ -548,6 +620,9 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
 
         const apiPath = '/v1/forms/submissions';
         const apiPayload: Payload = {};
+        if (typeof attribution !== 'undefined') {
+            apiPayload['attribution'] = Client.toWireKeys(attribution, {"campaignRef":{"wire":"campaign_ref","children":null},"clickId":{"wire":"click_id","children":null},"clickIdKind":{"wire":"click_id_kind","children":null},"consent":{"wire":"consent","children":{"policyVersion":{"wire":"policy_version","children":null}}},"firstTouchAt":{"wire":"first_touch_at","children":null},"landingUrl":{"wire":"landing_url","children":null},"lastTouchAt":{"wire":"last_touch_at","children":null},"objectionNoticeShown":{"wire":"objection_notice_shown","children":null},"utmCampaign":{"wire":"utm_campaign","children":null},"utmContent":{"wire":"utm_content","children":null},"utmMedium":{"wire":"utm_medium","children":null},"utmSource":{"wire":"utm_source","children":null},"utmTerm":{"wire":"utm_term","children":null}});
+        }
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
         }
@@ -568,6 +643,9 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         }
         if (typeof pageUrl !== 'undefined') {
             apiPayload['page_url'] = pageUrl;
+        }
+        if (typeof previewToken !== 'undefined') {
+            apiPayload['preview_token'] = previewToken;
         }
         if (typeof source !== 'undefined') {
             apiPayload['source'] = source;
@@ -598,16 +676,17 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * 
      * `submission_retention_days` is per market, because a retention period is a legal answer and the law is territorial. The floor this sweep applies is therefore the STRICTEST one in the tenant — the longest value configured anywhere, baseline or market — and not the one the calling market sees. `retention_days` reports it and `retention_market` names whose it was. The consequence worth knowing: one market cannot prune on a shorter schedule than another market promised, because the one sweep would take both markets' rows.
      * 
-     * The floor is established, never assumed. If the tenant's markets cannot be listed, or a settings read falls back to its declared defaults (which for retention is 0 — no floor at all), the answer is 503 and nothing is deleted.
+     * The floor is established, never assumed. If the tenant's markets cannot be listed, or a settings read falls back to its declared defaults (which for retention is 0 — no floor at all), or a stored retention value is not a number of days within its bounds (4.0.0), the answer is 503 and nothing is deleted.
      *
      * @param {boolean} params.dryRun - Default TRUE. Nothing is deleted until this is explicitly false.
      * @param {string} params.formSlug - Narrow the sweep to one form.
+     * @param {boolean} params.isPreview - True narrows the sweep to test submissions from a form preview, and the floor is then preview_retention_days (default 7) instead of the strictest submission_retention_days: nobody's enquiry is in a test submission, so no market's promise binds it. False narrows it to real submissions under the usual floor. Omitted, the sweep takes both under the usual floor.
      * @param {number} params.olderThanDays - Age threshold. Omit to use the retention floor. A value BELOW the floor is raised to it — the setting is the floor, not a default, and the floor is the LONGEST submission_retention_days configured anywhere in the tenant (see the operation description).
      * @param {FormsSubmissionsPruneStatus} params.status - Narrow the sweep to one inbox status, e.g. 'spam'.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmissionPruneResult>}
      */
-    formsSubmissionsPrune(params?: { dryRun?: boolean, formSlug?: string, olderThanDays?: number, status?: FormsSubmissionsPruneStatus }): Promise<Models.FormSubmissionPruneResult>;
+    formsSubmissionsPrune(params?: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus }): Promise<Models.FormSubmissionPruneResult>;
     /**
      * The retention sweep. It deletes submissions the tenant has stopped promising to keep — everything older than `submission_retention_days` — and it is the one route in this app that reads that promise at all.
      * 
@@ -617,36 +696,39 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * 
      * `submission_retention_days` is per market, because a retention period is a legal answer and the law is territorial. The floor this sweep applies is therefore the STRICTEST one in the tenant — the longest value configured anywhere, baseline or market — and not the one the calling market sees. `retention_days` reports it and `retention_market` names whose it was. The consequence worth knowing: one market cannot prune on a shorter schedule than another market promised, because the one sweep would take both markets' rows.
      * 
-     * The floor is established, never assumed. If the tenant's markets cannot be listed, or a settings read falls back to its declared defaults (which for retention is 0 — no floor at all), the answer is 503 and nothing is deleted.
+     * The floor is established, never assumed. If the tenant's markets cannot be listed, or a settings read falls back to its declared defaults (which for retention is 0 — no floor at all), or a stored retention value is not a number of days within its bounds (4.0.0), the answer is 503 and nothing is deleted.
      *
      * @param {boolean} dryRun - Default TRUE. Nothing is deleted until this is explicitly false.
      * @param {string} formSlug - Narrow the sweep to one form.
+     * @param {boolean} isPreview - True narrows the sweep to test submissions from a form preview, and the floor is then preview_retention_days (default 7) instead of the strictest submission_retention_days: nobody's enquiry is in a test submission, so no market's promise binds it. False narrows it to real submissions under the usual floor. Omitted, the sweep takes both under the usual floor.
      * @param {number} olderThanDays - Age threshold. Omit to use the retention floor. A value BELOW the floor is raised to it — the setting is the floor, not a default, and the floor is the LONGEST submission_retention_days configured anywhere in the tenant (see the operation description).
      * @param {FormsSubmissionsPruneStatus} status - Narrow the sweep to one inbox status, e.g. 'spam'.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmissionPruneResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsPrune(dryRun?: boolean, formSlug?: string, olderThanDays?: number, status?: FormsSubmissionsPruneStatus): Promise<Models.FormSubmissionPruneResult>;
+    formsSubmissionsPrune(dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus): Promise<Models.FormSubmissionPruneResult>;
     formsSubmissionsPrune(
-        paramsOrFirst?: { dryRun?: boolean, formSlug?: string, olderThanDays?: number, status?: FormsSubmissionsPruneStatus } | boolean,
-        ...rest: [(string)?, (number)?, (FormsSubmissionsPruneStatus)?]    
+        paramsOrFirst?: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus } | boolean,
+        ...rest: [(string)?, (boolean)?, (number)?, (FormsSubmissionsPruneStatus)?]    
     ): Promise<Models.FormSubmissionPruneResult> {
-        let params: { dryRun?: boolean, formSlug?: string, olderThanDays?: number, status?: FormsSubmissionsPruneStatus };
+        let params: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { dryRun?: boolean, formSlug?: string, olderThanDays?: number, status?: FormsSubmissionsPruneStatus };
+            params = (paramsOrFirst || {}) as { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus };
         } else {
             params = {
                 dryRun: paramsOrFirst as boolean,
                 formSlug: rest[0] as string,
-                olderThanDays: rest[1] as number,
-                status: rest[2] as FormsSubmissionsPruneStatus            
+                isPreview: rest[1] as boolean,
+                olderThanDays: rest[2] as number,
+                status: rest[3] as FormsSubmissionsPruneStatus            
             };
         }
         
         const dryRun = params.dryRun;
         const formSlug = params.formSlug;
+        const isPreview = params.isPreview;
         const olderThanDays = params.olderThanDays;
         const status = params.status;
 
@@ -658,6 +740,9 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         }
         if (typeof formSlug !== 'undefined') {
             apiPayload['form_slug'] = formSlug;
+        }
+        if (typeof isPreview !== 'undefined') {
+            apiPayload['is_preview'] = isPreview;
         }
         if (typeof olderThanDays !== 'undefined') {
             apiPayload['older_than_days'] = olderThanDays;
@@ -819,7 +904,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {string} params.formId - The form this submission was made against. It is resolved at insert, so an id no form in this tenant holds is a 404 and nothing is stored — a submission with no form is a lead nobody can read. Required on a create: it is the only thing that says which form was filled in.
      * @param {string} params.formSlug - The form's slug as it stood when this submission arrived, copied onto the row: the inbox filters by form without a join, and a submission still says which form collected it after that form has been renamed. It does not outlive a DELETED form — the foreign key cascades and takes the submission with it. A create always copies the form's own slug; a body cannot name another. Changeable only where submission_edit allows a rewrite.
      * @param {object} params.metadata - Free-form metadata, yours to key as an integration needs. The resolved notification recipient is merged OVER it at insert, so `notify_email` and `notify_source` sent here are overwritten — see the `FormSubmissionMetadata` schema.
-     * @param {string} params.source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none.
+     * @param {string} params.source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {FormSubmissionStatus} params.status - Inbox triage. `new` until somebody opens it, then `read`, and `archived` once it is dealt with. `spam` is set by code in exactly one place — the honeypot, and only while the tenant's spam_handling is 'flag'; under 'reject' the submission is never stored at all. Default 'new'. Moves freely between the four in any direction, including back to 'new' — an inbox re-opens what it filed. Not settable on a create: a submission arrives 'new', or 'spam' when the honeypot caught it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
@@ -843,7 +928,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {string} formId - The form this submission was made against. It is resolved at insert, so an id no form in this tenant holds is a 404 and nothing is stored — a submission with no form is a lead nobody can read. Required on a create: it is the only thing that says which form was filled in.
      * @param {string} formSlug - The form's slug as it stood when this submission arrived, copied onto the row: the inbox filters by form without a join, and a submission still says which form collected it after that form has been renamed. It does not outlive a DELETED form — the foreign key cascades and takes the submission with it. A create always copies the form's own slug; a body cannot name another. Changeable only where submission_edit allows a rewrite.
      * @param {object} metadata - Free-form metadata, yours to key as an integration needs. The resolved notification recipient is merged OVER it at insert, so `notify_email` and `notify_source` sent here are overwritten — see the `FormSubmissionMetadata` schema.
-     * @param {string} source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none.
+     * @param {string} source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {FormSubmissionStatus} status - Inbox triage. `new` until somebody opens it, then `read`, and `archived` once it is dealt with. `spam` is set by code in exactly one place — the honeypot, and only while the tenant's spam_handling is 'flag'; under 'reject' the submission is never stored at all. Default 'new'. Moves freely between the four in any direction, including back to 'new' — an inbox re-opens what it filed. Not settable on a create: a submission arrives 'new', or 'spam' when the honeypot caught it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
@@ -910,6 +995,76 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
 
         return this.client.call(
             'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: real submissions of the last 30 days (neither test submissions nor spam) as a KPI against the 30 days before, with how many are unread; submissions nobody has looked at and drafts worked on in the last 30 days that are not published as things that need attention. A form has no date to plan, so `upcoming` is always empty.
+     * 
+     * Every figure is one count. Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect.
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} params.from - Start of the start page's window; not used.
+     * @param {string} params.to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormSummary>}
+     */
+    formsSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.FormSummary>;
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: real submissions of the last 30 days (neither test submissions nor spam) as a KPI against the 30 days before, with how many are unread; submissions nobody has looked at and drafts worked on in the last 30 days that are not published as things that need attention. A form has no date to plan, so `upcoming` is always empty.
+     * 
+     * Every figure is one count. Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect.
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} from - Start of the start page's window; not used.
+     * @param {string} to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormSummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsSummary(lang?: Lang, from?: string, to?: string): Promise<Models.FormSummary>;
+    formsSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.FormSummary> {
+        let params: { lang?: Lang, from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/forms/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload
@@ -1005,9 +1160,9 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
     /**
      * Deleting a form deletes every submission it ever received.
      * 
-     * `submissions.form_id` is ON DELETE CASCADE — the one foreign key on this app's tables — so the inbox goes with the form, in the database, permanently. Nothing is archived on the way out, no event is emitted for the submissions that vanish, and there is no soft delete in this app to recover them from. A submission is an end user's data, which is why this is the first sentence rather than a footnote.
+     * `submissions.form_id` is ON DELETE CASCADE, so the inbox goes with the form, in the database, permanently. The form's preview grants go with it too. Nothing is archived on the way out, no event is emitted for the submissions that vanish, and there is no soft delete in this app to recover them from. A submission is an end user's data, which is why this is the first sentence rather than a footnote.
      * 
-     * That is what the tenant setting form_delete_policy (block | archive | cascade, default 'block') stands in front of: REFUSE with 409 and the count, ARCHIVE the form and keep everything, or CASCADE on purpose. A form with no submissions always deletes, under every policy.
+     * That is what the tenant setting form_delete_policy (block | archive | cascade, default 'block') stands in front of: REFUSE with 409 and the count, ARCHIVE the form and keep everything, or CASCADE on purpose. A form with no submissions always deletes, under every policy. Under 'archive', a form that is ALREADY archived is deleted for good with its submissions (4.0.0): archiving answered the first delete, and a second one asks for the form and its inbox to go.
      * 
      * That setting is the one in this app with ONE value for the whole tenant. The other six are per-market, because what they decide is market-local; this one is not, so `X-Revenexx-Market` does not change the answer this route gives. A market that could set 'cascade' for itself would be deleting leads that belong to markets which had said 'block'.
      * 
@@ -1023,9 +1178,9 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
     /**
      * Deleting a form deletes every submission it ever received.
      * 
-     * `submissions.form_id` is ON DELETE CASCADE — the one foreign key on this app's tables — so the inbox goes with the form, in the database, permanently. Nothing is archived on the way out, no event is emitted for the submissions that vanish, and there is no soft delete in this app to recover them from. A submission is an end user's data, which is why this is the first sentence rather than a footnote.
+     * `submissions.form_id` is ON DELETE CASCADE, so the inbox goes with the form, in the database, permanently. The form's preview grants go with it too. Nothing is archived on the way out, no event is emitted for the submissions that vanish, and there is no soft delete in this app to recover them from. A submission is an end user's data, which is why this is the first sentence rather than a footnote.
      * 
-     * That is what the tenant setting form_delete_policy (block | archive | cascade, default 'block') stands in front of: REFUSE with 409 and the count, ARCHIVE the form and keep everything, or CASCADE on purpose. A form with no submissions always deletes, under every policy.
+     * That is what the tenant setting form_delete_policy (block | archive | cascade, default 'block') stands in front of: REFUSE with 409 and the count, ARCHIVE the form and keep everything, or CASCADE on purpose. A form with no submissions always deletes, under every policy. Under 'archive', a form that is ALREADY archived is deleted for good with its submissions (4.0.0): archiving answered the first delete, and a second one asks for the form and its inbox to go.
      * 
      * That setting is the one in this app with ONE value for the whole tenant. The other six are per-market, because what they decide is market-local; this one is not, so `X-Revenexx-Market` does not change the answer this route gives. A market that could set 'cascade' for itself would be deleting leads that belong to markets which had said 'block'.
      * 
@@ -1135,6 +1290,8 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
     /**
      * A partial update over everything a create may set — `definition`, `settings`, `status`, `name`, `slug`, `metadata` — where an omitted field keeps the value it has. It is the write behind the Form Builder's save, and equally behind the one-field change that publishes a form by moving `status` from `draft` to `live`. `updated_at` is stamped on every call, so it is the column an editor sorts by.
      * 
+     * An editor may send the whole record back. `id`, `created_at` and `updated_at` in the body are ignored rather than refused, so a save that echoes the stored form works; a body that carries nothing else is an empty change. An `id` other than the path's, or a `tenant_id` other than the request's, is not an echo: it is refused with 400 and the code `store_owned_field`, naming the field.
+     * 
      * The same field ceiling applies as on the create, or a form would simply grow past it later: the tenant's `max_form_fields` is counted over the nodes of the NEW `definition` that carry a non-empty `name`, and a definition above it is refused with 422 rather than stored truncated.
      * 
      * Moving `slug` is the edit to think about twice. It is unique per tenant, so a rename onto a slug another form holds is a 409 — but it is the rename that SUCCEEDS that changes behaviour, because the slug is how a storefront page resolves this form: change it and the page naming the old one resolves nothing. The submissions already collected are unaffected either way; each keeps the slug it arrived under in its own `form_slug`, which is exactly what that copy is for.
@@ -1151,7 +1308,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {string} params.leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} params.metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
      * @param {string} params.name - What this form is called in the Cockpit's form list. Operator-facing only — the storefront never renders it, so renaming a form breaks no page.
-     * @param {object} params.settings - Submit label, success message, per-form notify email, post-submit actions, translations — see the `FormSettings` schema for every key that is read. Unconstrained jsonb on the way in: nothing here is required and no key is refused.
+     * @param {object} params.settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
      * @param {string} params.slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form.
      * @param {FormStatus} params.status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
      * @throws {RevenexxException}
@@ -1160,6 +1317,8 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
     formsUpdate(params: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: object, slug?: string, status?: FormStatus }): Promise<Models.Form>;
     /**
      * A partial update over everything a create may set — `definition`, `settings`, `status`, `name`, `slug`, `metadata` — where an omitted field keeps the value it has. It is the write behind the Form Builder's save, and equally behind the one-field change that publishes a form by moving `status` from `draft` to `live`. `updated_at` is stamped on every call, so it is the column an editor sorts by.
+     * 
+     * An editor may send the whole record back. `id`, `created_at` and `updated_at` in the body are ignored rather than refused, so a save that echoes the stored form works; a body that carries nothing else is an empty change. An `id` other than the path's, or a `tenant_id` other than the request's, is not an echo: it is refused with 400 and the code `store_owned_field`, naming the field.
      * 
      * The same field ceiling applies as on the create, or a form would simply grow past it later: the tenant's `max_form_fields` is counted over the nodes of the NEW `definition` that carry a non-empty `name`, and a definition above it is refused with 422 rather than stored truncated.
      * 
@@ -1177,7 +1336,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {string} leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
      * @param {string} name - What this form is called in the Cockpit's form list. Operator-facing only — the storefront never renders it, so renaming a form breaks no page.
-     * @param {object} settings - Submit label, success message, per-form notify email, post-submit actions, translations — see the `FormSettings` schema for every key that is read. Unconstrained jsonb on the way in: nothing here is required and no key is refused.
+     * @param {object} settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
      * @param {string} slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form.
      * @param {FormStatus} status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
      * @throws {RevenexxException}
@@ -1239,7 +1398,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             apiPayload['name'] = name;
         }
         if (typeof settings !== 'undefined') {
-            apiPayload['settings'] = settings;
+            apiPayload['settings'] = Client.toWireKeys(settings, {"defaultLocale":{"wire":"default_locale","children":null},"eventName":{"wire":"event_name","children":null},"notifyEmail":{"wire":"notify_email","children":null},"submitLabel":{"wire":"submit_label","children":null},"successMessage":{"wire":"success_message","children":null}});
         }
         if (typeof slug !== 'undefined') {
             apiPayload['slug'] = slug;
@@ -1255,6 +1414,416 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
 
         return this.client.call(
             'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * What a submission to this form sets off, in plain words and in order — worded from the stored form alone, in the caller's language (`Accept-Language`: English when asked for, German otherwise).
+     * 
+     * `steps` is a checklist: the thank-you text, the recipient the submission is reported to (the form's own, else the tenant's fallback), the contact the sender is filed as, one step per consent field (a double opt-in into the mailing list for its subscription type) and the campaign. What the form does is `state: ok`; a gap the merchant can close — a draft, no thank-you text, no recipient, no consent field, a contact stage with no e-mail or phone input — is `state: warning` with an `action` (`route`, `label`) leading to where it is closed.
+     * 
+     * `elsewhere` names what other areas may do with a submission — an audience with a rule on this form, an automation starting on `form.submitted` — as hints: they are decided there and not known here. `advanced` holds the technical facts the screens used to lead with: the event, a custom event name, where the recipient comes from and the storefront hand-offs (webhook, entity).
+     *
+     * @param {string} params.id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormAfterSubmit>}
+     */
+    formsAfterSubmit(params: { id: string }): Promise<Models.FormAfterSubmit>;
+    /**
+     * What a submission to this form sets off, in plain words and in order — worded from the stored form alone, in the caller's language (`Accept-Language`: English when asked for, German otherwise).
+     * 
+     * `steps` is a checklist: the thank-you text, the recipient the submission is reported to (the form's own, else the tenant's fallback), the contact the sender is filed as, one step per consent field (a double opt-in into the mailing list for its subscription type) and the campaign. What the form does is `state: ok`; a gap the merchant can close — a draft, no thank-you text, no recipient, no consent field, a contact stage with no e-mail or phone input — is `state: warning` with an `action` (`route`, `label`) leading to where it is closed.
+     * 
+     * `elsewhere` names what other areas may do with a submission — an audience with a rule on this form, an automation starting on `form.submitted` — as hints: they are decided there and not known here. `advanced` holds the technical facts the screens used to lead with: the event, a custom event name, where the recipient comes from and the storefront hand-offs (webhook, entity).
+     *
+     * @param {string} id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormAfterSubmit>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsAfterSubmit(id: string): Promise<Models.FormAfterSubmit>;
+    formsAfterSubmit(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.FormAfterSubmit> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/forms/{id}/after-submit'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * "Ready to go?" for one form, in the caller's language: `ready` and one item per thing a form needs — fields that ask something, an e-mail or phone input beside a consent field, a consent field, a thank-you text, a recipient, and the status.
+     * 
+     * `state` is `ok`, `warning` (shown, does not block) or `error` (blocks: no field asks anything, or a consent field nobody can be written to). An empty value is never `ok`. A gap carries an `action` (`label`, `route`) leading to where it is closed. The list is advisory: publishing a form refuses none of it.
+     *
+     * @param {string} params.id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormChecklist>}
+     */
+    formsChecklist(params: { id: string }): Promise<Models.FormChecklist>;
+    /**
+     * "Ready to go?" for one form, in the caller's language: `ready` and one item per thing a form needs — fields that ask something, an e-mail or phone input beside a consent field, a consent field, a thank-you text, a recipient, and the status.
+     * 
+     * `state` is `ok`, `warning` (shown, does not block) or `error` (blocks: no field asks anything, or a consent field nobody can be written to). An empty value is never `ok`. A gap carries an `action` (`label`, `route`) leading to where it is closed. The list is advisory: publishing a form refuses none of it.
+     *
+     * @param {string} id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormChecklist>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsChecklist(id: string): Promise<Models.FormChecklist>;
+    formsChecklist(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.FormChecklist> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/forms/{id}/checklist'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Submissions in the last 30 days against the 30 days before, and how many of the recent ones ticked a consent — test submissions and spam left out and counted as left out. In the caller's language.
+     * 
+     * `rows` is a bar list (`label`, `value`, `display`, `sub`, `share`, a `footer` row for what was left out). The figures count at most the newest 5,000 submissions of the 60 days. `orders` is null: the orders that followed a submission are not counted yet.
+     *
+     * @param {string} params.id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormFigures>}
+     */
+    formsFigures(params: { id: string }): Promise<Models.FormFigures>;
+    /**
+     * Submissions in the last 30 days against the 30 days before, and how many of the recent ones ticked a consent — test submissions and spam left out and counted as left out. In the caller's language.
+     * 
+     * `rows` is a bar list (`label`, `value`, `display`, `sub`, `share`, a `footer` row for what was left out). The figures count at most the newest 5,000 submissions of the 60 days. `orders` is null: the orders that followed a submission are not counted yet.
+     *
+     * @param {string} id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormFigures>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsFigures(id: string): Promise<Models.FormFigures>;
+    formsFigures(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.FormFigures> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/forms/{id}/figures'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A short-lived token that lets this form be test-submitted before it is live. A draft form refuses every submission; a submission that carries this token in `preview_token` is accepted and recorded as a test submission (`is_preview: true`), so an operator can try a form end to end, notifications included, before publishing it.
+     * 
+     * The token is bound to this one form and expires after `ttl_hours` (default 72, at most 168). It is the only trusted sign of a preview this API has: identity headers do not reach the app and anything else in a body is the caller's own word. Hand it only to the preview, never to a public page. An archived form takes no submissions, preview or not, so it gets no grant.
+     * 
+     * A grant ends with its expiry, with its form — deleting the form deletes its grants — or when it is revoked: `GET /v1/forms/{id}/preview-grants` lists a form's grants and `DELETE /v1/forms/{id}/preview-grants/{grant_id}` revokes one.
+     *
+     * @param {string} params.id - The form, by id.
+     * @param {number} params.ttlHours - How long the token is valid, in hours. Default 72.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormPreviewGrant>}
+     */
+    formsPreviewGrant(params: { id: string, ttlHours?: number }): Promise<Models.FormPreviewGrant>;
+    /**
+     * A short-lived token that lets this form be test-submitted before it is live. A draft form refuses every submission; a submission that carries this token in `preview_token` is accepted and recorded as a test submission (`is_preview: true`), so an operator can try a form end to end, notifications included, before publishing it.
+     * 
+     * The token is bound to this one form and expires after `ttl_hours` (default 72, at most 168). It is the only trusted sign of a preview this API has: identity headers do not reach the app and anything else in a body is the caller's own word. Hand it only to the preview, never to a public page. An archived form takes no submissions, preview or not, so it gets no grant.
+     * 
+     * A grant ends with its expiry, with its form — deleting the form deletes its grants — or when it is revoked: `GET /v1/forms/{id}/preview-grants` lists a form's grants and `DELETE /v1/forms/{id}/preview-grants/{grant_id}` revokes one.
+     *
+     * @param {string} id - The form, by id.
+     * @param {number} ttlHours - How long the token is valid, in hours. Default 72.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormPreviewGrant>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsPreviewGrant(id: string, ttlHours?: number): Promise<Models.FormPreviewGrant>;
+    formsPreviewGrant(
+        paramsOrFirst: { id: string, ttlHours?: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<Models.FormPreviewGrant> {
+        let params: { id: string, ttlHours?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, ttlHours?: number };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                ttlHours: rest[0] as number            
+            };
+        }
+        
+        const id = params.id;
+        const ttlHours = params.ttlHours;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/forms/{id}/preview-grant'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof ttlHours !== 'undefined') {
+            apiPayload['ttl_hours'] = ttlHours;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Every preview grant issued for this form, newest first, live or expired — so an operator can see who handed out a test link and until when, and revoke one that should not run its course.
+     * 
+     * A listed grant never carries its token. The token is what lets a draft be test-submitted, and it is shown once, in the answer that issues it; a list is read far more widely than a grant is issued. `expired` says whether the grant still opens the form.
+     *
+     * @param {string} params.id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormPreviewGrantList>}
+     */
+    formsPreviewGrantsList(params: { id: string }): Promise<Models.FormPreviewGrantList>;
+    /**
+     * Every preview grant issued for this form, newest first, live or expired — so an operator can see who handed out a test link and until when, and revoke one that should not run its course.
+     * 
+     * A listed grant never carries its token. The token is what lets a draft be test-submitted, and it is shown once, in the answer that issues it; a list is read far more widely than a grant is issued. `expired` says whether the grant still opens the form.
+     *
+     * @param {string} id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormPreviewGrantList>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsPreviewGrantsList(id: string): Promise<Models.FormPreviewGrantList>;
+    formsPreviewGrantsList(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.FormPreviewGrantList> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/forms/{id}/preview-grants'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Ends one preview grant before it expires. From this answer on, a submission carrying its token is refused with 422 `preview_grant_invalid`, as a token nobody issued is.
+     * 
+     * Test submissions already recorded under the grant stay: they are cleared by the retention sweep on the test-submission period, or one by one. Revoking is permanent; issue a new grant for a new test.
+     *
+     * @param {string} params.id - The form, by id.
+     * @param {string} params.grantId - The id of the grant, from the list or from the answer that issued it.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormPreviewGrantRevoked>}
+     */
+    formsPreviewGrantsRevoke(params: { id: string, grantId: string }): Promise<Models.FormPreviewGrantRevoked>;
+    /**
+     * Ends one preview grant before it expires. From this answer on, a submission carrying its token is refused with 422 `preview_grant_invalid`, as a token nobody issued is.
+     * 
+     * Test submissions already recorded under the grant stay: they are cleared by the retention sweep on the test-submission period, or one by one. Revoking is permanent; issue a new grant for a new test.
+     *
+     * @param {string} id - The form, by id.
+     * @param {string} grantId - The id of the grant, from the list or from the answer that issued it.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormPreviewGrantRevoked>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsPreviewGrantsRevoke(id: string, grantId: string): Promise<Models.FormPreviewGrantRevoked>;
+    formsPreviewGrantsRevoke(
+        paramsOrFirst: { id: string, grantId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.FormPreviewGrantRevoked> {
+        let params: { id: string, grantId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, grantId: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                grantId: rest[0] as string            
+            };
+        }
+        
+        const id = params.id;
+        const grantId = params.grantId;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof grantId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "grantId"');
+        }
+
+        const apiPath = '/v1/forms/{id}/preview-grants/{grant_id}'.replace('{id}', id).replace('{grant_id}', grantId);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * How this form is put on a storefront page, and the slug and preview facts that belong with sharing rather than beside Save. In the caller's language.
+     * 
+     * A form is embedded through the Experience Studio's Form block, which names it by `slug`; only a `live` form is `embeddable`. `link` is null: the storefront offers no page of its own per form, so there is no address to hand out. `preview_grants_active` counts the preview links that still open the form — never their tokens, which are shown once when issued (`POST /v1/forms/{id}/preview-grant`).
+     *
+     * @param {string} params.id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormShare>}
+     */
+    formsShare(params: { id: string }): Promise<Models.FormShare>;
+    /**
+     * How this form is put on a storefront page, and the slug and preview facts that belong with sharing rather than beside Save. In the caller's language.
+     * 
+     * A form is embedded through the Experience Studio's Form block, which names it by `slug`; only a `live` form is `embeddable`. `link` is null: the storefront offers no page of its own per form, so there is no address to hand out. `preview_grants_active` counts the preview links that still open the form — never their tokens, which are shown once when issued (`POST /v1/forms/{id}/preview-grant`).
+     *
+     * @param {string} id - The form, by id.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormShare>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsShare(id: string): Promise<Models.FormShare>;
+    formsShare(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.FormShare> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/forms/{id}/share'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

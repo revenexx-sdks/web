@@ -109,6 +109,115 @@ export class ConsentManagerPolicy {
     }
 
     /**
+     * Partial update of one market's draft, named by its own id — for a screen that lists every market's draft and edits the row it was given. The draft keeps its market; the rules are those of PUT /consent-manager/banner. Nothing a visitor sees changes until the next publish.
+     *
+     * @param {string} params.id - The banner draft.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
+     * @param {string} params.idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {string} params.imprintUrl - The shop's imprint, linked from the first layer.
+     * @param {Layout} params.layout - The layout this draft asks for — box, bar or modal — or null to follow the `banner_layout` setting.
+     * @param {string} params.market - The draft's market as stored. Another market is refused with 422 `market_immutable`.
+     * @param {string} params.privacyUrl - The shop's privacy policy, linked from the first layer.
+     * @param {object} params.texts - The banner's labels per language: { "de": { "title": …, "body": …, "accept_all": …, "reject_all": …, "settings": …, "save": … } }. Required per language before publishing: title, body, accept_all, reject_all, settings, save. Optional: preferences_title, preferences_body, object, load_once, gate_text, privacy_link, cookie_details, always_active, close.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.BannerDraft>}
+     */
+    consentManagerBannerUpdateById(params: { id: string, createdAt?: string, idBody?: string, imprintUrl?: string, layout?: Layout, market?: string, privacyUrl?: string, texts?: object, updatedAt?: string }): Promise<Models.BannerDraft>;
+    /**
+     * Partial update of one market's draft, named by its own id — for a screen that lists every market's draft and edits the row it was given. The draft keeps its market; the rules are those of PUT /consent-manager/banner. Nothing a visitor sees changes until the next publish.
+     *
+     * @param {string} id - The banner draft.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
+     * @param {string} idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {string} imprintUrl - The shop's imprint, linked from the first layer.
+     * @param {Layout} layout - The layout this draft asks for — box, bar or modal — or null to follow the `banner_layout` setting.
+     * @param {string} market - The draft's market as stored. Another market is refused with 422 `market_immutable`.
+     * @param {string} privacyUrl - The shop's privacy policy, linked from the first layer.
+     * @param {object} texts - The banner's labels per language: { "de": { "title": …, "body": …, "accept_all": …, "reject_all": …, "settings": …, "save": … } }. Required per language before publishing: title, body, accept_all, reject_all, settings, save. Optional: preferences_title, preferences_body, object, load_once, gate_text, privacy_link, cookie_details, always_active, close.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.BannerDraft>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    consentManagerBannerUpdateById(id: string, createdAt?: string, idBody?: string, imprintUrl?: string, layout?: Layout, market?: string, privacyUrl?: string, texts?: object, updatedAt?: string): Promise<Models.BannerDraft>;
+    consentManagerBannerUpdateById(
+        paramsOrFirst: { id: string, createdAt?: string, idBody?: string, imprintUrl?: string, layout?: Layout, market?: string, privacyUrl?: string, texts?: object, updatedAt?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (Layout)?, (string)?, (string)?, (object)?, (string)?]    
+    ): Promise<Models.BannerDraft> {
+        let params: { id: string, createdAt?: string, idBody?: string, imprintUrl?: string, layout?: Layout, market?: string, privacyUrl?: string, texts?: object, updatedAt?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, createdAt?: string, idBody?: string, imprintUrl?: string, layout?: Layout, market?: string, privacyUrl?: string, texts?: object, updatedAt?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                createdAt: rest[0] as string,
+                idBody: rest[1] as string,
+                imprintUrl: rest[2] as string,
+                layout: rest[3] as Layout,
+                market: rest[4] as string,
+                privacyUrl: rest[5] as string,
+                texts: rest[6] as object,
+                updatedAt: rest[7] as string            
+            };
+        }
+        
+        const id = params.id;
+        const createdAt = params.createdAt;
+        const idBody = params.idBody;
+        const imprintUrl = params.imprintUrl;
+        const layout = params.layout;
+        const market = params.market;
+        const privacyUrl = params.privacyUrl;
+        const texts = params.texts;
+        const updatedAt = params.updatedAt;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/consent-manager/banner/{id}'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
+        if (typeof idBody !== 'undefined') {
+            apiPayload['id'] = idBody;
+        }
+        if (typeof imprintUrl !== 'undefined') {
+            apiPayload['imprint_url'] = imprintUrl;
+        }
+        if (typeof layout !== 'undefined') {
+            apiPayload['layout'] = layout;
+        }
+        if (typeof market !== 'undefined') {
+            apiPayload['market'] = market;
+        }
+        if (typeof privacyUrl !== 'undefined') {
+            apiPayload['privacy_url'] = privacyUrl;
+        }
+        if (typeof texts !== 'undefined') {
+            apiPayload['texts'] = texts;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Every published version. There is no route that edits or deletes one — both answer 405 — because a version is the evidence of what visitors read.
      *
      * @param {string} params.id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.

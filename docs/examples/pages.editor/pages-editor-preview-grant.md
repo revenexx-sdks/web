@@ -11,6 +11,7 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorPreviewGrant({
     pageId: '',
+    actor: {}, // optional
     ttlHours: 1 // optional
 });
 

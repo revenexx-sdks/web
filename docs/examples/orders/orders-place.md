@@ -49,6 +49,7 @@ const result = await orders.ordersPlace({
     contactId: '', // optional
     currency: 'EUR', // optional
     customerOrderNumber: 'PO-2026-0042', // optional
+    discounts: [], // optional
     externalId: 'SO-004711', // optional
     externalRefs: {
         "legacy_shop": "88231",
@@ -63,6 +64,7 @@ const result = await orders.ordersPlace({
         "method": "invoice",
         "status": "open"
     }, // optional
+    placedByRep: 'VK-04711', // optional
     requestedDeliveryDate: '2026-03-17', // optional
     senderCountry: 'DE', // optional
     shipping: {

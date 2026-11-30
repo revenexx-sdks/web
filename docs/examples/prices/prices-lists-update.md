@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Prices, PriceListStatus, PriceListTaxBasis } from "@revenexx/sdk";
+import { Client, Prices, PriceListKind, PriceListStatus, PriceListTaxBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,6 +17,7 @@ const result = await prices.pricesListsUpdate({
     currency: 'EUR', // optional
     description: 'Contract prices for authorised dealers.', // optional
     isDefault: true, // optional
+    kind: PriceListKind.Standard, // optional
     labels: {
         "de": "H\u00e4ndlerpreise",
         "en": "Dealer prices"

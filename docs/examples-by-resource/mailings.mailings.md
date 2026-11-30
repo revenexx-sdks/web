@@ -29,7 +29,12 @@ const result = await mailingsMailings.mailingsMailingsList({
     templateKey: '', // optional
     starter: '', // optional
     timezoneMode: '', // optional
-    duplicatedFromId: '' // optional
+    duplicatedFromId: '', // optional
+    abStatus: '', // optional
+    sentFrom: '2026-11-01', // optional
+    sentTo: '2026-11-30', // optional
+    scheduledFrom: '2026-12-01', // optional
+    scheduledTo: '2026-12-14' // optional
 });
 
 console.log(result);
@@ -40,7 +45,7 @@ console.log(result);
 Write a mailing down as a draft
 
 ```javascript
-import { Client, MailingsMailings, Starter, TimezoneMode } from "@revenexx/sdk";
+import { Client, MailingsMailings, AbWinnerRule, Starter, TimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -52,6 +57,9 @@ const mailingsMailings = new MailingsMailings(client);
 
 const result = await mailingsMailings.mailingsMailingsCreate({
     name: '',
+    abTestShare: 1, // optional
+    abWaitHours: 1, // optional
+    abWinnerRule: AbWinnerRule.OpenRate, // optional
     audienceId: '', // optional
     campaignRef: '', // optional
     currency: '', // optional
@@ -164,7 +172,7 @@ console.log(result);
 Change a mailing
 
 ```javascript
-import { Client, MailingsMailings, Starter, TimezoneMode } from "@revenexx/sdk";
+import { Client, MailingsMailings, AbWinnerRule, Starter, TimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -176,6 +184,9 @@ const mailingsMailings = new MailingsMailings(client);
 
 const result = await mailingsMailings.mailingsMailingsUpdate({
     id: '',
+    abTestShare: 1, // optional
+    abWaitHours: 1, // optional
+    abWinnerRule: AbWinnerRule.OpenRate, // optional
     audienceId: '', // optional
     campaignRef: '', // optional
     currency: '', // optional
@@ -195,6 +206,51 @@ const result = await mailingsMailings.mailingsMailingsUpdate({
     templateKey: '', // optional
     timezoneMode: TimezoneMode.Tenant, // optional
     voucherBatchId: '' // optional
+});
+
+console.log(result);
+```
+
+## mailings-mailings-ab-split
+
+Read what a test share would mean in contacts
+
+```javascript
+import { Client, MailingsMailings } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const mailingsMailings = new MailingsMailings(client);
+
+const result = await mailingsMailings.mailingsMailingsAbSplit({
+    id: '',
+    share: 10 // optional
+});
+
+console.log(result);
+```
+
+## mailings-mailings-ab-test
+
+Read the A/B test as a sentence with contact counts
+
+```javascript
+import { Client, MailingsMailings } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const mailingsMailings = new MailingsMailings(client);
+
+const result = await mailingsMailings.mailingsMailingsAbTest({
+    id: ''
 });
 
 console.log(result);
@@ -291,6 +347,28 @@ const result = await mailingsMailings.mailingsMailingsDuplicate({
 console.log(result);
 ```
 
+## mailings-mailings-inbox
+
+Read the line a mail client shows for a mailing
+
+```javascript
+import { Client, MailingsMailings } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const mailingsMailings = new MailingsMailings(client);
+
+const result = await mailingsMailings.mailingsMailingsInbox({
+    id: ''
+});
+
+console.log(result);
+```
+
 ## mailings-mailings-preview
 
 Render a mailing as one recipient sees it
@@ -314,7 +392,8 @@ const result = await mailingsMailings.mailingsMailingsPreview({
     firstName: '', // optional
     lastName: '', // optional
     locale: '', // optional
-    market: '' // optional
+    market: '', // optional
+    variantId: '' // optional
 });
 
 console.log(result);
@@ -408,7 +487,8 @@ const result = await mailingsMailings.mailingsMailingsTest({
     id: '',
     locale: '', // optional
     market: '', // optional
-    recipients: [] // optional
+    recipients: [], // optional
+    variantId: '' // optional
 });
 
 console.log(result);

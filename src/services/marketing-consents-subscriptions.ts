@@ -2,7 +2,8 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
-import { Channel } from '../enums/channel';
+import { AudiencesRulesCreateChannel } from '../enums/audiences-rules-create-channel';
+import { Lang } from '../enums/lang';
 import { MarketingConsentsSubscriptionsListState } from '../enums/marketing-consents-subscriptions-list-state';
 import { MarketingConsentsConsentEventsListLegalBasis } from '../enums/marketing-consents-consent-events-list-legal-basis';
 import { MarketingConsentsSubscriptionsListSource } from '../enums/marketing-consents-subscriptions-list-source';
@@ -107,39 +108,94 @@ export class MarketingConsentsSubscriptions {
     }
 
     /**
+     * Every subscription without a contact whose address exactly one customers contact holds gets that contact — the backfill for consents that came in before their contact existed. An address no contact or several contacts hold is left for a person ("Ohne Kontakt"); no contact is ever created. Idempotent; the hourly `sweep-events` schedule runs the same pass.
+     *
+     * @param {object} params.data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.LinkRunResponse>}
+     */
+    marketingConsentsContactsLinkRun(params: { data: object }): Promise<Models.LinkRunResponse>;
+    /**
+     * Every subscription without a contact whose address exactly one customers contact holds gets that contact — the backfill for consents that came in before their contact existed. An address no contact or several contacts hold is left for a person ("Ohne Kontakt"); no contact is ever created. Idempotent; the hourly `sweep-events` schedule runs the same pass.
+     *
+     * @param {object} data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.LinkRunResponse>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsContactsLinkRun(data: object): Promise<Models.LinkRunResponse>;
+    marketingConsentsContactsLinkRun(
+        paramsOrFirst: { data: object } | object    
+    ): Promise<Models.LinkRunResponse> {
+        let params: { data: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object };
+        } else {
+            params = {
+                data: paramsOrFirst as object            
+            };
+        }
+        
+        const data = params.data;
+
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/marketing-consents/contacts/link/run';
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * The one call `mailings` and `journeys` make before every batch. Per recipient: allowed or not, with the legal basis or the reason. Only a confirmed subscription allows; `contract` never does; `existing_customer` only on a type that allows it; an erased address answers `erased`. At most 500 recipients per call. The sequencer's suppression stays the last refusal at send time.
      *
      * @param {object[]} params.recipients - Up to 500 recipients.
      * @param {string} params.subscriptionType - The code of the type the send is under.
-     * @param {Channel} params.channel - Defaults to email.
+     * @param {AudiencesRulesCreateChannel} params.channel - Defaults to email.
      * @throws {RevenexxException}
      * @returns {Promise<Models.EligibilityResponse>}
      */
-    marketingConsentsEligibilityCheck(params: { recipients: object[], subscriptionType: string, channel?: Channel }): Promise<Models.EligibilityResponse>;
+    marketingConsentsEligibilityCheck(params: { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel }): Promise<Models.EligibilityResponse>;
     /**
      * The one call `mailings` and `journeys` make before every batch. Per recipient: allowed or not, with the legal basis or the reason. Only a confirmed subscription allows; `contract` never does; `existing_customer` only on a type that allows it; an erased address answers `erased`. At most 500 recipients per call. The sequencer's suppression stays the last refusal at send time.
      *
      * @param {object[]} recipients - Up to 500 recipients.
      * @param {string} subscriptionType - The code of the type the send is under.
-     * @param {Channel} channel - Defaults to email.
+     * @param {AudiencesRulesCreateChannel} channel - Defaults to email.
      * @throws {RevenexxException}
      * @returns {Promise<Models.EligibilityResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsEligibilityCheck(recipients: object[], subscriptionType: string, channel?: Channel): Promise<Models.EligibilityResponse>;
+    marketingConsentsEligibilityCheck(recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel): Promise<Models.EligibilityResponse>;
     marketingConsentsEligibilityCheck(
-        paramsOrFirst: { recipients: object[], subscriptionType: string, channel?: Channel } | object[],
-        ...rest: [(string)?, (Channel)?]    
+        paramsOrFirst: { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel } | object[],
+        ...rest: [(string)?, (AudiencesRulesCreateChannel)?]    
     ): Promise<Models.EligibilityResponse> {
-        let params: { recipients: object[], subscriptionType: string, channel?: Channel };
+        let params: { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('recipients' in paramsOrFirst || 'subscriptionType' in paramsOrFirst || 'channel' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { recipients: object[], subscriptionType: string, channel?: Channel };
+            params = (paramsOrFirst || {}) as { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel };
         } else {
             params = {
                 recipients: paramsOrFirst as object[],
                 subscriptionType: rest[0] as string,
-                channel: rest[1] as Channel            
+                channel: rest[1] as AudiencesRulesCreateChannel            
             };
         }
         
@@ -180,36 +236,87 @@ export class MarketingConsentsSubscriptions {
     }
 
     /**
+     * "Marketing einrichten": the four steps before the first advertising mail — a Verteiler on email, its published consent text, sender and postal address for the mail footer (read from mailings' settings), and consent asked in the shop or a form (done once a sign-up came from there) — each done, open or unknown. With the figures of email subscriptions: how many may receive advertising, new and withdrawn in 30 days, awaiting confirmation, without a contact, and where consents come from (every confirmed email consent counted per source, its share of those who may receive advertising). Labels follow `lang` or Accept-Language (de unless en).
+     *
+     * @param {Lang} params.lang - Language of the panel rows; Accept-Language otherwise.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConsentOverview>}
+     */
+    marketingConsentsSetupOverview(params?: { lang?: Lang }): Promise<Models.ConsentOverview>;
+    /**
+     * "Marketing einrichten": the four steps before the first advertising mail — a Verteiler on email, its published consent text, sender and postal address for the mail footer (read from mailings' settings), and consent asked in the shop or a form (done once a sign-up came from there) — each done, open or unknown. With the figures of email subscriptions: how many may receive advertising, new and withdrawn in 30 days, awaiting confirmation, without a contact, and where consents come from (every confirmed email consent counted per source, its share of those who may receive advertising). Labels follow `lang` or Accept-Language (de unless en).
+     *
+     * @param {Lang} lang - Language of the panel rows; Accept-Language otherwise.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConsentOverview>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsSetupOverview(lang?: Lang): Promise<Models.ConsentOverview>;
+    marketingConsentsSetupOverview(
+        paramsOrFirst?: { lang?: Lang } | Lang    
+    ): Promise<Models.ConsentOverview> {
+        let params: { lang?: Lang };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang            
+            };
+        }
+        
+        const lang = params.lang;
+
+
+        const apiPath = '/v1/marketing-consents/overview';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * One stable personal link per address and channel, for the mandatory footer of every marketing message. The same address gets the same token every time. At most 500 per call.
      *
      * @param {object[]} params.recipients - Up to 500.
-     * @param {Channel} params.channel - Defaults to email.
+     * @param {AudiencesRulesCreateChannel} params.channel - Defaults to email.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PreferenceLinksResponse>}
      */
-    marketingConsentsPreferencesLinks(params: { recipients: object[], channel?: Channel }): Promise<Models.PreferenceLinksResponse>;
+    marketingConsentsPreferencesLinks(params: { recipients: object[], channel?: AudiencesRulesCreateChannel }): Promise<Models.PreferenceLinksResponse>;
     /**
      * One stable personal link per address and channel, for the mandatory footer of every marketing message. The same address gets the same token every time. At most 500 per call.
      *
      * @param {object[]} recipients - Up to 500.
-     * @param {Channel} channel - Defaults to email.
+     * @param {AudiencesRulesCreateChannel} channel - Defaults to email.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PreferenceLinksResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsPreferencesLinks(recipients: object[], channel?: Channel): Promise<Models.PreferenceLinksResponse>;
+    marketingConsentsPreferencesLinks(recipients: object[], channel?: AudiencesRulesCreateChannel): Promise<Models.PreferenceLinksResponse>;
     marketingConsentsPreferencesLinks(
-        paramsOrFirst: { recipients: object[], channel?: Channel } | object[],
-        ...rest: [(Channel)?]    
+        paramsOrFirst: { recipients: object[], channel?: AudiencesRulesCreateChannel } | object[],
+        ...rest: [(AudiencesRulesCreateChannel)?]    
     ): Promise<Models.PreferenceLinksResponse> {
-        let params: { recipients: object[], channel?: Channel };
+        let params: { recipients: object[], channel?: AudiencesRulesCreateChannel };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('recipients' in paramsOrFirst || 'channel' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { recipients: object[], channel?: Channel };
+            params = (paramsOrFirst || {}) as { recipients: object[], channel?: AudiencesRulesCreateChannel };
         } else {
             params = {
                 recipients: paramsOrFirst as object[],
-                channel: rest[0] as Channel            
+                channel: rest[0] as AudiencesRulesCreateChannel            
             };
         }
         
@@ -394,7 +501,7 @@ export class MarketingConsentsSubscriptions {
      *
      * @param {string} params.id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
      * @param {string} params.contactId - Filter to rows whose `contact_id` is exactly this value. The `customers` contact holding the address. Null until one exists — a sign-up creates one at lifecycle stage `subscriber` — and after an erasure.
-     * @param {Channel} params.channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
+     * @param {AudiencesRulesCreateChannel} params.channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
      * @param {string} params.address - Filter to rows whose `address` is exactly this value. The address: a lower-cased email or an E.164 phone number. Null after an erasure.
      * @param {string} params.addressHash - Filter to rows whose `address_hash` is exactly this value. SHA-256 of the normalised address, hex. Every lookup goes through it, and it is the only part of the address an erasure keeps.
      * @param {string} params.subscriptionTypeId - Filter to rows whose `subscription_type_id` is exactly this value. The subscription type this row belongs to.
@@ -424,13 +531,13 @@ export class MarketingConsentsSubscriptions {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    marketingConsentsSubscriptionsList(params?: { id?: string, contactId?: string, channel?: Channel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    marketingConsentsSubscriptionsList(params?: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
      * Every subscription. Filter by `subscription_type_id`, `state`, `channel`, `contact_id`, `address`.
      *
      * @param {string} id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
      * @param {string} contactId - Filter to rows whose `contact_id` is exactly this value. The `customers` contact holding the address. Null until one exists — a sign-up creates one at lifecycle stage `subscriber` — and after an erasure.
-     * @param {Channel} channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
+     * @param {AudiencesRulesCreateChannel} channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
      * @param {string} address - Filter to rows whose `address` is exactly this value. The address: a lower-cased email or an E.164 phone number. Null after an erasure.
      * @param {string} addressHash - Filter to rows whose `address_hash` is exactly this value. SHA-256 of the normalised address, hex. Every lookup goes through it, and it is the only part of the address an erasure keeps.
      * @param {string} subscriptionTypeId - Filter to rows whose `subscription_type_id` is exactly this value. The subscription type this row belongs to.
@@ -461,20 +568,20 @@ export class MarketingConsentsSubscriptions {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsList(id?: string, contactId?: string, channel?: Channel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    marketingConsentsSubscriptionsList(id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
     marketingConsentsSubscriptionsList(
-        paramsOrFirst?: { id?: string, contactId?: string, channel?: Channel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (Channel)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsListState)?, (MarketingConsentsConsentEventsListLegalBasis)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsListState)?, (MarketingConsentsConsentEventsListLegalBasis)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, contactId?: string, channel?: Channel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, contactId?: string, channel?: Channel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 contactId: rest[0] as string,
-                channel: rest[1] as Channel,
+                channel: rest[1] as AudiencesRulesCreateChannel,
                 address: rest[2] as string,
                 addressHash: rest[3] as string,
                 subscriptionTypeId: rest[4] as string,
@@ -642,8 +749,9 @@ export class MarketingConsentsSubscriptions {
      *
      * @param {string} params.subscriptionType - The code of the subscription type.
      * @param {string} params.address - Alias for `email` or `phone`, whichever the channel takes.
+     * @param {object} params.attribution - Where the latest sign-up came from, as its caller sent it: UTM values, the ad click id and its kind (gclid, fbclid, li_fat_id, msclkid), landing page, referrer and the visitor's consent-banner state { ads, analytics, policy_version, purposes? } — the same object an order carries. Every subscription.* announcement carries it, so an ad platform can be told about a confirmed sign-up when the visitor allowed it. Null for imports, the back office and the existing-customer basis, when none was sent, and after an erasure. Optional. A malformed one is refused with 400 (`invalid_attribution`, `unknown_attribution_field`) naming the field in `details.field`.
      * @param {string} params.campaignRef - The campaign the sign-up came from, as the caller named it (a campaigns id). Attribution only.
-     * @param {Channel} params.channel - Defaults to email, or sms when only `phone` is sent.
+     * @param {AudiencesRulesCreateChannel} params.channel - Defaults to email, or sms when only `phone` is sent.
      * @param {string} params.consentTextId - The published wording the person saw. Without it the newest published version of the type in `locale` is recorded.
      * @param {string} params.contactId - The contact, when the caller knows it (a signed-in buyer). Skips the lookup.
      * @param {string} params.email - The email address (email channel).
@@ -659,14 +767,15 @@ export class MarketingConsentsSubscriptions {
      * @throws {RevenexxException}
      * @returns {Promise<Models.SubscriptionRequestResponse>}
      */
-    marketingConsentsSubscriptionsRequest(params: { subscriptionType: string, address?: string, campaignRef?: string, channel?: Channel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string }): Promise<Models.SubscriptionRequestResponse>;
+    marketingConsentsSubscriptionsRequest(params: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string }): Promise<Models.SubscriptionRequestResponse>;
     /**
      * Used by the forms listener and the storefront. Opens (or reopens) a pending subscription, creates the `customers` contact when the address has none (stage `subscriber`), writes the `requested` proof and asks the sequencer for the advertising-free confirmation. The token is in that message only — never in this answer. A confirmed address is answered as it is; a pending one asked again within ten minutes gets no second mail. A type without double opt-in is confirmed at once on the single-opt-in basis.
      *
      * @param {string} subscriptionType - The code of the subscription type.
      * @param {string} address - Alias for `email` or `phone`, whichever the channel takes.
+     * @param {object} attribution - Where the latest sign-up came from, as its caller sent it: UTM values, the ad click id and its kind (gclid, fbclid, li_fat_id, msclkid), landing page, referrer and the visitor's consent-banner state { ads, analytics, policy_version, purposes? } — the same object an order carries. Every subscription.* announcement carries it, so an ad platform can be told about a confirmed sign-up when the visitor allowed it. Null for imports, the back office and the existing-customer basis, when none was sent, and after an erasure. Optional. A malformed one is refused with 400 (`invalid_attribution`, `unknown_attribution_field`) naming the field in `details.field`.
      * @param {string} campaignRef - The campaign the sign-up came from, as the caller named it (a campaigns id). Attribution only.
-     * @param {Channel} channel - Defaults to email, or sms when only `phone` is sent.
+     * @param {AudiencesRulesCreateChannel} channel - Defaults to email, or sms when only `phone` is sent.
      * @param {string} consentTextId - The published wording the person saw. Without it the newest published version of the type in `locale` is recorded.
      * @param {string} contactId - The contact, when the caller knows it (a signed-in buyer). Skips the lookup.
      * @param {string} email - The email address (email channel).
@@ -683,38 +792,40 @@ export class MarketingConsentsSubscriptions {
      * @returns {Promise<Models.SubscriptionRequestResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsRequest(subscriptionType: string, address?: string, campaignRef?: string, channel?: Channel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string): Promise<Models.SubscriptionRequestResponse>;
+    marketingConsentsSubscriptionsRequest(subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string): Promise<Models.SubscriptionRequestResponse>;
     marketingConsentsSubscriptionsRequest(
-        paramsOrFirst: { subscriptionType: string, address?: string, campaignRef?: string, channel?: Channel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string } | string,
-        ...rest: [(string)?, (string)?, (Channel)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsRequestSource)?, (string)?, (string)?]    
+        paramsOrFirst: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string } | string,
+        ...rest: [(string)?, (object)?, (string)?, (AudiencesRulesCreateChannel)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsRequestSource)?, (string)?, (string)?]    
     ): Promise<Models.SubscriptionRequestResponse> {
-        let params: { subscriptionType: string, address?: string, campaignRef?: string, channel?: Channel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string };
+        let params: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { subscriptionType: string, address?: string, campaignRef?: string, channel?: Channel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string };
+            params = (paramsOrFirst || {}) as { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string };
         } else {
             params = {
                 subscriptionType: paramsOrFirst as string,
                 address: rest[0] as string,
-                campaignRef: rest[1] as string,
-                channel: rest[2] as Channel,
-                consentTextId: rest[3] as string,
-                contactId: rest[4] as string,
-                email: rest[5] as string,
-                firstName: rest[6] as string,
-                ip: rest[7] as string,
-                lastName: rest[8] as string,
-                locale: rest[9] as string,
-                pageUrl: rest[10] as string,
-                phone: rest[11] as string,
-                source: rest[12] as MarketingConsentsSubscriptionsRequestSource,
-                sourceRef: rest[13] as string,
-                userAgent: rest[14] as string            
+                attribution: rest[1] as object,
+                campaignRef: rest[2] as string,
+                channel: rest[3] as AudiencesRulesCreateChannel,
+                consentTextId: rest[4] as string,
+                contactId: rest[5] as string,
+                email: rest[6] as string,
+                firstName: rest[7] as string,
+                ip: rest[8] as string,
+                lastName: rest[9] as string,
+                locale: rest[10] as string,
+                pageUrl: rest[11] as string,
+                phone: rest[12] as string,
+                source: rest[13] as MarketingConsentsSubscriptionsRequestSource,
+                sourceRef: rest[14] as string,
+                userAgent: rest[15] as string            
             };
         }
         
         const subscriptionType = params.subscriptionType;
         const address = params.address;
+        const attribution = params.attribution;
         const campaignRef = params.campaignRef;
         const channel = params.channel;
         const consentTextId = params.consentTextId;
@@ -738,6 +849,9 @@ export class MarketingConsentsSubscriptions {
         const apiPayload: Payload = {};
         if (typeof address !== 'undefined') {
             apiPayload['address'] = address;
+        }
+        if (typeof attribution !== 'undefined') {
+            apiPayload['attribution'] = attribution;
         }
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
@@ -850,6 +964,143 @@ export class MarketingConsentsSubscriptions {
     }
 
     /**
+     * "Kontakt anlegen": on a person's request in the back office, for an imported or older consent — imports and the linking run never create a contact (a real sign-up creates its own). Creates a customers contact with the subscription's address at lifecycle stage `subscriber` and links every subscription of that address to it. Refused when a contact already holds the address: that one is linked with `link-contact` instead, so an address never gets a second person.
+     *
+     * @param {string} params.id - The subscription.
+     * @param {string} params.firstName - First name, if known.
+     * @param {string} params.lastName - Last name, if known.
+     * @param {string} params.organizationId - The customers organisation the person works for, if any.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CreateContactResponse>}
+     */
+    marketingConsentsSubscriptionsCreateContact(params: { id: string, firstName?: string, lastName?: string, organizationId?: string }): Promise<Models.CreateContactResponse>;
+    /**
+     * "Kontakt anlegen": on a person's request in the back office, for an imported or older consent — imports and the linking run never create a contact (a real sign-up creates its own). Creates a customers contact with the subscription's address at lifecycle stage `subscriber` and links every subscription of that address to it. Refused when a contact already holds the address: that one is linked with `link-contact` instead, so an address never gets a second person.
+     *
+     * @param {string} id - The subscription.
+     * @param {string} firstName - First name, if known.
+     * @param {string} lastName - Last name, if known.
+     * @param {string} organizationId - The customers organisation the person works for, if any.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CreateContactResponse>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsSubscriptionsCreateContact(id: string, firstName?: string, lastName?: string, organizationId?: string): Promise<Models.CreateContactResponse>;
+    marketingConsentsSubscriptionsCreateContact(
+        paramsOrFirst: { id: string, firstName?: string, lastName?: string, organizationId?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
+    ): Promise<Models.CreateContactResponse> {
+        let params: { id: string, firstName?: string, lastName?: string, organizationId?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, firstName?: string, lastName?: string, organizationId?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                firstName: rest[0] as string,
+                lastName: rest[1] as string,
+                organizationId: rest[2] as string            
+            };
+        }
+        
+        const id = params.id;
+        const firstName = params.firstName;
+        const lastName = params.lastName;
+        const organizationId = params.organizationId;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/create-contact'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof firstName !== 'undefined') {
+            apiPayload['first_name'] = firstName;
+        }
+        if (typeof lastName !== 'undefined') {
+            apiPayload['last_name'] = lastName;
+        }
+        if (typeof organizationId !== 'undefined') {
+            apiPayload['organization_id'] = organizationId;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * "Kontakt zuordnen": the back office names the customers contact an address belongs to. Every subscription of that address and channel without a contact gets it, as do their consent events and preference link without one; a contact already there is never replaced. The proof itself is not touched. Linking the same contact again changes nothing. customers' consent mirror and the audiences follow at their next hourly run.
+     *
+     * @param {string} params.id - The subscription.
+     * @param {string} params.contactId - The customers contact this address belongs to.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.LinkContactResponse>}
+     */
+    marketingConsentsSubscriptionsLinkContact(params: { id: string, contactId: string }): Promise<Models.LinkContactResponse>;
+    /**
+     * "Kontakt zuordnen": the back office names the customers contact an address belongs to. Every subscription of that address and channel without a contact gets it, as do their consent events and preference link without one; a contact already there is never replaced. The proof itself is not touched. Linking the same contact again changes nothing. customers' consent mirror and the audiences follow at their next hourly run.
+     *
+     * @param {string} id - The subscription.
+     * @param {string} contactId - The customers contact this address belongs to.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.LinkContactResponse>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsSubscriptionsLinkContact(id: string, contactId: string): Promise<Models.LinkContactResponse>;
+    marketingConsentsSubscriptionsLinkContact(
+        paramsOrFirst: { id: string, contactId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.LinkContactResponse> {
+        let params: { id: string, contactId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, contactId: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                contactId: rest[0] as string            
+            };
+        }
+        
+        const id = params.id;
+        const contactId = params.contactId;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof contactId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "contactId"');
+        }
+
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/link-contact'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof contactId !== 'undefined') {
+            apiPayload['contact_id'] = contactId;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Ends the subscription at once, writes the `withdrawn` proof (source admin) and pushes the address into the sequencer's suppression for the type. Withdrawing twice changes nothing.
      *
      * @param {string} params.id - The subscription.
@@ -927,6 +1178,72 @@ export class MarketingConsentsSubscriptions {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: who may receive advertising by email as a KPI, and confirmed consents that belong to no contact as something that needs attention (audiences cannot count them). Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: nothing here is dated.
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} params.from - Start of the start page's window; not used.
+     * @param {string} params.to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConsentSummary>}
+     */
+    marketingConsentsSetupSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.ConsentSummary>;
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: who may receive advertising by email as a KPI, and confirmed consents that belong to no contact as something that needs attention (audiences cannot count them). Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: nothing here is dated.
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} from - Start of the start page's window; not used.
+     * @param {string} to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConsentSummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    marketingConsentsSetupSummary(lang?: Lang, from?: string, to?: string): Promise<Models.ConsentSummary>;
+    marketingConsentsSetupSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.ConsentSummary> {
+        let params: { lang?: Lang, from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/marketing-consents/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

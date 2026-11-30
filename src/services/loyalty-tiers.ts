@@ -164,11 +164,11 @@ export class LoyaltyTiers {
 
     /**
      *
-     * @param {string} params.code - The tier code, unique within the programme. This is what a promotion condition and an audience rule name.
      * @param {any} params.labels - What it is called, as `{ de, en }`. A bare string is taken for both.
      * @param {string} params.programId - The programme this row belongs to.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and is not offered.
      * @param {number} params.bonusPercent - Turnover bonus: the percentage of the whole year turnover paid at this tier. Not cumulative.
+     * @param {string} params.code - The tier code, unique within the programme. This is what a promotion condition and an audience rule name.
      * @param {string} params.externalId - The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
      * @param {any} params.externalRefs - Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
@@ -182,14 +182,14 @@ export class LoyaltyTiers {
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyTier>}
      */
-    loyaltyTiersCreate(params: { code: string, labels: any, programId: string, active?: boolean, bonusPercent?: number, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number }): Promise<Models.LoyaltyTier>;
+    loyaltyTiersCreate(params: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number }): Promise<Models.LoyaltyTier>;
     /**
      *
-     * @param {string} code - The tier code, unique within the programme. This is what a promotion condition and an audience rule name.
      * @param {any} labels - What it is called, as `{ de, en }`. A bare string is taken for both.
      * @param {string} programId - The programme this row belongs to.
      * @param {boolean} active - Switched on. A switched-off row stays for its history and is not offered.
      * @param {number} bonusPercent - Turnover bonus: the percentage of the whole year turnover paid at this tier. Not cumulative.
+     * @param {string} code - The tier code, unique within the programme. This is what a promotion condition and an audience rule name.
      * @param {string} externalId - The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
      * @param {any} externalRefs - Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
@@ -204,22 +204,22 @@ export class LoyaltyTiers {
      * @returns {Promise<Models.LoyaltyTier>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersCreate(code: string, labels: any, programId: string, active?: boolean, bonusPercent?: number, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number): Promise<Models.LoyaltyTier>;
+    loyaltyTiersCreate(labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number): Promise<Models.LoyaltyTier>;
     loyaltyTiersCreate(
-        paramsOrFirst: { code: string, labels: any, programId: string, active?: boolean, bonusPercent?: number, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number } | string,
-        ...rest: [(any)?, (string)?, (boolean)?, (number)?, (string)?, (any)?, (any)?, (any)?, (number)?, (number)?, (any)?, (string)?, (ThresholdKind)?, (number)?]    
+        paramsOrFirst: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number } | any,
+        ...rest: [(string)?, (boolean)?, (number)?, (string)?, (string)?, (any)?, (any)?, (any)?, (number)?, (number)?, (any)?, (string)?, (ThresholdKind)?, (number)?]    
     ): Promise<Models.LoyaltyTier> {
-        let params: { code: string, labels: any, programId: string, active?: boolean, bonusPercent?: number, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
+        let params: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, labels: any, programId: string, active?: boolean, bonusPercent?: number, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('labels' in paramsOrFirst || 'programId' in paramsOrFirst || 'active' in paramsOrFirst || 'bonusPercent' in paramsOrFirst || 'code' in paramsOrFirst || 'externalId' in paramsOrFirst || 'externalRefs' in paramsOrFirst || 'metadata' in paramsOrFirst || 'perks' in paramsOrFirst || 'pointsMultiplier' in paramsOrFirst || 'position' in paramsOrFirst || 'sourceData' in paramsOrFirst || 'sourceSyncedAt' in paramsOrFirst || 'thresholdKind' in paramsOrFirst || 'thresholdValue' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
         } else {
             params = {
-                code: paramsOrFirst as string,
-                labels: rest[0] as any,
-                programId: rest[1] as string,
-                active: rest[2] as boolean,
-                bonusPercent: rest[3] as number,
+                labels: paramsOrFirst as any,
+                programId: rest[0] as string,
+                active: rest[1] as boolean,
+                bonusPercent: rest[2] as number,
+                code: rest[3] as string,
                 externalId: rest[4] as string,
                 externalRefs: rest[5] as any,
                 metadata: rest[6] as any,
@@ -233,11 +233,11 @@ export class LoyaltyTiers {
             };
         }
         
-        const code = params.code;
         const labels = params.labels;
         const programId = params.programId;
         const active = params.active;
         const bonusPercent = params.bonusPercent;
+        const code = params.code;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
         const metadata = params.metadata;
@@ -249,9 +249,6 @@ export class LoyaltyTiers {
         const thresholdKind = params.thresholdKind;
         const thresholdValue = params.thresholdValue;
 
-        if (typeof code === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "code"');
-        }
         if (typeof labels === 'undefined') {
             throw new RevenexxException('Missing required parameter: "labels"');
         }
@@ -347,9 +344,9 @@ export class LoyaltyTiers {
      * What the nightly purge does, callable by hand: every tier in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    loyaltyTiersPurge(): Promise<{}> {
+    loyaltyTiersPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/loyalty/tiers/trash/purge';
         const apiPayload: Payload = {};
@@ -371,21 +368,21 @@ export class LoyaltyTiers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    loyaltyTiersDelete(params: { id: string }): Promise<{}>;
+    loyaltyTiersDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the tier into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A tier active members hold is refused (`trash_blocked`, blocker `tier_in_use`). Restoring waits for its programme to be restored (`parent_in_trash`). A DELETE on a tier already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersDelete(id: string): Promise<{}>;
+    loyaltyTiersDelete(id: string): Promise<Models.TrashDeleteResult>;
     loyaltyTiersDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

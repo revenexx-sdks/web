@@ -5,6 +5,7 @@ import type { Models } from '../models';
 import { Trashed } from '../enums/trashed';
 import { Kind } from '../enums/kind';
 import { RuleMatch } from '../enums/rule-match';
+import { Lang } from '../enums/lang';
 
 export class AudiencesAudiences {
     client: Client;
@@ -172,8 +173,8 @@ export class AudiencesAudiences {
 
     /**
      *
-     * @param {string} params.code - The stable identifier other apps and the storefront refer to the audience by. Unique per tenant, and fixed once created.
      * @param {boolean} params.active - An inactive audience is not recomputed and is left out of a person's memberships; its members stay as they are.
+     * @param {string} params.code - The stable identifier other apps and the storefront refer to the audience by. Unique per tenant, and fixed once created. Left out, it is made from the name (labels.de, else another language): lower-case with dashes, a number appended when taken.
      * @param {string} params.description - What the audience is for, in the merchant's own words.
      * @param {string} params.externalId - The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
      * @param {any} params.externalRefs - Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
@@ -186,11 +187,11 @@ export class AudiencesAudiences {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Audience>}
      */
-    audiencesAudiencesCreate(params: { code: string, active?: boolean, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string }): Promise<Models.Audience>;
+    audiencesAudiencesCreate(params?: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string }): Promise<Models.Audience>;
     /**
      *
-     * @param {string} code - The stable identifier other apps and the storefront refer to the audience by. Unique per tenant, and fixed once created.
      * @param {boolean} active - An inactive audience is not recomputed and is left out of a person's memberships; its members stay as they are.
+     * @param {string} code - The stable identifier other apps and the storefront refer to the audience by. Unique per tenant, and fixed once created. Left out, it is made from the name (labels.de, else another language): lower-case with dashes, a number appended when taken.
      * @param {string} description - What the audience is for, in the merchant's own words.
      * @param {string} externalId - The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
      * @param {any} externalRefs - Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
@@ -204,19 +205,19 @@ export class AudiencesAudiences {
      * @returns {Promise<Models.Audience>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesCreate(code: string, active?: boolean, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string): Promise<Models.Audience>;
+    audiencesAudiencesCreate(active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string): Promise<Models.Audience>;
     audiencesAudiencesCreate(
-        paramsOrFirst: { code: string, active?: boolean, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (any)?, (Kind)?, (any)?, (any)?, (RuleMatch)?, (any)?, (string)?]    
+        paramsOrFirst?: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string } | boolean,
+        ...rest: [(string)?, (string)?, (string)?, (any)?, (Kind)?, (any)?, (any)?, (RuleMatch)?, (any)?, (string)?]    
     ): Promise<Models.Audience> {
-        let params: { code: string, active?: boolean, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
+        let params: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, active?: boolean, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
         } else {
             params = {
-                code: paramsOrFirst as string,
-                active: rest[0] as boolean,
+                active: paramsOrFirst as boolean,
+                code: rest[0] as string,
                 description: rest[1] as string,
                 externalId: rest[2] as string,
                 externalRefs: rest[3] as any,
@@ -229,8 +230,8 @@ export class AudiencesAudiences {
             };
         }
         
-        const code = params.code;
         const active = params.active;
+        const code = params.code;
         const description = params.description;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
@@ -241,9 +242,6 @@ export class AudiencesAudiences {
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
 
-        if (typeof code === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "code"');
-        }
 
         const apiPath = '/v1/audiences/audiences';
         const apiPayload: Payload = {};
@@ -344,9 +342,9 @@ export class AudiencesAudiences {
      * What the nightly purge does, callable by hand: every audience in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    audiencesAudiencesPurge(): Promise<{}> {
+    audiencesAudiencesPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/audiences/audiences/trash/purge';
         const apiPayload: Payload = {};
@@ -368,21 +366,21 @@ export class AudiencesAudiences {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    audiencesAudiencesDelete(params: { id: string }): Promise<{}>;
+    audiencesAudiencesDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the audience into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. An audience another audience asks for members of is refused (`trash_blocked`, blocker `audience_in_use` with `audience_ids`) — change their rules first. Its rules and members stay with it. A DELETE on a audience already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesDelete(id: string): Promise<{}>;
+    audiencesAudiencesDelete(id: string): Promise<Models.TrashDeleteResult>;
     audiencesAudiencesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -740,6 +738,57 @@ export class AudiencesAudiences {
     }
 
     /**
+     * The reach of one audience in the shape of `audiences.members.reach`, plus what its page shows: `kpis` (Erreichbar per Mail first, then members and the ones not yet reachable), `rule_sentence` (the rule as one sentence), `rows` for a panel and `checks` (a warning with a link when nobody is reachable). Texts follow Accept-Language (de or en). An audience in the trash answers too.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OneAudienceReach>}
+     */
+    audiencesAudiencesReach(params: { id: string }): Promise<Models.OneAudienceReach>;
+    /**
+     * The reach of one audience in the shape of `audiences.members.reach`, plus what its page shows: `kpis` (Erreichbar per Mail first, then members and the ones not yet reachable), `rule_sentence` (the rule as one sentence), `rows` for a panel and `checks` (a warning with a link when nobody is reachable). Texts follow Accept-Language (de or en). An audience in the trash answers too.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.OneAudienceReach>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesAudiencesReach(id: string): Promise<Models.OneAudienceReach>;
+    audiencesAudiencesReach(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.OneAudienceReach> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/audiences/audiences/{id}/reach'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Evaluates the rules over the tenant's contacts and writes who joined and who left, for as long as the tenant's budget allows. An unfinished pass answers `done: false` and continues on the next call. `restart: true` drops an unfinished pass and starts over.
      *
      * @param {string} params.id - The row id, as it came back from the list.
@@ -844,6 +893,123 @@ export class AudiencesAudiences {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * „Verwendet in“: campaigns naming the audience in `audience_ids` (or `audience_id`), mails addressed to it, and journeys entering people by it or adding them to it — read from those apps with the caller's identity. An app that is not installed contributes nothing; one that did not answer is named in `unverifiable`, so the list may be incomplete. `rows` are ready for a panel, in the language of Accept-Language.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceUsage>}
+     */
+    audiencesAudiencesUsage(params: { id: string }): Promise<Models.AudienceUsage>;
+    /**
+     * „Verwendet in“: campaigns naming the audience in `audience_ids` (or `audience_id`), mails addressed to it, and journeys entering people by it or adding them to it — read from those apps with the caller's identity. An app that is not installed contributes nothing; one that did not answer is named in `unverifiable`, so the list may be incomplete. `rows` are ready for a panel, in the language of Accept-Language.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceUsage>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesAudiencesUsage(id: string): Promise<Models.AudienceUsage>;
+    audiencesAudiencesUsage(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.AudienceUsage> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/audiences/audiences/{id}/usage'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: the switched-on audiences outside the trash as a KPI (how many update themselves, how many are fixed lists), and as something that needs attention the audiences whose last recompute failed and those with members of whom nobody may get marketing mail — named up to three, counted beyond. Read from the counts of the last recompute. Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: an audience has no date to plan.
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} params.from - Start of the start page's window; not used.
+     * @param {string} params.to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceSummary>}
+     */
+    audiencesAudiencesSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.AudienceSummary>;
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: the switched-on audiences outside the trash as a KPI (how many update themselves, how many are fixed lists), and as something that needs attention the audiences whose last recompute failed and those with members of whom nobody may get marketing mail — named up to three, counted beyond. Read from the counts of the last recompute. Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: an audience has no date to plan.
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} from - Start of the start page's window; not used.
+     * @param {string} to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceSummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesAudiencesSummary(lang?: Lang, from?: string, to?: string): Promise<Models.AudienceSummary>;
+    audiencesAudiencesSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.AudienceSummary> {
+        let params: { lang?: Lang, from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/audiences/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

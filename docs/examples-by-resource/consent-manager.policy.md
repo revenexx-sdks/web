@@ -45,6 +45,36 @@ const result = await consentManagerPolicy.consentManagerBannerUpdate({
 console.log(result);
 ```
 
+## consent-manager-banner-update-by-id
+
+Save one banner draft by its id
+
+```javascript
+import { Client, ConsentManagerPolicy, Layout } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const consentManagerPolicy = new ConsentManagerPolicy(client);
+
+const result = await consentManagerPolicy.consentManagerBannerUpdateById({
+    id: '',
+    createdAt: '', // optional
+    idBody: '', // optional
+    imprintUrl: '/impressum', // optional
+    layout: Layout.Box, // optional
+    market: 'de', // optional
+    privacyUrl: '/datenschutz', // optional
+    texts: {}, // optional
+    updatedAt: '' // optional
+});
+
+console.log(result);
+```
+
 ## consent-manager-policy-versions-list
 
 List the published versions

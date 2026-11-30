@@ -1,4 +1,5 @@
 export enum PaymentsVocabulariesGetName {
+    Checkoutmodes = 'checkout-modes',
     Connectionstates = 'connection-states',
     Dunningstages = 'dunning-stages',
     Feetypes = 'fee-types',

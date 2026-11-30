@@ -20,14 +20,15 @@ export class PromotionsRedemptions {
      * @param {string} params.currency - The currency, for a direct commitment.
      * @param {string} params.market - The market, carried onto the published fact.
      * @param {string} params.orderNumber - The order number, kept on the ledger rows so a list can search it.
+     * @param {number} params.orderValue - The goods value of the order after its discounts, in the order currency. Kept on every redemption committed with it and added to each promotion's `consumed_revenue`, so the list can set the revenue made with a promotion beside the discount it gave. Optional: an order committed without it adds no revenue.
      * @param {string} params.organizationId - The company, for a direct commitment.
      * @param {object[]} params.promotions - What to record, for a commitment with no prior hold.
      * @param {string} params.redeemedBy - The buyer name, kept on the ledger rows so a list can search it.
      * @param {object} params.terms - Per promotion, the effects that produced it — what a re-decided return is settled against, because an order is a snapshot everywhere else in this platform.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionCommitResult>}
      */
-    promotionsRedemptionsCommit(params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object }): Promise<{}>;
+    promotionsRedemptionsCommit(params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object }): Promise<Models.PromotionCommitResult>;
     /**
      * The order is what survives the cart, so this is where a redemption stops pointing at something temporary. Idempotent on the order: a checkout retries a call it did not see answered, and a second commitment would count the budget twice for one sale. A caller with no prior hold may commit directly, which is what a back-office or an imported order needs.
      *
@@ -37,23 +38,24 @@ export class PromotionsRedemptions {
      * @param {string} currency - The currency, for a direct commitment.
      * @param {string} market - The market, carried onto the published fact.
      * @param {string} orderNumber - The order number, kept on the ledger rows so a list can search it.
+     * @param {number} orderValue - The goods value of the order after its discounts, in the order currency. Kept on every redemption committed with it and added to each promotion's `consumed_revenue`, so the list can set the revenue made with a promotion beside the discount it gave. Optional: an order committed without it adds no revenue.
      * @param {string} organizationId - The company, for a direct commitment.
      * @param {object[]} promotions - What to record, for a commitment with no prior hold.
      * @param {string} redeemedBy - The buyer name, kept on the ledger rows so a list can search it.
      * @param {object} terms - Per promotion, the effects that produced it — what a re-decided return is settled against, because an order is a snapshot everywhere else in this platform.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionCommitResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsCommit(orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object): Promise<{}>;
+    promotionsRedemptionsCommit(orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object): Promise<Models.PromotionCommitResult>;
     promotionsRedemptionsCommit(
-        paramsOrFirst: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object[])?, (string)?, (object)?]    
-    ): Promise<{}> {
-        let params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object };
+        paramsOrFirst: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (object[])?, (string)?, (object)?]    
+    ): Promise<Models.PromotionCommitResult> {
+        let params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object };
+            params = (paramsOrFirst || {}) as { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object };
         } else {
             params = {
                 orderId: paramsOrFirst as string,
@@ -62,10 +64,11 @@ export class PromotionsRedemptions {
                 currency: rest[2] as string,
                 market: rest[3] as string,
                 orderNumber: rest[4] as string,
-                organizationId: rest[5] as string,
-                promotions: rest[6] as object[],
-                redeemedBy: rest[7] as string,
-                terms: rest[8] as object            
+                orderValue: rest[5] as number,
+                organizationId: rest[6] as string,
+                promotions: rest[7] as object[],
+                redeemedBy: rest[8] as string,
+                terms: rest[9] as object            
             };
         }
         
@@ -75,6 +78,7 @@ export class PromotionsRedemptions {
         const currency = params.currency;
         const market = params.market;
         const orderNumber = params.orderNumber;
+        const orderValue = params.orderValue;
         const organizationId = params.organizationId;
         const promotions = params.promotions;
         const redeemedBy = params.redeemedBy;
@@ -103,6 +107,9 @@ export class PromotionsRedemptions {
         }
         if (typeof orderNumber !== 'undefined') {
             apiPayload['order_number'] = orderNumber;
+        }
+        if (typeof orderValue !== 'undefined') {
+            apiPayload['order_value'] = orderValue;
         }
         if (typeof organizationId !== 'undefined') {
             apiPayload['organization_id'] = organizationId;
@@ -134,9 +141,9 @@ export class PromotionsRedemptions {
      * Housekeeping, and nothing depends on it: an expired hold stops counting when the promotion is next looked at, whether or not this ever runs. It publishes nothing, because an expiry is not a fact anybody wants mailed. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionSweepResult>}
      */
-    promotionsRedemptionsSweep(): Promise<{}> {
+    promotionsRedemptionsSweep(): Promise<Models.PromotionSweepResult> {
 
         const apiPath = '/v1/promotions/holds/sweep';
         const apiPayload: Payload = {};
@@ -156,7 +163,7 @@ export class PromotionsRedemptions {
     /**
      * The ledger. Every row is the outcome of a hold, a commitment, a release or a return — a hand-written one would be a discount nobody gave, so this is read-only. It is the row that answers why a past order was cheaper, for support, for the margin report and for the export to a buying organisation.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -178,7 +185,7 @@ export class PromotionsRedemptions {
     /**
      * The ledger. Every row is the outcome of a hold, a commitment, a release or a return — a hand-written one would be a discount nobody gave, so this is read-only. It is the row that answers why a past order was cheaper, for support, for the margin report and for the export to a buying organisation.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -359,9 +366,9 @@ export class PromotionsRedemptions {
      * @param {string} params.orderId - Release this order redemptions — a cancellation.
      * @param {PromotionsRedemptionsReleaseReason} params.reason - Why they came back. Carried onto the published fact.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionReleaseResult>}
      */
-    promotionsRedemptionsRelease(params?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason }): Promise<{}>;
+    promotionsRedemptionsRelease(params?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason }): Promise<Models.PromotionReleaseResult>;
     /**
      * Abandoned carts are the majority of carts, and a hold that never came back would exhaust every campaign within a day. Releasing is not terminal: a buyer returning to a recovered cart may hold again, which is the journey every recovery mail is sent for.
      *
@@ -369,14 +376,14 @@ export class PromotionsRedemptions {
      * @param {string} orderId - Release this order redemptions — a cancellation.
      * @param {PromotionsRedemptionsReleaseReason} reason - Why they came back. Carried onto the published fact.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionReleaseResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsRelease(cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason): Promise<{}>;
+    promotionsRedemptionsRelease(cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason): Promise<Models.PromotionReleaseResult>;
     promotionsRedemptionsRelease(
         paramsOrFirst?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason } | string,
         ...rest: [(string)?, (PromotionsRedemptionsReleaseReason)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionReleaseResult> {
         let params: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -430,9 +437,9 @@ export class PromotionsRedemptions {
      * @param {Models.PromotionHold[]} params.promotions - What this cart intends to use, as the evaluation answered it.
      * @param {string} params.redeemedBy - The buyer name as the caller shows it, kept on the ledger rows so a list can search it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionHoldResult>}
      */
-    promotionsRedemptionsReserve(params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string }): Promise<{}>;
+    promotionsRedemptionsReserve(params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string }): Promise<Models.PromotionHoldResult>;
     /**
      * A budget nobody holds is a budget every concurrent checkout is promised, and the merchant pays the difference. The whole set is replaced rather than added to, because a buyer edits a cart until the last moment. Naming `from_cart_id` moves a hold instead of duplicating it, which is what a merging cart needs.
      *
@@ -444,14 +451,14 @@ export class PromotionsRedemptions {
      * @param {Models.PromotionHold[]} promotions - What this cart intends to use, as the evaluation answered it.
      * @param {string} redeemedBy - The buyer name as the caller shows it, kept on the ledger rows so a list can search it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionHoldResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsReserve(cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string): Promise<{}>;
+    promotionsRedemptionsReserve(cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string): Promise<Models.PromotionHoldResult>;
     promotionsRedemptionsReserve(
         paramsOrFirst: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (Models.PromotionHold[])?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionHoldResult> {
         let params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -602,6 +609,65 @@ export class PromotionsRedemptions {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The goods value (`order_value`) of the orders at least one promotion was redeemed in, each order counted ONCE however many promotions it had — unlike `consumed_revenue`, which counts an order with two promotions for each. Read from the redemptions that stand: an order cancelled, or returned in full for every promotion it had, no longer counts; an order committed without a value adds nothing. Per currency, because two markets' orders do not add up; `revenue` and `currency` are the currency with the most revenue. The Cockpit tile on the promotion list sums the same figure (`order_revenue` on the redemptions).
+     *
+     * @param {string} params.from - Only orders committed on or after this day (`YYYY-MM-DD`, from its start in UTC) or instant.
+     * @param {string} params.to - Only orders committed on or before this day (`YYYY-MM-DD`, to its end in UTC) or instant. A `from` after it is a 400 `invalid_value`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionRevenue>}
+     */
+    promotionsRedemptionsRevenue(params?: { from?: string, to?: string }): Promise<Models.PromotionRevenue>;
+    /**
+     * The goods value (`order_value`) of the orders at least one promotion was redeemed in, each order counted ONCE however many promotions it had — unlike `consumed_revenue`, which counts an order with two promotions for each. Read from the redemptions that stand: an order cancelled, or returned in full for every promotion it had, no longer counts; an order committed without a value adds nothing. Per currency, because two markets' orders do not add up; `revenue` and `currency` are the currency with the most revenue. The Cockpit tile on the promotion list sums the same figure (`order_revenue` on the redemptions).
+     *
+     * @param {string} from - Only orders committed on or after this day (`YYYY-MM-DD`, from its start in UTC) or instant.
+     * @param {string} to - Only orders committed on or before this day (`YYYY-MM-DD`, to its end in UTC) or instant. A `from` after it is a 400 `invalid_value`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionRevenue>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsRedemptionsRevenue(from?: string, to?: string): Promise<Models.PromotionRevenue>;
+    promotionsRedemptionsRevenue(
+        paramsOrFirst?: { from?: string, to?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.PromotionRevenue> {
+        let params: { from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { from?: string, to?: string };
+        } else {
+            params = {
+                from: paramsOrFirst as string,
+                to: rest[0] as string            
+            };
+        }
+        
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/promotions/revenue';
+        const apiPayload: Payload = {};
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

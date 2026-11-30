@@ -96,14 +96,17 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerCookiesCreate({
     name: '_ga',
     vendorId: '',
+    createdAt: '', // optional
     description: {}, // optional
     duration: {
         "de": "2 Jahre",
         "en": "2 years"
     }, // optional
     host: 'first-party', // optional
+    id: '', // optional
     kind: ConsentManagerCookiesListKind.Cookie, // optional
-    position: 1 // optional
+    position: 1, // optional
+    updatedAt: '' // optional
 });
 
 console.log(result);
@@ -170,15 +173,18 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerCookiesUpdate({
     id: '',
+    createdAt: '', // optional
     description: {}, // optional
     duration: {
         "de": "2 Jahre",
         "en": "2 years"
     }, // optional
     host: 'first-party', // optional
+    idBody: '', // optional
     kind: ConsentManagerCookiesListKind.Cookie, // optional
     name: '_ga', // optional
     position: 1, // optional
+    updatedAt: '', // optional
     vendorId: '' // optional
 });
 
@@ -261,10 +267,13 @@ const result = await consentManagerRegistry.consentManagerPurposesCreate({
         "de": "Statistik",
         "en": "Statistics"
     },
+    createdAt: '', // optional
     description: {}, // optional
     googleSignals: [GoogleSignals.AnalyticsStorage], // optional
+    id: '', // optional
     isActive: true, // optional
-    position: 1 // optional
+    position: 1, // optional
+    updatedAt: '' // optional
 });
 
 console.log(result);
@@ -332,15 +341,18 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerPurposesUpdate({
     id: '',
     code: 'statistics', // optional
+    createdAt: '', // optional
     description: {}, // optional
     googleSignals: [GoogleSignals.AnalyticsStorage], // optional
+    idBody: '', // optional
     isActive: true, // optional
     legalBasis: LegalBasis.Consent, // optional
     name: {
         "de": "Statistik",
         "en": "Statistics"
     }, // optional
-    position: 1 // optional
+    position: 1, // optional
+    updatedAt: '' // optional
 });
 
 console.log(result);
@@ -409,13 +421,17 @@ const result = await consentManagerRegistry.consentManagerVendorsCreate({
     code: 'google-analytics',
     name: 'Google Analytics 4',
     address: 'Gordon House, Barrow Street, Dublin 4, Ireland', // optional
+    catalogKey: '', // optional
+    catalogVersion: '', // optional
     category: 'analytics', // optional
     chains: ["google-analytics"], // optional
     company: 'Google Ireland Limited', // optional
     country: 'IE', // optional
+    createdAt: '', // optional
     description: {}, // optional
     dpaUrl: 'https://business.safety.google/adsprocessorterms/', // optional
     hosts: ["www.google-analytics.com"], // optional
+    id: '', // optional
     isActive: true, // optional
     legalBasisOverride: LegalBasisOverride.LegitimateInterest, // optional
     logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=', // optional
@@ -425,7 +441,8 @@ const result = await consentManagerRegistry.consentManagerVendorsCreate({
     registryKey: 'googleAnalytics', // optional
     retentionNote: {}, // optional
     thirdCountryTransfer: true, // optional
-    transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses' // optional
+    transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses', // optional
+    updatedAt: '' // optional
 });
 
 console.log(result);
@@ -493,14 +510,18 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     id: '',
     address: 'Gordon House, Barrow Street, Dublin 4, Ireland', // optional
+    catalogKey: '', // optional
+    catalogVersion: '', // optional
     category: 'analytics', // optional
     chains: ["google-analytics"], // optional
     code: 'google-analytics', // optional
     company: 'Google Ireland Limited', // optional
     country: 'IE', // optional
+    createdAt: '', // optional
     description: {}, // optional
     dpaUrl: 'https://business.safety.google/adsprocessorterms/', // optional
     hosts: ["www.google-analytics.com"], // optional
+    idBody: '', // optional
     isActive: true, // optional
     legalBasisOverride: LegalBasisOverride.LegitimateInterest, // optional
     logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=', // optional
@@ -511,7 +532,8 @@ const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     registryKey: 'googleAnalytics', // optional
     retentionNote: {}, // optional
     thirdCountryTransfer: true, // optional
-    transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses' // optional
+    transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses', // optional
+    updatedAt: '' // optional
 });
 
 console.log(result);

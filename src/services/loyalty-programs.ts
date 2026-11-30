@@ -6,6 +6,8 @@ import { Trashed } from '../enums/trashed';
 import { LoyaltyProgramsCreateKind } from '../enums/loyalty-programs-create-kind';
 import { Holder } from '../enums/holder';
 import { Period } from '../enums/period';
+import { Order } from '../enums/order';
+import { Lang } from '../enums/lang';
 
 export class LoyaltyPrograms {
     client: Client;
@@ -194,60 +196,60 @@ export class LoyaltyPrograms {
 
     /**
      *
-     * @param {string} params.code - The short identifier of the programme, unique per tenant, e.g. premium or club.
      * @param {LoyaltyProgramsCreateKind} params.kind - `points` (points per order, rewards) or `turnover_bonus` (a yearly bonus agreement per company). Fixed once created.
      * @param {any} params.labels - What it is called, as `{ de, en }`. A bare string is taken for both.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and is not offered.
      * @param {boolean} params.autoEnroll - When on, a customer becomes a member with their first credited order (and a contact on registration), without being enrolled by hand.
+     * @param {string} params.code - The short identifier of the programme, unique per tenant, e.g. premium or club.
      * @param {string} params.currency - The currency thresholds and bonuses are stated in.
      * @param {string} params.description - What it is, in the merchant own words.
      * @param {string} params.externalId - The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
      * @param {any} params.externalRefs - Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
      * @param {Holder} params.holder - Who collects: `contact` (one person) or `organization` (a company whose orders all count together). A turnover bonus is always `organization`. Fixed once created.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
-     * @param {Period} params.period - The window tiers are measured over: `calendar_year` or `rolling_12m`. A turnover bonus runs per calendar year.
+     * @param {Period} params.period - The window tiers are measured over: `calendar_year` (resets on 1 January), `rolling_12m`, `anniversary` (resets on the day the member joined) or `never` (all points ever earned). Left out on create, a points programme takes the tenant setting `tier_reset`. A turnover bonus runs per calendar year.
      * @param {any} params.sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyProgram>}
      */
-    loyaltyProgramsCreate(params: { code: string, kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string }): Promise<Models.LoyaltyProgram>;
+    loyaltyProgramsCreate(params: { kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, code?: string, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string }): Promise<Models.LoyaltyProgram>;
     /**
      *
-     * @param {string} code - The short identifier of the programme, unique per tenant, e.g. premium or club.
      * @param {LoyaltyProgramsCreateKind} kind - `points` (points per order, rewards) or `turnover_bonus` (a yearly bonus agreement per company). Fixed once created.
      * @param {any} labels - What it is called, as `{ de, en }`. A bare string is taken for both.
      * @param {boolean} active - Switched on. A switched-off row stays for its history and is not offered.
      * @param {boolean} autoEnroll - When on, a customer becomes a member with their first credited order (and a contact on registration), without being enrolled by hand.
+     * @param {string} code - The short identifier of the programme, unique per tenant, e.g. premium or club.
      * @param {string} currency - The currency thresholds and bonuses are stated in.
      * @param {string} description - What it is, in the merchant own words.
      * @param {string} externalId - The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
      * @param {any} externalRefs - Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
      * @param {Holder} holder - Who collects: `contact` (one person) or `organization` (a company whose orders all count together). A turnover bonus is always `organization`. Fixed once created.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
-     * @param {Period} period - The window tiers are measured over: `calendar_year` or `rolling_12m`. A turnover bonus runs per calendar year.
+     * @param {Period} period - The window tiers are measured over: `calendar_year` (resets on 1 January), `rolling_12m`, `anniversary` (resets on the day the member joined) or `never` (all points ever earned). Left out on create, a points programme takes the tenant setting `tier_reset`. A turnover bonus runs per calendar year.
      * @param {any} sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyProgram>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyProgramsCreate(code: string, kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string): Promise<Models.LoyaltyProgram>;
+    loyaltyProgramsCreate(kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, code?: string, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string): Promise<Models.LoyaltyProgram>;
     loyaltyProgramsCreate(
-        paramsOrFirst: { code: string, kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string } | string,
-        ...rest: [(LoyaltyProgramsCreateKind)?, (any)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?, (any)?, (Holder)?, (any)?, (Period)?, (any)?, (string)?]    
+        paramsOrFirst: { kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, code?: string, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string } | LoyaltyProgramsCreateKind,
+        ...rest: [(any)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (any)?, (Holder)?, (any)?, (Period)?, (any)?, (string)?]    
     ): Promise<Models.LoyaltyProgram> {
-        let params: { code: string, kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string };
+        let params: { kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, code?: string, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('kind' in paramsOrFirst || 'labels' in paramsOrFirst || 'active' in paramsOrFirst || 'autoEnroll' in paramsOrFirst || 'code' in paramsOrFirst || 'currency' in paramsOrFirst || 'description' in paramsOrFirst || 'externalId' in paramsOrFirst || 'externalRefs' in paramsOrFirst || 'holder' in paramsOrFirst || 'metadata' in paramsOrFirst || 'period' in paramsOrFirst || 'sourceData' in paramsOrFirst || 'sourceSyncedAt' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { kind: LoyaltyProgramsCreateKind, labels: any, active?: boolean, autoEnroll?: boolean, code?: string, currency?: string, description?: string, externalId?: string, externalRefs?: any, holder?: Holder, metadata?: any, period?: Period, sourceData?: any, sourceSyncedAt?: string };
         } else {
             params = {
-                code: paramsOrFirst as string,
-                kind: rest[0] as LoyaltyProgramsCreateKind,
-                labels: rest[1] as any,
-                active: rest[2] as boolean,
-                autoEnroll: rest[3] as boolean,
+                kind: paramsOrFirst as LoyaltyProgramsCreateKind,
+                labels: rest[0] as any,
+                active: rest[1] as boolean,
+                autoEnroll: rest[2] as boolean,
+                code: rest[3] as string,
                 currency: rest[4] as string,
                 description: rest[5] as string,
                 externalId: rest[6] as string,
@@ -260,11 +262,11 @@ export class LoyaltyPrograms {
             };
         }
         
-        const code = params.code;
         const kind = params.kind;
         const labels = params.labels;
         const active = params.active;
         const autoEnroll = params.autoEnroll;
+        const code = params.code;
         const currency = params.currency;
         const description = params.description;
         const externalId = params.externalId;
@@ -275,9 +277,6 @@ export class LoyaltyPrograms {
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
 
-        if (typeof code === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "code"');
-        }
         if (typeof kind === 'undefined') {
             throw new RevenexxException('Missing required parameter: "kind"');
         }
@@ -370,9 +369,9 @@ export class LoyaltyPrograms {
      * What the nightly purge does, callable by hand: every programme in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashPurgeResult>}
      */
-    loyaltyProgramsPurge(): Promise<{}> {
+    loyaltyProgramsPurge(): Promise<Models.TrashPurgeResult> {
 
         const apiPath = '/v1/loyalty/programs/trash/purge';
         const apiPayload: Payload = {};
@@ -394,21 +393,21 @@ export class LoyaltyPrograms {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      */
-    loyaltyProgramsDelete(params: { id: string }): Promise<{}>;
+    loyaltyProgramsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the programme into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A programme with members or agreements is refused (`trash_blocked`, blocker `has_members`) — deactivate it instead. Its tiers and rewards go into the trash with it and come back with it. A DELETE on a programme already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyProgramsDelete(id: string): Promise<{}>;
+    loyaltyProgramsDelete(id: string): Promise<Models.TrashDeleteResult>;
     loyaltyProgramsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.TrashDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -503,7 +502,7 @@ export class LoyaltyPrograms {
      * @param {LoyaltyProgramsCreateKind} params.kind - `points` (points per order, rewards) or `turnover_bonus` (a yearly bonus agreement per company). Fixed once created.
      * @param {any} params.labels - What it is called, as `{ de, en }`. A bare string is taken for both.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
-     * @param {Period} params.period - The window tiers are measured over: `calendar_year` or `rolling_12m`. A turnover bonus runs per calendar year.
+     * @param {Period} params.period - The window tiers are measured over: `calendar_year` (resets on 1 January), `rolling_12m`, `anniversary` (resets on the day the member joined) or `never` (all points ever earned). Left out on create, a points programme takes the tenant setting `tier_reset`. A turnover bonus runs per calendar year.
      * @param {any} params.sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @throws {RevenexxException}
@@ -524,7 +523,7 @@ export class LoyaltyPrograms {
      * @param {LoyaltyProgramsCreateKind} kind - `points` (points per order, rewards) or `turnover_bonus` (a yearly bonus agreement per company). Fixed once created.
      * @param {any} labels - What it is called, as `{ de, en }`. A bare string is taken for both.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
-     * @param {Period} period - The window tiers are measured over: `calendar_year` or `rolling_12m`. A turnover bonus runs per calendar year.
+     * @param {Period} period - The window tiers are measured over: `calendar_year` (resets on 1 January), `rolling_12m`, `anniversary` (resets on the day the member joined) or `never` (all points ever earned). Left out on create, a points programme takes the tenant setting `tier_reset`. A turnover bonus runs per calendar year.
      * @param {any} sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @throws {RevenexxException}
@@ -639,6 +638,57 @@ export class LoyaltyPrograms {
     }
 
     /**
+     * "Startklar?": one item per thing a running programme needs — kind and participants, currency, an active tier, a threshold above the entry tier, a bonus percentage on every turnover tier, rewards for a points programme, members or enrolment by first order, the bonus year. `state` is `ok`, `error` (blocks the start), `warning` (does not block) or `unknown`; an unset value is never `ok`. Every gap carries one `action` `{ label, route }` to the form that fills it. Texts in the caller's language. The start route refuses with the same blocking items.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    loyaltyProgramsChecklist(params: { id: string }): Promise<{}>;
+    /**
+     * "Startklar?": one item per thing a running programme needs — kind and participants, currency, an active tier, a threshold above the entry tier, a bonus percentage on every turnover tier, rewards for a points programme, members or enrolment by first order, the bonus year. `state` is `ok`, `error` (blocks the start), `warning` (does not block) or `unknown`; an unset value is never `ok`. Every gap carries one `action` `{ label, route }` to the form that fills it. Texts in the caller's language. The start route refuses with the same blocking items.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyProgramsChecklist(id: string): Promise<{}>;
+    loyaltyProgramsChecklist(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/loyalty/programs/{id}/checklist'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Active members per tier, the highest tier first and members without a tier last, each with its share; the total is a `footer` row. No active member answers no rows.
      *
      * @param {string} params.id - The row id, as it came back from the list.
@@ -676,6 +726,93 @@ export class LoyaltyPrograms {
 
         const apiPath = '/v1/loyalty/programs/{id}/figures'.replace('{id}', id);
         const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The same reading as the preview, as rows: every holder whose distance to the next tier is within the gap, closest first (`order=gap.asc`, the default); `order=figure.desc` puts the biggest first. The source an audience reads for "just below the next tier" — the company or the person, its figure, the next tier and what is missing.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.period - The calendar year whose orders are read, from 2000 to this year (default: this year). Ignored by a points programme measuring over the last twelve months or over all time.
+     * @param {number} params.gap - How far below the next tier counts as near. Default: within 20 % of its threshold.
+     * @param {number} params.limit - Page size (default 50, max 200).
+     * @param {number} params.offset - Row offset for pagination (default 0).
+     * @param {Order} params.order - Sort by what is missing (`gap`, the default, closest first) or by the figure; `.asc` or `.desc`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    loyaltyProgramsNearNextTier(params: { id: string, period?: string, gap?: number, limit?: number, offset?: number, order?: Order }): Promise<{}>;
+    /**
+     * The same reading as the preview, as rows: every holder whose distance to the next tier is within the gap, closest first (`order=gap.asc`, the default); `order=figure.desc` puts the biggest first. The source an audience reads for "just below the next tier" — the company or the person, its figure, the next tier and what is missing.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {string} period - The calendar year whose orders are read, from 2000 to this year (default: this year). Ignored by a points programme measuring over the last twelve months or over all time.
+     * @param {number} gap - How far below the next tier counts as near. Default: within 20 % of its threshold.
+     * @param {number} limit - Page size (default 50, max 200).
+     * @param {number} offset - Row offset for pagination (default 0).
+     * @param {Order} order - Sort by what is missing (`gap`, the default, closest first) or by the figure; `.asc` or `.desc`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyProgramsNearNextTier(id: string, period?: string, gap?: number, limit?: number, offset?: number, order?: Order): Promise<{}>;
+    loyaltyProgramsNearNextTier(
+        paramsOrFirst: { id: string, period?: string, gap?: number, limit?: number, offset?: number, order?: Order } | string,
+        ...rest: [(string)?, (number)?, (number)?, (number)?, (Order)?]    
+    ): Promise<{}> {
+        let params: { id: string, period?: string, gap?: number, limit?: number, offset?: number, order?: Order };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, period?: string, gap?: number, limit?: number, offset?: number, order?: Order };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                period: rest[0] as string,
+                gap: rest[1] as number,
+                limit: rest[2] as number,
+                offset: rest[3] as number,
+                order: rest[4] as Order            
+            };
+        }
+        
+        const id = params.id;
+        const period = params.period;
+        const gap = params.gap;
+        const limit = params.limit;
+        const offset = params.offset;
+        const order = params.order;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/loyalty/programs/{id}/near-next-tier'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof period !== 'undefined') {
+            apiPayload['period'] = period;
+        }
+        if (typeof gap !== 'undefined') {
+            apiPayload['gap'] = gap;
+        }
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        if (typeof offset !== 'undefined') {
+            apiPayload['offset'] = offset;
+        }
+        if (typeof order !== 'undefined') {
+            apiPayload['order'] = order;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -750,6 +887,72 @@ export class LoyaltyPrograms {
     }
 
     /**
+     * Reads the shop's credited orders of the programme's window from the orders app — one calendar year, or for a points programme measuring over the last twelve months or over all time that window — adds them up per holder (the company of a company programme, the person of a person programme) and puts every holder against the tier ladder with the arithmetic the running programme uses. Turnover counts for a turnover bonus, points (per order: net turnover × the tenant's points rate, floored, no multipliers) for a points programme; an order with no net turnover counts for nothing, and every completed return takes back its share of its order. A tier measured against last year takes each company's base as an agreement opened today would: last year's closed agreement, else last year's completed orders; a company without any reaches only the entry tier. Answers in the caller's language: `tiers` as bar rows (holders per tier, the threshold and what customers get in `sub`), `summary` as label → sentence pairs (the programme explained in customer language, the basis, the expected cost, the holders just below the next tier). Writes nothing — no membership, no agreement. `basis.partial` says the read stopped at its page cap and the figures are a lower bound.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.period - The calendar year whose orders are read, from 2000 to this year (default: this year, up to today). A points programme measuring over the last twelve months or over all time reads that instead and ignores it.
+     * @param {number} params.gap - How far below the next tier counts as near, in the programme's unit (money or points). Default: within 20 % of the next tier's threshold.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    loyaltyProgramsPreview(params: { id: string, period?: string, gap?: number }): Promise<{}>;
+    /**
+     * Reads the shop's credited orders of the programme's window from the orders app — one calendar year, or for a points programme measuring over the last twelve months or over all time that window — adds them up per holder (the company of a company programme, the person of a person programme) and puts every holder against the tier ladder with the arithmetic the running programme uses. Turnover counts for a turnover bonus, points (per order: net turnover × the tenant's points rate, floored, no multipliers) for a points programme; an order with no net turnover counts for nothing, and every completed return takes back its share of its order. A tier measured against last year takes each company's base as an agreement opened today would: last year's closed agreement, else last year's completed orders; a company without any reaches only the entry tier. Answers in the caller's language: `tiers` as bar rows (holders per tier, the threshold and what customers get in `sub`), `summary` as label → sentence pairs (the programme explained in customer language, the basis, the expected cost, the holders just below the next tier). Writes nothing — no membership, no agreement. `basis.partial` says the read stopped at its page cap and the figures are a lower bound.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {string} period - The calendar year whose orders are read, from 2000 to this year (default: this year, up to today). A points programme measuring over the last twelve months or over all time reads that instead and ignores it.
+     * @param {number} gap - How far below the next tier counts as near, in the programme's unit (money or points). Default: within 20 % of the next tier's threshold.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyProgramsPreview(id: string, period?: string, gap?: number): Promise<{}>;
+    loyaltyProgramsPreview(
+        paramsOrFirst: { id: string, period?: string, gap?: number } | string,
+        ...rest: [(string)?, (number)?]    
+    ): Promise<{}> {
+        let params: { id: string, period?: string, gap?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, period?: string, gap?: number };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                period: rest[0] as string,
+                gap: rest[1] as number            
+            };
+        }
+        
+        const id = params.id;
+        const period = params.period;
+        const gap = params.gap;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/loyalty/programs/{id}/preview'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof period !== 'undefined') {
+            apiPayload['period'] = period;
+        }
+        if (typeof gap !== 'undefined') {
+            apiPayload['gap'] = gap;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Clears the trash marks on the programme. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
@@ -794,6 +997,135 @@ export class LoyaltyPrograms {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Switches the programme on and says in words what happens now (members collect from now on; a turnover bonus needs its year opened). Refused while the checklist has a blocking item. Starting a running programme changes nothing and says so.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {object} params.data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    loyaltyProgramsStart(params: { id: string, data: object }): Promise<{}>;
+    /**
+     * Switches the programme on and says in words what happens now (members collect from now on; a turnover bonus needs its year opened). Refused while the checklist has a blocking item. Starting a running programme changes nothing and says so.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {object} data - Request body
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyProgramsStart(id: string, data: object): Promise<{}>;
+    loyaltyProgramsStart(
+        paramsOrFirst: { id: string, data: object } | string,
+        ...rest: [(object)?]    
+    ): Promise<{}> {
+        let params: { id: string, data: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, data: object };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                data: rest[0] as object            
+            };
+        }
+        
+        const id = params.id;
+        const data = params.data;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/loyalty/programs/{id}/start'.replace('{id}', id);
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: the programmes switched on and outside the trash, their active members and — where a points programme exists — the points earned this month (orders and awards) as KPIs; yearly bonuses calculated and waiting for approval as something that needs attention. Reads only; not cut by market. Plain strings in the language of `lang` or Accept-Language (de unless en).
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} params.from - Start of the start page's window; its month is the month the points are counted for (default: this month).
+     * @param {string} params.to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.LoyaltySummary>}
+     */
+    loyaltyProgramsSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.LoyaltySummary>;
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: the programmes switched on and outside the trash, their active members and — where a points programme exists — the points earned this month (orders and awards) as KPIs; yearly bonuses calculated and waiting for approval as something that needs attention. Reads only; not cut by market. Plain strings in the language of `lang` or Accept-Language (de unless en).
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} from - Start of the start page's window; its month is the month the points are counted for (default: this month).
+     * @param {string} to - End of the start page's window; not used.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.LoyaltySummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyProgramsSummary(lang?: Lang, from?: string, to?: string): Promise<Models.LoyaltySummary>;
+    loyaltyProgramsSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.LoyaltySummary> {
+        let params: { lang?: Lang, from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/loyalty/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

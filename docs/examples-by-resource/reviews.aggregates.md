@@ -51,7 +51,7 @@ console.log(result);
 
 ## reviews-aggregates-review-stars
 
-Read how the review's product is rated, as bar rows
+Read how the review's product is rated
 
 ```javascript
 import { Client, ReviewsAggregates } from "@revenexx/sdk";

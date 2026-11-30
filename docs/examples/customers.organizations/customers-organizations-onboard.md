@@ -27,6 +27,7 @@ const result = await customersOrganizations.customersOrganizationsOnboard({
     lifecycleStage: '', // optional
     paymentTerms: '', // optional
     sendInvite: true, // optional
+    url: 'https://example.com', // optional
     vatId: '' // optional
 });
 

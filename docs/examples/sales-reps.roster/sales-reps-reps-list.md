@@ -17,6 +17,9 @@ const result = await salesRepsRoster.salesRepsRepsList({
     phone: '+49 921 897 214', // optional
     territory: 'Nordbayern', // optional
     active: true, // optional
+    mayActForBuyers: true, // optional
+    showsEmail: true, // optional
+    showsPhone: true, // optional
     platformUserId: 'usr_7c19f4a2e0', // optional
     hasLogin: true, // optional
     customerCount: 12, // optional

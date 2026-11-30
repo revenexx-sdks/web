@@ -263,57 +263,69 @@ export class ConsentManagerRegistry {
      *
      * @param {string} params.name - The cookie or storage key as the browser shows it.
      * @param {string} params.vendorId - The vendor that sets this cookie. It has to be a vendor this tenant keeps.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} params.description - What the cookie is for, as the banner shows it.
      * @param {object} params.duration - How long it lives, as the banner shows it. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} params.host - Who sets it: 'first-party' for the shop's own domain, otherwise the third-party host.
-     * @param {ConsentManagerCookiesListKind} params.kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel.
-     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {string} params.id - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {ConsentManagerCookiesListKind} params.kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel. Null restores the default.
+     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Cookie>}
      */
-    consentManagerCookiesCreate(params: { name: string, vendorId: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, position?: number }): Promise<Models.Cookie>;
+    consentManagerCookiesCreate(params: { name: string, vendorId: string, createdAt?: string, description?: object, duration?: object, host?: string, id?: string, kind?: ConsentManagerCookiesListKind, position?: number, updatedAt?: string }): Promise<Models.Cookie>;
     /**
      * Declare one cookie or storage entry of a vendor this tenant keeps.
      *
      * @param {string} name - The cookie or storage key as the browser shows it.
      * @param {string} vendorId - The vendor that sets this cookie. It has to be a vendor this tenant keeps.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} description - What the cookie is for, as the banner shows it.
      * @param {object} duration - How long it lives, as the banner shows it. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} host - Who sets it: 'first-party' for the shop's own domain, otherwise the third-party host.
-     * @param {ConsentManagerCookiesListKind} kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel.
-     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {string} id - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {ConsentManagerCookiesListKind} kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel. Null restores the default.
+     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Cookie>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerCookiesCreate(name: string, vendorId: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, position?: number): Promise<Models.Cookie>;
+    consentManagerCookiesCreate(name: string, vendorId: string, createdAt?: string, description?: object, duration?: object, host?: string, id?: string, kind?: ConsentManagerCookiesListKind, position?: number, updatedAt?: string): Promise<Models.Cookie>;
     consentManagerCookiesCreate(
-        paramsOrFirst: { name: string, vendorId: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, position?: number } | string,
-        ...rest: [(string)?, (object)?, (object)?, (string)?, (ConsentManagerCookiesListKind)?, (number)?]    
+        paramsOrFirst: { name: string, vendorId: string, createdAt?: string, description?: object, duration?: object, host?: string, id?: string, kind?: ConsentManagerCookiesListKind, position?: number, updatedAt?: string } | string,
+        ...rest: [(string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (ConsentManagerCookiesListKind)?, (number)?, (string)?]    
     ): Promise<Models.Cookie> {
-        let params: { name: string, vendorId: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, position?: number };
+        let params: { name: string, vendorId: string, createdAt?: string, description?: object, duration?: object, host?: string, id?: string, kind?: ConsentManagerCookiesListKind, position?: number, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, vendorId: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, position?: number };
+            params = (paramsOrFirst || {}) as { name: string, vendorId: string, createdAt?: string, description?: object, duration?: object, host?: string, id?: string, kind?: ConsentManagerCookiesListKind, position?: number, updatedAt?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
                 vendorId: rest[0] as string,
-                description: rest[1] as object,
-                duration: rest[2] as object,
-                host: rest[3] as string,
-                kind: rest[4] as ConsentManagerCookiesListKind,
-                position: rest[5] as number            
+                createdAt: rest[1] as string,
+                description: rest[2] as object,
+                duration: rest[3] as object,
+                host: rest[4] as string,
+                id: rest[5] as string,
+                kind: rest[6] as ConsentManagerCookiesListKind,
+                position: rest[7] as number,
+                updatedAt: rest[8] as string            
             };
         }
         
         const name = params.name;
         const vendorId = params.vendorId;
+        const createdAt = params.createdAt;
         const description = params.description;
         const duration = params.duration;
         const host = params.host;
+        const id = params.id;
         const kind = params.kind;
         const position = params.position;
+        const updatedAt = params.updatedAt;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -324,6 +336,9 @@ export class ConsentManagerRegistry {
 
         const apiPath = '/v1/consent-manager/cookies';
         const apiPayload: Payload = {};
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
@@ -333,6 +348,9 @@ export class ConsentManagerRegistry {
         if (typeof host !== 'undefined') {
             apiPayload['host'] = host;
         }
+        if (typeof id !== 'undefined') {
+            apiPayload['id'] = id;
+        }
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;
         }
@@ -341,6 +359,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof position !== 'undefined') {
             apiPayload['position'] = position;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         if (typeof vendorId !== 'undefined') {
             apiPayload['vendor_id'] = vendorId;
@@ -462,64 +483,76 @@ export class ConsentManagerRegistry {
     }
 
     /**
-     * Partial update of one cookie.
+     * Partial update of one cookie. A whole form echoed back is accepted; a null for a field with a default restores the default.
      *
      * @param {string} params.id - The cookie.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} params.description - What the cookie is for, as the banner shows it.
      * @param {object} params.duration - How long it lives, as the banner shows it. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} params.host - Who sets it: 'first-party' for the shop's own domain, otherwise the third-party host.
-     * @param {ConsentManagerCookiesListKind} params.kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel.
+     * @param {string} params.idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {ConsentManagerCookiesListKind} params.kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel. Null restores the default.
      * @param {string} params.name - The cookie or storage key as the browser shows it.
-     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
      * @param {string} params.vendorId - The vendor that sets this cookie. It has to be a vendor this tenant keeps.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Cookie>}
      */
-    consentManagerCookiesUpdate(params: { id: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, vendorId?: string }): Promise<Models.Cookie>;
+    consentManagerCookiesUpdate(params: { id: string, createdAt?: string, description?: object, duration?: object, host?: string, idBody?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, updatedAt?: string, vendorId?: string }): Promise<Models.Cookie>;
     /**
-     * Partial update of one cookie.
+     * Partial update of one cookie. A whole form echoed back is accepted; a null for a field with a default restores the default.
      *
      * @param {string} id - The cookie.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} description - What the cookie is for, as the banner shows it.
      * @param {object} duration - How long it lives, as the banner shows it. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} host - Who sets it: 'first-party' for the shop's own domain, otherwise the third-party host.
-     * @param {ConsentManagerCookiesListKind} kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel.
+     * @param {string} idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {ConsentManagerCookiesListKind} kind - Where on the device it is stored: cookie, local_storage, session_storage, indexeddb or pixel. Null restores the default.
      * @param {string} name - The cookie or storage key as the browser shows it.
-     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
      * @param {string} vendorId - The vendor that sets this cookie. It has to be a vendor this tenant keeps.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Cookie>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerCookiesUpdate(id: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, vendorId?: string): Promise<Models.Cookie>;
+    consentManagerCookiesUpdate(id: string, createdAt?: string, description?: object, duration?: object, host?: string, idBody?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, updatedAt?: string, vendorId?: string): Promise<Models.Cookie>;
     consentManagerCookiesUpdate(
-        paramsOrFirst: { id: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, vendorId?: string } | string,
-        ...rest: [(object)?, (object)?, (string)?, (ConsentManagerCookiesListKind)?, (string)?, (number)?, (string)?]    
+        paramsOrFirst: { id: string, createdAt?: string, description?: object, duration?: object, host?: string, idBody?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, updatedAt?: string, vendorId?: string } | string,
+        ...rest: [(string)?, (object)?, (object)?, (string)?, (string)?, (ConsentManagerCookiesListKind)?, (string)?, (number)?, (string)?, (string)?]    
     ): Promise<Models.Cookie> {
-        let params: { id: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, vendorId?: string };
+        let params: { id: string, createdAt?: string, description?: object, duration?: object, host?: string, idBody?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, updatedAt?: string, vendorId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, description?: object, duration?: object, host?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, vendorId?: string };
+            params = (paramsOrFirst || {}) as { id: string, createdAt?: string, description?: object, duration?: object, host?: string, idBody?: string, kind?: ConsentManagerCookiesListKind, name?: string, position?: number, updatedAt?: string, vendorId?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                description: rest[0] as object,
-                duration: rest[1] as object,
-                host: rest[2] as string,
-                kind: rest[3] as ConsentManagerCookiesListKind,
-                name: rest[4] as string,
-                position: rest[5] as number,
-                vendorId: rest[6] as string            
+                createdAt: rest[0] as string,
+                description: rest[1] as object,
+                duration: rest[2] as object,
+                host: rest[3] as string,
+                idBody: rest[4] as string,
+                kind: rest[5] as ConsentManagerCookiesListKind,
+                name: rest[6] as string,
+                position: rest[7] as number,
+                updatedAt: rest[8] as string,
+                vendorId: rest[9] as string            
             };
         }
         
         const id = params.id;
+        const createdAt = params.createdAt;
         const description = params.description;
         const duration = params.duration;
         const host = params.host;
+        const idBody = params.idBody;
         const kind = params.kind;
         const name = params.name;
         const position = params.position;
+        const updatedAt = params.updatedAt;
         const vendorId = params.vendorId;
 
         if (typeof id === 'undefined') {
@@ -528,6 +561,9 @@ export class ConsentManagerRegistry {
 
         const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', id);
         const apiPayload: Payload = {};
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
@@ -537,6 +573,9 @@ export class ConsentManagerRegistry {
         if (typeof host !== 'undefined') {
             apiPayload['host'] = host;
         }
+        if (typeof idBody !== 'undefined') {
+            apiPayload['id'] = idBody;
+        }
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;
         }
@@ -545,6 +584,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof position !== 'undefined') {
             apiPayload['position'] = position;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         if (typeof vendorId !== 'undefined') {
             apiPayload['vendor_id'] = vendorId;
@@ -744,58 +786,70 @@ export class ConsentManagerRegistry {
      * Add a purpose beyond the five seeded ones. `code`, `name` and `legal_basis` are owed; the code is fixed once created.
      *
      * @param {string} params.code - The purpose's fixed identity — `necessary`, `statistics`, `marketing`, `comfort`, `external_media` or one the tenant adds. Vendors, the catalogue, the Tag Manager, the visitor's cookie and every record name it, so it never changes once created.
-     * @param {LegalBasis} params.legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`.
+     * @param {LegalBasis | null} params.legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`. Null is refused with 422 `legal_basis_required`.
      * @param {object | null} params.name - What a visitor reads for this purpose. A text per language tag, e.g. { "de": "…", "en": "…" }.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} params.description - The sentence under the purpose in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {GoogleSignals[]} params.googleSignals - The Google Consent Mode v2 signals this purpose releases when granted — e.g. statistics releases `analytics_storage`. A list drawn from the google-signals vocabulary.
-     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
-     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {string} params.id - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
+     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Purpose>}
      */
-    consentManagerPurposesCreate(params: { code: string, legalBasis: LegalBasis, name: object | null, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, position?: number }): Promise<Models.Purpose>;
+    consentManagerPurposesCreate(params: { code: string, legalBasis: LegalBasis | null, name: object | null, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], id?: string, isActive?: boolean, position?: number, updatedAt?: string }): Promise<Models.Purpose>;
     /**
      * Add a purpose beyond the five seeded ones. `code`, `name` and `legal_basis` are owed; the code is fixed once created.
      *
      * @param {string} code - The purpose's fixed identity — `necessary`, `statistics`, `marketing`, `comfort`, `external_media` or one the tenant adds. Vendors, the catalogue, the Tag Manager, the visitor's cookie and every record name it, so it never changes once created.
-     * @param {LegalBasis} legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`.
+     * @param {LegalBasis | null} legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`. Null is refused with 422 `legal_basis_required`.
      * @param {object | null} name - What a visitor reads for this purpose. A text per language tag, e.g. { "de": "…", "en": "…" }.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} description - The sentence under the purpose in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {GoogleSignals[]} googleSignals - The Google Consent Mode v2 signals this purpose releases when granted — e.g. statistics releases `analytics_storage`. A list drawn from the google-signals vocabulary.
-     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
-     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {string} id - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
+     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Purpose>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerPurposesCreate(code: string, legalBasis: LegalBasis, name: object | null, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, position?: number): Promise<Models.Purpose>;
+    consentManagerPurposesCreate(code: string, legalBasis: LegalBasis | null, name: object | null, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], id?: string, isActive?: boolean, position?: number, updatedAt?: string): Promise<Models.Purpose>;
     consentManagerPurposesCreate(
-        paramsOrFirst: { code: string, legalBasis: LegalBasis, name: object | null, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, position?: number } | string,
-        ...rest: [(LegalBasis)?, (object | null)?, (object)?, (GoogleSignals[])?, (boolean)?, (number)?]    
+        paramsOrFirst: { code: string, legalBasis: LegalBasis | null, name: object | null, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], id?: string, isActive?: boolean, position?: number, updatedAt?: string } | string,
+        ...rest: [(LegalBasis | null)?, (object | null)?, (string)?, (object)?, (GoogleSignals[])?, (string)?, (boolean)?, (number)?, (string)?]    
     ): Promise<Models.Purpose> {
-        let params: { code: string, legalBasis: LegalBasis, name: object | null, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, position?: number };
+        let params: { code: string, legalBasis: LegalBasis | null, name: object | null, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], id?: string, isActive?: boolean, position?: number, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, legalBasis: LegalBasis, name: object | null, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, position?: number };
+            params = (paramsOrFirst || {}) as { code: string, legalBasis: LegalBasis | null, name: object | null, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], id?: string, isActive?: boolean, position?: number, updatedAt?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
-                legalBasis: rest[0] as LegalBasis,
+                legalBasis: rest[0] as LegalBasis | null,
                 name: rest[1] as object | null,
-                description: rest[2] as object,
-                googleSignals: rest[3] as GoogleSignals[],
-                isActive: rest[4] as boolean,
-                position: rest[5] as number            
+                createdAt: rest[2] as string,
+                description: rest[3] as object,
+                googleSignals: rest[4] as GoogleSignals[],
+                id: rest[5] as string,
+                isActive: rest[6] as boolean,
+                position: rest[7] as number,
+                updatedAt: rest[8] as string            
             };
         }
         
         const code = params.code;
         const legalBasis = params.legalBasis;
         const name = params.name;
+        const createdAt = params.createdAt;
         const description = params.description;
         const googleSignals = params.googleSignals;
+        const id = params.id;
         const isActive = params.isActive;
         const position = params.position;
+        const updatedAt = params.updatedAt;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -812,11 +866,17 @@ export class ConsentManagerRegistry {
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
         }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
         if (typeof googleSignals !== 'undefined') {
             apiPayload['google_signals'] = googleSignals;
+        }
+        if (typeof id !== 'undefined') {
+            apiPayload['id'] = id;
         }
         if (typeof isActive !== 'undefined') {
             apiPayload['is_active'] = isActive;
@@ -829,6 +889,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof position !== 'undefined') {
             apiPayload['position'] = position;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -951,61 +1014,73 @@ export class ConsentManagerRegistry {
      *
      * @param {string} params.id - The purpose.
      * @param {string} params.code - The purpose's fixed identity — `necessary`, `statistics`, `marketing`, `comfort`, `external_media` or one the tenant adds. Vendors, the catalogue, the Tag Manager, the visitor's cookie and every record name it, so it never changes once created.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} params.description - The sentence under the purpose in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {GoogleSignals[]} params.googleSignals - The Google Consent Mode v2 signals this purpose releases when granted — e.g. statistics releases `analytics_storage`. A list drawn from the google-signals vocabulary.
-     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
-     * @param {LegalBasis} params.legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`.
+     * @param {string} params.idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
+     * @param {LegalBasis} params.legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`. Null is refused with 422 `legal_basis_required`.
      * @param {object} params.name - What a visitor reads for this purpose. A text per language tag, e.g. { "de": "…", "en": "…" }.
-     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Purpose>}
      */
-    consentManagerPurposesUpdate(params: { id: string, code?: string, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number }): Promise<Models.Purpose>;
+    consentManagerPurposesUpdate(params: { id: string, code?: string, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], idBody?: string, isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number, updatedAt?: string }): Promise<Models.Purpose>;
     /**
      * Partial update. The code may be sent only unchanged — vendors, records and the catalogue name it. Changing the legal basis affects versions published afterwards; every record keeps the basis it was made under.
      *
      * @param {string} id - The purpose.
      * @param {string} code - The purpose's fixed identity — `necessary`, `statistics`, `marketing`, `comfort`, `external_media` or one the tenant adds. Vendors, the catalogue, the Tag Manager, the visitor's cookie and every record name it, so it never changes once created.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} description - The sentence under the purpose in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {GoogleSignals[]} googleSignals - The Google Consent Mode v2 signals this purpose releases when granted — e.g. statistics releases `analytics_storage`. A list drawn from the google-signals vocabulary.
-     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
-     * @param {LegalBasis} legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`.
+     * @param {string} idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
+     * @param {LegalBasis} legalBasis - Why this purpose may process data at all, and therefore whether its tools load before a decision: `consent` waits for the visitor, `legitimate_interest` runs until the visitor objects, `necessary` always runs. A vendor may override it with its own `legal_basis_override`. Null is refused with 422 `legal_basis_required`.
      * @param {object} name - What a visitor reads for this purpose. A text per language tag, e.g. { "de": "…", "en": "…" }.
-     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Purpose>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerPurposesUpdate(id: string, code?: string, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number): Promise<Models.Purpose>;
+    consentManagerPurposesUpdate(id: string, code?: string, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], idBody?: string, isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number, updatedAt?: string): Promise<Models.Purpose>;
     consentManagerPurposesUpdate(
-        paramsOrFirst: { id: string, code?: string, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number } | string,
-        ...rest: [(string)?, (object)?, (GoogleSignals[])?, (boolean)?, (LegalBasis)?, (object)?, (number)?]    
+        paramsOrFirst: { id: string, code?: string, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], idBody?: string, isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number, updatedAt?: string } | string,
+        ...rest: [(string)?, (string)?, (object)?, (GoogleSignals[])?, (string)?, (boolean)?, (LegalBasis)?, (object)?, (number)?, (string)?]    
     ): Promise<Models.Purpose> {
-        let params: { id: string, code?: string, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number };
+        let params: { id: string, code?: string, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], idBody?: string, isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, description?: object, googleSignals?: GoogleSignals[], isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number };
+            params = (paramsOrFirst || {}) as { id: string, code?: string, createdAt?: string, description?: object, googleSignals?: GoogleSignals[], idBody?: string, isActive?: boolean, legalBasis?: LegalBasis, name?: object, position?: number, updatedAt?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
-                description: rest[1] as object,
-                googleSignals: rest[2] as GoogleSignals[],
-                isActive: rest[3] as boolean,
-                legalBasis: rest[4] as LegalBasis,
-                name: rest[5] as object,
-                position: rest[6] as number            
+                createdAt: rest[1] as string,
+                description: rest[2] as object,
+                googleSignals: rest[3] as GoogleSignals[],
+                idBody: rest[4] as string,
+                isActive: rest[5] as boolean,
+                legalBasis: rest[6] as LegalBasis,
+                name: rest[7] as object,
+                position: rest[8] as number,
+                updatedAt: rest[9] as string            
             };
         }
         
         const id = params.id;
         const code = params.code;
+        const createdAt = params.createdAt;
         const description = params.description;
         const googleSignals = params.googleSignals;
+        const idBody = params.idBody;
         const isActive = params.isActive;
         const legalBasis = params.legalBasis;
         const name = params.name;
         const position = params.position;
+        const updatedAt = params.updatedAt;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1016,11 +1091,17 @@ export class ConsentManagerRegistry {
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
         }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
         if (typeof googleSignals !== 'undefined') {
             apiPayload['google_signals'] = googleSignals;
+        }
+        if (typeof idBody !== 'undefined') {
+            apiPayload['id'] = idBody;
         }
         if (typeof isActive !== 'undefined') {
             apiPayload['is_active'] = isActive;
@@ -1033,6 +1114,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof position !== 'undefined') {
             apiPayload['position'] = position;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1260,98 +1344,117 @@ export class ConsentManagerRegistry {
      * @param {string} params.code - The vendor's fixed identity, as the Tag Manager, the visitor's cookie and every record name it. Lowercase letters, digits and '-'. For an adopted vendor it is the catalogue key.
      * @param {string} params.name - The tool as a visitor knows it.
      * @param {string} params.address - The company's postal address, as the banner names it.
+     * @param {string} params.catalogKey - Provenance, set by adoption. May be echoed; it is never written through this route.
+     * @param {string} params.catalogVersion - Provenance, set by adoption. May be echoed; it is never written through this route.
      * @param {string} params.category - What kind of tool this is — analytics, advertising, chat, video — as the catalogue groups it. Presentation only.
      * @param {string[]} params.chains - Other vendors this one loads in turn — Google Tag Manager loading Google Analytics — by vendor code, so the banner can name every link of the chain.
      * @param {string} params.company - The legal entity behind the tool, as the banner names it.
      * @param {string} params.country - The company's country, ISO 3166-1 alpha-2.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} params.description - What the tool does, in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} params.dpaUrl - Where the vendor's data processing terms are published, if anywhere.
      * @param {string[]} params.hosts - The hosts the tool contacts. A storefront blocks requests to them until the vendor is allowed; the Tag Manager checks its tags against them.
-     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
+     * @param {string} params.id - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
      * @param {LegalBasisOverride} params.legalBasisOverride - This vendor's own legal basis where it differs from its purpose's — a cookieless statistics tool on `legitimate_interest` while the rest of statistics waits for `consent`. Null means the purpose's basis applies. The effective basis is this ?? the purpose's.
      * @param {string} params.logo - The vendor's logo for the admin UI, as a base64 data URI of an SVG, PNG, JPEG or WebP image, at most 20480 characters. Adoption copies the catalogue's logo. Null shows the vendor's initials. It is never part of the delivered policy. Anything else is refused with 422 `invalid_logo`; an empty string clears it.
-     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
      * @param {string} params.privacyPolicyUrl - The vendor's own privacy policy, linked from the banner.
-     * @param {string[]} params.purposes - The codes of the purposes this vendor serves. On an update, the list replaces the current one; a code this tenant does not keep is refused with 422.
+     * @param {string[]} params.purposes - The codes of the purposes this vendor serves. On an update, a list replaces the current one and `[]` clears it; null leaves the purposes as they are. A code this tenant does not keep is refused with 422.
      * @param {string} params.registryKey - The `@nuxt/scripts` registry entry the storefront loads this tool through, where one exists.
      * @param {object} params.retentionNote - How long the vendor keeps the data, as the banner states it. A text per language tag, e.g. { "de": "…", "en": "…" }.
-     * @param {boolean} params.thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing.
+     * @param {boolean} params.thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing. Null restores the default.
      * @param {string} params.transferBasis - What a third-country transfer rests on, in the words the banner shows.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Vendor>}
      */
-    consentManagerVendorsCreate(params: { code: string, name: string, address?: string, category?: string, chains?: string[], company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string }): Promise<Models.Vendor>;
+    consentManagerVendorsCreate(params: { code: string, name: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], id?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string }): Promise<Models.Vendor>;
     /**
      * Declare a vendor the catalogue does not carry. `code` and `name` are owed; `purposes` names the purpose codes it serves — a vendor with none cannot be published.
      *
      * @param {string} code - The vendor's fixed identity, as the Tag Manager, the visitor's cookie and every record name it. Lowercase letters, digits and '-'. For an adopted vendor it is the catalogue key.
      * @param {string} name - The tool as a visitor knows it.
      * @param {string} address - The company's postal address, as the banner names it.
+     * @param {string} catalogKey - Provenance, set by adoption. May be echoed; it is never written through this route.
+     * @param {string} catalogVersion - Provenance, set by adoption. May be echoed; it is never written through this route.
      * @param {string} category - What kind of tool this is — analytics, advertising, chat, video — as the catalogue groups it. Presentation only.
      * @param {string[]} chains - Other vendors this one loads in turn — Google Tag Manager loading Google Analytics — by vendor code, so the banner can name every link of the chain.
      * @param {string} company - The legal entity behind the tool, as the banner names it.
      * @param {string} country - The company's country, ISO 3166-1 alpha-2.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} description - What the tool does, in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} dpaUrl - Where the vendor's data processing terms are published, if anywhere.
      * @param {string[]} hosts - The hosts the tool contacts. A storefront blocks requests to them until the vendor is allowed; the Tag Manager checks its tags against them.
-     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
+     * @param {string} id - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
      * @param {LegalBasisOverride} legalBasisOverride - This vendor's own legal basis where it differs from its purpose's — a cookieless statistics tool on `legitimate_interest` while the rest of statistics waits for `consent`. Null means the purpose's basis applies. The effective basis is this ?? the purpose's.
      * @param {string} logo - The vendor's logo for the admin UI, as a base64 data URI of an SVG, PNG, JPEG or WebP image, at most 20480 characters. Adoption copies the catalogue's logo. Null shows the vendor's initials. It is never part of the delivered policy. Anything else is refused with 422 `invalid_logo`; an empty string clears it.
-     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
      * @param {string} privacyPolicyUrl - The vendor's own privacy policy, linked from the banner.
-     * @param {string[]} purposes - The codes of the purposes this vendor serves. On an update, the list replaces the current one; a code this tenant does not keep is refused with 422.
+     * @param {string[]} purposes - The codes of the purposes this vendor serves. On an update, a list replaces the current one and `[]` clears it; null leaves the purposes as they are. A code this tenant does not keep is refused with 422.
      * @param {string} registryKey - The `@nuxt/scripts` registry entry the storefront loads this tool through, where one exists.
      * @param {object} retentionNote - How long the vendor keeps the data, as the banner states it. A text per language tag, e.g. { "de": "…", "en": "…" }.
-     * @param {boolean} thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing.
+     * @param {boolean} thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing. Null restores the default.
      * @param {string} transferBasis - What a third-country transfer rests on, in the words the banner shows.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Vendor>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerVendorsCreate(code: string, name: string, address?: string, category?: string, chains?: string[], company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string): Promise<Models.Vendor>;
+    consentManagerVendorsCreate(code: string, name: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], id?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string): Promise<Models.Vendor>;
     consentManagerVendorsCreate(
-        paramsOrFirst: { code: string, name: string, address?: string, category?: string, chains?: string[], company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string[])?, (string)?, (string)?, (object)?, (string)?, (string[])?, (boolean)?, (LegalBasisOverride)?, (string)?, (number)?, (string)?, (string[])?, (string)?, (object)?, (boolean)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], id?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string[])?, (string)?, (string)?, (string)?, (object)?, (string)?, (string[])?, (string)?, (boolean)?, (LegalBasisOverride)?, (string)?, (number)?, (string)?, (string[])?, (string)?, (object)?, (boolean)?, (string)?, (string)?]    
     ): Promise<Models.Vendor> {
-        let params: { code: string, name: string, address?: string, category?: string, chains?: string[], company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string };
+        let params: { code: string, name: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], id?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, address?: string, category?: string, chains?: string[], company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], id?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 name: rest[0] as string,
                 address: rest[1] as string,
-                category: rest[2] as string,
-                chains: rest[3] as string[],
-                company: rest[4] as string,
-                country: rest[5] as string,
-                description: rest[6] as object,
-                dpaUrl: rest[7] as string,
-                hosts: rest[8] as string[],
-                isActive: rest[9] as boolean,
-                legalBasisOverride: rest[10] as LegalBasisOverride,
-                logo: rest[11] as string,
-                position: rest[12] as number,
-                privacyPolicyUrl: rest[13] as string,
-                purposes: rest[14] as string[],
-                registryKey: rest[15] as string,
-                retentionNote: rest[16] as object,
-                thirdCountryTransfer: rest[17] as boolean,
-                transferBasis: rest[18] as string            
+                catalogKey: rest[2] as string,
+                catalogVersion: rest[3] as string,
+                category: rest[4] as string,
+                chains: rest[5] as string[],
+                company: rest[6] as string,
+                country: rest[7] as string,
+                createdAt: rest[8] as string,
+                description: rest[9] as object,
+                dpaUrl: rest[10] as string,
+                hosts: rest[11] as string[],
+                id: rest[12] as string,
+                isActive: rest[13] as boolean,
+                legalBasisOverride: rest[14] as LegalBasisOverride,
+                logo: rest[15] as string,
+                position: rest[16] as number,
+                privacyPolicyUrl: rest[17] as string,
+                purposes: rest[18] as string[],
+                registryKey: rest[19] as string,
+                retentionNote: rest[20] as object,
+                thirdCountryTransfer: rest[21] as boolean,
+                transferBasis: rest[22] as string,
+                updatedAt: rest[23] as string            
             };
         }
         
         const code = params.code;
         const name = params.name;
         const address = params.address;
+        const catalogKey = params.catalogKey;
+        const catalogVersion = params.catalogVersion;
         const category = params.category;
         const chains = params.chains;
         const company = params.company;
         const country = params.country;
+        const createdAt = params.createdAt;
         const description = params.description;
         const dpaUrl = params.dpaUrl;
         const hosts = params.hosts;
+        const id = params.id;
         const isActive = params.isActive;
         const legalBasisOverride = params.legalBasisOverride;
         const logo = params.logo;
@@ -1362,6 +1465,7 @@ export class ConsentManagerRegistry {
         const retentionNote = params.retentionNote;
         const thirdCountryTransfer = params.thirdCountryTransfer;
         const transferBasis = params.transferBasis;
+        const updatedAt = params.updatedAt;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -1374,6 +1478,12 @@ export class ConsentManagerRegistry {
         const apiPayload: Payload = {};
         if (typeof address !== 'undefined') {
             apiPayload['address'] = address;
+        }
+        if (typeof catalogKey !== 'undefined') {
+            apiPayload['catalog_key'] = catalogKey;
+        }
+        if (typeof catalogVersion !== 'undefined') {
+            apiPayload['catalog_version'] = catalogVersion;
         }
         if (typeof category !== 'undefined') {
             apiPayload['category'] = category;
@@ -1390,6 +1500,9 @@ export class ConsentManagerRegistry {
         if (typeof country !== 'undefined') {
             apiPayload['country'] = country;
         }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
@@ -1398,6 +1511,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof hosts !== 'undefined') {
             apiPayload['hosts'] = hosts;
+        }
+        if (typeof id !== 'undefined') {
+            apiPayload['id'] = id;
         }
         if (typeof isActive !== 'undefined') {
             apiPayload['is_active'] = isActive;
@@ -1431,6 +1547,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof transferBasis !== 'undefined') {
             apiPayload['transfer_basis'] = transferBasis;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1549,106 +1668,125 @@ export class ConsentManagerRegistry {
     }
 
     /**
-     * Partial update. `purposes`, when sent, replaces the vendor's purposes. The code may be sent only unchanged.
+     * Partial update. `purposes`, when sent as a list, replaces the vendor's purposes; null leaves them. The code may be sent only unchanged. A whole form echoed back — the stored id, timestamps and provenance included — is accepted, and a null for a field with a default restores the default.
      *
      * @param {string} params.id - The vendor.
      * @param {string} params.address - The company's postal address, as the banner names it.
+     * @param {string} params.catalogKey - Provenance, set by adoption. May be echoed; it is never written through this route.
+     * @param {string} params.catalogVersion - Provenance, set by adoption. May be echoed; it is never written through this route.
      * @param {string} params.category - What kind of tool this is — analytics, advertising, chat, video — as the catalogue groups it. Presentation only.
      * @param {string[]} params.chains - Other vendors this one loads in turn — Google Tag Manager loading Google Analytics — by vendor code, so the banner can name every link of the chain.
      * @param {string} params.code - The vendor's fixed identity, as the Tag Manager, the visitor's cookie and every record name it. Lowercase letters, digits and '-'. For an adopted vendor it is the catalogue key.
      * @param {string} params.company - The legal entity behind the tool, as the banner names it.
      * @param {string} params.country - The company's country, ISO 3166-1 alpha-2.
+     * @param {string} params.createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} params.description - What the tool does, in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} params.dpaUrl - Where the vendor's data processing terms are published, if anywhere.
      * @param {string[]} params.hosts - The hosts the tool contacts. A storefront blocks requests to them until the vendor is allowed; the Tag Manager checks its tags against them.
-     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
+     * @param {string} params.idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} params.isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
      * @param {LegalBasisOverride} params.legalBasisOverride - This vendor's own legal basis where it differs from its purpose's — a cookieless statistics tool on `legitimate_interest` while the rest of statistics waits for `consent`. Null means the purpose's basis applies. The effective basis is this ?? the purpose's.
      * @param {string} params.logo - The vendor's logo for the admin UI, as a base64 data URI of an SVG, PNG, JPEG or WebP image, at most 20480 characters. Adoption copies the catalogue's logo. Null shows the vendor's initials. It is never part of the delivered policy. Anything else is refused with 422 `invalid_logo`; an empty string clears it.
      * @param {string} params.name - The tool as a visitor knows it.
-     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} params.position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
      * @param {string} params.privacyPolicyUrl - The vendor's own privacy policy, linked from the banner.
-     * @param {string[]} params.purposes - The codes of the purposes this vendor serves. On an update, the list replaces the current one; a code this tenant does not keep is refused with 422.
+     * @param {string[]} params.purposes - The codes of the purposes this vendor serves. On an update, a list replaces the current one and `[]` clears it; null leaves the purposes as they are. A code this tenant does not keep is refused with 422.
      * @param {string} params.registryKey - The `@nuxt/scripts` registry entry the storefront loads this tool through, where one exists.
      * @param {object} params.retentionNote - How long the vendor keeps the data, as the banner states it. A text per language tag, e.g. { "de": "…", "en": "…" }.
-     * @param {boolean} params.thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing.
+     * @param {boolean} params.thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing. Null restores the default.
      * @param {string} params.transferBasis - What a third-country transfer rests on, in the words the banner shows.
+     * @param {string} params.updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Vendor>}
      */
-    consentManagerVendorsUpdate(params: { id: string, address?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string }): Promise<Models.Vendor>;
+    consentManagerVendorsUpdate(params: { id: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], idBody?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string }): Promise<Models.Vendor>;
     /**
-     * Partial update. `purposes`, when sent, replaces the vendor's purposes. The code may be sent only unchanged.
+     * Partial update. `purposes`, when sent as a list, replaces the vendor's purposes; null leaves them. The code may be sent only unchanged. A whole form echoed back — the stored id, timestamps and provenance included — is accepted, and a null for a field with a default restores the default.
      *
      * @param {string} id - The vendor.
      * @param {string} address - The company's postal address, as the banner names it.
+     * @param {string} catalogKey - Provenance, set by adoption. May be echoed; it is never written through this route.
+     * @param {string} catalogVersion - Provenance, set by adoption. May be echoed; it is never written through this route.
      * @param {string} category - What kind of tool this is — analytics, advertising, chat, video — as the catalogue groups it. Presentation only.
      * @param {string[]} chains - Other vendors this one loads in turn — Google Tag Manager loading Google Analytics — by vendor code, so the banner can name every link of the chain.
      * @param {string} code - The vendor's fixed identity, as the Tag Manager, the visitor's cookie and every record name it. Lowercase letters, digits and '-'. For an adopted vendor it is the catalogue key.
      * @param {string} company - The legal entity behind the tool, as the banner names it.
      * @param {string} country - The company's country, ISO 3166-1 alpha-2.
+     * @param {string} createdAt - As a form echoes it. Ignored — server-set.
      * @param {object} description - What the tool does, in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
      * @param {string} dpaUrl - Where the vendor's data processing terms are published, if anywhere.
      * @param {string[]} hosts - The hosts the tool contacts. A storefront blocks requests to them until the vendor is allowed; the Tag Manager checks its tags against them.
-     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
+     * @param {string} idBody - The row's id, as a form echoes it. Dropped when it is the path's — the path names the row; another id is refused with 400 `store_owned_field`.
+     * @param {boolean} isActive - Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched. Null restores the default.
      * @param {LegalBasisOverride} legalBasisOverride - This vendor's own legal basis where it differs from its purpose's — a cookieless statistics tool on `legitimate_interest` while the rest of statistics waits for `consent`. Null means the purpose's basis applies. The effective basis is this ?? the purpose's.
      * @param {string} logo - The vendor's logo for the admin UI, as a base64 data URI of an SVG, PNG, JPEG or WebP image, at most 20480 characters. Adoption copies the catalogue's logo. Null shows the vendor's initials. It is never part of the delivered policy. Anything else is refused with 422 `invalid_logo`; an empty string clears it.
      * @param {string} name - The tool as a visitor knows it.
-     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+     * @param {number} position - Where this row sorts in the order a screen and the banner show them, ascending. Presentation only. Null restores the default.
      * @param {string} privacyPolicyUrl - The vendor's own privacy policy, linked from the banner.
-     * @param {string[]} purposes - The codes of the purposes this vendor serves. On an update, the list replaces the current one; a code this tenant does not keep is refused with 422.
+     * @param {string[]} purposes - The codes of the purposes this vendor serves. On an update, a list replaces the current one and `[]` clears it; null leaves the purposes as they are. A code this tenant does not keep is refused with 422.
      * @param {string} registryKey - The `@nuxt/scripts` registry entry the storefront loads this tool through, where one exists.
      * @param {object} retentionNote - How long the vendor keeps the data, as the banner states it. A text per language tag, e.g. { "de": "…", "en": "…" }.
-     * @param {boolean} thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing.
+     * @param {boolean} thirdCountryTransfer - Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing. Null restores the default.
      * @param {string} transferBasis - What a third-country transfer rests on, in the words the banner shows.
+     * @param {string} updatedAt - As a form echoes it. Ignored — server-set.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Vendor>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerVendorsUpdate(id: string, address?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string): Promise<Models.Vendor>;
+    consentManagerVendorsUpdate(id: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], idBody?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string): Promise<Models.Vendor>;
     consentManagerVendorsUpdate(
-        paramsOrFirst: { id: string, address?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string } | string,
-        ...rest: [(string)?, (string)?, (string[])?, (string)?, (string)?, (string)?, (object)?, (string)?, (string[])?, (boolean)?, (LegalBasisOverride)?, (string)?, (string)?, (number)?, (string)?, (string[])?, (string)?, (object)?, (boolean)?, (string)?]    
+        paramsOrFirst: { id: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], idBody?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string[])?, (string)?, (boolean)?, (LegalBasisOverride)?, (string)?, (string)?, (number)?, (string)?, (string[])?, (string)?, (object)?, (boolean)?, (string)?, (string)?]    
     ): Promise<Models.Vendor> {
-        let params: { id: string, address?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string };
+        let params: { id: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], idBody?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, address?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, description?: object, dpaUrl?: string, hosts?: string[], isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string };
+            params = (paramsOrFirst || {}) as { id: string, address?: string, catalogKey?: string, catalogVersion?: string, category?: string, chains?: string[], code?: string, company?: string, country?: string, createdAt?: string, description?: object, dpaUrl?: string, hosts?: string[], idBody?: string, isActive?: boolean, legalBasisOverride?: LegalBasisOverride, logo?: string, name?: string, position?: number, privacyPolicyUrl?: string, purposes?: string[], registryKey?: string, retentionNote?: object, thirdCountryTransfer?: boolean, transferBasis?: string, updatedAt?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 address: rest[0] as string,
-                category: rest[1] as string,
-                chains: rest[2] as string[],
-                code: rest[3] as string,
-                company: rest[4] as string,
-                country: rest[5] as string,
-                description: rest[6] as object,
-                dpaUrl: rest[7] as string,
-                hosts: rest[8] as string[],
-                isActive: rest[9] as boolean,
-                legalBasisOverride: rest[10] as LegalBasisOverride,
-                logo: rest[11] as string,
-                name: rest[12] as string,
-                position: rest[13] as number,
-                privacyPolicyUrl: rest[14] as string,
-                purposes: rest[15] as string[],
-                registryKey: rest[16] as string,
-                retentionNote: rest[17] as object,
-                thirdCountryTransfer: rest[18] as boolean,
-                transferBasis: rest[19] as string            
+                catalogKey: rest[1] as string,
+                catalogVersion: rest[2] as string,
+                category: rest[3] as string,
+                chains: rest[4] as string[],
+                code: rest[5] as string,
+                company: rest[6] as string,
+                country: rest[7] as string,
+                createdAt: rest[8] as string,
+                description: rest[9] as object,
+                dpaUrl: rest[10] as string,
+                hosts: rest[11] as string[],
+                idBody: rest[12] as string,
+                isActive: rest[13] as boolean,
+                legalBasisOverride: rest[14] as LegalBasisOverride,
+                logo: rest[15] as string,
+                name: rest[16] as string,
+                position: rest[17] as number,
+                privacyPolicyUrl: rest[18] as string,
+                purposes: rest[19] as string[],
+                registryKey: rest[20] as string,
+                retentionNote: rest[21] as object,
+                thirdCountryTransfer: rest[22] as boolean,
+                transferBasis: rest[23] as string,
+                updatedAt: rest[24] as string            
             };
         }
         
         const id = params.id;
         const address = params.address;
+        const catalogKey = params.catalogKey;
+        const catalogVersion = params.catalogVersion;
         const category = params.category;
         const chains = params.chains;
         const code = params.code;
         const company = params.company;
         const country = params.country;
+        const createdAt = params.createdAt;
         const description = params.description;
         const dpaUrl = params.dpaUrl;
         const hosts = params.hosts;
+        const idBody = params.idBody;
         const isActive = params.isActive;
         const legalBasisOverride = params.legalBasisOverride;
         const logo = params.logo;
@@ -1660,6 +1798,7 @@ export class ConsentManagerRegistry {
         const retentionNote = params.retentionNote;
         const thirdCountryTransfer = params.thirdCountryTransfer;
         const transferBasis = params.transferBasis;
+        const updatedAt = params.updatedAt;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1669,6 +1808,12 @@ export class ConsentManagerRegistry {
         const apiPayload: Payload = {};
         if (typeof address !== 'undefined') {
             apiPayload['address'] = address;
+        }
+        if (typeof catalogKey !== 'undefined') {
+            apiPayload['catalog_key'] = catalogKey;
+        }
+        if (typeof catalogVersion !== 'undefined') {
+            apiPayload['catalog_version'] = catalogVersion;
         }
         if (typeof category !== 'undefined') {
             apiPayload['category'] = category;
@@ -1685,6 +1830,9 @@ export class ConsentManagerRegistry {
         if (typeof country !== 'undefined') {
             apiPayload['country'] = country;
         }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
         }
@@ -1693,6 +1841,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof hosts !== 'undefined') {
             apiPayload['hosts'] = hosts;
+        }
+        if (typeof idBody !== 'undefined') {
+            apiPayload['id'] = idBody;
         }
         if (typeof isActive !== 'undefined') {
             apiPayload['is_active'] = isActive;
@@ -1726,6 +1877,9 @@ export class ConsentManagerRegistry {
         }
         if (typeof transferBasis !== 'undefined') {
             apiPayload['transfer_basis'] = transferBasis;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

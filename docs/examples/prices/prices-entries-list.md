@@ -20,6 +20,7 @@ const result = await prices.pricesEntriesList({
     unit: 'pcs', // optional
     priceQuantity: 9.99, // optional
     priceQuantityUnit: 'm', // optional
+    referencePrice: 9.99, // optional
     discountPercent: 9.99, // optional
     description: 'Cable, per 100 m, alloy surcharge included', // optional
     validFrom: '2026-01-01T12:00:00Z', // optional

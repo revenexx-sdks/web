@@ -6,6 +6,7 @@ import { TagManagerTagsCreateKind } from '../enums/tag-manager-tags-create-kind'
 import { Load } from '../enums/load';
 import { TagManagerTriggersCreateKind } from '../enums/tag-manager-triggers-create-kind';
 import { TagManagerVariablesCreateKind } from '../enums/tag-manager-variables-create-kind';
+import { TagManagerVocabulariesGetName } from '../enums/tag-manager-vocabularies-get-name';
 
 export class TagManagerTags {
     client: Client;
@@ -744,6 +745,29 @@ export class TagManagerTags {
 
         return this.client.call(
             'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The theme event contract version this app speaks (theme-events/1), its event names in the contract's order, which a trigger and an event map may name, and the page types a page view names.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TagManagerThemeEvents>}
+     */
+    tagManagerThemeEventsList(): Promise<Models.TagManagerThemeEvents> {
+
+        const apiPath = '/v1/tag-manager/theme-events';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload
@@ -1523,14 +1547,65 @@ export class TagManagerTags {
     }
 
     /**
-     * The event names of the theme event contract version this app supports (theme-events/1), which a trigger and an event map may name, plus the value sets of tags, triggers and variables.
+     * The value sets this app publishes, without their values: tag-kinds, load-timings, trigger-kinds, variable-kinds, page-types, check-reasons. Read one with GET /tag-manager/vocabularies/{name}, and the theme event names with GET /tag-manager/theme-events. The flat fields after `vocabularies` are the earlier shape of this answer, kept as deprecated aliases until 2.0.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.TagManagerVocabularyIndex>}
      */
-    tagManagerVocabulariesList(): Promise<{}> {
+    tagManagerVocabulariesList(): Promise<Models.TagManagerVocabularyIndex> {
 
         const apiPath = '/v1/tag-manager/vocabularies';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * One value set with every value and its German and English label. The sets are closed: a value outside one is refused by the routes that take it.
+     *
+     * @param {TagManagerVocabulariesGetName} params.name - One of tag-kinds, load-timings, trigger-kinds, variable-kinds, page-types, check-reasons.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TagManagerVocabulary>}
+     */
+    tagManagerVocabulariesGet(params: { name: TagManagerVocabulariesGetName }): Promise<Models.TagManagerVocabulary>;
+    /**
+     * One value set with every value and its German and English label. The sets are closed: a value outside one is refused by the routes that take it.
+     *
+     * @param {TagManagerVocabulariesGetName} name - One of tag-kinds, load-timings, trigger-kinds, variable-kinds, page-types, check-reasons.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TagManagerVocabulary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    tagManagerVocabulariesGet(name: TagManagerVocabulariesGetName): Promise<Models.TagManagerVocabulary>;
+    tagManagerVocabulariesGet(
+        paramsOrFirst: { name: TagManagerVocabulariesGetName } | TagManagerVocabulariesGetName    
+    ): Promise<Models.TagManagerVocabulary> {
+        let params: { name: TagManagerVocabulariesGetName };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('name' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { name: TagManagerVocabulariesGetName };
+        } else {
+            params = {
+                name: paramsOrFirst as TagManagerVocabulariesGetName            
+            };
+        }
+        
+        const name = params.name;
+
+        if (typeof name === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "name"');
+        }
+
+        const apiPath = '/v1/tag-manager/vocabularies/{name}'.replace('{name}', name);
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -355,20 +355,20 @@ export class LoyaltyMemberships {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MembershipDeleteResult>}
      */
-    loyaltyMembershipsDelete(params: { id: string }): Promise<{}>;
+    loyaltyMembershipsDelete(params: { id: string }): Promise<Models.MembershipDeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.MembershipDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyMembershipsDelete(id: string): Promise<{}>;
+    loyaltyMembershipsDelete(id: string): Promise<Models.MembershipDeleteResult>;
     loyaltyMembershipsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.MembershipDeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -578,9 +578,9 @@ export class LoyaltyMemberships {
      * @param {string} params.reason - 
      * @param {string} params.key - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PointsAdjustResult>}
      */
-    loyaltyMembershipsAdjust(params: { id: string, points: number, reason: string, key?: string }): Promise<{}>;
+    loyaltyMembershipsAdjust(params: { id: string, points: number, reason: string, key?: string }): Promise<Models.PointsAdjustResult>;
     /**
      * A credit or a debit with a reason. A debit never takes the balance below zero. A `key` makes a retry book once.
      *
@@ -589,14 +589,14 @@ export class LoyaltyMemberships {
      * @param {string} reason - 
      * @param {string} key - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PointsAdjustResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyMembershipsAdjust(id: string, points: number, reason: string, key?: string): Promise<{}>;
+    loyaltyMembershipsAdjust(id: string, points: number, reason: string, key?: string): Promise<Models.PointsAdjustResult>;
     loyaltyMembershipsAdjust(
         paramsOrFirst: { id: string, points: number, reason: string, key?: string } | string,
         ...rest: [(number)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PointsAdjustResult> {
         let params: { id: string, points: number, reason: string, key?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

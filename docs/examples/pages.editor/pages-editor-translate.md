@@ -10,6 +10,7 @@ const client = new Client()
 const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorTranslate({
+    actor: {}, // optional
     items: [] // optional
 });
 

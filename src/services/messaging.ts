@@ -3,7 +3,7 @@ import { RevenexxException, Client, type Payload, UploadProgress } from '../clie
 import type { Models } from '../models';
 
 import { ResourceType } from '../enums/resource-type';
-import { Scope } from '../enums/scope';
+import { SuppressionIndexScope } from '../enums/suppression-index-scope';
 import { SuppressionIndexReason } from '../enums/suppression-index-reason';
 import { MessageClass } from '../enums/message-class';
 import { WhatsappCategory } from '../enums/whatsapp-category';
@@ -2766,14 +2766,14 @@ claiming a month nobody has lived through.
      * address left to match on, and the question is still the same question.
      *
      * @param {string} params.channel - 
-     * @param {Scope} params.scope - 
+     * @param {SuppressionIndexScope} params.scope - 
      * @param {SuppressionIndexReason} params.reason - 
      * @param {string} params.address - 
      * @param {number} params.limit - 
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    suppressionIndex(params?: { channel?: string, scope?: Scope, reason?: SuppressionIndexReason, address?: string, limit?: number }): Promise<{}>;
+    suppressionIndex(params?: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number }): Promise<{}>;
     /**
      * Filterable by `channel`, `scope`, `reason` and `address`. The address
      * filter is looked up by FINGERPRINT rather than against the address
@@ -2782,7 +2782,7 @@ claiming a month nobody has lived through.
      * address left to match on, and the question is still the same question.
      *
      * @param {string} channel - 
-     * @param {Scope} scope - 
+     * @param {SuppressionIndexScope} scope - 
      * @param {SuppressionIndexReason} reason - 
      * @param {string} address - 
      * @param {number} limit - 
@@ -2790,19 +2790,19 @@ claiming a month nobody has lived through.
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    suppressionIndex(channel?: string, scope?: Scope, reason?: SuppressionIndexReason, address?: string, limit?: number): Promise<{}>;
+    suppressionIndex(channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number): Promise<{}>;
     suppressionIndex(
-        paramsOrFirst?: { channel?: string, scope?: Scope, reason?: SuppressionIndexReason, address?: string, limit?: number } | string,
-        ...rest: [(Scope)?, (SuppressionIndexReason)?, (string)?, (number)?]    
+        paramsOrFirst?: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number } | string,
+        ...rest: [(SuppressionIndexScope)?, (SuppressionIndexReason)?, (string)?, (number)?]    
     ): Promise<{}> {
-        let params: { channel?: string, scope?: Scope, reason?: SuppressionIndexReason, address?: string, limit?: number };
+        let params: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { channel?: string, scope?: Scope, reason?: SuppressionIndexReason, address?: string, limit?: number };
+            params = (paramsOrFirst || {}) as { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number };
         } else {
             params = {
                 channel: paramsOrFirst as string,
-                scope: rest[0] as Scope,
+                scope: rest[0] as SuppressionIndexScope,
                 reason: rest[1] as SuppressionIndexReason,
                 address: rest[2] as string,
                 limit: rest[3] as number            
@@ -2862,11 +2862,11 @@ claiming a month nobody has lived through.
      * @param {SuppressionIndexReason} params.reason - 
      * @param {string} params.expiresAt - 
      * @param {string} params.note - 
-     * @param {Scope} params.scope - 
+     * @param {SuppressionIndexScope} params.scope - 
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    suppressionStore(params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: Scope }): Promise<{}>;
+    suppressionStore(params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope }): Promise<{}>;
     /**
      * 201 for a row this call created, 200 for an address that was already on
      * the list — so a client can tell whether it changed anything.
@@ -2883,20 +2883,20 @@ claiming a month nobody has lived through.
      * @param {SuppressionIndexReason} reason - 
      * @param {string} expiresAt - 
      * @param {string} note - 
-     * @param {Scope} scope - 
+     * @param {SuppressionIndexScope} scope - 
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    suppressionStore(address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: Scope): Promise<{}>;
+    suppressionStore(address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope): Promise<{}>;
     suppressionStore(
-        paramsOrFirst: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: Scope } | string,
-        ...rest: [(string)?, (SuppressionIndexReason)?, (string)?, (string)?, (Scope)?]    
+        paramsOrFirst: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope } | string,
+        ...rest: [(string)?, (SuppressionIndexReason)?, (string)?, (string)?, (SuppressionIndexScope)?]    
     ): Promise<{}> {
-        let params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: Scope };
+        let params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: Scope };
+            params = (paramsOrFirst || {}) as { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope };
         } else {
             params = {
                 address: paramsOrFirst as string,
@@ -2904,7 +2904,7 @@ claiming a month nobody has lived through.
                 reason: rest[1] as SuppressionIndexReason,
                 expiresAt: rest[2] as string,
                 note: rest[3] as string,
-                scope: rest[4] as Scope            
+                scope: rest[4] as SuppressionIndexScope            
             };
         }
         

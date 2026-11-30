@@ -18,6 +18,7 @@ import { ReturnBehaviour } from '../enums/return-behaviour';
 import { PromotionsPromotionsCreateStatus } from '../enums/promotions-promotions-create-status';
 import { PromotionsPromotionsCopyParts } from '../enums/promotions-promotions-copy-parts';
 import { When } from '../enums/when';
+import { Lang } from '../enums/lang';
 
 export class PromotionsPromotions {
     client: Client;
@@ -29,7 +30,7 @@ export class PromotionsPromotions {
     /**
      * The offers that count items rather than money: buy three pay two, the cheapest of any four free, a packet of coffee with every machine. A bundle forms from the units a cart holds and repeats up to a cap.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -45,7 +46,7 @@ export class PromotionsPromotions {
     /**
      * The offers that count items rather than money: buy three pay two, the cheapest of any four free, a packet of coffee with every machine. A bundle forms from the units a cart holds and repeats up to a cap.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -230,20 +231,20 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsBundlesDelete(params: { id: string }): Promise<{}>;
+    promotionsBundlesDelete(params: { id: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBundlesDelete(id: string): Promise<{}>;
+    promotionsBundlesDelete(id: string): Promise<Models.DeleteResult>;
     promotionsBundlesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -420,7 +421,7 @@ export class PromotionsPromotions {
     /**
      * The tree that decides which purchases a promotion catches. A row is either a group, which says whether all or any of what it holds must hold, or a question, which asks one thing from a closed vocabulary. Read the assembled tree at GET /promotions/promotions/{id}/conditions.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -441,7 +442,7 @@ export class PromotionsPromotions {
     /**
      * The tree that decides which purchases a promotion catches. A row is either a group, which says whether all or any of what it holds must hold, or a question, which asks one thing from a closed vocabulary. Read the assembled tree at GET /promotions/promotions/{id}/conditions.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -702,9 +703,9 @@ export class PromotionsPromotions {
      * What an editor calls while a merchant is still typing, so an unknown subject or a comparison that needs a second value is caught in the form rather than on save.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.ConditionValidation>}
      */
-    promotionsConditionsValidate(): Promise<{}> {
+    promotionsConditionsValidate(): Promise<Models.ConditionValidation> {
 
         const apiPath = '/v1/promotions/conditions/validate';
         const apiPayload: Payload = {};
@@ -725,20 +726,20 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      */
-    promotionsConditionsDelete(params: { id: string }): Promise<{}>;
+    promotionsConditionsDelete(params: { id: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsConditionsDelete(id: string): Promise<{}>;
+    promotionsConditionsDelete(id: string): Promise<Models.DeletedId>;
     promotionsConditionsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeletedId> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -964,7 +965,7 @@ export class PromotionsPromotions {
     /**
      * Effects a tenant invents: unlock a download, extend a warranty, add a gift message. The engine validates the payload when the promotion is WRITTEN and hands it back verbatim when it applies — it never interprets one.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -979,7 +980,7 @@ export class PromotionsPromotions {
     /**
      * Effects a tenant invents: unlock a download, extend a warranty, add a gift message. The engine validates the payload when the promotion is WRITTEN and hands it back verbatim when it applies — it never interprets one.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -1162,20 +1163,20 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      */
-    promotionsCustomEffectTypesDelete(params: { id: string }): Promise<{}>;
+    promotionsCustomEffectTypesDelete(params: { id: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsCustomEffectTypesDelete(id: string): Promise<{}>;
+    promotionsCustomEffectTypesDelete(id: string): Promise<Models.DeletedId>;
     promotionsCustomEffectTypesDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeletedId> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1359,7 +1360,7 @@ export class PromotionsPromotions {
     /**
      * What a promotion takes off. Three amount shapes against six target scopes — the unit price, the line total, the cart subtotal, the grand total, the shipping cost, the payment fee — plus free items, surcharges, notices, bundles and types a tenant registered itself.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -1381,7 +1382,7 @@ export class PromotionsPromotions {
     /**
      * What a promotion takes off. Three amount shapes against six target scopes — the unit price, the line total, the cart subtotal, the grand total, the shipping cost, the payment fee — plus free items, surcharges, notices, bundles and types a tenant registered itself.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -1510,7 +1511,7 @@ export class PromotionsPromotions {
      *
      * @param {string} params.promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {number} params.amount - The figure the value type is read with.
-     * @param {any} params.appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line.
+     * @param {any} params.appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line. `exclude: {skus, product_ids, categories, attribute}` (or the flat `exclude_skus`, `exclude_product_ids`, `exclude_categories`, `exclude_attribute` the Cockpit writes) takes lines back out: any one criterion is enough, and an excluded line is neither reduced nor counted into the amount a cart-wide effect is measured on. An excluded attribute names both `name` and `value`, and `exclude` takes no other keys; anything else is refused with 400.
      * @param {string} params.bundleId - The bundle a bundle effect discounts.
      * @param {any} params.customPayload - What a custom effect carries. Checked against the type shape when the promotion is written, and handed back unchanged when it applies.
      * @param {number} params.customShapeVersion - The shape version the payload was checked against.
@@ -1536,7 +1537,7 @@ export class PromotionsPromotions {
      *
      * @param {string} promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {number} amount - The figure the value type is read with.
-     * @param {any} appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line.
+     * @param {any} appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line. `exclude: {skus, product_ids, categories, attribute}` (or the flat `exclude_skus`, `exclude_product_ids`, `exclude_categories`, `exclude_attribute` the Cockpit writes) takes lines back out: any one criterion is enough, and an excluded line is neither reduced nor counted into the amount a cart-wide effect is measured on. An excluded attribute names both `name` and `value`, and `exclude` takes no other keys; anything else is refused with 400.
      * @param {string} bundleId - The bundle a bundle effect discounts.
      * @param {any} customPayload - What a custom effect carries. Checked against the type shape when the promotion is written, and handed back unchanged when it applies.
      * @param {number} customShapeVersion - The shape version the payload was checked against.
@@ -1697,20 +1698,20 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      */
-    promotionsEffectsDelete(params: { id: string }): Promise<{}>;
+    promotionsEffectsDelete(params: { id: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEffectsDelete(id: string): Promise<{}>;
+    promotionsEffectsDelete(id: string): Promise<Models.DeletedId>;
     promotionsEffectsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeletedId> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1795,7 +1796,7 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {number} params.amount - The figure the value type is read with.
-     * @param {any} params.appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line.
+     * @param {any} params.appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line. `exclude: {skus, product_ids, categories, attribute}` (or the flat `exclude_skus`, `exclude_product_ids`, `exclude_categories`, `exclude_attribute` the Cockpit writes) takes lines back out: any one criterion is enough, and an excluded line is neither reduced nor counted into the amount a cart-wide effect is measured on. An excluded attribute names both `name` and `value`, and `exclude` takes no other keys; anything else is refused with 400.
      * @param {string} params.bundleId - The bundle a bundle effect discounts.
      * @param {any} params.customPayload - What a custom effect carries. Checked against the type shape when the promotion is written, and handed back unchanged when it applies.
      * @param {number} params.customShapeVersion - The shape version the payload was checked against.
@@ -1822,7 +1823,7 @@ export class PromotionsPromotions {
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {number} amount - The figure the value type is read with.
-     * @param {any} appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line.
+     * @param {any} appliesTo - Which goods the effect touches, as `{skus, product_ids, categories, attribute}`. Empty touches every line. `exclude: {skus, product_ids, categories, attribute}` (or the flat `exclude_skus`, `exclude_product_ids`, `exclude_categories`, `exclude_attribute` the Cockpit writes) takes lines back out: any one criterion is enough, and an excluded line is neither reduced nor counted into the amount a cart-wide effect is measured on. An excluded attribute names both `name` and `value`, and `exclude` takes no other keys; anything else is refused with 400.
      * @param {string} bundleId - The bundle a bundle effect discounts.
      * @param {any} customPayload - What a custom effect carries. Checked against the type shape when the promotion is written, and handed back unchanged when it applies.
      * @param {number} customShapeVersion - The shape version the payload was checked against.
@@ -1985,7 +1986,7 @@ export class PromotionsPromotions {
     /**
      * The sets promotions are weighed in. Whether two offers add up, compete on value or shadow each other is a property of the SET, which a flag on one promotion cannot state. Groups nest, and a nested group competes in its parent as one entry worth what it gives in total.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} params.id - Keep only rows whose `id` equals this.
@@ -2002,7 +2003,7 @@ export class PromotionsPromotions {
     /**
      * The sets promotions are weighed in. Whether two offers add up, compete on value or shadow each other is a property of the SET, which a flag on one promotion cannot state. Groups nest, and a nested group competes in its parent as one entry worth what it gives in total.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {string} id - Keep only rows whose `id` equals this.
@@ -2207,20 +2208,20 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsGroupsDelete(params: { id: string }): Promise<{}>;
+    promotionsGroupsDelete(params: { id: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsGroupsDelete(id: string): Promise<{}>;
+    promotionsGroupsDelete(id: string): Promise<Models.DeleteResult>;
     promotionsGroupsDelete(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.DeleteResult> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2411,10 +2412,12 @@ export class PromotionsPromotions {
     /**
      * Every promotion this tenant has written down, whatever state it is in. Filter `?status=active` for the ones that may apply at all — whether one is live ALSO depends on its window and its recurrence, which GET /promotions/promotions/{id}/state answers.
      *
-     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {Trashed} params.trashed - Whether promotions in the trash are listed: `exclude` (default) leaves them out, `only` is the trash itself, `include` lists both.
+     * @param {string} params.runningFrom - Keep only the promotions still running on or after this day (`YYYY-MM-DD`, from its start in UTC) or instant: their window ends then or later, or has no end. With `running_to`, the promotions running at some point in the period. Anything else is a 400 `invalid_value` naming the parameter.
+     * @param {string} params.runningTo - Keep only the promotions that have started by this day (`YYYY-MM-DD`, to its end in UTC) or instant: their window opens then or earlier, or has no start. A `running_from` after it is a 400 `invalid_value`.
      * @param {string} params.id - Keep only rows whose `id` equals this.
      * @param {string} params.code - Keep only rows whose `code` equals this.
      * @param {string} params.name - Keep only rows whose `name` equals this.
@@ -2431,14 +2434,16 @@ export class PromotionsPromotions {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    promotionsPromotionsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string }): Promise<{}>;
+    promotionsPromotionsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string }): Promise<{}>;
     /**
      * Every promotion this tenant has written down, whatever state it is in. Filter `?status=active` for the ones that may apply at all — whether one is live ALSO depends on its window and its recurrence, which GET /promotions/promotions/{id}/state answers.
      *
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} limit - Page size (default 50). Values above 200 are treated as 200: the list answers at most 200 records per page and never refuses a larger value.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. The column has to be one this entity has.
      * @param {Trashed} trashed - Whether promotions in the trash are listed: `exclude` (default) leaves them out, `only` is the trash itself, `include` lists both.
+     * @param {string} runningFrom - Keep only the promotions still running on or after this day (`YYYY-MM-DD`, from its start in UTC) or instant: their window ends then or later, or has no end. With `running_to`, the promotions running at some point in the period. Anything else is a 400 `invalid_value` naming the parameter.
+     * @param {string} runningTo - Keep only the promotions that have started by this day (`YYYY-MM-DD`, to its end in UTC) or instant: their window opens then or earlier, or has no start. A `running_from` after it is a 400 `invalid_value`.
      * @param {string} id - Keep only rows whose `id` equals this.
      * @param {string} code - Keep only rows whose `code` equals this.
      * @param {string} name - Keep only rows whose `name` equals this.
@@ -2456,34 +2461,36 @@ export class PromotionsPromotions {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string): Promise<{}>;
+    promotionsPromotionsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string): Promise<{}>;
     promotionsPromotionsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string } | number,
-        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string } | number,
+        ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
                 offset: rest[0] as number,
                 order: rest[1] as string,
                 trashed: rest[2] as Trashed,
-                id: rest[3] as string,
-                code: rest[4] as string,
-                name: rest[5] as string,
-                description: rest[6] as string,
-                reach: rest[7] as string,
-                status: rest[8] as string,
-                effectiveState: rest[9] as string,
-                priority: rest[10] as string,
-                exclusive: rest[11] as string,
-                groupId: rest[12] as string,
-                searchBestCombination: rest[13] as string,
-                conditionMatch: rest[14] as string,
-                campaignRef: rest[15] as string            
+                runningFrom: rest[3] as string,
+                runningTo: rest[4] as string,
+                id: rest[5] as string,
+                code: rest[6] as string,
+                name: rest[7] as string,
+                description: rest[8] as string,
+                reach: rest[9] as string,
+                status: rest[10] as string,
+                effectiveState: rest[11] as string,
+                priority: rest[12] as string,
+                exclusive: rest[13] as string,
+                groupId: rest[14] as string,
+                searchBestCombination: rest[15] as string,
+                conditionMatch: rest[16] as string,
+                campaignRef: rest[17] as string            
             };
         }
         
@@ -2491,6 +2498,8 @@ export class PromotionsPromotions {
         const offset = params.offset;
         const order = params.order;
         const trashed = params.trashed;
+        const runningFrom = params.runningFrom;
+        const runningTo = params.runningTo;
         const id = params.id;
         const code = params.code;
         const name = params.name;
@@ -2519,6 +2528,12 @@ export class PromotionsPromotions {
         }
         if (typeof trashed !== 'undefined') {
             apiPayload['trashed'] = trashed;
+        }
+        if (typeof runningFrom !== 'undefined') {
+            apiPayload['running_from'] = runningFrom;
+        }
+        if (typeof runningTo !== 'undefined') {
+            apiPayload['running_to'] = runningTo;
         }
         if (typeof id !== 'undefined') {
             apiPayload['id'] = id;
@@ -2574,7 +2589,6 @@ export class PromotionsPromotions {
 
     /**
      *
-     * @param {string} params.code - The short identifier a merchant recognises the promotion by. Unique per tenant.
      * @param {string} params.name - What the promotion is called.
      * @param {any} params.audienceChannels - Who it is for, by channel: a list of channel codes, one of which the cart must arrive through. Empty is every channel. Checked before the conditions, like a question that must hold.
      * @param {any} params.audienceRoles - Who it is for, by role: a list of role keys, one of which the buying contact must carry. Empty is every role.
@@ -2583,6 +2597,7 @@ export class PromotionsPromotions {
      * @param {number} params.budgetRedemptions - The most times it may be redeemed in total.
      * @param {string} params.campaignRef - The campaign this promotion belongs to — the id of a campaign in the campaigns app, written when that app claims the promotion (`PUT { campaign_ref }`, null releases it). Filterable, so the campaigns calendar finds a campaign's promotions. Nothing in an evaluation reads it; `redemption.committed` carries it for attribution.
      * @param {string} params.channelId - The sales channel this promotion is limited to. Empty applies in every channel.
+     * @param {string} params.code - The short identifier a merchant recognises the promotion by. Unique per tenant.
      * @param {ConditionMatch} params.conditionMatch - How the outermost conditions are held together when they are a flat list: `all` or `any`.
      * @param {string} params.currency - The currency this promotion is stated in. A cart in another currency skips it rather than inventing an exchange rate. Empty applies in every currency.
      * @param {string} params.deletedAt - When the promotion was moved to the trash. Empty for a promotion that is not in it. A trashed promotion applies nowhere and keeps its code reserved.
@@ -2592,11 +2607,15 @@ export class PromotionsPromotions {
      * @param {string} params.endsAt - When it stops. Empty means it runs until somebody stops it.
      * @param {boolean} params.exclusive - When true, this promotion applying ends the whole evaluation across every group — the "cannot be combined with anything" printed on a voucher.
      * @param {string} params.groupId - The stacking group this promotion is weighed in. A promotion in no group follows the tenant default.
+     * @param {string} params.labelId - The label from the products app's label library (the id of a `badges` row there) the promotion puts on its products while it is scheduled or running, with its own window. Empty (null or an empty string) puts none. Only an offer every shopper can get is labelled: one that needs a code, names a channel, segment, role or market, or asks about the buyer is not.
      * @param {any} params.labels - Display text per locale, e.g. `{"de": "Sommeraktion", "en": "Summer sale"}`. What a storefront shows; `name` is what a merchant searches by.
      * @param {number} params.limitPerContact - How often one person may redeem it.
      * @param {number} params.limitPerOrganization - How often one company may redeem it. In B2B this is usually what a merchant means by "once per customer".
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {number} params.priority - Higher goes first. The order decides the money as soon as two effects touch the same amount, and a tie is settled by creation time so one cart never produces two different bills.
+     * @param {any} params.productIds - The same, by product id.
+     * @param {any} params.productSkus - The products this promotion is about, by SKU, beside those its effects select. What it marks with its label and the product attribute — also when it takes nothing off because the price comes from a dated price list.
+     * @param {any} params.productSync - What was last applied to products: the label and window, the products resolved and the ones that named nothing, whether the attribute is set and on which products (`attribute_products`), an attribute products lacks (`attribute_missing`), why the promotion marks nothing (`withheld`: `code`, `audience`, `market`, `buyer_condition`), the products out of stock, `state` (`synced`, `pending` while a large set is still being written, or `failed`) and the error. Written by this app on every write and by the quarter-hourly sweep; never by a caller.
      * @param {string} params.purgeAt - When the daily purge deletes it for good: the moment it was trashed plus the tenant trash retention.
      * @param {string} params.purgeBlockedReason - Why the purge could not delete it for good. Empty unless a purge tried and was refused; cleared on restore.
      * @param {Reach} params.reach - How a buyer arrives at it: `automatic` applies on its own, `code` applies only to a buyer who entered one of its vouchers.
@@ -2613,13 +2632,13 @@ export class PromotionsPromotions {
      * @param {string} params.template - Which template the Cockpit wizard started the promotion from. A record of where it began; nothing reads it.
      * @param {string} params.timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} params.trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
+     * @param {boolean} params.whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      */
-    promotionsPromotionsCreate(params: { code: string, name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string }): Promise<Models.Promotion>;
+    promotionsPromotionsCreate(params: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean }): Promise<Models.Promotion>;
     /**
      *
-     * @param {string} code - The short identifier a merchant recognises the promotion by. Unique per tenant.
      * @param {string} name - What the promotion is called.
      * @param {any} audienceChannels - Who it is for, by channel: a list of channel codes, one of which the cart must arrive through. Empty is every channel. Checked before the conditions, like a question that must hold.
      * @param {any} audienceRoles - Who it is for, by role: a list of role keys, one of which the buying contact must carry. Empty is every role.
@@ -2628,6 +2647,7 @@ export class PromotionsPromotions {
      * @param {number} budgetRedemptions - The most times it may be redeemed in total.
      * @param {string} campaignRef - The campaign this promotion belongs to — the id of a campaign in the campaigns app, written when that app claims the promotion (`PUT { campaign_ref }`, null releases it). Filterable, so the campaigns calendar finds a campaign's promotions. Nothing in an evaluation reads it; `redemption.committed` carries it for attribution.
      * @param {string} channelId - The sales channel this promotion is limited to. Empty applies in every channel.
+     * @param {string} code - The short identifier a merchant recognises the promotion by. Unique per tenant.
      * @param {ConditionMatch} conditionMatch - How the outermost conditions are held together when they are a flat list: `all` or `any`.
      * @param {string} currency - The currency this promotion is stated in. A cart in another currency skips it rather than inventing an exchange rate. Empty applies in every currency.
      * @param {string} deletedAt - When the promotion was moved to the trash. Empty for a promotion that is not in it. A trashed promotion applies nowhere and keeps its code reserved.
@@ -2637,11 +2657,15 @@ export class PromotionsPromotions {
      * @param {string} endsAt - When it stops. Empty means it runs until somebody stops it.
      * @param {boolean} exclusive - When true, this promotion applying ends the whole evaluation across every group — the "cannot be combined with anything" printed on a voucher.
      * @param {string} groupId - The stacking group this promotion is weighed in. A promotion in no group follows the tenant default.
+     * @param {string} labelId - The label from the products app's label library (the id of a `badges` row there) the promotion puts on its products while it is scheduled or running, with its own window. Empty (null or an empty string) puts none. Only an offer every shopper can get is labelled: one that needs a code, names a channel, segment, role or market, or asks about the buyer is not.
      * @param {any} labels - Display text per locale, e.g. `{"de": "Sommeraktion", "en": "Summer sale"}`. What a storefront shows; `name` is what a merchant searches by.
      * @param {number} limitPerContact - How often one person may redeem it.
      * @param {number} limitPerOrganization - How often one company may redeem it. In B2B this is usually what a merchant means by "once per customer".
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {number} priority - Higher goes first. The order decides the money as soon as two effects touch the same amount, and a tie is settled by creation time so one cart never produces two different bills.
+     * @param {any} productIds - The same, by product id.
+     * @param {any} productSkus - The products this promotion is about, by SKU, beside those its effects select. What it marks with its label and the product attribute — also when it takes nothing off because the price comes from a dated price list.
+     * @param {any} productSync - What was last applied to products: the label and window, the products resolved and the ones that named nothing, whether the attribute is set and on which products (`attribute_products`), an attribute products lacks (`attribute_missing`), why the promotion marks nothing (`withheld`: `code`, `audience`, `market`, `buyer_condition`), the products out of stock, `state` (`synced`, `pending` while a large set is still being written, or `failed`) and the error. Written by this app on every write and by the quarter-hourly sweep; never by a caller.
      * @param {string} purgeAt - When the daily purge deletes it for good: the moment it was trashed plus the tenant trash retention.
      * @param {string} purgeBlockedReason - Why the purge could not delete it for good. Empty unless a purge tried and was refused; cleared on restore.
      * @param {Reach} reach - How a buyer arrives at it: `automatic` applies on its own, `code` applies only to a buyer who entered one of its vouchers.
@@ -2658,30 +2682,31 @@ export class PromotionsPromotions {
      * @param {string} template - Which template the Cockpit wizard started the promotion from. A record of where it began; nothing reads it.
      * @param {string} timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
+     * @param {boolean} whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsCreate(code: string, name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string): Promise<Models.Promotion>;
+    promotionsPromotionsCreate(name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean): Promise<Models.Promotion>;
     promotionsPromotionsCreate(
-        paramsOrFirst: { code: string, name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string } | string,
-        ...rest: [(string)?, (any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (any)?, (number)?, (number)?, (any)?, (number)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean } | string,
+        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (number)?, (number)?, (any)?, (number)?, (any)?, (any)?, (any)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?, (boolean)?]    
     ): Promise<Models.Promotion> {
-        let params: { code: string, name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string };
+        let params: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string };
+            params = (paramsOrFirst || {}) as { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
         } else {
             params = {
-                code: paramsOrFirst as string,
-                name: rest[0] as string,
-                audienceChannels: rest[1] as any,
-                audienceRoles: rest[2] as any,
-                audienceSegments: rest[3] as any,
-                budgetDiscount: rest[4] as number,
-                budgetRedemptions: rest[5] as number,
-                campaignRef: rest[6] as string,
-                channelId: rest[7] as string,
+                name: paramsOrFirst as string,
+                audienceChannels: rest[0] as any,
+                audienceRoles: rest[1] as any,
+                audienceSegments: rest[2] as any,
+                budgetDiscount: rest[3] as number,
+                budgetRedemptions: rest[4] as number,
+                campaignRef: rest[5] as string,
+                channelId: rest[6] as string,
+                code: rest[7] as string,
                 conditionMatch: rest[8] as ConditionMatch,
                 currency: rest[9] as string,
                 deletedAt: rest[10] as string,
@@ -2691,31 +2716,35 @@ export class PromotionsPromotions {
                 endsAt: rest[14] as string,
                 exclusive: rest[15] as boolean,
                 groupId: rest[16] as string,
-                labels: rest[17] as any,
-                limitPerContact: rest[18] as number,
-                limitPerOrganization: rest[19] as number,
-                metadata: rest[20] as any,
-                priority: rest[21] as number,
-                purgeAt: rest[22] as string,
-                purgeBlockedReason: rest[23] as string,
-                reach: rest[24] as Reach,
-                recurrenceDays: rest[25] as any,
-                recurrenceFrom: rest[26] as string,
-                recurrenceKind: rest[27] as RecurrenceKind,
-                recurrenceUntil: rest[28] as string,
-                recurrenceWeekdays: rest[29] as any,
-                returnBehaviour: rest[30] as ReturnBehaviour,
-                searchBestCombination: rest[31] as boolean,
-                startsAt: rest[32] as string,
-                status: rest[33] as PromotionsPromotionsCreateStatus,
-                tags: rest[34] as any,
-                template: rest[35] as string,
-                timezone: rest[36] as string,
-                trashBatch: rest[37] as string            
+                labelId: rest[17] as string,
+                labels: rest[18] as any,
+                limitPerContact: rest[19] as number,
+                limitPerOrganization: rest[20] as number,
+                metadata: rest[21] as any,
+                priority: rest[22] as number,
+                productIds: rest[23] as any,
+                productSkus: rest[24] as any,
+                productSync: rest[25] as any,
+                purgeAt: rest[26] as string,
+                purgeBlockedReason: rest[27] as string,
+                reach: rest[28] as Reach,
+                recurrenceDays: rest[29] as any,
+                recurrenceFrom: rest[30] as string,
+                recurrenceKind: rest[31] as RecurrenceKind,
+                recurrenceUntil: rest[32] as string,
+                recurrenceWeekdays: rest[33] as any,
+                returnBehaviour: rest[34] as ReturnBehaviour,
+                searchBestCombination: rest[35] as boolean,
+                startsAt: rest[36] as string,
+                status: rest[37] as PromotionsPromotionsCreateStatus,
+                tags: rest[38] as any,
+                template: rest[39] as string,
+                timezone: rest[40] as string,
+                trashBatch: rest[41] as string,
+                whileInStock: rest[42] as boolean            
             };
         }
         
-        const code = params.code;
         const name = params.name;
         const audienceChannels = params.audienceChannels;
         const audienceRoles = params.audienceRoles;
@@ -2724,6 +2753,7 @@ export class PromotionsPromotions {
         const budgetRedemptions = params.budgetRedemptions;
         const campaignRef = params.campaignRef;
         const channelId = params.channelId;
+        const code = params.code;
         const conditionMatch = params.conditionMatch;
         const currency = params.currency;
         const deletedAt = params.deletedAt;
@@ -2733,11 +2763,15 @@ export class PromotionsPromotions {
         const endsAt = params.endsAt;
         const exclusive = params.exclusive;
         const groupId = params.groupId;
+        const labelId = params.labelId;
         const labels = params.labels;
         const limitPerContact = params.limitPerContact;
         const limitPerOrganization = params.limitPerOrganization;
         const metadata = params.metadata;
         const priority = params.priority;
+        const productIds = params.productIds;
+        const productSkus = params.productSkus;
+        const productSync = params.productSync;
         const purgeAt = params.purgeAt;
         const purgeBlockedReason = params.purgeBlockedReason;
         const reach = params.reach;
@@ -2754,10 +2788,8 @@ export class PromotionsPromotions {
         const template = params.template;
         const timezone = params.timezone;
         const trashBatch = params.trashBatch;
+        const whileInStock = params.whileInStock;
 
-        if (typeof code === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "code"');
-        }
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
         }
@@ -2815,6 +2847,9 @@ export class PromotionsPromotions {
         if (typeof groupId !== 'undefined') {
             apiPayload['group_id'] = groupId;
         }
+        if (typeof labelId !== 'undefined') {
+            apiPayload['label_id'] = labelId;
+        }
         if (typeof labels !== 'undefined') {
             apiPayload['labels'] = labels;
         }
@@ -2832,6 +2867,15 @@ export class PromotionsPromotions {
         }
         if (typeof priority !== 'undefined') {
             apiPayload['priority'] = priority;
+        }
+        if (typeof productIds !== 'undefined') {
+            apiPayload['product_ids'] = productIds;
+        }
+        if (typeof productSkus !== 'undefined') {
+            apiPayload['product_skus'] = productSkus;
+        }
+        if (typeof productSync !== 'undefined') {
+            apiPayload['product_sync'] = productSync;
         }
         if (typeof purgeAt !== 'undefined') {
             apiPayload['purge_at'] = purgeAt;
@@ -2881,6 +2925,9 @@ export class PromotionsPromotions {
         if (typeof trashBatch !== 'undefined') {
             apiPayload['trash_batch'] = trashBatch;
         }
+        if (typeof whileInStock !== 'undefined') {
+            apiPayload['while_in_stock'] = whileInStock;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -2899,9 +2946,9 @@ export class PromotionsPromotions {
      * The question the Cockpit wizard asks before a promotion exists: `ok` is false while any promotion is running, and `overlaps` names them, so the merchant checks the priorities.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionOverlapCheck>}
      */
-    promotionsPromotionsOverlapCheck(): Promise<{}> {
+    promotionsPromotionsOverlapCheck(): Promise<Models.PromotionOverlapCheck> {
 
         const apiPath = '/v1/promotions/promotions/overlap-check';
         const apiPayload: Payload = {};
@@ -2945,9 +2992,9 @@ export class PromotionsPromotions {
      * What the daily purge does, callable by hand: every promotion in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionPurgeResult>}
      */
-    promotionsPromotionsPurge(): Promise<{}> {
+    promotionsPromotionsPurge(): Promise<Models.PromotionPurgeResult> {
 
         const apiPath = '/v1/promotions/promotions/trash/purge';
         const apiPayload: Payload = {};
@@ -3084,12 +3131,16 @@ export class PromotionsPromotions {
      * @param {string} params.endsAt - When it stops. Empty means it runs until somebody stops it.
      * @param {boolean} params.exclusive - When true, this promotion applying ends the whole evaluation across every group — the "cannot be combined with anything" printed on a voucher.
      * @param {string} params.groupId - The stacking group this promotion is weighed in. A promotion in no group follows the tenant default.
+     * @param {string} params.labelId - The label from the products app's label library (the id of a `badges` row there) the promotion puts on its products while it is scheduled or running, with its own window. Empty (null or an empty string) puts none. Only an offer every shopper can get is labelled: one that needs a code, names a channel, segment, role or market, or asks about the buyer is not.
      * @param {any} params.labels - Display text per locale, e.g. `{"de": "Sommeraktion", "en": "Summer sale"}`. What a storefront shows; `name` is what a merchant searches by.
      * @param {number} params.limitPerContact - How often one person may redeem it.
      * @param {number} params.limitPerOrganization - How often one company may redeem it. In B2B this is usually what a merchant means by "once per customer".
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} params.name - What the promotion is called.
      * @param {number} params.priority - Higher goes first. The order decides the money as soon as two effects touch the same amount, and a tie is settled by creation time so one cart never produces two different bills.
+     * @param {any} params.productIds - The same, by product id.
+     * @param {any} params.productSkus - The products this promotion is about, by SKU, beside those its effects select. What it marks with its label and the product attribute — also when it takes nothing off because the price comes from a dated price list.
+     * @param {any} params.productSync - What was last applied to products: the label and window, the products resolved and the ones that named nothing, whether the attribute is set and on which products (`attribute_products`), an attribute products lacks (`attribute_missing`), why the promotion marks nothing (`withheld`: `code`, `audience`, `market`, `buyer_condition`), the products out of stock, `state` (`synced`, `pending` while a large set is still being written, or `failed`) and the error. Written by this app on every write and by the quarter-hourly sweep; never by a caller.
      * @param {string} params.purgeAt - When the daily purge deletes it for good: the moment it was trashed plus the tenant trash retention.
      * @param {string} params.purgeBlockedReason - Why the purge could not delete it for good. Empty unless a purge tried and was refused; cleared on restore.
      * @param {Reach} params.reach - How a buyer arrives at it: `automatic` applies on its own, `code` applies only to a buyer who entered one of its vouchers.
@@ -3106,10 +3157,11 @@ export class PromotionsPromotions {
      * @param {string} params.template - Which template the Cockpit wizard started the promotion from. A record of where it began; nothing reads it.
      * @param {string} params.timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} params.trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
+     * @param {boolean} params.whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      */
-    promotionsPromotionsUpdate(params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string }): Promise<Models.Promotion>;
+    promotionsPromotionsUpdate(params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean }): Promise<Models.Promotion>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -3130,12 +3182,16 @@ export class PromotionsPromotions {
      * @param {string} endsAt - When it stops. Empty means it runs until somebody stops it.
      * @param {boolean} exclusive - When true, this promotion applying ends the whole evaluation across every group — the "cannot be combined with anything" printed on a voucher.
      * @param {string} groupId - The stacking group this promotion is weighed in. A promotion in no group follows the tenant default.
+     * @param {string} labelId - The label from the products app's label library (the id of a `badges` row there) the promotion puts on its products while it is scheduled or running, with its own window. Empty (null or an empty string) puts none. Only an offer every shopper can get is labelled: one that needs a code, names a channel, segment, role or market, or asks about the buyer is not.
      * @param {any} labels - Display text per locale, e.g. `{"de": "Sommeraktion", "en": "Summer sale"}`. What a storefront shows; `name` is what a merchant searches by.
      * @param {number} limitPerContact - How often one person may redeem it.
      * @param {number} limitPerOrganization - How often one company may redeem it. In B2B this is usually what a merchant means by "once per customer".
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} name - What the promotion is called.
      * @param {number} priority - Higher goes first. The order decides the money as soon as two effects touch the same amount, and a tie is settled by creation time so one cart never produces two different bills.
+     * @param {any} productIds - The same, by product id.
+     * @param {any} productSkus - The products this promotion is about, by SKU, beside those its effects select. What it marks with its label and the product attribute — also when it takes nothing off because the price comes from a dated price list.
+     * @param {any} productSync - What was last applied to products: the label and window, the products resolved and the ones that named nothing, whether the attribute is set and on which products (`attribute_products`), an attribute products lacks (`attribute_missing`), why the promotion marks nothing (`withheld`: `code`, `audience`, `market`, `buyer_condition`), the products out of stock, `state` (`synced`, `pending` while a large set is still being written, or `failed`) and the error. Written by this app on every write and by the quarter-hourly sweep; never by a caller.
      * @param {string} purgeAt - When the daily purge deletes it for good: the moment it was trashed plus the tenant trash retention.
      * @param {string} purgeBlockedReason - Why the purge could not delete it for good. Empty unless a purge tried and was refused; cleared on restore.
      * @param {Reach} reach - How a buyer arrives at it: `automatic` applies on its own, `code` applies only to a buyer who entered one of its vouchers.
@@ -3152,19 +3208,20 @@ export class PromotionsPromotions {
      * @param {string} template - Which template the Cockpit wizard started the promotion from. A record of where it began; nothing reads it.
      * @param {string} timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
+     * @param {boolean} whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsUpdate(id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string): Promise<Models.Promotion>;
+    promotionsPromotionsUpdate(id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean): Promise<Models.Promotion>;
     promotionsPromotionsUpdate(
-        paramsOrFirst: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string } | string,
-        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (any)?, (number)?, (number)?, (any)?, (string)?, (number)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean } | string,
+        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (number)?, (number)?, (any)?, (string)?, (number)?, (any)?, (any)?, (any)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?, (boolean)?]    
     ): Promise<Models.Promotion> {
-        let params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string };
+        let params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string };
+            params = (paramsOrFirst || {}) as { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -3185,28 +3242,33 @@ export class PromotionsPromotions {
                 endsAt: rest[14] as string,
                 exclusive: rest[15] as boolean,
                 groupId: rest[16] as string,
-                labels: rest[17] as any,
-                limitPerContact: rest[18] as number,
-                limitPerOrganization: rest[19] as number,
-                metadata: rest[20] as any,
-                name: rest[21] as string,
-                priority: rest[22] as number,
-                purgeAt: rest[23] as string,
-                purgeBlockedReason: rest[24] as string,
-                reach: rest[25] as Reach,
-                recurrenceDays: rest[26] as any,
-                recurrenceFrom: rest[27] as string,
-                recurrenceKind: rest[28] as RecurrenceKind,
-                recurrenceUntil: rest[29] as string,
-                recurrenceWeekdays: rest[30] as any,
-                returnBehaviour: rest[31] as ReturnBehaviour,
-                searchBestCombination: rest[32] as boolean,
-                startsAt: rest[33] as string,
-                status: rest[34] as PromotionsPromotionsCreateStatus,
-                tags: rest[35] as any,
-                template: rest[36] as string,
-                timezone: rest[37] as string,
-                trashBatch: rest[38] as string            
+                labelId: rest[17] as string,
+                labels: rest[18] as any,
+                limitPerContact: rest[19] as number,
+                limitPerOrganization: rest[20] as number,
+                metadata: rest[21] as any,
+                name: rest[22] as string,
+                priority: rest[23] as number,
+                productIds: rest[24] as any,
+                productSkus: rest[25] as any,
+                productSync: rest[26] as any,
+                purgeAt: rest[27] as string,
+                purgeBlockedReason: rest[28] as string,
+                reach: rest[29] as Reach,
+                recurrenceDays: rest[30] as any,
+                recurrenceFrom: rest[31] as string,
+                recurrenceKind: rest[32] as RecurrenceKind,
+                recurrenceUntil: rest[33] as string,
+                recurrenceWeekdays: rest[34] as any,
+                returnBehaviour: rest[35] as ReturnBehaviour,
+                searchBestCombination: rest[36] as boolean,
+                startsAt: rest[37] as string,
+                status: rest[38] as PromotionsPromotionsCreateStatus,
+                tags: rest[39] as any,
+                template: rest[40] as string,
+                timezone: rest[41] as string,
+                trashBatch: rest[42] as string,
+                whileInStock: rest[43] as boolean            
             };
         }
         
@@ -3228,12 +3290,16 @@ export class PromotionsPromotions {
         const endsAt = params.endsAt;
         const exclusive = params.exclusive;
         const groupId = params.groupId;
+        const labelId = params.labelId;
         const labels = params.labels;
         const limitPerContact = params.limitPerContact;
         const limitPerOrganization = params.limitPerOrganization;
         const metadata = params.metadata;
         const name = params.name;
         const priority = params.priority;
+        const productIds = params.productIds;
+        const productSkus = params.productSkus;
+        const productSync = params.productSync;
         const purgeAt = params.purgeAt;
         const purgeBlockedReason = params.purgeBlockedReason;
         const reach = params.reach;
@@ -3250,6 +3316,7 @@ export class PromotionsPromotions {
         const template = params.template;
         const timezone = params.timezone;
         const trashBatch = params.trashBatch;
+        const whileInStock = params.whileInStock;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -3308,6 +3375,9 @@ export class PromotionsPromotions {
         if (typeof groupId !== 'undefined') {
             apiPayload['group_id'] = groupId;
         }
+        if (typeof labelId !== 'undefined') {
+            apiPayload['label_id'] = labelId;
+        }
         if (typeof labels !== 'undefined') {
             apiPayload['labels'] = labels;
         }
@@ -3325,6 +3395,15 @@ export class PromotionsPromotions {
         }
         if (typeof priority !== 'undefined') {
             apiPayload['priority'] = priority;
+        }
+        if (typeof productIds !== 'undefined') {
+            apiPayload['product_ids'] = productIds;
+        }
+        if (typeof productSkus !== 'undefined') {
+            apiPayload['product_skus'] = productSkus;
+        }
+        if (typeof productSync !== 'undefined') {
+            apiPayload['product_sync'] = productSync;
         }
         if (typeof purgeAt !== 'undefined') {
             apiPayload['purge_at'] = purgeAt;
@@ -3374,6 +3453,9 @@ export class PromotionsPromotions {
         if (typeof trashBatch !== 'undefined') {
             apiPayload['trash_batch'] = trashBatch;
         }
+        if (typeof whileInStock !== 'undefined') {
+            apiPayload['while_in_stock'] = whileInStock;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -3393,21 +3475,21 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionConditionTree>}
      */
-    promotionsPromotionsConditions(params: { id: string }): Promise<{}>;
+    promotionsPromotionsConditions(params: { id: string }): Promise<Models.PromotionConditionTree>;
     /**
      * The rows of the condition list, built into the tree the engine evaluates, with the depth it reaches. What an editor renders and what a reader checks an offer against.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionConditionTree>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsConditions(id: string): Promise<{}>;
+    promotionsPromotionsConditions(id: string): Promise<Models.PromotionConditionTree>;
     promotionsPromotionsConditions(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionConditionTree> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3444,21 +3526,21 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionConditionCheck>}
      */
-    promotionsPromotionsConditionsCheck(params: { id: string }): Promise<{}>;
+    promotionsPromotionsConditionsCheck(params: { id: string }): Promise<Models.PromotionConditionCheck>;
     /**
      * An empty group holds for nothing or for everything, so whichever a merchant meant, one of the two silently ruins the promotion. This finds those, and a tree deeper than the tenant allows, before a shopper does.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionConditionCheck>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsConditionsCheck(id: string): Promise<{}>;
+    promotionsPromotionsConditionsCheck(id: string): Promise<Models.PromotionConditionCheck>;
     promotionsPromotionsConditionsCheck(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionConditionCheck> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3497,9 +3579,9 @@ export class PromotionsPromotions {
      * @param {string} params.code - The code of the copy. Unique per tenant, including the trash.
      * @param {PromotionsPromotionsCopyParts[]} params.parts - What comes along. Omitted means both.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionCopy>}
      */
-    promotionsPromotionsCopy(params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] }): Promise<{}>;
+    promotionsPromotionsCopy(params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] }): Promise<Models.PromotionCopy>;
     /**
      * A draft with everything the promotion says about itself, under a new code, plus the parts asked for: `conditions` (the whole tree) and `effects`. Vouchers, redemptions and the budget used are never copied — they are what happened to the original. Answers the new promotion with `copied` counting what came along.
      *
@@ -3507,14 +3589,14 @@ export class PromotionsPromotions {
      * @param {string} code - The code of the copy. Unique per tenant, including the trash.
      * @param {PromotionsPromotionsCopyParts[]} parts - What comes along. Omitted means both.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionCopy>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsCopy(id: string, code: string, parts?: PromotionsPromotionsCopyParts[]): Promise<{}>;
+    promotionsPromotionsCopy(id: string, code: string, parts?: PromotionsPromotionsCopyParts[]): Promise<Models.PromotionCopy>;
     promotionsPromotionsCopy(
         paramsOrFirst: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] } | string,
         ...rest: [(string)?, (PromotionsPromotionsCopyParts[])?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionCopy> {
         let params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3568,9 +3650,9 @@ export class PromotionsPromotions {
      * @param {boolean} params.honourReservations - Whether holds open carts carry may still be committed (default true).
      * @param {When} params.when - Now (default) or at the date in `at`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionEnded>}
      */
-    promotionsPromotionsEnd(params: { id: string, at?: string, honourReservations?: boolean, when?: When }): Promise<{}>;
+    promotionsPromotionsEnd(params: { id: string, at?: string, honourReservations?: boolean, when?: When }): Promise<Models.PromotionEnded>;
     /**
      * Sets the end of a running, scheduled or paused promotion — now, or at a later date — and nothing else, so its redemptions stay as they are. Holds open carts carry keep counting, unless `honour_reservations` is false and it ends now: then they are given back as expired.
      *
@@ -3579,14 +3661,14 @@ export class PromotionsPromotions {
      * @param {boolean} honourReservations - Whether holds open carts carry may still be committed (default true).
      * @param {When} when - Now (default) or at the date in `at`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionEnded>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsEnd(id: string, at?: string, honourReservations?: boolean, when?: When): Promise<{}>;
+    promotionsPromotionsEnd(id: string, at?: string, honourReservations?: boolean, when?: When): Promise<Models.PromotionEnded>;
     promotionsPromotionsEnd(
         paramsOrFirst: { id: string, at?: string, honourReservations?: boolean, when?: When } | string,
         ...rest: [(string)?, (boolean)?, (When)?]    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionEnded> {
         let params: { id: string, at?: string, honourReservations?: boolean, when?: When };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3639,21 +3721,21 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionOverlaps>}
      */
-    promotionsPromotionsOverlaps(params: { id: string }): Promise<{}>;
+    promotionsPromotionsOverlaps(params: { id: string }): Promise<Models.PromotionOverlaps>;
     /**
      * Running or scheduled promotions whose window overlaps this one, that act on the same kind of amount (goods or shipping) and share a market — a promotion in no market is in every one. Each says when and where they meet, and how they combine by exclusivity and priority.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionOverlaps>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsOverlaps(id: string): Promise<{}>;
+    promotionsPromotionsOverlaps(id: string): Promise<Models.PromotionOverlaps>;
     promotionsPromotionsOverlaps(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionOverlaps> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3690,21 +3772,21 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionOverview>}
      */
-    promotionsPromotionsOverview(params: { id: string }): Promise<{}>;
+    promotionsPromotionsOverview(params: { id: string }): Promise<Models.PromotionOverview>;
     /**
      * Two panels of German sentences for the Cockpit record: `effect` (the sentence, every effect, the goods, whether it combines) and `runtime` (state against release, time left, budget used, a forecast of when the budget runs out at the current pace, and how many carts hold it now). `usage` carries the discount budget, the redemption ceiling and the runtime as rows of label and value with the share gone, worded in the caller language (Accept-Language; German unless English is asked for), the carts holding it as a `footer` row.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionOverview>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsOverview(id: string): Promise<{}>;
+    promotionsPromotionsOverview(id: string): Promise<Models.PromotionOverview>;
     promotionsPromotionsOverview(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionOverview> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3792,21 +3874,21 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionState>}
      */
-    promotionsPromotionsState(params: { id: string }): Promise<{}>;
+    promotionsPromotionsState(params: { id: string }): Promise<Models.PromotionState>;
     /**
      * Two facts, never one: the state a merchant set, and what the clock has made of it. A surface showing only the first tells a merchant their finished campaign is still running. Also reports whether any buyer can reach it, and what is left of its budget.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionState>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsState(id: string): Promise<{}>;
+    promotionsPromotionsState(id: string): Promise<Models.PromotionState>;
     promotionsPromotionsState(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionState> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3843,21 +3925,21 @@ export class PromotionsPromotions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionTimeline>}
      */
-    promotionsPromotionsTimeline(params: { id: string }): Promise<{}>;
+    promotionsPromotionsTimeline(params: { id: string }): Promise<Models.PromotionTimeline>;
     /**
      * Redemptions committed per day, and of those the ones later taken back (a cancellation or a return) on the day they were taken back, in the promotion time zone (Europe/Berlin when it names none) — from the first such day to the last with every day between, at most the latest 60 days.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<Models.PromotionTimeline>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsTimeline(id: string): Promise<{}>;
+    promotionsPromotionsTimeline(id: string): Promise<Models.PromotionTimeline>;
     promotionsPromotionsTimeline(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<Models.PromotionTimeline> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3876,6 +3958,72 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/promotions/{id}/timeline'.replace('{id}', id);
         const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: the promotions running now (with how many are scheduled and how many ended this month) and this month's revenue of orders with a promotion, each order once, as KPIs; drafts meant to run by the end of the window but not released, and running promotions whose discount budget is used up or nearly so, as things that need attention; released promotions starting or ending inside the window as upcoming. Plain strings in the language of `lang` or Accept-Language (de unless en). Days are read in each promotion's time zone, Berlin when it names none.
+     *
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} params.from - Start of the start page's window; today when left out.
+     * @param {string} params.to - End of the start page's window; 14 days after `from` when left out.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionSummary>}
+     */
+    promotionsPromotionsSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.PromotionSummary>;
+    /**
+     * For the Cockpit's marketing start page „Was steht an?“: the promotions running now (with how many are scheduled and how many ended this month) and this month's revenue of orders with a promotion, each order once, as KPIs; drafts meant to run by the end of the window but not released, and running promotions whose discount budget is used up or nearly so, as things that need attention; released promotions starting or ending inside the window as upcoming. Plain strings in the language of `lang` or Accept-Language (de unless en). Days are read in each promotion's time zone, Berlin when it names none.
+     *
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @param {string} from - Start of the start page's window; today when left out.
+     * @param {string} to - End of the start page's window; 14 days after `from` when left out.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionSummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsPromotionsSummary(lang?: Lang, from?: string, to?: string): Promise<Models.PromotionSummary>;
+    promotionsPromotionsSummary(
+        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.PromotionSummary> {
+        let params: { lang?: Lang, from?: string, to?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
+        } else {
+            params = {
+                lang: paramsOrFirst as Lang,
+                from: rest[0] as string,
+                to: rest[1] as string            
+            };
+        }
+        
+        const lang = params.lang;
+        const from = params.from;
+        const to = params.to;
+
+
+        const apiPath = '/v1/promotions/summary';
+        const apiPayload: Payload = {};
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        if (typeof from !== 'undefined') {
+            apiPayload['from'] = from;
+        }
+        if (typeof to !== 'undefined') {
+            apiPayload['to'] = to;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {

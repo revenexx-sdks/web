@@ -20,6 +20,12 @@ const result = await journeysJourneys.journeysJourneysList({
     offset: 0, // optional
     order: 'created_at.desc', // optional
     trashed: Trashed.Exclude, // optional
+    runningFrom: '2026-11-01', // optional
+    runningTo: '2026-11-01', // optional
+    createdFrom: '2026-11-01', // optional
+    createdTo: '2026-11-01', // optional
+    audienceId: '', // optional
+    audienceCode: '', // optional
     id: '', // optional
     name: '', // optional
     description: '', // optional
@@ -423,6 +429,29 @@ const result = await journeysJourneys.journeysJourneysRun({
 console.log(result);
 ```
 
+## journeys-journeys-story
+
+Read a journey as sentences with its gaps and Startklar list
+
+```javascript
+import { Client, JourneysJourneys } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const journeysJourneys = new JourneysJourneys(client);
+
+const result = await journeysJourneys.journeysJourneysStory({
+    id: '',
+    version: '' // optional
+});
+
+console.log(result);
+```
+
 ## journeys-journeys-timeline
 
 Read entries and reached goals of a journey per day
@@ -440,6 +469,30 @@ const journeysJourneys = new JourneysJourneys(client);
 
 const result = await journeysJourneys.journeysJourneysTimeline({
     id: ''
+});
+
+console.log(result);
+```
+
+## journeys-journeys-summary
+
+Read this app's part of the marketing start page
+
+```javascript
+import { Client, JourneysJourneys, Lang } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const journeysJourneys = new JourneysJourneys(client);
+
+const result = await journeysJourneys.journeysJourneysSummary({
+    lang: Lang.De, // optional
+    from: '2026-01-01', // optional
+    to: '2026-01-01' // optional
 });
 
 console.log(result);
