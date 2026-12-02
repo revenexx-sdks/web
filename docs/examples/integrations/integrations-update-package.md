@@ -9,8 +9,8 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsUpdate({
-    integrationId: '',
+const result = await integrations.integrationsUpdatePackage({
+    packageId: '',
     name: '',
     enabled: true, // optional
     installationId: '', // optional

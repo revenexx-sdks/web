@@ -260,7 +260,7 @@ export class Auth {
             throw new RevenexxException('Missing required parameter: "slug"');
         }
 
-        const apiPath = '/v1/auth/tenants/{slug}'.replace('{slug}', slug);
+        const apiPath = '/v1/auth/tenants/{slug}'.replace('{slug}', String(slug));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -110,7 +110,7 @@ export class ReviewsModeration {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}/publish'.replace('{id}', id);
+        const apiPath = '/v1/reviews/reviews/{id}/publish'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -171,7 +171,7 @@ export class ReviewsModeration {
             throw new RevenexxException('Missing required parameter: "reason"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}/reject'.replace('{id}', id);
+        const apiPath = '/v1/reviews/reviews/{id}/reject'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;
@@ -229,7 +229,7 @@ export class ReviewsModeration {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}/reply'.replace('{id}', id);
+        const apiPath = '/v1/reviews/reviews/{id}/reply'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof reply !== 'undefined') {
             apiPayload['reply'] = reply;

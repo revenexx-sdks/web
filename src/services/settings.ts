@@ -51,7 +51,7 @@ export class Settings {
             throw new RevenexxException('Missing required parameter: "app"');
         }
 
-        const apiPath = '/v1/settings/apps/{app}'.replace('{app}', app);
+        const apiPath = '/v1/settings/apps/{app}'.replace('{app}', String(app));
         const apiPayload: Payload = {};
         if (typeof market !== 'undefined') {
             apiPayload['market'] = market;

@@ -214,7 +214,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/address-types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/address-types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -265,7 +265,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/address-types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/address-types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -349,7 +349,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/address-types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/address-types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -591,7 +591,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-event-kinds/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-event-kinds/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -642,7 +642,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-event-kinds/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-event-kinds/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -726,7 +726,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-event-kinds/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-event-kinds/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -968,7 +968,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-lifecycle-stages/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-lifecycle-stages/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1019,7 +1019,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-lifecycle-stages/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-lifecycle-stages/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1103,7 +1103,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-lifecycle-stages/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-lifecycle-stages/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1345,7 +1345,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-point-kinds/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-point-kinds/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1396,7 +1396,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-point-kinds/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-point-kinds/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1480,7 +1480,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact-point-kinds/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact-point-kinds/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1777,7 +1777,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/lifecycle-stages/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/lifecycle-stages/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1828,7 +1828,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/lifecycle-stages/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/lifecycle-stages/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1912,7 +1912,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/lifecycle-stages/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/lifecycle-stages/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -2154,7 +2154,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/payment-terms/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/payment-terms/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -2205,7 +2205,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/payment-terms/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/payment-terms/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -2289,7 +2289,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/payment-terms/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/payment-terms/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -2388,7 +2388,7 @@ export class CustomersValueLists {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/customers/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/customers/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

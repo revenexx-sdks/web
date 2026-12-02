@@ -362,7 +362,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -411,7 +411,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -569,7 +569,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof authStrategy !== 'undefined') {
             apiPayload['auth_strategy'] = authStrategy;
@@ -710,7 +710,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "cartId"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}/preview'.replace('{id}', id);
+        const apiPath = '/v1/punchout/accounts/{id}/preview'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof cartId !== 'undefined') {
             apiPayload['cart_id'] = cartId;
@@ -773,7 +773,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}/probe'.replace('{id}', id);
+        const apiPath = '/v1/punchout/accounts/{id}/probe'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -836,7 +836,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}/test'.replace('{id}', id);
+        const apiPath = '/v1/punchout/accounts/{id}/test'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1036,7 +1036,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "method"');
         }
 
-        const apiPath = '/v1/punchout/entry/cxml/{account_code}'.replace('{account_code}', accountCode);
+        const apiPath = '/v1/punchout/entry/cxml/{account_code}'.replace('{account_code}', String(accountCode));
         const apiPayload: Payload = {};
         if (typeof bodyB64 !== 'undefined') {
             apiPayload['body_b64'] = bodyB64;
@@ -1225,7 +1225,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "method"');
         }
 
-        const apiPath = '/v1/punchout/entry/oci/{account_code}'.replace('{account_code}', accountCode);
+        const apiPath = '/v1/punchout/entry/oci/{account_code}'.replace('{account_code}', String(accountCode));
         const apiPayload: Payload = {};
         if (typeof bodyB64 !== 'undefined') {
             apiPayload['body_b64'] = bodyB64;
@@ -1624,7 +1624,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1673,7 +1673,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1771,7 +1771,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof accountId !== 'undefined') {
             apiPayload['account_id'] = accountId;
@@ -2176,7 +2176,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -2225,7 +2225,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -2387,7 +2387,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof accountId !== 'undefined') {
             apiPayload['account_id'] = accountId;
@@ -2531,7 +2531,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{psid}/claim'.replace('{psid}', psid);
+        const apiPath = '/v1/punchout/sessions/{psid}/claim'.replace('{psid}', String(psid));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2594,7 +2594,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{psid}/ordered'.replace('{psid}', psid);
+        const apiPath = '/v1/punchout/sessions/{psid}/ordered'.replace('{psid}', String(psid));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2657,7 +2657,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{psid}/return'.replace('{psid}', psid);
+        const apiPath = '/v1/punchout/sessions/{psid}/return'.replace('{psid}', String(psid));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2948,7 +2948,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/transfer-items/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/transfer-items/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -3264,7 +3264,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -3398,7 +3398,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof accountId !== 'undefined') {
             apiPayload['account_id'] = accountId;
@@ -3536,7 +3536,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/punchout/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/punchout/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

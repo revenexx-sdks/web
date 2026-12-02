@@ -642,7 +642,7 @@ export class DocumentsRegister {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', id);
+        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -693,7 +693,7 @@ export class DocumentsRegister {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', id);
+        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -833,7 +833,7 @@ export class DocumentsRegister {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', id);
+        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof byteSize !== 'undefined') {
             apiPayload['byte_size'] = byteSize;
@@ -951,7 +951,7 @@ export class DocumentsRegister {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}/link'.replace('{id}', id);
+        const apiPath = '/v1/documents/documents/{id}/link'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1002,7 +1002,7 @@ export class DocumentsRegister {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/documents/documents/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

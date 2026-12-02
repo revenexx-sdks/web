@@ -402,7 +402,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/consent-texts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/consent-texts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -453,7 +453,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/consent-texts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/consent-texts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -512,7 +512,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "wording"');
         }
 
-        const apiPath = '/v1/marketing-consents/consent-texts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/consent-texts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof wording !== 'undefined') {
             apiPayload['wording'] = wording;
@@ -575,7 +575,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/marketing-consents/consent-texts/{id}/publish'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/consent-texts/{id}/publish'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -630,7 +630,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/consent-texts/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/consent-texts/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1080,7 +1080,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscription-types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscription-types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1131,7 +1131,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscription-types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscription-types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1215,7 +1215,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscription-types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscription-types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof allowsExistingCustomer !== 'undefined') {
             apiPayload['allows_existing_customer'] = allowsExistingCustomer;
@@ -1299,7 +1299,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscription-types/{id}/archive'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscription-types/{id}/archive'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1354,7 +1354,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscription-types/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscription-types/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1413,7 +1413,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscription-types/{id}/unarchive'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscription-types/{id}/unarchive'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1491,7 +1491,7 @@ export class MarketingConsentsTypes {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/marketing-consents/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/marketing-consents/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

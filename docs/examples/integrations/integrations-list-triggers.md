@@ -9,10 +9,9 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsList({
-    queries: [], // optional
-    search: '', // optional
-    total: true // optional
+const result = await integrations.integrationsListTriggers({
+    workflowId: '',
+    nextFireCount: 1 // optional
 });
 
 console.log(result);

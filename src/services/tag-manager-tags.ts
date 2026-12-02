@@ -368,7 +368,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -419,7 +419,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -523,7 +523,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof chainedVendorCodes !== 'undefined') {
             apiPayload['chained_vendor_codes'] = chainedVendorCodes;
@@ -614,7 +614,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -673,7 +673,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "triggerId"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof triggerId !== 'undefined') {
             apiPayload['trigger_id'] = triggerId;
@@ -736,7 +736,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "triggerId"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}/triggers/{trigger_id}'.replace('{id}', id).replace('{trigger_id}', triggerId);
+        const apiPath = '/v1/tag-manager/tags/{id}/triggers/{trigger_id}'.replace('{id}', String(id)).replace('{trigger_id}', String(triggerId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1006,7 +1006,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1057,7 +1057,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1129,7 +1129,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1392,7 +1392,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1443,7 +1443,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1515,7 +1515,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1605,7 +1605,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/tag-manager/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/tag-manager/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

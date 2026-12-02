@@ -483,7 +483,7 @@ export class PromotionsEvaluation {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/promotions/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/promotions/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

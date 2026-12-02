@@ -9,10 +9,8 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsRebuildRelease({
-    integrationId: '',
-    version: '',
-    commit: '' // optional
+const result = await integrations.integrationsDeleteWorkflow({
+    id: ''
 });
 
 console.log(result);

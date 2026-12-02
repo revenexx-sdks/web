@@ -399,7 +399,7 @@ export class LoyaltyTiers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -448,7 +448,7 @@ export class LoyaltyTiers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -558,7 +558,7 @@ export class LoyaltyTiers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -655,7 +655,7 @@ export class LoyaltyTiers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/tiers/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

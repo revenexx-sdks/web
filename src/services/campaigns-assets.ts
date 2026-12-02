@@ -166,7 +166,7 @@ export class CampaignsAssets {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/assets/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/assets/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -225,7 +225,7 @@ export class CampaignsAssets {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/campaigns/assets/{id}/detach'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/assets/{id}/detach'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

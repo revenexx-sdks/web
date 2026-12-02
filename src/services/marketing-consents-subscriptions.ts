@@ -76,7 +76,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "purchaseRequestId"');
         }
 
-        const apiPath = '/v1/marketing-consents/confirm/{token}'.replace('{token}', token);
+        const apiPath = '/v1/marketing-consents/confirm/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         if (typeof allocations !== 'undefined') {
             apiPayload['allocations'] = Client.toWireKeys(allocations, {"costCenterId":{"wire":"cost_center_id","children":null}});
@@ -390,7 +390,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', token);
+        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         if (typeof locale !== 'undefined') {
             apiPayload['locale'] = locale;
@@ -465,7 +465,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', token);
+        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         if (typeof choices !== 'undefined') {
             apiPayload['choices'] = Client.toWireKeys(choices, {"consentTextId":{"wire":"consent_text_id","children":null},"subscriptionType":{"wire":"subscription_type","children":null}});
@@ -948,7 +948,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1012,7 +1012,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}/create-contact'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/create-contact'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof firstName !== 'undefined') {
             apiPayload['first_name'] = firstName;
@@ -1081,7 +1081,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}/link-contact'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/link-contact'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1156,7 +1156,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "purchaseRequestId"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}/withdraw'.replace('{id}', id);
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/withdraw'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof allocations !== 'undefined') {
             apiPayload['allocations'] = Client.toWireKeys(allocations, {"costCenterId":{"wire":"cost_center_id","children":null}});

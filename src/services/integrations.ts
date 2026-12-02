@@ -2,15 +2,1221 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
+import { IntegrationsListDeadLettersStatus } from '../enums/integrations-list-dead-letters-status';
+import { Fields } from '../enums/fields';
 import { VcsTriggerMode } from '../enums/vcs-trigger-mode';
 import { ReleaseMode } from '../enums/release-mode';
 import { CubesCreateVcsDeploymentType } from '../enums/cubes-create-vcs-deployment-type';
+import { IntegrationsListTenantRunsStatus } from '../enums/integrations-list-tenant-runs-status';
+import { TriggerType } from '../enums/trigger-type';
+import { Sort } from '../enums/sort';
+import { Direction } from '../enums/direction';
+import { Include } from '../enums/include';
+import { BlobDefinitionVersion } from '../enums/blob-definition-version';
+import { ExecutionMode } from '../enums/execution-mode';
+import { IncludePayloads } from '../enums/include-payloads';
+import { IntegrationsCreateTriggerType } from '../enums/integrations-create-trigger-type';
 
 export class Integrations {
     client: Client;
 
     constructor(client: Client) {
         this.client = client;
+    }
+
+    /**
+     * Returns the latest registered version of each credential type.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListCredentialTypes(): Promise<{}> {
+
+        const apiPath = '/v1/integrations/credential-types';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the latest registered version of the credential type identified
+     * by its namespaced slug.
+     *
+     * @param {string} params.slug - Namespaced credential type slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetCredentialType(params: { slug: string }): Promise<{}>;
+    /**
+     * Returns the latest registered version of the credential type identified
+     * by its namespaced slug.
+     *
+     * @param {string} slug - Namespaced credential type slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetCredentialType(slug: string): Promise<{}>;
+    integrationsGetCredentialType(
+        paramsOrFirst: { slug: string } | string    
+    ): Promise<{}> {
+        let params: { slug: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string            
+            };
+        }
+        
+        const slug = params.slug;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+
+        const apiPath = '/v1/integrations/credential-types/{slug}'.replace('{slug}', String(slug));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the current tenant's credential instances, optionally filtered to
+     * a single credential type via `?type={slug}`. Secrets are never exposed.
+     *
+     * @param {string} params.type - Filter by credential type slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListCredentials(params?: { type?: string }): Promise<{}>;
+    /**
+     * Returns the current tenant's credential instances, optionally filtered to
+     * a single credential type via `?type={slug}`. Secrets are never exposed.
+     *
+     * @param {string} type - Filter by credential type slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListCredentials(type?: string): Promise<{}>;
+    integrationsListCredentials(
+        paramsOrFirst?: { type?: string } | string    
+    ): Promise<{}> {
+        let params: { type?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { type?: string };
+        } else {
+            params = {
+                type: paramsOrFirst as string            
+            };
+        }
+        
+        const type = params.type;
+
+
+        const apiPath = '/v1/integrations/credentials';
+        const apiPayload: Payload = {};
+        if (typeof type !== 'undefined') {
+            apiPayload['type'] = type;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Validates the submitted `config` against the credential type's declared
+     * fields, then stores it encrypted. Returns 201 with the masked instance.
+     * 
+     * An optional `network` routes the credential through one of the tenant's
+     * VPN routes (PO-829). It is accepted only for a type that declares which
+     * fields a route replaces, and only for an existing route of the kind the
+     * type declares; otherwise 422 naming `network`. Those fields are then not
+     * required, because the route supplies them.
+     *
+     * @param {object} params.config - Connection data for the credential type. The accepted fields are defined by the type manifest; stored encrypted and never returned.
+     * @param {string} params.credentialTypeSlug - Slug of a registered credential type the instance is created for. Must match an existing stored value.
+     * @param {string} params.name - Human-readable label, unique per tenant. Must not be greater than 191 characters.
+     * @param {string} params.network - How the credential reaches its system: null for the public internet, or a VPN route of the tenant. Only for a credential type that declares which fields a route replaces, and the route must be of the kind the type declares. Optional.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsCreateCredential(params: { config: object, credentialTypeSlug: string, name: string, network?: string }): Promise<{}>;
+    /**
+     * Validates the submitted `config` against the credential type's declared
+     * fields, then stores it encrypted. Returns 201 with the masked instance.
+     * 
+     * An optional `network` routes the credential through one of the tenant's
+     * VPN routes (PO-829). It is accepted only for a type that declares which
+     * fields a route replaces, and only for an existing route of the kind the
+     * type declares; otherwise 422 naming `network`. Those fields are then not
+     * required, because the route supplies them.
+     *
+     * @param {object} config - Connection data for the credential type. The accepted fields are defined by the type manifest; stored encrypted and never returned.
+     * @param {string} credentialTypeSlug - Slug of a registered credential type the instance is created for. Must match an existing stored value.
+     * @param {string} name - Human-readable label, unique per tenant. Must not be greater than 191 characters.
+     * @param {string} network - How the credential reaches its system: null for the public internet, or a VPN route of the tenant. Only for a credential type that declares which fields a route replaces, and the route must be of the kind the type declares. Optional.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsCreateCredential(config: object, credentialTypeSlug: string, name: string, network?: string): Promise<{}>;
+    integrationsCreateCredential(
+        paramsOrFirst: { config: object, credentialTypeSlug: string, name: string, network?: string } | object,
+        ...rest: [(string)?, (string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { config: object, credentialTypeSlug: string, name: string, network?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('config' in paramsOrFirst || 'credentialTypeSlug' in paramsOrFirst || 'name' in paramsOrFirst || 'network' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { config: object, credentialTypeSlug: string, name: string, network?: string };
+        } else {
+            params = {
+                config: paramsOrFirst as object,
+                credentialTypeSlug: rest[0] as string,
+                name: rest[1] as string,
+                network: rest[2] as string            
+            };
+        }
+        
+        const config = params.config;
+        const credentialTypeSlug = params.credentialTypeSlug;
+        const name = params.name;
+        const network = params.network;
+
+        if (typeof config === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "config"');
+        }
+        if (typeof credentialTypeSlug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "credentialTypeSlug"');
+        }
+        if (typeof name === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "name"');
+        }
+
+        const apiPath = '/v1/integrations/credentials';
+        const apiPayload: Payload = {};
+        if (typeof config !== 'undefined') {
+            apiPayload['config'] = config;
+        }
+        if (typeof credentialTypeSlug !== 'undefined') {
+            apiPayload['credential_type_slug'] = credentialTypeSlug;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof network !== 'undefined') {
+            apiPayload['network'] = network;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Runs the broker connection test against an inline type + config, before
+     * the instance is persisted. Non-blocking. An optional `network` tests
+     * through that VPN route, checked as on create; a route that cannot be
+     * used answers `ok: false` with its `code`.
+     *
+     * @param {object} params.config - Inline connection data to exercise the type's connection test, before any instance is persisted.
+     * @param {string} params.credentialTypeSlug - Slug of the credential type to test the inline config against. Must match an existing stored value.
+     * @param {string} params.network - A VPN route to test through, of the kind the type declares; its current endpoint replaces the declared fields for this test. Optional.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsTestCredentialDraft(params: { config: object, credentialTypeSlug: string, network?: string }): Promise<{}>;
+    /**
+     * Runs the broker connection test against an inline type + config, before
+     * the instance is persisted. Non-blocking. An optional `network` tests
+     * through that VPN route, checked as on create; a route that cannot be
+     * used answers `ok: false` with its `code`.
+     *
+     * @param {object} config - Inline connection data to exercise the type's connection test, before any instance is persisted.
+     * @param {string} credentialTypeSlug - Slug of the credential type to test the inline config against. Must match an existing stored value.
+     * @param {string} network - A VPN route to test through, of the kind the type declares; its current endpoint replaces the declared fields for this test. Optional.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsTestCredentialDraft(config: object, credentialTypeSlug: string, network?: string): Promise<{}>;
+    integrationsTestCredentialDraft(
+        paramsOrFirst: { config: object, credentialTypeSlug: string, network?: string } | object,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { config: object, credentialTypeSlug: string, network?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('config' in paramsOrFirst || 'credentialTypeSlug' in paramsOrFirst || 'network' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { config: object, credentialTypeSlug: string, network?: string };
+        } else {
+            params = {
+                config: paramsOrFirst as object,
+                credentialTypeSlug: rest[0] as string,
+                network: rest[1] as string            
+            };
+        }
+        
+        const config = params.config;
+        const credentialTypeSlug = params.credentialTypeSlug;
+        const network = params.network;
+
+        if (typeof config === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "config"');
+        }
+        if (typeof credentialTypeSlug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "credentialTypeSlug"');
+        }
+
+        const apiPath = '/v1/integrations/credentials/test';
+        const apiPayload: Payload = {};
+        if (typeof config !== 'undefined') {
+            apiPayload['config'] = config;
+        }
+        if (typeof credentialTypeSlug !== 'undefined') {
+            apiPayload['credential_type_slug'] = credentialTypeSlug;
+        }
+        if (typeof network !== 'undefined') {
+            apiPayload['network'] = network;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Delete a credential
+     *
+     * @param {string} params.id - The ID of the credential.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsDeleteCredential(params: { id: string }): Promise<{}>;
+    /**
+     * Delete a credential
+     *
+     * @param {string} id - The ID of the credential.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsDeleteCredential(id: string): Promise<{}>;
+    integrationsDeleteCredential(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/credentials/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Show a credential
+     *
+     * @param {string} params.id - The ID of the credential.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetCredential(params: { id: string }): Promise<{}>;
+    /**
+     * Show a credential
+     *
+     * @param {string} id - The ID of the credential.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetCredential(id: string): Promise<{}>;
+    integrationsGetCredential(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/credentials/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Updates the name, `config` and/or `network`. When `config` is supplied it
+     * is re-validated against the credential type's declared fields; a
+     * `network` is checked as on create, and `null` returns the credential to
+     * the public internet. A secret left blank keeps the stored one — unless the
+     * same edit changes any other value: a stored secret is only sent where it
+     * was entered for, so that edit is refused and the secret has to be entered
+     * again.
+     *
+     * @param {string} params.id - The ID of the credential.
+     * @param {object} params.config - Replacement connection data, re-validated against the credential type manifest. Optional; stored encrypted and never returned.
+     * @param {string} params.name - New human-readable label, unique per tenant. Optional. Must not be greater than 191 characters.
+     * @param {string} params.network - How the credential reaches its system: null for the public internet, or a VPN route of the tenant of the kind the type declares. Optional; omitted keeps the stored value.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsUpdateCredential(params: { id: string, config?: object, name?: string, network?: string }): Promise<{}>;
+    /**
+     * Updates the name, `config` and/or `network`. When `config` is supplied it
+     * is re-validated against the credential type's declared fields; a
+     * `network` is checked as on create, and `null` returns the credential to
+     * the public internet. A secret left blank keeps the stored one — unless the
+     * same edit changes any other value: a stored secret is only sent where it
+     * was entered for, so that edit is refused and the secret has to be entered
+     * again.
+     *
+     * @param {string} id - The ID of the credential.
+     * @param {object} config - Replacement connection data, re-validated against the credential type manifest. Optional; stored encrypted and never returned.
+     * @param {string} name - New human-readable label, unique per tenant. Optional. Must not be greater than 191 characters.
+     * @param {string} network - How the credential reaches its system: null for the public internet, or a VPN route of the tenant of the kind the type declares. Optional; omitted keeps the stored value.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsUpdateCredential(id: string, config?: object, name?: string, network?: string): Promise<{}>;
+    integrationsUpdateCredential(
+        paramsOrFirst: { id: string, config?: object, name?: string, network?: string } | string,
+        ...rest: [(object)?, (string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { id: string, config?: object, name?: string, network?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, config?: object, name?: string, network?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                config: rest[0] as object,
+                name: rest[1] as string,
+                network: rest[2] as string            
+            };
+        }
+        
+        const id = params.id;
+        const config = params.config;
+        const name = params.name;
+        const network = params.network;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/credentials/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof config !== 'undefined') {
+            apiPayload['config'] = config;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof network !== 'undefined') {
+            apiPayload['network'] = network;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'patch',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Runs the credential type's connection test in the broker against the
+     * stored config and records the outcome on the instance (`last_test_at`,
+     * `last_test_ok`, `last_test_message`), so the answer to "do these
+     * credentials actually work?" survives a reload — `status` cannot answer
+     * that, it only tracks the OAuth refresh lifecycle. The stored config is
+     * never modified.
+     * 
+     * `message` — answered and stored alike — is either one string or one
+     * sentence per language (`{"de": "…", "en": "…"}`), as the credential type
+     * wrote it (PO-400); the reader picks the language. Rows tested before that
+     * hold a plain string.
+     * 
+     * An optional `config` tests an edit before it is saved: the stored config
+     * with these values laid over it, exactly as an update would merge them — a
+     * secret left blank keeps the stored one, unless the same edit changes any
+     * other value, which is refused (422). Such a test is recorded only when
+     * the values it tried are the stored ones; `recorded` says which it was. It
+     * takes the `update` ability rather than `view`, because an overlay that
+     * keeps a stored secret and changes where it is sent (a host, a base URL)
+     * would otherwise hand that secret to whoever can read the credential.
+     * 
+     * A credential with a `network` is tested through that VPN route
+     * (PO-829): the route's current endpoint replaces the fields the type
+     * declares, and the stored values are left as they are. An optional
+     * `network` tries another route (or `null`, the public internet) the way
+     * an edit is tried. A route that cannot be used answers `ok: false` with
+     * `code` `VPN_UNAVAILABLE` (its connection is not active) or
+     * `VPN_ROUTE_MISSING` (it is gone), and is not recorded: it says nothing
+     * about the access data.
+     *
+     * @param {string} params.id - The ID of the credential.
+     * @param {object} params.config - Edited connection data to try instead of the stored data, merged over it the way an update merges. Optional.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsTestCredential(params: { id: string, config?: object }): Promise<{}>;
+    /**
+     * Runs the credential type's connection test in the broker against the
+     * stored config and records the outcome on the instance (`last_test_at`,
+     * `last_test_ok`, `last_test_message`), so the answer to "do these
+     * credentials actually work?" survives a reload — `status` cannot answer
+     * that, it only tracks the OAuth refresh lifecycle. The stored config is
+     * never modified.
+     * 
+     * `message` — answered and stored alike — is either one string or one
+     * sentence per language (`{"de": "…", "en": "…"}`), as the credential type
+     * wrote it (PO-400); the reader picks the language. Rows tested before that
+     * hold a plain string.
+     * 
+     * An optional `config` tests an edit before it is saved: the stored config
+     * with these values laid over it, exactly as an update would merge them — a
+     * secret left blank keeps the stored one, unless the same edit changes any
+     * other value, which is refused (422). Such a test is recorded only when
+     * the values it tried are the stored ones; `recorded` says which it was. It
+     * takes the `update` ability rather than `view`, because an overlay that
+     * keeps a stored secret and changes where it is sent (a host, a base URL)
+     * would otherwise hand that secret to whoever can read the credential.
+     * 
+     * A credential with a `network` is tested through that VPN route
+     * (PO-829): the route's current endpoint replaces the fields the type
+     * declares, and the stored values are left as they are. An optional
+     * `network` tries another route (or `null`, the public internet) the way
+     * an edit is tried. A route that cannot be used answers `ok: false` with
+     * `code` `VPN_UNAVAILABLE` (its connection is not active) or
+     * `VPN_ROUTE_MISSING` (it is gone), and is not recorded: it says nothing
+     * about the access data.
+     *
+     * @param {string} id - The ID of the credential.
+     * @param {object} config - Edited connection data to try instead of the stored data, merged over it the way an update merges. Optional.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsTestCredential(id: string, config?: object): Promise<{}>;
+    integrationsTestCredential(
+        paramsOrFirst: { id: string, config?: object } | string,
+        ...rest: [(object)?]    
+    ): Promise<{}> {
+        let params: { id: string, config?: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, config?: object };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                config: rest[0] as object            
+            };
+        }
+        
+        const id = params.id;
+        const config = params.config;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/credentials/{id}/test'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof config !== 'undefined') {
+            apiPayload['config'] = config;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Every trigger firing across the tenant that never became a run, newest
+     * first. Optionally narrowed by handling state, by workflow and by a time
+     * window.
+     * 
+     * The sibling of `GET /v1/runs`: a firing that produced a run belongs
+     * there, one that produced none belongs here. Each row names the workflow
+     * it belongs to, which the per-workflow list can leave to the request path
+     * and this one cannot.
+     * 
+     * No total is reported — `GET /v1/dead-letters/summary` answers "how many",
+     * including the count of those still waiting.
+     *
+     * @param {IntegrationsListDeadLettersStatus[]} params.status - Restrict to firings in these handling states. One value, or several comma-separated (pending, replayed, discarded).
+     * @param {number} params.workflowId - Restrict to firings of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} params.since - Only firings captured at or after this instant. Must be a valid date.
+     * @param {string} params.until - Only firings captured at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} params.perPage - Firings per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {string} params.search - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListDeadLetters(params?: { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string }): Promise<{}>;
+    /**
+     * Every trigger firing across the tenant that never became a run, newest
+     * first. Optionally narrowed by handling state, by workflow and by a time
+     * window.
+     * 
+     * The sibling of `GET /v1/runs`: a firing that produced a run belongs
+     * there, one that produced none belongs here. Each row names the workflow
+     * it belongs to, which the per-workflow list can leave to the request path
+     * and this one cannot.
+     * 
+     * No total is reported — `GET /v1/dead-letters/summary` answers "how many",
+     * including the count of those still waiting.
+     *
+     * @param {IntegrationsListDeadLettersStatus[]} status - Restrict to firings in these handling states. One value, or several comma-separated (pending, replayed, discarded).
+     * @param {number} workflowId - Restrict to firings of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} since - Only firings captured at or after this instant. Must be a valid date.
+     * @param {string} until - Only firings captured at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} perPage - Firings per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {string} search - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListDeadLetters(status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string): Promise<{}>;
+    integrationsListDeadLetters(
+        paramsOrFirst?: { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string } | IntegrationsListDeadLettersStatus[],
+        ...rest: [(number)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+    ): Promise<{}> {
+        let params: { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('status' in paramsOrFirst || 'workflowId' in paramsOrFirst || 'since' in paramsOrFirst || 'until' in paramsOrFirst || 'page' in paramsOrFirst || 'perPage' in paramsOrFirst || 'search' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string };
+        } else {
+            params = {
+                status: paramsOrFirst as IntegrationsListDeadLettersStatus[],
+                workflowId: rest[0] as number,
+                since: rest[1] as string,
+                until: rest[2] as string,
+                page: rest[3] as number,
+                perPage: rest[4] as number,
+                search: rest[5] as string            
+            };
+        }
+        
+        const status = params.status;
+        const workflowId = params.workflowId;
+        const since = params.since;
+        const until = params.until;
+        const page = params.page;
+        const perPage = params.perPage;
+        const search = params.search;
+
+
+        const apiPath = '/v1/integrations/dead-letters';
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        if (typeof workflowId !== 'undefined') {
+            apiPayload['workflow_id'] = workflowId;
+        }
+        if (typeof since !== 'undefined') {
+            apiPayload['since'] = since;
+        }
+        if (typeof until !== 'undefined') {
+            apiPayload['until'] = until;
+        }
+        if (typeof page !== 'undefined') {
+            apiPayload['page'] = page;
+        }
+        if (typeof perPage !== 'undefined') {
+            apiPayload['per_page'] = perPage;
+        }
+        if (typeof search !== 'undefined') {
+            apiPayload['search'] = search;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * How many firings never became runs, broken down by handling state, under
+     * exactly the narrowing `GET /v1/dead-letters` accepts.
+     * 
+     * `by_status.pending` is the count the studio shows on its Missed runs tab
+     * and on the dashboard: the firings still waiting to be sent through or put
+     * aside. Every state appears, zeros included, so "none waiting" cannot read
+     * as "not loaded yet".
+     *
+     * @param {IntegrationsListDeadLettersStatus[]} params.status - Restrict to firings in these handling states. One value, or several comma-separated (pending, replayed, discarded).
+     * @param {number} params.workflowId - Restrict to firings of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} params.since - Only firings captured at or after this instant. Must be a valid date.
+     * @param {string} params.until - Only firings captured at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} params.perPage - Firings per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {string} params.search - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetDeadLettersSummary(params?: { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string }): Promise<{}>;
+    /**
+     * How many firings never became runs, broken down by handling state, under
+     * exactly the narrowing `GET /v1/dead-letters` accepts.
+     * 
+     * `by_status.pending` is the count the studio shows on its Missed runs tab
+     * and on the dashboard: the firings still waiting to be sent through or put
+     * aside. Every state appears, zeros included, so "none waiting" cannot read
+     * as "not loaded yet".
+     *
+     * @param {IntegrationsListDeadLettersStatus[]} status - Restrict to firings in these handling states. One value, or several comma-separated (pending, replayed, discarded).
+     * @param {number} workflowId - Restrict to firings of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} since - Only firings captured at or after this instant. Must be a valid date.
+     * @param {string} until - Only firings captured at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} perPage - Firings per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {string} search - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetDeadLettersSummary(status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string): Promise<{}>;
+    integrationsGetDeadLettersSummary(
+        paramsOrFirst?: { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string } | IntegrationsListDeadLettersStatus[],
+        ...rest: [(number)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+    ): Promise<{}> {
+        let params: { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('status' in paramsOrFirst || 'workflowId' in paramsOrFirst || 'since' in paramsOrFirst || 'until' in paramsOrFirst || 'page' in paramsOrFirst || 'perPage' in paramsOrFirst || 'search' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { status?: IntegrationsListDeadLettersStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, search?: string };
+        } else {
+            params = {
+                status: paramsOrFirst as IntegrationsListDeadLettersStatus[],
+                workflowId: rest[0] as number,
+                since: rest[1] as string,
+                until: rest[2] as string,
+                page: rest[3] as number,
+                perPage: rest[4] as number,
+                search: rest[5] as string            
+            };
+        }
+        
+        const status = params.status;
+        const workflowId = params.workflowId;
+        const since = params.since;
+        const until = params.until;
+        const page = params.page;
+        const perPage = params.perPage;
+        const search = params.search;
+
+
+        const apiPath = '/v1/integrations/dead-letters/summary';
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        if (typeof workflowId !== 'undefined') {
+            apiPayload['workflow_id'] = workflowId;
+        }
+        if (typeof since !== 'undefined') {
+            apiPayload['since'] = since;
+        }
+        if (typeof until !== 'undefined') {
+            apiPayload['until'] = until;
+        }
+        if (typeof page !== 'undefined') {
+            apiPayload['page'] = page;
+        }
+        if (typeof perPage !== 'undefined') {
+            apiPayload['per_page'] = perPage;
+        }
+        if (typeof search !== 'undefined') {
+            apiPayload['search'] = search;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Marks the dead letter `discarded` without starting a run.
+     *
+     * @param {string} params.id - The dead letter id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsDiscardDeadLetter(params: { id: string }): Promise<{}>;
+    /**
+     * Marks the dead letter `discarded` without starting a run.
+     *
+     * @param {string} id - The dead letter id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsDiscardDeadLetter(id: string): Promise<{}>;
+    integrationsDiscardDeadLetter(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/dead-letters/{id}/discard'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Starts a fresh run from the captured trigger payload + handle. Requires
+     * the workflow to be runnable again; marks the dead letter `replayed`.
+     *
+     * @param {string} params.id - The dead letter id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsReplayDeadLetter(params: { id: string }): Promise<{}>;
+    /**
+     * Starts a fresh run from the captured trigger payload + handle. Requires
+     * the workflow to be runnable again; marks the dead letter `replayed`.
+     *
+     * @param {string} id - The dead letter id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsReplayDeadLetter(id: string): Promise<{}>;
+    integrationsReplayDeadLetter(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/dead-letters/{id}/replay'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the registered nodes ordered by `slug` ascending, then
+     * semver descending. Optionally filters to a single namespace via the
+     * `namespace` query parameter.
+     *
+     * @param {string} params.namespace - Filter by the slug-derived namespace (e.g. `revenexx`).
+     * @param {string} params.fields - Return a slim projection of each manifest. Only `summary` is accepted: it keeps what a listing needs to name, draw and group a node (`slug`, `version`, `category`, `name`, `description`, `icon`, `groups`, `paletteOrder`, `keywords`, `images`, `iteration`, and the ports trimmed to what an edge is drawn between) and leaves out the settings schemas — including the per-field `dynamic` / `dependsOn` / `dynamic-schema` markers, which a `config:resolve` walk has to read from the full manifest. The response then carries `"fields": "summary"` next to `data`.
+     * @param {Fields} params.fieldsBody - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListNodes(params?: { namespace?: string, fields?: string, fieldsBody?: Fields }): Promise<{}>;
+    /**
+     * Returns the registered nodes ordered by `slug` ascending, then
+     * semver descending. Optionally filters to a single namespace via the
+     * `namespace` query parameter.
+     *
+     * @param {string} namespace - Filter by the slug-derived namespace (e.g. `revenexx`).
+     * @param {string} fields - Return a slim projection of each manifest. Only `summary` is accepted: it keeps what a listing needs to name, draw and group a node (`slug`, `version`, `category`, `name`, `description`, `icon`, `groups`, `paletteOrder`, `keywords`, `images`, `iteration`, and the ports trimmed to what an edge is drawn between) and leaves out the settings schemas — including the per-field `dynamic` / `dependsOn` / `dynamic-schema` markers, which a `config:resolve` walk has to read from the full manifest. The response then carries `"fields": "summary"` next to `data`.
+     * @param {Fields} fieldsBody - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListNodes(namespace?: string, fields?: string, fieldsBody?: Fields): Promise<{}>;
+    integrationsListNodes(
+        paramsOrFirst?: { namespace?: string, fields?: string, fieldsBody?: Fields } | string,
+        ...rest: [(string)?, (Fields)?]    
+    ): Promise<{}> {
+        let params: { namespace?: string, fields?: string, fieldsBody?: Fields };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { namespace?: string, fields?: string, fieldsBody?: Fields };
+        } else {
+            params = {
+                namespace: paramsOrFirst as string,
+                fields: rest[0] as string,
+                fieldsBody: rest[1] as Fields            
+            };
+        }
+        
+        const namespace = params.namespace;
+        const fields = params.fields;
+        const fieldsBody = params.fieldsBody;
+
+
+        const apiPath = '/v1/integrations/nodes';
+        const apiPayload: Payload = {};
+        if (typeof namespace !== 'undefined') {
+            apiPayload['namespace'] = namespace;
+        }
+        if (typeof fields !== 'undefined') {
+            apiPayload['fields'] = fields;
+        }
+        if (typeof fieldsBody !== 'undefined') {
+            apiPayload['fields'] = fieldsBody;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the registered versions for a given slug, semver-descending.
+     * The slug must match at least one stored row, otherwise a 404 is
+     * returned — there's no representation for "an empty list of
+     * versions". The response intentionally only contains version
+     * strings; callers that need the full row should follow up with
+     * `GET /nodes/{slug}/{version}`.
+     *
+     * @param {string} params.slug - Full node slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListNodeVersions(params: { slug: string }): Promise<{}>;
+    /**
+     * Returns the registered versions for a given slug, semver-descending.
+     * The slug must match at least one stored row, otherwise a 404 is
+     * returned — there's no representation for "an empty list of
+     * versions". The response intentionally only contains version
+     * strings; callers that need the full row should follow up with
+     * `GET /nodes/{slug}/{version}`.
+     *
+     * @param {string} slug - Full node slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListNodeVersions(slug: string): Promise<{}>;
+    integrationsListNodeVersions(
+        paramsOrFirst: { slug: string } | string    
+    ): Promise<{}> {
+        let params: { slug: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string            
+            };
+        }
+        
+        const slug = params.slug;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+
+        const apiPath = '/v1/integrations/nodes/{slug}/versions'.replace('{slug}', String(slug));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns a single node by `(slug, version)`. The version may be the
+     * literal string `latest`, in which case the highest semver registered
+     * for the slug is returned, or `channel`, in which case the version the
+     * tenant's release channel resolves to is returned — what a workflow step
+     * pinned to `channel` runs.
+     *
+     * @param {string} params.slug - Full node slug.
+     * @param {string} params.version - Semver, or the alias `latest` or `channel`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetNode(params: { slug: string, version: string }): Promise<{}>;
+    /**
+     * Returns a single node by `(slug, version)`. The version may be the
+     * literal string `latest`, in which case the highest semver registered
+     * for the slug is returned, or `channel`, in which case the version the
+     * tenant's release channel resolves to is returned — what a workflow step
+     * pinned to `channel` runs.
+     *
+     * @param {string} slug - Full node slug.
+     * @param {string} version - Semver, or the alias `latest` or `channel`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetNode(slug: string, version: string): Promise<{}>;
+    integrationsGetNode(
+        paramsOrFirst: { slug: string, version: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { slug: string, version: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string, version: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string,
+                version: rest[0] as string            
+            };
+        }
+        
+        const slug = params.slug;
+        const version = params.version;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+        if (typeof version === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "version"');
+        }
+
+        const apiPath = '/v1/integrations/nodes/{slug}/{version}'.replace('{slug}', String(slug)).replace('{version}', String(version));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Counts the workflows, across every tenant, and the templates whose
+     * definition uses this version — as numbers only, since they belong to
+     * other tenants. The publisher reads this before retiring a version.
+     *
+     * @param {string} params.slug - Full node slug.
+     * @param {string} params.version - Exact semver; the alias `latest` is rejected.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetNodeUsage(params: { slug: string, version: string }): Promise<{}>;
+    /**
+     * Counts the workflows, across every tenant, and the templates whose
+     * definition uses this version — as numbers only, since they belong to
+     * other tenants. The publisher reads this before retiring a version.
+     *
+     * @param {string} slug - Full node slug.
+     * @param {string} version - Exact semver; the alias `latest` is rejected.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetNodeUsage(slug: string, version: string): Promise<{}>;
+    integrationsGetNodeUsage(
+        paramsOrFirst: { slug: string, version: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { slug: string, version: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string, version: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string,
+                version: rest[0] as string            
+            };
+        }
+        
+        const slug = params.slug;
+        const version = params.version;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+        if (typeof version === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "version"');
+        }
+
+        const apiPath = '/v1/integrations/nodes/{slug}/{version}/usage'.replace('{slug}', String(slug)).replace('{version}', String(version));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
     }
 
     /**
@@ -22,7 +1228,7 @@ export class Integrations {
      * @throws {RevenexxException}
      * @returns {Promise<Models.IntegrationList>}
      */
-    integrationsList(params?: { queries?: string[], search?: string, total?: boolean }): Promise<Models.IntegrationList>;
+    integrationsListPackages(params?: { queries?: string[], search?: string, total?: boolean }): Promise<Models.IntegrationList>;
     /**
      * Get a list of all the project's integration node packages. You can use the query params to filter your results.
      *
@@ -33,8 +1239,8 @@ export class Integrations {
      * @returns {Promise<Models.IntegrationList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsList(queries?: string[], search?: string, total?: boolean): Promise<Models.IntegrationList>;
-    integrationsList(
+    integrationsListPackages(queries?: string[], search?: string, total?: boolean): Promise<Models.IntegrationList>;
+    integrationsListPackages(
         paramsOrFirst?: { queries?: string[], search?: string, total?: boolean } | string[],
         ...rest: [(string)?, (boolean)?]    
     ): Promise<Models.IntegrationList> {
@@ -55,7 +1261,7 @@ export class Integrations {
         const total = params.total;
 
 
-        const apiPath = '/v1/integrations';
+        const apiPath = '/v1/integrations/packages';
         const apiPayload: Payload = {};
         if (typeof queries !== 'undefined') {
             apiPayload['queries'] = queries;
@@ -96,7 +1302,7 @@ export class Integrations {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Integration>}
      */
-    integrationsCreate(params: { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode }): Promise<Models.Integration>;
+    integrationsCreatePackage(params: { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode }): Promise<Models.Integration>;
     /**
      * Create a new integration node package.
      *
@@ -115,8 +1321,8 @@ export class Integrations {
      * @returns {Promise<Models.Integration>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsCreate(integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode): Promise<Models.Integration>;
-    integrationsCreate(
+    integrationsCreatePackage(integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode): Promise<Models.Integration>;
+    integrationsCreatePackage(
         paramsOrFirst: { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode } | string,
         ...rest: [(string)?, (boolean)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (VcsTriggerMode)?]    
     ): Promise<Models.Integration> {
@@ -159,7 +1365,7 @@ export class Integrations {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/integrations';
+        const apiPath = '/v1/integrations/packages';
         const apiPayload: Payload = {};
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -211,40 +1417,40 @@ export class Integrations {
     /**
      * Delete an integration by its unique ID.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    integrationsDelete(params: { integrationId: string }): Promise<{}>;
+    integrationsDeletePackage(params: { packageId: string }): Promise<{}>;
     /**
      * Delete an integration by its unique ID.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsDelete(integrationId: string): Promise<{}>;
-    integrationsDelete(
-        paramsOrFirst: { integrationId: string } | string    
+    integrationsDeletePackage(packageId: string): Promise<{}>;
+    integrationsDeletePackage(
+        paramsOrFirst: { packageId: string } | string    
     ): Promise<{}> {
-        let params: { integrationId: string };
+        let params: { packageId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string };
+            params = (paramsOrFirst || {}) as { packageId: string };
         } else {
             params = {
-                integrationId: paramsOrFirst as string            
+                packageId: paramsOrFirst as string            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -262,40 +1468,40 @@ export class Integrations {
     /**
      * Get an integration by its unique ID.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Integration>}
      */
-    integrationsGet(params: { integrationId: string }): Promise<Models.Integration>;
+    integrationsGetPackage(params: { packageId: string }): Promise<Models.Integration>;
     /**
      * Get an integration by its unique ID.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Integration>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsGet(integrationId: string): Promise<Models.Integration>;
-    integrationsGet(
-        paramsOrFirst: { integrationId: string } | string    
+    integrationsGetPackage(packageId: string): Promise<Models.Integration>;
+    integrationsGetPackage(
+        paramsOrFirst: { packageId: string } | string    
     ): Promise<Models.Integration> {
-        let params: { integrationId: string };
+        let params: { packageId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string };
+            params = (paramsOrFirst || {}) as { packageId: string };
         } else {
             params = {
-                integrationId: paramsOrFirst as string            
+                packageId: paramsOrFirst as string            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -313,7 +1519,7 @@ export class Integrations {
     /**
      * Update an integration by its unique ID.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {string} params.name - Integration name. Max length: 128 chars.
      * @param {boolean} params.enabled - Is integration enabled?
      * @param {string} params.installationId - Installation ID of the platform's VCS (Version Control System) integration to deploy from.
@@ -327,11 +1533,11 @@ export class Integrations {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Integration>}
      */
-    integrationsUpdate(params: { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode }): Promise<Models.Integration>;
+    integrationsUpdatePackage(params: { packageId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode }): Promise<Models.Integration>;
     /**
      * Update an integration by its unique ID.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {string} name - Integration name. Max length: 128 chars.
      * @param {boolean} enabled - Is integration enabled?
      * @param {string} installationId - Installation ID of the platform's VCS (Version Control System) integration to deploy from.
@@ -346,18 +1552,18 @@ export class Integrations {
      * @returns {Promise<Models.Integration>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsUpdate(integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode): Promise<Models.Integration>;
-    integrationsUpdate(
-        paramsOrFirst: { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode } | string,
+    integrationsUpdatePackage(packageId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode): Promise<Models.Integration>;
+    integrationsUpdatePackage(
+        paramsOrFirst: { packageId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode } | string,
         ...rest: [(string)?, (boolean)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (VcsTriggerMode)?]    
     ): Promise<Models.Integration> {
-        let params: { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode };
+        let params: { packageId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode };
+            params = (paramsOrFirst || {}) as { packageId: string, name: string, enabled?: boolean, installationId?: string, logging?: boolean, providerBranch?: string, providerRepositoryId?: string, providerRootDirectory?: string, providerSilentMode?: boolean, vcsPreviewsEnabled?: boolean, vcsTriggerMode?: VcsTriggerMode };
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 name: rest[0] as string,
                 enabled: rest[1] as boolean,
                 installationId: rest[2] as string,
@@ -371,7 +1577,7 @@ export class Integrations {
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const name = params.name;
         const enabled = params.enabled;
         const installationId = params.installationId;
@@ -383,14 +1589,14 @@ export class Integrations {
         const vcsPreviewsEnabled = params.vcsPreviewsEnabled;
         const vcsTriggerMode = params.vcsTriggerMode;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -439,18 +1645,18 @@ export class Integrations {
     /**
      * Get a list of all the integration's code deployments. You can use the query params to filter your results.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {string[]} params.queries - Result filters, paging and ordering. Repeat the parameter once per query — `?queries=…&queries=…` — and make each value a JSON object, e.g. `{"method":"limit","values":[25]}`. The bracketed spellings `queries[]=` and `queries[0]=` are accepted too; the `limit(25)` call syntax is not. See “Query parameters” in this document's introduction. Filterable attributes, besides `$id`, `$createdAt`, `$updatedAt` and `$sequence`: buildSize, sourceSize, totalSize, buildDuration, status, activate, type
      * @param {string} params.search - Search term to filter your list results. Max length: 256 chars.
      * @param {boolean} params.total - When set to false, the total count returned will be 0 and will not be calculated.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeploymentList>}
      */
-    integrationsListDeployments(params: { integrationId: string, queries?: string[], search?: string, total?: boolean }): Promise<Models.DeploymentList>;
+    integrationsListPackageDeployments(params: { packageId: string, queries?: string[], search?: string, total?: boolean }): Promise<Models.DeploymentList>;
     /**
      * Get a list of all the integration's code deployments. You can use the query params to filter your results.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {string[]} queries - Result filters, paging and ordering. Repeat the parameter once per query — `?queries=…&queries=…` — and make each value a JSON object, e.g. `{"method":"limit","values":[25]}`. The bracketed spellings `queries[]=` and `queries[0]=` are accepted too; the `limit(25)` call syntax is not. See “Query parameters” in this document's introduction. Filterable attributes, besides `$id`, `$createdAt`, `$updatedAt` and `$sequence`: buildSize, sourceSize, totalSize, buildDuration, status, activate, type
      * @param {string} search - Search term to filter your list results. Max length: 256 chars.
      * @param {boolean} total - When set to false, the total count returned will be 0 and will not be calculated.
@@ -458,34 +1664,34 @@ export class Integrations {
      * @returns {Promise<Models.DeploymentList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsListDeployments(integrationId: string, queries?: string[], search?: string, total?: boolean): Promise<Models.DeploymentList>;
-    integrationsListDeployments(
-        paramsOrFirst: { integrationId: string, queries?: string[], search?: string, total?: boolean } | string,
+    integrationsListPackageDeployments(packageId: string, queries?: string[], search?: string, total?: boolean): Promise<Models.DeploymentList>;
+    integrationsListPackageDeployments(
+        paramsOrFirst: { packageId: string, queries?: string[], search?: string, total?: boolean } | string,
         ...rest: [(string[])?, (string)?, (boolean)?]    
     ): Promise<Models.DeploymentList> {
-        let params: { integrationId: string, queries?: string[], search?: string, total?: boolean };
+        let params: { packageId: string, queries?: string[], search?: string, total?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, queries?: string[], search?: string, total?: boolean };
+            params = (paramsOrFirst || {}) as { packageId: string, queries?: string[], search?: string, total?: boolean };
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 queries: rest[0] as string[],
                 search: rest[1] as string,
                 total: rest[2] as boolean            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const queries = params.queries;
         const search = params.search;
         const total = params.total;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/deployments'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}/deployments'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         if (typeof queries !== 'undefined') {
             apiPayload['queries'] = queries;
@@ -512,18 +1718,18 @@ export class Integrations {
     /**
      * Create a new integration deployment from a gzipped tar archive of the node package directory. The build publishes the package and registers the version in the integrations registry as a release round.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {File} params.code - Gzip file with the node package directory (package.json at its root). When used with the CLI, pass the path to the package directory, and the CLI will package it.
      * @param {boolean} params.activate - Automatically activate the deployment when it is finished building.
      * @param {ReleaseMode} params.releaseMode - Release mode: `deploy` releases the version once its round is approved; `preview` makes it a candidate the vendor accepts after checking it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deployment>}
      */
-    integrationsCreateDeployment(params: { integrationId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode, onProgress?: (progress: UploadProgress) => void }): Promise<Models.Deployment>;
+    integrationsCreatePackageDeployment(params: { packageId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode, onProgress?: (progress: UploadProgress) => void }): Promise<Models.Deployment>;
     /**
      * Create a new integration deployment from a gzipped tar archive of the node package directory. The build publishes the package and registers the version in the integrations registry as a release round.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {File} code - Gzip file with the node package directory (package.json at its root). When used with the CLI, pass the path to the package directory, and the CLI will package it.
      * @param {boolean} activate - Automatically activate the deployment when it is finished building.
      * @param {ReleaseMode} releaseMode - Release mode: `deploy` releases the version once its round is approved; `preview` makes it a candidate the vendor accepts after checking it.
@@ -531,20 +1737,20 @@ export class Integrations {
      * @returns {Promise<Models.Deployment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsCreateDeployment(integrationId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode, onProgress?: (progress: UploadProgress) => void): Promise<Models.Deployment>;
-    integrationsCreateDeployment(
-        paramsOrFirst: { integrationId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode, onProgress?: (progress: UploadProgress) => void } | string,
+    integrationsCreatePackageDeployment(packageId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode, onProgress?: (progress: UploadProgress) => void): Promise<Models.Deployment>;
+    integrationsCreatePackageDeployment(
+        paramsOrFirst: { packageId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode, onProgress?: (progress: UploadProgress) => void } | string,
         ...rest: [(File)?, (boolean)?, (ReleaseMode)?,((progress: UploadProgress) => void)?]    
     ): Promise<Models.Deployment> {
-        let params: { integrationId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode };
+        let params: { packageId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode };
         let onProgress: ((progress: UploadProgress) => void);
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode };
+            params = (paramsOrFirst || {}) as { packageId: string, code: File, activate?: boolean, releaseMode?: ReleaseMode };
             onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void }).onProgress as ((progress: UploadProgress) => void);
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 code: rest[0] as File,
                 activate: rest[1] as boolean,
                 releaseMode: rest[2] as ReleaseMode            
@@ -552,19 +1758,19 @@ export class Integrations {
             onProgress = rest[3] as ((progress: UploadProgress) => void);
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const code = params.code;
         const activate = params.activate;
         const releaseMode = params.releaseMode;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/deployments'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}/deployments'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -595,20 +1801,20 @@ export class Integrations {
      * 
      * This endpoint lets you create a deployment from a branch or commit.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {string} params.reference - VCS reference to create deployment from. Depending on type this can be: branch name, commit hash
      * @param {CubesCreateVcsDeploymentType} params.type - Type of reference passed. Allowed values are: branch, commit
      * @param {boolean} params.activate - Automatically activate the deployment when it is finished building.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deployment>}
      */
-    integrationsCreateVcsDeployment(params: { integrationId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean }): Promise<Models.Deployment>;
+    integrationsCreatePackageVcsDeployment(params: { packageId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean }): Promise<Models.Deployment>;
     /**
      * Create a deployment when an integration is connected to VCS.
      * 
      * This endpoint lets you create a deployment from a branch or commit.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {string} reference - VCS reference to create deployment from. Depending on type this can be: branch name, commit hash
      * @param {CubesCreateVcsDeploymentType} type - Type of reference passed. Allowed values are: branch, commit
      * @param {boolean} activate - Automatically activate the deployment when it is finished building.
@@ -616,31 +1822,31 @@ export class Integrations {
      * @returns {Promise<Models.Deployment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsCreateVcsDeployment(integrationId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean): Promise<Models.Deployment>;
-    integrationsCreateVcsDeployment(
-        paramsOrFirst: { integrationId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean } | string,
+    integrationsCreatePackageVcsDeployment(packageId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean): Promise<Models.Deployment>;
+    integrationsCreatePackageVcsDeployment(
+        paramsOrFirst: { packageId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean } | string,
         ...rest: [(string)?, (CubesCreateVcsDeploymentType)?, (boolean)?]    
     ): Promise<Models.Deployment> {
-        let params: { integrationId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean };
+        let params: { packageId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean };
+            params = (paramsOrFirst || {}) as { packageId: string, reference: string, type: CubesCreateVcsDeploymentType, activate?: boolean };
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 reference: rest[0] as string,
                 type: rest[1] as CubesCreateVcsDeploymentType,
                 activate: rest[2] as boolean            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const reference = params.reference;
         const type = params.type;
         const activate = params.activate;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
         if (typeof reference === 'undefined') {
             throw new RevenexxException('Missing required parameter: "reference"');
@@ -649,7 +1855,7 @@ export class Integrations {
             throw new RevenexxException('Missing required parameter: "type"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/deployments/vcs'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}/deployments/vcs'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -677,48 +1883,48 @@ export class Integrations {
     /**
      * Get an integration deployment by its unique ID.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {string} params.deploymentId - Deployment ID.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deployment>}
      */
-    integrationsGetDeployment(params: { integrationId: string, deploymentId: string }): Promise<Models.Deployment>;
+    integrationsGetPackageDeployment(params: { packageId: string, deploymentId: string }): Promise<Models.Deployment>;
     /**
      * Get an integration deployment by its unique ID.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {string} deploymentId - Deployment ID.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deployment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsGetDeployment(integrationId: string, deploymentId: string): Promise<Models.Deployment>;
-    integrationsGetDeployment(
-        paramsOrFirst: { integrationId: string, deploymentId: string } | string,
+    integrationsGetPackageDeployment(packageId: string, deploymentId: string): Promise<Models.Deployment>;
+    integrationsGetPackageDeployment(
+        paramsOrFirst: { packageId: string, deploymentId: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.Deployment> {
-        let params: { integrationId: string, deploymentId: string };
+        let params: { packageId: string, deploymentId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, deploymentId: string };
+            params = (paramsOrFirst || {}) as { packageId: string, deploymentId: string };
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 deploymentId: rest[0] as string            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const deploymentId = params.deploymentId;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
         if (typeof deploymentId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/deployments/{deploymentId}'.replace('{integrationId}', integrationId).replace('{deploymentId}', deploymentId);
+        const apiPath = '/v1/integrations/packages/{packageId}/deployments/{deploymentId}'.replace('{packageId}', String(packageId)).replace('{deploymentId}', String(deploymentId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -739,43 +1945,43 @@ export class Integrations {
      * state (submitted, candidate, approved, rejected), release
      * mode, gate results, decision deadline and rejection reason.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    integrationsListReleases(params: { integrationId: string }): Promise<{}>;
+    integrationsListPackageReleases(params: { packageId: string }): Promise<{}>;
     /**
      * List the release rounds of this integration as the
      * integrations registry holds them: version, round number,
      * state (submitted, candidate, approved, rejected), release
      * mode, gate results, decision deadline and rejection reason.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsListReleases(integrationId: string): Promise<{}>;
-    integrationsListReleases(
-        paramsOrFirst: { integrationId: string } | string    
+    integrationsListPackageReleases(packageId: string): Promise<{}>;
+    integrationsListPackageReleases(
+        paramsOrFirst: { packageId: string } | string    
     ): Promise<{}> {
-        let params: { integrationId: string };
+        let params: { packageId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string };
+            params = (paramsOrFirst || {}) as { packageId: string };
         } else {
             params = {
-                integrationId: paramsOrFirst as string            
+                packageId: paramsOrFirst as string            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/releases'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}/releases'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -797,13 +2003,13 @@ export class Integrations {
      * round. Only the integration's vendor can accept, and only a
      * candidate in preview mode.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {number} params.rc - Release round to accept. Defaults to the newest candidate round of the version.
      * @param {string} params.version - Version to accept. Defaults to the version of the latest registered deployment.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    integrationsAcceptRelease(params: { integrationId: string, rc?: number, version?: string }): Promise<{}>;
+    integrationsAcceptPackageRelease(params: { packageId: string, rc?: number, version?: string }): Promise<{}>;
     /**
      * Accept a preview candidate of this integration after checking
      * it. Without `version` the version of the latest registered
@@ -811,39 +2017,39 @@ export class Integrations {
      * round. Only the integration's vendor can accept, and only a
      * candidate in preview mode.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {number} rc - Release round to accept. Defaults to the newest candidate round of the version.
      * @param {string} version - Version to accept. Defaults to the version of the latest registered deployment.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsAcceptRelease(integrationId: string, rc?: number, version?: string): Promise<{}>;
-    integrationsAcceptRelease(
-        paramsOrFirst: { integrationId: string, rc?: number, version?: string } | string,
+    integrationsAcceptPackageRelease(packageId: string, rc?: number, version?: string): Promise<{}>;
+    integrationsAcceptPackageRelease(
+        paramsOrFirst: { packageId: string, rc?: number, version?: string } | string,
         ...rest: [(number)?, (string)?]    
     ): Promise<{}> {
-        let params: { integrationId: string, rc?: number, version?: string };
+        let params: { packageId: string, rc?: number, version?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, rc?: number, version?: string };
+            params = (paramsOrFirst || {}) as { packageId: string, rc?: number, version?: string };
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 rc: rest[0] as number,
                 version: rest[1] as string            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const rc = params.rc;
         const version = params.version;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/releases/accept'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}/releases/accept'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         if (typeof rc !== 'undefined') {
             apiPayload['rc'] = rc;
@@ -871,55 +2077,55 @@ export class Integrations {
      * opens. Picks the newest deployment whose manifest names this
      * version; `commit` narrows it to that commit.
      *
-     * @param {string} params.integrationId - Integration ID.
+     * @param {string} params.packageId - Node package ID.
      * @param {string} params.version - Version to rebuild.
      * @param {string} params.commit - Commit SHA the round recorded (7 to 64 hex characters). Optional.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deployment>}
      */
-    integrationsRebuildRelease(params: { integrationId: string, version: string, commit?: string }): Promise<Models.Deployment>;
+    integrationsRebuildPackageRelease(params: { packageId: string, version: string, commit?: string }): Promise<Models.Deployment>;
     /**
      * Rebuild the source a release of this integration was built
      * from, so its release gates run again and a new release round
      * opens. Picks the newest deployment whose manifest names this
      * version; `commit` narrows it to that commit.
      *
-     * @param {string} integrationId - Integration ID.
+     * @param {string} packageId - Node package ID.
      * @param {string} version - Version to rebuild.
      * @param {string} commit - Commit SHA the round recorded (7 to 64 hex characters). Optional.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deployment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    integrationsRebuildRelease(integrationId: string, version: string, commit?: string): Promise<Models.Deployment>;
-    integrationsRebuildRelease(
-        paramsOrFirst: { integrationId: string, version: string, commit?: string } | string,
+    integrationsRebuildPackageRelease(packageId: string, version: string, commit?: string): Promise<Models.Deployment>;
+    integrationsRebuildPackageRelease(
+        paramsOrFirst: { packageId: string, version: string, commit?: string } | string,
         ...rest: [(string)?, (string)?]    
     ): Promise<Models.Deployment> {
-        let params: { integrationId: string, version: string, commit?: string };
+        let params: { packageId: string, version: string, commit?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { integrationId: string, version: string, commit?: string };
+            params = (paramsOrFirst || {}) as { packageId: string, version: string, commit?: string };
         } else {
             params = {
-                integrationId: paramsOrFirst as string,
+                packageId: paramsOrFirst as string,
                 version: rest[0] as string,
                 commit: rest[1] as string            
             };
         }
         
-        const integrationId = params.integrationId;
+        const packageId = params.packageId;
         const version = params.version;
         const commit = params.commit;
 
-        if (typeof integrationId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "integrationId"');
+        if (typeof packageId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "packageId"');
         }
         if (typeof version === 'undefined') {
             throw new RevenexxException('Missing required parameter: "version"');
         }
 
-        const apiPath = '/v1/integrations/{integrationId}/releases/rebuild'.replace('{integrationId}', integrationId);
+        const apiPath = '/v1/integrations/packages/{packageId}/releases/rebuild'.replace('{packageId}', String(packageId));
         const apiPayload: Payload = {};
         if (typeof commit !== 'undefined') {
             apiPayload['commit'] = commit;
@@ -935,6 +2141,2600 @@ export class Integrations {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Newest first, across every workflow the tenant owns, and optionally in
+     * another order — by when a run started, or by how long it took. Optionally
+     * narrowed by outcome, by the kind of trigger that
+     * started the run, by workflow, and by a time window; the filters narrow
+     * together, and the order applies to what they left.
+     * 
+     * The rows are leaner than the per-workflow list's: a run's `result` and
+     * captured trigger payload are not included, because they can run to
+     * megabytes each. Read them from `GET /workflows/{workflowId}/runs/{runId}`.
+     * 
+     * No total is reported. `GET /v1/runs/summary` answers "how many", and
+     * answers it under the same narrowing — a page cannot, and pretending
+     * otherwise is what made clients read every page to count.
+     *
+     * @param {IntegrationsListTenantRunsStatus[]} params.status - Restrict to runs in these statuses. One value, or several comma-separated (pending, running, completed, failed, cancelled, terminated).
+     * @param {number} params.workflowId - Restrict to runs of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} params.since - Only runs created at or after this instant. Must be a valid date.
+     * @param {string} params.until - Only runs created at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} params.perPage - Runs per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {TriggerType} params.triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
+     * @param {string} params.search - optional Narrow to runs of workflows whose name contains this text (case-insensitive).
+     * @param {Sort} params.sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
+     * @param {Direction} params.direction - Which way to read the order: `desc` (the default) or `asc`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListTenantRuns(params?: { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction }): Promise<{}>;
+    /**
+     * Newest first, across every workflow the tenant owns, and optionally in
+     * another order — by when a run started, or by how long it took. Optionally
+     * narrowed by outcome, by the kind of trigger that
+     * started the run, by workflow, and by a time window; the filters narrow
+     * together, and the order applies to what they left.
+     * 
+     * The rows are leaner than the per-workflow list's: a run's `result` and
+     * captured trigger payload are not included, because they can run to
+     * megabytes each. Read them from `GET /workflows/{workflowId}/runs/{runId}`.
+     * 
+     * No total is reported. `GET /v1/runs/summary` answers "how many", and
+     * answers it under the same narrowing — a page cannot, and pretending
+     * otherwise is what made clients read every page to count.
+     *
+     * @param {IntegrationsListTenantRunsStatus[]} status - Restrict to runs in these statuses. One value, or several comma-separated (pending, running, completed, failed, cancelled, terminated).
+     * @param {number} workflowId - Restrict to runs of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} since - Only runs created at or after this instant. Must be a valid date.
+     * @param {string} until - Only runs created at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} perPage - Runs per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {TriggerType} triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
+     * @param {string} search - optional Narrow to runs of workflows whose name contains this text (case-insensitive).
+     * @param {Sort} sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
+     * @param {Direction} direction - Which way to read the order: `desc` (the default) or `asc`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListTenantRuns(status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction): Promise<{}>;
+    integrationsListTenantRuns(
+        paramsOrFirst?: { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction } | IntegrationsListTenantRunsStatus[],
+        ...rest: [(number)?, (string)?, (string)?, (number)?, (number)?, (TriggerType)?, (string)?, (Sort)?, (Direction)?]    
+    ): Promise<{}> {
+        let params: { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('status' in paramsOrFirst || 'workflowId' in paramsOrFirst || 'since' in paramsOrFirst || 'until' in paramsOrFirst || 'page' in paramsOrFirst || 'perPage' in paramsOrFirst || 'triggerType' in paramsOrFirst || 'search' in paramsOrFirst || 'sort' in paramsOrFirst || 'direction' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction };
+        } else {
+            params = {
+                status: paramsOrFirst as IntegrationsListTenantRunsStatus[],
+                workflowId: rest[0] as number,
+                since: rest[1] as string,
+                until: rest[2] as string,
+                page: rest[3] as number,
+                perPage: rest[4] as number,
+                triggerType: rest[5] as TriggerType,
+                search: rest[6] as string,
+                sort: rest[7] as Sort,
+                direction: rest[8] as Direction            
+            };
+        }
+        
+        const status = params.status;
+        const workflowId = params.workflowId;
+        const since = params.since;
+        const until = params.until;
+        const page = params.page;
+        const perPage = params.perPage;
+        const triggerType = params.triggerType;
+        const search = params.search;
+        const sort = params.sort;
+        const direction = params.direction;
+
+
+        const apiPath = '/v1/integrations/runs';
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        if (typeof workflowId !== 'undefined') {
+            apiPayload['workflow_id'] = workflowId;
+        }
+        if (typeof since !== 'undefined') {
+            apiPayload['since'] = since;
+        }
+        if (typeof until !== 'undefined') {
+            apiPayload['until'] = until;
+        }
+        if (typeof page !== 'undefined') {
+            apiPayload['page'] = page;
+        }
+        if (typeof perPage !== 'undefined') {
+            apiPayload['per_page'] = perPage;
+        }
+        if (typeof triggerType !== 'undefined') {
+            apiPayload['trigger_type'] = triggerType;
+        }
+        if (typeof search !== 'undefined') {
+            apiPayload['search'] = search;
+        }
+        if (typeof sort !== 'undefined') {
+            apiPayload['sort'] = sort;
+        }
+        if (typeof direction !== 'undefined') {
+            apiPayload['direction'] = direction;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * One row per workflow that has ever run — its most recent run — newest
+     * workflow first. Workflows that have never run are absent rather than
+     * present-and-empty.
+     * 
+     * Its own endpoint because it is a different question from the feed, not a
+     * page of it. `specs/workflows.md` AC-4 promises a row says how its workflow
+     * last ran, and that a workflow which never ran claims no outcome at all —
+     * so reading it off the first page of the tenant's runs would make a
+     * workflow whose last run happens to be older than a hundred others claim it
+     * had never run, which is the mirror of the lie that criterion forbids.
+     * 
+     * Unpaged: there is at most one row per workflow, the same bound
+     * `GET /v1/workflows` already lives with.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListLatestRuns(): Promise<{}> {
+
+        const apiPath = '/v1/integrations/runs/latest-per-workflow';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * How many runs the tenant has, broken down by outcome, under exactly the
+     * narrowing `GET /v1/runs` accepts — so a figure and the list beside it can
+     * never disagree.
+     * 
+     * Separate from the list on purpose. Coupling "how many" to "which page" is
+     * what made clients read every page to count, and a tenant-wide COUNT on a
+     * list that refreshes itself every few seconds is the most expensive query
+     * this surface could ask for. Asked on its own, it can be asked less often.
+     * 
+     * Every status is present, zeros included. An absent key would leave "none
+     * of those" and "not loaded" reading alike, which is the confusion these
+     * figures exist to remove.
+     *
+     * @param {IntegrationsListTenantRunsStatus[]} params.status - Restrict to runs in these statuses. One value, or several comma-separated (pending, running, completed, failed, cancelled, terminated).
+     * @param {number} params.workflowId - Restrict to runs of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} params.since - Only runs created at or after this instant. Must be a valid date.
+     * @param {string} params.until - Only runs created at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} params.perPage - Runs per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {TriggerType} params.triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
+     * @param {string} params.search - Restrict to runs whose workflow's name contains this text (case-insensitive). Must not be greater than 200 characters.
+     * @param {Sort} params.sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
+     * @param {Direction} params.direction - Which way to read the order: `desc` (the default) or `asc`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetRunsSummary(params?: { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction }): Promise<{}>;
+    /**
+     * How many runs the tenant has, broken down by outcome, under exactly the
+     * narrowing `GET /v1/runs` accepts — so a figure and the list beside it can
+     * never disagree.
+     * 
+     * Separate from the list on purpose. Coupling "how many" to "which page" is
+     * what made clients read every page to count, and a tenant-wide COUNT on a
+     * list that refreshes itself every few seconds is the most expensive query
+     * this surface could ask for. Asked on its own, it can be asked less often.
+     * 
+     * Every status is present, zeros included. An absent key would leave "none
+     * of those" and "not loaded" reading alike, which is the confusion these
+     * figures exist to remove.
+     *
+     * @param {IntegrationsListTenantRunsStatus[]} status - Restrict to runs in these statuses. One value, or several comma-separated (pending, running, completed, failed, cancelled, terminated).
+     * @param {number} workflowId - Restrict to runs of one workflow. A workflow of another tenant is rejected. Must be at least 1.
+     * @param {string} since - Only runs created at or after this instant. Must be a valid date.
+     * @param {string} until - Only runs created at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
+     * @param {number} page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} perPage - Runs per page. Clamped to the configured maximum (100) rather than rejected.
+     * @param {TriggerType} triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
+     * @param {string} search - Restrict to runs whose workflow's name contains this text (case-insensitive). Must not be greater than 200 characters.
+     * @param {Sort} sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
+     * @param {Direction} direction - Which way to read the order: `desc` (the default) or `asc`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetRunsSummary(status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction): Promise<{}>;
+    integrationsGetRunsSummary(
+        paramsOrFirst?: { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction } | IntegrationsListTenantRunsStatus[],
+        ...rest: [(number)?, (string)?, (string)?, (number)?, (number)?, (TriggerType)?, (string)?, (Sort)?, (Direction)?]    
+    ): Promise<{}> {
+        let params: { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('status' in paramsOrFirst || 'workflowId' in paramsOrFirst || 'since' in paramsOrFirst || 'until' in paramsOrFirst || 'page' in paramsOrFirst || 'perPage' in paramsOrFirst || 'triggerType' in paramsOrFirst || 'search' in paramsOrFirst || 'sort' in paramsOrFirst || 'direction' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { status?: IntegrationsListTenantRunsStatus[], workflowId?: number, since?: string, until?: string, page?: number, perPage?: number, triggerType?: TriggerType, search?: string, sort?: Sort, direction?: Direction };
+        } else {
+            params = {
+                status: paramsOrFirst as IntegrationsListTenantRunsStatus[],
+                workflowId: rest[0] as number,
+                since: rest[1] as string,
+                until: rest[2] as string,
+                page: rest[3] as number,
+                perPage: rest[4] as number,
+                triggerType: rest[5] as TriggerType,
+                search: rest[6] as string,
+                sort: rest[7] as Sort,
+                direction: rest[8] as Direction            
+            };
+        }
+        
+        const status = params.status;
+        const workflowId = params.workflowId;
+        const since = params.since;
+        const until = params.until;
+        const page = params.page;
+        const perPage = params.perPage;
+        const triggerType = params.triggerType;
+        const search = params.search;
+        const sort = params.sort;
+        const direction = params.direction;
+
+
+        const apiPath = '/v1/integrations/runs/summary';
+        const apiPayload: Payload = {};
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        if (typeof workflowId !== 'undefined') {
+            apiPayload['workflow_id'] = workflowId;
+        }
+        if (typeof since !== 'undefined') {
+            apiPayload['since'] = since;
+        }
+        if (typeof until !== 'undefined') {
+            apiPayload['until'] = until;
+        }
+        if (typeof page !== 'undefined') {
+            apiPayload['page'] = page;
+        }
+        if (typeof perPage !== 'undefined') {
+            apiPayload['per_page'] = perPage;
+        }
+        if (typeof triggerType !== 'undefined') {
+            apiPayload['trigger_type'] = triggerType;
+        }
+        if (typeof search !== 'undefined') {
+            apiPayload['search'] = search;
+        }
+        if (typeof sort !== 'undefined') {
+            apiPayload['sort'] = sort;
+        }
+        if (typeof direction !== 'undefined') {
+            apiPayload['direction'] = direction;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Every `schedule` trigger across every workflow, and nothing else — a
+     * webhook or a manual trigger is not a schedule and is not listed.
+     * 
+     * Served whole rather than paged, like the tenant's workflows and
+     * credentials: there is one row per schedule, the page that shows them
+     * narrows and sorts them in the browser, and a count of what is live is only
+     * true if it covers all of them. `meta` therefore describes the whole
+     * tenant, not a page.
+     *
+     * @param {boolean} params.active - Restrict to live (`true`) or paused (`false`) schedules.
+     * @param {string} params.timezone - Restrict to schedules that run in this timezone. Matches the effective zone, so the platform default also matches schedules that carry none. The zones actually in use are reported as `meta.timezones`.
+     * @param {number} params.nextFireCount - How many upcoming firings each schedule reports (1–10). Defaults to 1. Must be at least 1. Must not be greater than 10.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListSchedules(params?: { active?: boolean, timezone?: string, nextFireCount?: number }): Promise<{}>;
+    /**
+     * Every `schedule` trigger across every workflow, and nothing else — a
+     * webhook or a manual trigger is not a schedule and is not listed.
+     * 
+     * Served whole rather than paged, like the tenant's workflows and
+     * credentials: there is one row per schedule, the page that shows them
+     * narrows and sorts them in the browser, and a count of what is live is only
+     * true if it covers all of them. `meta` therefore describes the whole
+     * tenant, not a page.
+     *
+     * @param {boolean} active - Restrict to live (`true`) or paused (`false`) schedules.
+     * @param {string} timezone - Restrict to schedules that run in this timezone. Matches the effective zone, so the platform default also matches schedules that carry none. The zones actually in use are reported as `meta.timezones`.
+     * @param {number} nextFireCount - How many upcoming firings each schedule reports (1–10). Defaults to 1. Must be at least 1. Must not be greater than 10.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListSchedules(active?: boolean, timezone?: string, nextFireCount?: number): Promise<{}>;
+    integrationsListSchedules(
+        paramsOrFirst?: { active?: boolean, timezone?: string, nextFireCount?: number } | boolean,
+        ...rest: [(string)?, (number)?]    
+    ): Promise<{}> {
+        let params: { active?: boolean, timezone?: string, nextFireCount?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { active?: boolean, timezone?: string, nextFireCount?: number };
+        } else {
+            params = {
+                active: paramsOrFirst as boolean,
+                timezone: rest[0] as string,
+                nextFireCount: rest[1] as number            
+            };
+        }
+        
+        const active = params.active;
+        const timezone = params.timezone;
+        const nextFireCount = params.nextFireCount;
+
+
+        const apiPath = '/v1/integrations/schedules';
+        const apiPayload: Payload = {};
+        if (typeof active !== 'undefined') {
+            apiPayload['active'] = active;
+        }
+        if (typeof timezone !== 'undefined') {
+            apiPayload['timezone'] = timezone;
+        }
+        if (typeof nextFireCount !== 'undefined') {
+            apiPayload['next_fire_count'] = nextFireCount;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the alphabetically sorted secrets of the current tenant in `data` —
+     * key plus timestamps, never the value. `updated_at` is when the value was
+     * last written, which is what "when was this last rotated" asks for;
+     * overwriting a secret with the same plaintext still counts as a write.
+     * 
+     * Replaces the earlier `{"keys": [...]}` envelope. Every consumer of this
+     * endpoint is first-party and reads `data`.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListSecrets(): Promise<{}> {
+
+        const apiPath = '/v1/integrations/secrets';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Upserts a secret value for the given key within the current tenant.
+     * Returns 201 on creation, 200 on update. The value is never echoed back.
+     *
+     * @param {string} params.key - Env-style key, must match `^[A-Z0-9_]+$`.
+     * @param {string} params.value - The secret value.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsCreateSecret(params: { key: string, value: string }): Promise<{}>;
+    /**
+     * Upserts a secret value for the given key within the current tenant.
+     * Returns 201 on creation, 200 on update. The value is never echoed back.
+     *
+     * @param {string} key - Env-style key, must match `^[A-Z0-9_]+$`.
+     * @param {string} value - The secret value.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsCreateSecret(key: string, value: string): Promise<{}>;
+    integrationsCreateSecret(
+        paramsOrFirst: { key: string, value: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { key: string, value: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { key: string, value: string };
+        } else {
+            params = {
+                key: paramsOrFirst as string,
+                value: rest[0] as string            
+            };
+        }
+        
+        const key = params.key;
+        const value = params.value;
+
+        if (typeof key === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "key"');
+        }
+        if (typeof value === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "value"');
+        }
+
+        const apiPath = '/v1/integrations/secrets';
+        const apiPayload: Payload = {};
+        if (typeof key !== 'undefined') {
+            apiPayload['key'] = key;
+        }
+        if (typeof value !== 'undefined') {
+            apiPayload['value'] = value;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Removes the secret identified by `{key}` for the current tenant. The
+     * lookup is explicitly scoped to the current tenant, so a key belonging
+     * to another tenant — or one that does not exist at all — yields a 404
+     * without leaking existence either way.
+     *
+     * @param {string} params.key - The secret key to update.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsDeleteSecret(params: { key: string }): Promise<{}>;
+    /**
+     * Removes the secret identified by `{key}` for the current tenant. The
+     * lookup is explicitly scoped to the current tenant, so a key belonging
+     * to another tenant — or one that does not exist at all — yields a 404
+     * without leaking existence either way.
+     *
+     * @param {string} key - The secret key to update.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsDeleteSecret(key: string): Promise<{}>;
+    integrationsDeleteSecret(
+        paramsOrFirst: { key: string } | string    
+    ): Promise<{}> {
+        let params: { key: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { key: string };
+        } else {
+            params = {
+                key: paramsOrFirst as string            
+            };
+        }
+        
+        const key = params.key;
+
+        if (typeof key === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "key"');
+        }
+
+        const apiPath = '/v1/integrations/secrets/{key}'.replace('{key}', String(key));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Replaces the value of an existing secret. The key is immutable — create
+     * a new secret and delete the old one if you need to rename a key. Returns
+     * 404 if the key does not exist for the current tenant.
+     *
+     * @param {string} params.key - The secret key to update.
+     * @param {string} params.value - The new secret value.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsUpdateSecret(params: { key: string, value: string }): Promise<{}>;
+    /**
+     * Replaces the value of an existing secret. The key is immutable — create
+     * a new secret and delete the old one if you need to rename a key. Returns
+     * 404 if the key does not exist for the current tenant.
+     *
+     * @param {string} key - The secret key to update.
+     * @param {string} value - The new secret value.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsUpdateSecret(key: string, value: string): Promise<{}>;
+    integrationsUpdateSecret(
+        paramsOrFirst: { key: string, value: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { key: string, value: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { key: string, value: string };
+        } else {
+            params = {
+                key: paramsOrFirst as string,
+                value: rest[0] as string            
+            };
+        }
+        
+        const key = params.key;
+        const value = params.value;
+
+        if (typeof key === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "key"');
+        }
+        if (typeof value === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "value"');
+        }
+
+        const apiPath = '/v1/integrations/secrets/{key}'.replace('{key}', String(key));
+        const apiPayload: Payload = {};
+        if (typeof value !== 'undefined') {
+            apiPayload['value'] = value;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'patch',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the latest registered version of each template, without the
+     * (heavy) embedded workflow `definition` blob — that ships on `show`, or here
+     * with `include=definition`.
+     * 
+     * `include=definition` returns each template in the same shape `show` does,
+     * so a gallery can read the definitions behind several cards in one request
+     * instead of one request per card. It has to name the templates it wants via
+     * `slugs`: the definitions are the heavy part, and a batch over the whole
+     * catalogue is the very answer this exists to avoid. A slug nobody published
+     * is left out rather than refused, and an empty `slugs` is an empty answer.
+     *
+     * @param {string} params.include - Add each template's `blob_version`, `definition` and `triggers`, exactly as `show` returns them. Only `definition` is accepted, and only together with `slugs`.
+     * @param {string} params.slugs - Comma-separated namespaced slugs to narrow the list to, at most 100. Required with `include=definition`; an empty value asks for nothing and answers an empty list.
+     * @param {Include} params.includeBody - 
+     * @param {string} params.slugsBody - `present_with` rather than `required_with`: asking for definitions
+has to say which templates they belong to, while `slugs=` — what a
+client building `slugs=${cards.join(',')}` sends for an empty
+gallery — asks for nothing and gets an empty list, not a 422.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListTemplates(params?: { include?: string, slugs?: string, includeBody?: Include, slugsBody?: string }): Promise<{}>;
+    /**
+     * Returns the latest registered version of each template, without the
+     * (heavy) embedded workflow `definition` blob — that ships on `show`, or here
+     * with `include=definition`.
+     * 
+     * `include=definition` returns each template in the same shape `show` does,
+     * so a gallery can read the definitions behind several cards in one request
+     * instead of one request per card. It has to name the templates it wants via
+     * `slugs`: the definitions are the heavy part, and a batch over the whole
+     * catalogue is the very answer this exists to avoid. A slug nobody published
+     * is left out rather than refused, and an empty `slugs` is an empty answer.
+     *
+     * @param {string} include - Add each template's `blob_version`, `definition` and `triggers`, exactly as `show` returns them. Only `definition` is accepted, and only together with `slugs`.
+     * @param {string} slugs - Comma-separated namespaced slugs to narrow the list to, at most 100. Required with `include=definition`; an empty value asks for nothing and answers an empty list.
+     * @param {Include} includeBody - 
+     * @param {string} slugsBody - `present_with` rather than `required_with`: asking for definitions
+has to say which templates they belong to, while `slugs=` — what a
+client building `slugs=${cards.join(',')}` sends for an empty
+gallery — asks for nothing and gets an empty list, not a 422.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListTemplates(include?: string, slugs?: string, includeBody?: Include, slugsBody?: string): Promise<{}>;
+    integrationsListTemplates(
+        paramsOrFirst?: { include?: string, slugs?: string, includeBody?: Include, slugsBody?: string } | string,
+        ...rest: [(string)?, (Include)?, (string)?]    
+    ): Promise<{}> {
+        let params: { include?: string, slugs?: string, includeBody?: Include, slugsBody?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { include?: string, slugs?: string, includeBody?: Include, slugsBody?: string };
+        } else {
+            params = {
+                include: paramsOrFirst as string,
+                slugs: rest[0] as string,
+                includeBody: rest[1] as Include,
+                slugsBody: rest[2] as string            
+            };
+        }
+        
+        const include = params.include;
+        const slugs = params.slugs;
+        const includeBody = params.includeBody;
+        const slugsBody = params.slugsBody;
+
+
+        const apiPath = '/v1/integrations/templates';
+        const apiPayload: Payload = {};
+        if (typeof include !== 'undefined') {
+            apiPayload['include'] = include;
+        }
+        if (typeof slugs !== 'undefined') {
+            apiPayload['slugs'] = slugs;
+        }
+        if (typeof includeBody !== 'undefined') {
+            apiPayload['include'] = includeBody;
+        }
+        if (typeof slugsBody !== 'undefined') {
+            apiPayload['slugs'] = slugsBody;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the latest registered version of the template identified by its
+     * namespaced slug, including the embedded workflow `definition` used to
+     * instantiate a new workflow.
+     *
+     * @param {string} params.slug - Namespaced template slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetTemplate(params: { slug: string }): Promise<{}>;
+    /**
+     * Returns the latest registered version of the template identified by its
+     * namespaced slug, including the embedded workflow `definition` used to
+     * instantiate a new workflow.
+     *
+     * @param {string} slug - Namespaced template slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetTemplate(slug: string): Promise<{}>;
+    integrationsGetTemplate(
+        paramsOrFirst: { slug: string } | string    
+    ): Promise<{}> {
+        let params: { slug: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string            
+            };
+        }
+        
+        const slug = params.slug;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+
+        const apiPath = '/v1/integrations/templates/{slug}'.replace('{slug}', String(slug));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Creates a new workflow (and its triggers) for the current tenant from the
+     * template's blueprint. Trigger handles are regenerated so repeated installs
+     * never collide; the workflow and all triggers start inactive. Returns the
+     * created workflow.
+     *
+     * @param {string} params.slug - Namespaced template slug.
+     * @param {any[][]} params.credentialBindings - Must be a valid UUID.
+     * @param {string} params.name - Optional workflow name override; defaults to the template name. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsInstantiateTemplate(params: { slug: string, credentialBindings?: any[][], name?: string }): Promise<{}>;
+    /**
+     * Creates a new workflow (and its triggers) for the current tenant from the
+     * template's blueprint. Trigger handles are regenerated so repeated installs
+     * never collide; the workflow and all triggers start inactive. Returns the
+     * created workflow.
+     *
+     * @param {string} slug - Namespaced template slug.
+     * @param {any[][]} credentialBindings - Must be a valid UUID.
+     * @param {string} name - Optional workflow name override; defaults to the template name. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsInstantiateTemplate(slug: string, credentialBindings?: any[][], name?: string): Promise<{}>;
+    integrationsInstantiateTemplate(
+        paramsOrFirst: { slug: string, credentialBindings?: any[][], name?: string } | string,
+        ...rest: [(any[][])?, (string)?]    
+    ): Promise<{}> {
+        let params: { slug: string, credentialBindings?: any[][], name?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string, credentialBindings?: any[][], name?: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string,
+                credentialBindings: rest[0] as any[][],
+                name: rest[1] as string            
+            };
+        }
+        
+        const slug = params.slug;
+        const credentialBindings = params.credentialBindings;
+        const name = params.name;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+
+        const apiPath = '/v1/integrations/templates/{slug}/instantiate'.replace('{slug}', String(slug));
+        const apiPayload: Payload = {};
+        if (typeof credentialBindings !== 'undefined') {
+            apiPayload['credential_bindings'] = credentialBindings;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Lists the credential types and secret keys the template's workflow
+     * references, cross-referenced against the current tenant (how many
+     * credential instances already exist, whether each secret key is stored) so
+     * an install UI can have the user provision what is missing first.
+     *
+     * @param {string} params.slug - Namespaced template slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetTemplateRequirements(params: { slug: string }): Promise<{}>;
+    /**
+     * Lists the credential types and secret keys the template's workflow
+     * references, cross-referenced against the current tenant (how many
+     * credential instances already exist, whether each secret key is stored) so
+     * an install UI can have the user provision what is missing first.
+     *
+     * @param {string} slug - Namespaced template slug.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetTemplateRequirements(slug: string): Promise<{}>;
+    integrationsGetTemplateRequirements(
+        paramsOrFirst: { slug: string } | string    
+    ): Promise<{}> {
+        let params: { slug: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { slug: string };
+        } else {
+            params = {
+                slug: paramsOrFirst as string            
+            };
+        }
+        
+        const slug = params.slug;
+
+        if (typeof slug === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "slug"');
+        }
+
+        const apiPath = '/v1/integrations/templates/{slug}/requirements'.replace('{slug}', String(slug));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the workflows owned by the current tenant, ordered by name.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListWorkflows(): Promise<{}> {
+
+        const apiPath = '/v1/integrations/workflows';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Persists a new workflow under the current tenant. The `name` must be
+     * unique within the tenant. The `blob` is validated against the schema
+     * registered for the supplied `blob_definition_version`.
+     *
+     * @param {BlobDefinitionVersion} params.blobDefinitionVersion - Identifier of the blob schema version. See `GET /v1/schemas/workflow`.
+     * @param {string} params.name - Human-readable workflow name (unique per tenant). Must not be greater than 255 characters.
+     * @param {boolean} params.active - Whether the workflow is active. Defaults to true when omitted.
+     * @param {object} params.blob - The workflow definition payload. Must match the schema for the supplied version.
+     * @param {string} params.description - Optional free-text description.
+     * @param {ExecutionMode} params.executionMode - Execution policy for run mode resolution. One of: async_only, sync_only, caller_decides. Defaults to async_only.
+     * @param {object[]} params.triggers - Optional set of trigger rows to sync alongside the workflow.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsCreateWorkflow(params: { blobDefinitionVersion: BlobDefinitionVersion, name: string, active?: boolean, blob?: object, description?: string, executionMode?: ExecutionMode, triggers?: object[] }): Promise<{}>;
+    /**
+     * Persists a new workflow under the current tenant. The `name` must be
+     * unique within the tenant. The `blob` is validated against the schema
+     * registered for the supplied `blob_definition_version`.
+     *
+     * @param {BlobDefinitionVersion} blobDefinitionVersion - Identifier of the blob schema version. See `GET /v1/schemas/workflow`.
+     * @param {string} name - Human-readable workflow name (unique per tenant). Must not be greater than 255 characters.
+     * @param {boolean} active - Whether the workflow is active. Defaults to true when omitted.
+     * @param {object} blob - The workflow definition payload. Must match the schema for the supplied version.
+     * @param {string} description - Optional free-text description.
+     * @param {ExecutionMode} executionMode - Execution policy for run mode resolution. One of: async_only, sync_only, caller_decides. Defaults to async_only.
+     * @param {object[]} triggers - Optional set of trigger rows to sync alongside the workflow.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsCreateWorkflow(blobDefinitionVersion: BlobDefinitionVersion, name: string, active?: boolean, blob?: object, description?: string, executionMode?: ExecutionMode, triggers?: object[]): Promise<{}>;
+    integrationsCreateWorkflow(
+        paramsOrFirst: { blobDefinitionVersion: BlobDefinitionVersion, name: string, active?: boolean, blob?: object, description?: string, executionMode?: ExecutionMode, triggers?: object[] } | BlobDefinitionVersion,
+        ...rest: [(string)?, (boolean)?, (object)?, (string)?, (ExecutionMode)?, (object[])?]    
+    ): Promise<{}> {
+        let params: { blobDefinitionVersion: BlobDefinitionVersion, name: string, active?: boolean, blob?: object, description?: string, executionMode?: ExecutionMode, triggers?: object[] };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('blobDefinitionVersion' in paramsOrFirst || 'name' in paramsOrFirst || 'active' in paramsOrFirst || 'blob' in paramsOrFirst || 'description' in paramsOrFirst || 'executionMode' in paramsOrFirst || 'triggers' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { blobDefinitionVersion: BlobDefinitionVersion, name: string, active?: boolean, blob?: object, description?: string, executionMode?: ExecutionMode, triggers?: object[] };
+        } else {
+            params = {
+                blobDefinitionVersion: paramsOrFirst as BlobDefinitionVersion,
+                name: rest[0] as string,
+                active: rest[1] as boolean,
+                blob: rest[2] as object,
+                description: rest[3] as string,
+                executionMode: rest[4] as ExecutionMode,
+                triggers: rest[5] as object[]            
+            };
+        }
+        
+        const blobDefinitionVersion = params.blobDefinitionVersion;
+        const name = params.name;
+        const active = params.active;
+        const blob = params.blob;
+        const description = params.description;
+        const executionMode = params.executionMode;
+        const triggers = params.triggers;
+
+        if (typeof blobDefinitionVersion === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "blobDefinitionVersion"');
+        }
+        if (typeof name === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "name"');
+        }
+
+        const apiPath = '/v1/integrations/workflows';
+        const apiPayload: Payload = {};
+        if (typeof active !== 'undefined') {
+            apiPayload['active'] = active;
+        }
+        if (typeof blob !== 'undefined') {
+            apiPayload['blob'] = blob;
+        }
+        if (typeof blobDefinitionVersion !== 'undefined') {
+            apiPayload['blob_definition_version'] = blobDefinitionVersion;
+        }
+        if (typeof description !== 'undefined') {
+            apiPayload['description'] = description;
+        }
+        if (typeof executionMode !== 'undefined') {
+            apiPayload['execution_mode'] = executionMode;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof triggers !== 'undefined') {
+            apiPayload['triggers'] = triggers;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Removes the workflow identified by `{id}` for the current tenant.
+     * Associated history rows are removed via cascade.
+     *
+     * @param {string} params.id - The workflow id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsDeleteWorkflow(params: { id: string }): Promise<{}>;
+    /**
+     * Removes the workflow identified by `{id}` for the current tenant.
+     * Associated history rows are removed via cascade.
+     *
+     * @param {string} id - The workflow id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsDeleteWorkflow(id: string): Promise<{}>;
+    integrationsDeleteWorkflow(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns a single workflow by id within the current tenant.
+     *
+     * @param {string} params.id - The workflow id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetWorkflow(params: { id: string }): Promise<{}>;
+    /**
+     * Returns a single workflow by id within the current tenant.
+     *
+     * @param {string} id - The workflow id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetWorkflow(id: string): Promise<{}>;
+    integrationsGetWorkflow(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Performs a full-replace update of the workflow with the given id. All
+     * domain fields are required. The `revision` counter is incremented
+     * exactly when the supplied `blob` differs from the stored one, in which
+     * case the previous revision is snapshotted into the workflow history.
+     *
+     * @param {string} params.id - The workflow id.
+     * @param {boolean} params.active - Whether the workflow is active.
+     * @param {BlobDefinitionVersion} params.blobDefinitionVersion - Identifier of the blob schema version. See `GET /v1/schemas/workflow`.
+     * @param {ExecutionMode} params.executionMode - Execution policy for run mode resolution. One of: async_only, sync_only, caller_decides.
+     * @param {string} params.name - Human-readable workflow name (unique per tenant). Must not be greater than 255 characters.
+     * @param {object} params.blob - The workflow definition payload. Must match the schema for the supplied version.
+     * @param {string} params.description - Optional free-text description.
+     * @param {object[]} params.triggers - Optional set of trigger rows to sync alongside the workflow.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsUpdateWorkflow(params: { id: string, active: boolean, blobDefinitionVersion: BlobDefinitionVersion, executionMode: ExecutionMode, name: string, blob?: object, description?: string, triggers?: object[] }): Promise<{}>;
+    /**
+     * Performs a full-replace update of the workflow with the given id. All
+     * domain fields are required. The `revision` counter is incremented
+     * exactly when the supplied `blob` differs from the stored one, in which
+     * case the previous revision is snapshotted into the workflow history.
+     *
+     * @param {string} id - The workflow id.
+     * @param {boolean} active - Whether the workflow is active.
+     * @param {BlobDefinitionVersion} blobDefinitionVersion - Identifier of the blob schema version. See `GET /v1/schemas/workflow`.
+     * @param {ExecutionMode} executionMode - Execution policy for run mode resolution. One of: async_only, sync_only, caller_decides.
+     * @param {string} name - Human-readable workflow name (unique per tenant). Must not be greater than 255 characters.
+     * @param {object} blob - The workflow definition payload. Must match the schema for the supplied version.
+     * @param {string} description - Optional free-text description.
+     * @param {object[]} triggers - Optional set of trigger rows to sync alongside the workflow.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsUpdateWorkflow(id: string, active: boolean, blobDefinitionVersion: BlobDefinitionVersion, executionMode: ExecutionMode, name: string, blob?: object, description?: string, triggers?: object[]): Promise<{}>;
+    integrationsUpdateWorkflow(
+        paramsOrFirst: { id: string, active: boolean, blobDefinitionVersion: BlobDefinitionVersion, executionMode: ExecutionMode, name: string, blob?: object, description?: string, triggers?: object[] } | string,
+        ...rest: [(boolean)?, (BlobDefinitionVersion)?, (ExecutionMode)?, (string)?, (object)?, (string)?, (object[])?]    
+    ): Promise<{}> {
+        let params: { id: string, active: boolean, blobDefinitionVersion: BlobDefinitionVersion, executionMode: ExecutionMode, name: string, blob?: object, description?: string, triggers?: object[] };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, active: boolean, blobDefinitionVersion: BlobDefinitionVersion, executionMode: ExecutionMode, name: string, blob?: object, description?: string, triggers?: object[] };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                active: rest[0] as boolean,
+                blobDefinitionVersion: rest[1] as BlobDefinitionVersion,
+                executionMode: rest[2] as ExecutionMode,
+                name: rest[3] as string,
+                blob: rest[4] as object,
+                description: rest[5] as string,
+                triggers: rest[6] as object[]            
+            };
+        }
+        
+        const id = params.id;
+        const active = params.active;
+        const blobDefinitionVersion = params.blobDefinitionVersion;
+        const executionMode = params.executionMode;
+        const name = params.name;
+        const blob = params.blob;
+        const description = params.description;
+        const triggers = params.triggers;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof active === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "active"');
+        }
+        if (typeof blobDefinitionVersion === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "blobDefinitionVersion"');
+        }
+        if (typeof executionMode === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "executionMode"');
+        }
+        if (typeof name === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "name"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof active !== 'undefined') {
+            apiPayload['active'] = active;
+        }
+        if (typeof blob !== 'undefined') {
+            apiPayload['blob'] = blob;
+        }
+        if (typeof blobDefinitionVersion !== 'undefined') {
+            apiPayload['blob_definition_version'] = blobDefinitionVersion;
+        }
+        if (typeof description !== 'undefined') {
+            apiPayload['description'] = description;
+        }
+        if (typeof executionMode !== 'undefined') {
+            apiPayload['execution_mode'] = executionMode;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof triggers !== 'undefined') {
+            apiPayload['triggers'] = triggers;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Newest first. Only firings for the addressed workflow, scoped to the
+     * authenticated tenant.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} params.perPage - Number of dead letters per page (1–100). Defaults to 25. Must be at least 1. Must not be greater than 100.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListWorkflowDeadLetters(params: { workflowId: string, page?: number, perPage?: number }): Promise<{}>;
+    /**
+     * Newest first. Only firings for the addressed workflow, scoped to the
+     * authenticated tenant.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {number} page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} perPage - Number of dead letters per page (1–100). Defaults to 25. Must be at least 1. Must not be greater than 100.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListWorkflowDeadLetters(workflowId: string, page?: number, perPage?: number): Promise<{}>;
+    integrationsListWorkflowDeadLetters(
+        paramsOrFirst: { workflowId: string, page?: number, perPage?: number } | string,
+        ...rest: [(number)?, (number)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, page?: number, perPage?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, page?: number, perPage?: number };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                page: rest[0] as number,
+                perPage: rest[1] as number            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const page = params.page;
+        const perPage = params.perPage;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/dead-letters'.replace('{workflowId}', String(workflowId));
+        const apiPayload: Payload = {};
+        if (typeof page !== 'undefined') {
+            apiPayload['page'] = page;
+        }
+        if (typeof perPage !== 'undefined') {
+            apiPayload['per_page'] = perPage;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns all runs for the workflow, newest first unless another order is
+     * asked for — by when a run started, or by how long it took. The orders and
+     * their names are the tenant-wide feed's (`GET /v1/runs`), and so is
+     * `trigger_type`: the kind of trigger that started a run, null when that
+     * trigger has since been deleted or the run predates it being recorded.
+     * It narrows by outcome and by trigger kind with the feed's parameters too,
+     * and the total counts what the narrowing leaves.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} params.perPage - Number of runs per page (1–100). Defaults to 25. Must be at least 1. Must not be greater than 100.
+     * @param {IntegrationsListTenantRunsStatus[]} params.status - Restrict to runs in these statuses. One value, or several comma-separated (pending, running, completed, failed, cancelled, terminated).
+     * @param {TriggerType} params.triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
+     * @param {Sort} params.sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
+     * @param {Direction} params.direction - Which way to read the order: `desc` (the default) or `asc`.
+     * @param {string} params.workflowIdQuery - 
+     * @param {string} params.since - 
+     * @param {string} params.until - 
+     * @param {string} params.search - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListRuns(params: { workflowId: string, page?: number, perPage?: number, status?: IntegrationsListTenantRunsStatus[], triggerType?: TriggerType, sort?: Sort, direction?: Direction, workflowIdQuery?: string, since?: string, until?: string, search?: string }): Promise<{}>;
+    /**
+     * Returns all runs for the workflow, newest first unless another order is
+     * asked for — by when a run started, or by how long it took. The orders and
+     * their names are the tenant-wide feed's (`GET /v1/runs`), and so is
+     * `trigger_type`: the kind of trigger that started a run, null when that
+     * trigger has since been deleted or the run predates it being recorded.
+     * It narrows by outcome and by trigger kind with the feed's parameters too,
+     * and the total counts what the narrowing leaves.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {number} page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
+     * @param {number} perPage - Number of runs per page (1–100). Defaults to 25. Must be at least 1. Must not be greater than 100.
+     * @param {IntegrationsListTenantRunsStatus[]} status - Restrict to runs in these statuses. One value, or several comma-separated (pending, running, completed, failed, cancelled, terminated).
+     * @param {TriggerType} triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
+     * @param {Sort} sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
+     * @param {Direction} direction - Which way to read the order: `desc` (the default) or `asc`.
+     * @param {string} workflowIdQuery - 
+     * @param {string} since - 
+     * @param {string} until - 
+     * @param {string} search - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListRuns(workflowId: string, page?: number, perPage?: number, status?: IntegrationsListTenantRunsStatus[], triggerType?: TriggerType, sort?: Sort, direction?: Direction, workflowIdQuery?: string, since?: string, until?: string, search?: string): Promise<{}>;
+    integrationsListRuns(
+        paramsOrFirst: { workflowId: string, page?: number, perPage?: number, status?: IntegrationsListTenantRunsStatus[], triggerType?: TriggerType, sort?: Sort, direction?: Direction, workflowIdQuery?: string, since?: string, until?: string, search?: string } | string,
+        ...rest: [(number)?, (number)?, (IntegrationsListTenantRunsStatus[])?, (TriggerType)?, (Sort)?, (Direction)?, (string)?, (string)?, (string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, page?: number, perPage?: number, status?: IntegrationsListTenantRunsStatus[], triggerType?: TriggerType, sort?: Sort, direction?: Direction, workflowIdQuery?: string, since?: string, until?: string, search?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, page?: number, perPage?: number, status?: IntegrationsListTenantRunsStatus[], triggerType?: TriggerType, sort?: Sort, direction?: Direction, workflowIdQuery?: string, since?: string, until?: string, search?: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                page: rest[0] as number,
+                perPage: rest[1] as number,
+                status: rest[2] as IntegrationsListTenantRunsStatus[],
+                triggerType: rest[3] as TriggerType,
+                sort: rest[4] as Sort,
+                direction: rest[5] as Direction,
+                workflowIdQuery: rest[6] as string,
+                since: rest[7] as string,
+                until: rest[8] as string,
+                search: rest[9] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const page = params.page;
+        const perPage = params.perPage;
+        const status = params.status;
+        const triggerType = params.triggerType;
+        const sort = params.sort;
+        const direction = params.direction;
+        const workflowIdQuery = params.workflowIdQuery;
+        const since = params.since;
+        const until = params.until;
+        const search = params.search;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs'.replace('{workflowId}', String(workflowId));
+        const apiPayload: Payload = {};
+        if (typeof page !== 'undefined') {
+            apiPayload['page'] = page;
+        }
+        if (typeof perPage !== 'undefined') {
+            apiPayload['per_page'] = perPage;
+        }
+        if (typeof status !== 'undefined') {
+            apiPayload['status'] = status;
+        }
+        if (typeof triggerType !== 'undefined') {
+            apiPayload['trigger_type'] = triggerType;
+        }
+        if (typeof sort !== 'undefined') {
+            apiPayload['sort'] = sort;
+        }
+        if (typeof direction !== 'undefined') {
+            apiPayload['direction'] = direction;
+        }
+        if (typeof workflowIdQuery !== 'undefined') {
+            apiPayload['workflow_id'] = workflowIdQuery;
+        }
+        if (typeof since !== 'undefined') {
+            apiPayload['since'] = since;
+        }
+        if (typeof until !== 'undefined') {
+            apiPayload['until'] = until;
+        }
+        if (typeof search !== 'undefined') {
+            apiPayload['search'] = search;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Execution behavior depends on workflow `execution_mode` and optional
+     * request `mode`:
+     * 
+     * - Async: starts the run and returns HTTP 202 with status `running`.
+     * - Sync: waits for worker completion and returns HTTP 200/422/504/503
+     *   with the final outcome.
+     * 
+     * For `caller_decides`, omitting `mode` defaults to async execution.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.mode - optional Requested run mode. Allowed: `sync`, `async`. Resolution depends on workflow execution_mode policy.
+     * @param {string} params.triggerHandle - UUID handle of the trigger to run as. Optional; defaults to the workflow's manual trigger. Must be a valid UUID.
+     * @param {object} params.triggerPayload - optional Arbitrary trigger payload forwarded to the workflow.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsCreateRun(params: { workflowId: string, mode?: string, triggerHandle?: string, triggerPayload?: object }): Promise<{}>;
+    /**
+     * Execution behavior depends on workflow `execution_mode` and optional
+     * request `mode`:
+     * 
+     * - Async: starts the run and returns HTTP 202 with status `running`.
+     * - Sync: waits for worker completion and returns HTTP 200/422/504/503
+     *   with the final outcome.
+     * 
+     * For `caller_decides`, omitting `mode` defaults to async execution.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} mode - optional Requested run mode. Allowed: `sync`, `async`. Resolution depends on workflow execution_mode policy.
+     * @param {string} triggerHandle - UUID handle of the trigger to run as. Optional; defaults to the workflow's manual trigger. Must be a valid UUID.
+     * @param {object} triggerPayload - optional Arbitrary trigger payload forwarded to the workflow.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsCreateRun(workflowId: string, mode?: string, triggerHandle?: string, triggerPayload?: object): Promise<{}>;
+    integrationsCreateRun(
+        paramsOrFirst: { workflowId: string, mode?: string, triggerHandle?: string, triggerPayload?: object } | string,
+        ...rest: [(string)?, (string)?, (object)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, mode?: string, triggerHandle?: string, triggerPayload?: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, mode?: string, triggerHandle?: string, triggerPayload?: object };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                mode: rest[0] as string,
+                triggerHandle: rest[1] as string,
+                triggerPayload: rest[2] as object            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const mode = params.mode;
+        const triggerHandle = params.triggerHandle;
+        const triggerPayload = params.triggerPayload;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs'.replace('{workflowId}', String(workflowId));
+        const apiPayload: Payload = {};
+        if (typeof mode !== 'undefined') {
+            apiPayload['mode'] = mode;
+        }
+        if (typeof triggerHandle !== 'undefined') {
+            apiPayload['trigger_handle'] = triggerHandle;
+        }
+        if (typeof triggerPayload !== 'undefined') {
+            apiPayload['trigger_payload'] = triggerPayload;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the current state of a workflow run. If the run is still
+     * in progress, the worker is polled for the latest Temporal status.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetRun(params: { workflowId: string, runId: string }): Promise<{}>;
+    /**
+     * Returns the current state of a workflow run. If the run is still
+     * in progress, the worker is polled for the latest Temporal status.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetRun(workflowId: string, runId: string): Promise<{}>;
+    integrationsGetRun(
+        paramsOrFirst: { workflowId: string, runId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Requests graceful cancellation of a still-running run: Temporal delivers a
+     * cancellation signal to the workflow, which may run cleanup before closing.
+     * The run stays `running` until the next status reconcile flips it to
+     * `cancelled`, so this returns HTTP 202.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @param {string} params.reason - Optional human-readable reason recorded on the Temporal execution and in the audit trail. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsCancelRun(params: { workflowId: string, runId: string, reason?: string }): Promise<{}>;
+    /**
+     * Requests graceful cancellation of a still-running run: Temporal delivers a
+     * cancellation signal to the workflow, which may run cleanup before closing.
+     * The run stays `running` until the next status reconcile flips it to
+     * `cancelled`, so this returns HTTP 202.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @param {string} reason - Optional human-readable reason recorded on the Temporal execution and in the audit trail. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsCancelRun(workflowId: string, runId: string, reason?: string): Promise<{}>;
+    integrationsCancelRun(
+        paramsOrFirst: { workflowId: string, runId: string, reason?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string, reason?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string, reason?: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string,
+                reason: rest[1] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+        const reason = params.reason;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/cancel'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns the execution description (status, timing, history length,
+     * parent linkage) via {@see WorkflowExecutionInspector}. The inspector
+     * transparently routes between a live Temporal call and the local
+     * snapshot taken when the run reached a terminal status; the response
+     * carries a `source` field of `"temporal"` or `"snapshot"` so clients
+     * know which view they are seeing.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetRunDetails(params: { workflowId: string, runId: string }): Promise<{}>;
+    /**
+     * Returns the execution description (status, timing, history length,
+     * parent linkage) via {@see WorkflowExecutionInspector}. The inspector
+     * transparently routes between a live Temporal call and the local
+     * snapshot taken when the run reached a terminal status; the response
+     * carries a `source` field of `"temporal"` or `"snapshot"` so clients
+     * know which view they are seeing.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetRunDetails(workflowId: string, runId: string): Promise<{}>;
+    integrationsGetRunDetails(
+        paramsOrFirst: { workflowId: string, runId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/details'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Returns one page of history events via {@see WorkflowExecutionInspector}.
+     * Like the details endpoint, the response is hybrid-routed and carries
+     * a `source` field. The `next_page_token` is opaque (source-tagged with
+     * `tmp:` or `snp:`); pass it verbatim to the next call. Note that
+     * switching sources mid-pagination resets to page 1 (the response's
+     * `source` will change), which the client should treat as a fresh
+     * pagination.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @param {string} params.pageToken - Opaque continuation token returned by the previous page. Omit for the first page. Must not be greater than 8192 characters.
+     * @param {number} params.pageSize - Maximum number of history events per page (1–1000). Defaults to the server-configured value. Must be at least 1. Must not be greater than 1000.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetRunHistory(params: { workflowId: string, runId: string, pageToken?: string, pageSize?: number }): Promise<{}>;
+    /**
+     * Returns one page of history events via {@see WorkflowExecutionInspector}.
+     * Like the details endpoint, the response is hybrid-routed and carries
+     * a `source` field. The `next_page_token` is opaque (source-tagged with
+     * `tmp:` or `snp:`); pass it verbatim to the next call. Note that
+     * switching sources mid-pagination resets to page 1 (the response's
+     * `source` will change), which the client should treat as a fresh
+     * pagination.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @param {string} pageToken - Opaque continuation token returned by the previous page. Omit for the first page. Must not be greater than 8192 characters.
+     * @param {number} pageSize - Maximum number of history events per page (1–1000). Defaults to the server-configured value. Must be at least 1. Must not be greater than 1000.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetRunHistory(workflowId: string, runId: string, pageToken?: string, pageSize?: number): Promise<{}>;
+    integrationsGetRunHistory(
+        paramsOrFirst: { workflowId: string, runId: string, pageToken?: string, pageSize?: number } | string,
+        ...rest: [(string)?, (string)?, (number)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string, pageToken?: string, pageSize?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string, pageToken?: string, pageSize?: number };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string,
+                pageToken: rest[1] as string,
+                pageSize: rest[2] as number            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+        const pageToken = params.pageToken;
+        const pageSize = params.pageSize;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/history'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        if (typeof pageToken !== 'undefined') {
+            apiPayload['page_token'] = pageToken;
+        }
+        if (typeof pageSize !== 'undefined') {
+            apiPayload['page_size'] = pageSize;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Resets the underlying Temporal execution to the workflow-task boundary
+     * before the failed step and re-drives it: already-completed steps keep
+     * their results, the failed step and everything downstream re-execute. The
+     * resumed run is tracked as a new run linked via `resumed_from_run_id`.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The id of the failed run to resume.
+     * @param {string} params.reason - Optional human-readable reason recorded on the Temporal execution and in the audit trail. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsResumeRun(params: { workflowId: string, runId: string, reason?: string }): Promise<{}>;
+    /**
+     * Resets the underlying Temporal execution to the workflow-task boundary
+     * before the failed step and re-drives it: already-completed steps keep
+     * their results, the failed step and everything downstream re-execute. The
+     * resumed run is tracked as a new run linked via `resumed_from_run_id`.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The id of the failed run to resume.
+     * @param {string} reason - Optional human-readable reason recorded on the Temporal execution and in the audit trail. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsResumeRun(workflowId: string, runId: string, reason?: string): Promise<{}>;
+    integrationsResumeRun(
+        paramsOrFirst: { workflowId: string, runId: string, reason?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string, reason?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string, reason?: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string,
+                reason: rest[1] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+        const reason = params.reason;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/resume'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Starts a fresh run from the inputs (trigger payload + trigger handle) of
+     * an existing run, linking the new run to its source via
+     * `retried_from_run_id`. The source run may be in any state; the re-run
+     * always executes against the workflow's currently-built bundle and runs
+     * asynchronously.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The id of the run to re-run.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsRetryRun(params: { workflowId: string, runId: string }): Promise<{}>;
+    /**
+     * Starts a fresh run from the inputs (trigger payload + trigger handle) of
+     * an existing run, linking the new run to its source via
+     * `retried_from_run_id`. The source run may be in any state; the re-run
+     * always executes against the workflow's currently-built bundle and runs
+     * asynchronously.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The id of the run to re-run.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsRetryRun(workflowId: string, runId: string): Promise<{}>;
+    integrationsRetryRun(
+        paramsOrFirst: { workflowId: string, runId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/retry'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Issues the built-in `__stack_trace` query against the workflow worker
+     * and returns the formatted stack trace as plain text. Only meaningful
+     * while the run is still executing; terminal runs return 409.
+     * 
+     * This is where the *workflow* is suspended, not where a step failed. For
+     * the latter, a failed step's `error.frames` on the steps endpoint names
+     * the line the node's author wrote.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsGetRunStackTrace(params: { workflowId: string, runId: string }): Promise<{}>;
+    /**
+     * Issues the built-in `__stack_trace` query against the workflow worker
+     * and returns the formatted stack trace as plain text. Only meaningful
+     * while the run is still executing; terminal runs return 409.
+     * 
+     * This is where the *workflow* is suspended, not where a step failed. For
+     * the latter, a failed step's `error.frames` on the steps endpoint names
+     * the line the node's author wrote.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsGetRunStackTrace(workflowId: string, runId: string): Promise<{}>;
+    integrationsGetRunStackTrace(
+        paramsOrFirst: { workflowId: string, runId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/stack-trace'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Projects the run's flat Temporal history into an ordered list of node
+     * executions (one per scheduling, so a looped node yields one step per
+     * iteration) for the step-through replay inspector: per node the status,
+     * timing, duration, decoded input/config/output and any error. Like the
+     * history endpoint the response is hybrid-routed and carries a `source`
+     * field (`snapshot` for terminal snapshotted runs, `temporal` for live
+     * reads). Node ids match the workflow blob's canvas node ids.
+     * 
+     * A failed step's `error` carries the failure's `code` (as `type`) and a
+     * bounded `message`, and never a stack trace. Where the failure came from
+     * a node's own code it also carries `frames`: the author's file relative
+     * to the package it belongs to, a 1-based line and column, and the
+     * function name where one was recorded, innermost first. Only frames
+     * inside a node package appear. `frames` is absent where the failure
+     * produced none, or where the artifact the run executed has no source map
+     * stored — which is the case for every run recorded before this existed.
+     * 
+     * A step skipped because a branch of a split delivered nothing — a dead
+     * end, after which the merger closing that split and every step behind it
+     * do not run — comes back as an entry of its own after the steps that ran:
+     * `status` `skipped`, `skip_reason` `dead_end`, `dead_end_branch` the
+     * 1-based position of the dead branch among the connections leaving the
+     * splitter port, `dead_end_splitter` that port as `{node_id, port}` (the
+     * node id may be a trigger handle), and every other field null. Such an
+     * entry names a node of the workflow as the run executed it, with that
+     * node's slug from then (a node deleted or renamed since keeps its entry),
+     * never one that also ran in the same run, and appears once the run has
+     * completed; runs recorded before this existed have none.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @param {IncludePayloads} params.includePayloads - Whether to decode and include each step's input/config/output payloads. Defaults to true.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListRunSteps(params: { workflowId: string, runId: string, includePayloads?: IncludePayloads }): Promise<{}>;
+    /**
+     * Projects the run's flat Temporal history into an ordered list of node
+     * executions (one per scheduling, so a looped node yields one step per
+     * iteration) for the step-through replay inspector: per node the status,
+     * timing, duration, decoded input/config/output and any error. Like the
+     * history endpoint the response is hybrid-routed and carries a `source`
+     * field (`snapshot` for terminal snapshotted runs, `temporal` for live
+     * reads). Node ids match the workflow blob's canvas node ids.
+     * 
+     * A failed step's `error` carries the failure's `code` (as `type`) and a
+     * bounded `message`, and never a stack trace. Where the failure came from
+     * a node's own code it also carries `frames`: the author's file relative
+     * to the package it belongs to, a 1-based line and column, and the
+     * function name where one was recorded, innermost first. Only frames
+     * inside a node package appear. `frames` is absent where the failure
+     * produced none, or where the artifact the run executed has no source map
+     * stored — which is the case for every run recorded before this existed.
+     * 
+     * A step skipped because a branch of a split delivered nothing — a dead
+     * end, after which the merger closing that split and every step behind it
+     * do not run — comes back as an entry of its own after the steps that ran:
+     * `status` `skipped`, `skip_reason` `dead_end`, `dead_end_branch` the
+     * 1-based position of the dead branch among the connections leaving the
+     * splitter port, `dead_end_splitter` that port as `{node_id, port}` (the
+     * node id may be a trigger handle), and every other field null. Such an
+     * entry names a node of the workflow as the run executed it, with that
+     * node's slug from then (a node deleted or renamed since keeps its entry),
+     * never one that also ran in the same run, and appears once the run has
+     * completed; runs recorded before this existed have none.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @param {IncludePayloads} includePayloads - Whether to decode and include each step's input/config/output payloads. Defaults to true.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListRunSteps(workflowId: string, runId: string, includePayloads?: IncludePayloads): Promise<{}>;
+    integrationsListRunSteps(
+        paramsOrFirst: { workflowId: string, runId: string, includePayloads?: IncludePayloads } | string,
+        ...rest: [(string)?, (IncludePayloads)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string, includePayloads?: IncludePayloads };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string, includePayloads?: IncludePayloads };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string,
+                includePayloads: rest[1] as IncludePayloads            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+        const includePayloads = params.includePayloads;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/steps'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        if (typeof includePayloads !== 'undefined') {
+            apiPayload['include_payloads'] = includePayloads;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Forcefully terminates a still-running run with no cleanup and flips it to
+     * `terminated` immediately.
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.runId - The run id.
+     * @param {string} params.reason - Optional human-readable reason recorded on the Temporal execution and in the audit trail. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsTerminateRun(params: { workflowId: string, runId: string, reason?: string }): Promise<{}>;
+    /**
+     * Forcefully terminates a still-running run with no cleanup and flips it to
+     * `terminated` immediately.
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} runId - The run id.
+     * @param {string} reason - Optional human-readable reason recorded on the Temporal execution and in the audit trail. Must not be greater than 255 characters.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsTerminateRun(workflowId: string, runId: string, reason?: string): Promise<{}>;
+    integrationsTerminateRun(
+        paramsOrFirst: { workflowId: string, runId: string, reason?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, runId: string, reason?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, runId: string, reason?: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                runId: rest[0] as string,
+                reason: rest[1] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const runId = params.runId;
+        const reason = params.reason;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof runId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "runId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/runs/{runId}/terminate'.replace('{workflowId}', String(workflowId)).replace('{runId}', String(runId));
+        const apiPayload: Payload = {};
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * List triggers for a workflow
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {number} params.nextFireCount - optional How many upcoming firings each schedule reports (1–10). Defaults to 1.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsListTriggers(params: { workflowId: string, nextFireCount?: number }): Promise<{}>;
+    /**
+     * List triggers for a workflow
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {number} nextFireCount - optional How many upcoming firings each schedule reports (1–10). Defaults to 1.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsListTriggers(workflowId: string, nextFireCount?: number): Promise<{}>;
+    integrationsListTriggers(
+        paramsOrFirst: { workflowId: string, nextFireCount?: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, nextFireCount?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, nextFireCount?: number };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                nextFireCount: rest[0] as number            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const nextFireCount = params.nextFireCount;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/triggers'.replace('{workflowId}', String(workflowId));
+        const apiPayload: Payload = {};
+        if (typeof nextFireCount !== 'undefined') {
+            apiPayload['next_fire_count'] = nextFireCount;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Create a trigger
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.handle - Stable UUID referenced by the workflow blob edges. Must be unique per tenant. Must be a valid UUID.
+     * @param {IntegrationsCreateTriggerType} params.type - Trigger entry-point type.
+     * @param {boolean} params.active - Whether the trigger is enabled. Defaults to true.
+     * @param {object} params.config - Per-type trigger configuration. Fields depend on `type`: webhook → `method` (required HTTP method), optional `public` (expose via the inbound ingress, ADR-0066 — provisioning returns `inbound_secret` once), `authProfile` (ingress verification profile: none|token|basic|hmac-generic|stripe|standard-webhooks; default token) and `authConfig`, whose keys belong to the chosen profile (token: header, prefix; basic: username; hmac-generic: header, prefix, algorithm sha256|sha512, encoding hex|base64; none, stripe, standard-webhooks: none; mode enforce|annotate for all of them) — a key another profile owns is rejected. `secretRef` is deprecated — superseded by authProfile/authConfig; still accepted, and still read when a workflow template declares its required secrets, but it verifies nothing on the inbound path. schedule → `cron` (required) and optional `timezone` (IANA); manual → none.
+     * @param {string} params.name - Optional human-readable label.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsCreateTrigger(params: { workflowId: string, handle: string, type: IntegrationsCreateTriggerType, active?: boolean, config?: object, name?: string }): Promise<{}>;
+    /**
+     * Create a trigger
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} handle - Stable UUID referenced by the workflow blob edges. Must be unique per tenant. Must be a valid UUID.
+     * @param {IntegrationsCreateTriggerType} type - Trigger entry-point type.
+     * @param {boolean} active - Whether the trigger is enabled. Defaults to true.
+     * @param {object} config - Per-type trigger configuration. Fields depend on `type`: webhook → `method` (required HTTP method), optional `public` (expose via the inbound ingress, ADR-0066 — provisioning returns `inbound_secret` once), `authProfile` (ingress verification profile: none|token|basic|hmac-generic|stripe|standard-webhooks; default token) and `authConfig`, whose keys belong to the chosen profile (token: header, prefix; basic: username; hmac-generic: header, prefix, algorithm sha256|sha512, encoding hex|base64; none, stripe, standard-webhooks: none; mode enforce|annotate for all of them) — a key another profile owns is rejected. `secretRef` is deprecated — superseded by authProfile/authConfig; still accepted, and still read when a workflow template declares its required secrets, but it verifies nothing on the inbound path. schedule → `cron` (required) and optional `timezone` (IANA); manual → none.
+     * @param {string} name - Optional human-readable label.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsCreateTrigger(workflowId: string, handle: string, type: IntegrationsCreateTriggerType, active?: boolean, config?: object, name?: string): Promise<{}>;
+    integrationsCreateTrigger(
+        paramsOrFirst: { workflowId: string, handle: string, type: IntegrationsCreateTriggerType, active?: boolean, config?: object, name?: string } | string,
+        ...rest: [(string)?, (IntegrationsCreateTriggerType)?, (boolean)?, (object)?, (string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, handle: string, type: IntegrationsCreateTriggerType, active?: boolean, config?: object, name?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, handle: string, type: IntegrationsCreateTriggerType, active?: boolean, config?: object, name?: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                handle: rest[0] as string,
+                type: rest[1] as IntegrationsCreateTriggerType,
+                active: rest[2] as boolean,
+                config: rest[3] as object,
+                name: rest[4] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const handle = params.handle;
+        const type = params.type;
+        const active = params.active;
+        const config = params.config;
+        const name = params.name;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof handle === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "handle"');
+        }
+        if (typeof type === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "type"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/triggers'.replace('{workflowId}', String(workflowId));
+        const apiPayload: Payload = {};
+        if (typeof active !== 'undefined') {
+            apiPayload['active'] = active;
+        }
+        if (typeof config !== 'undefined') {
+            apiPayload['config'] = config;
+        }
+        if (typeof handle !== 'undefined') {
+            apiPayload['handle'] = handle;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof type !== 'undefined') {
+            apiPayload['type'] = type;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Generates a fresh ingest secret on the trigger's ingress endpoint. The
+     * previous secret stops working immediately. Only available for webhook
+     * triggers that are exposed via the inbound ingress (`config.public`).
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.triggerHandle - The trigger's UUID handle.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsRotateTriggerSecret(params: { workflowId: string, triggerHandle: string }): Promise<{}>;
+    /**
+     * Generates a fresh ingest secret on the trigger's ingress endpoint. The
+     * previous secret stops working immediately. Only available for webhook
+     * triggers that are exposed via the inbound ingress (`config.public`).
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} triggerHandle - The trigger's UUID handle.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsRotateTriggerSecret(workflowId: string, triggerHandle: string): Promise<{}>;
+    integrationsRotateTriggerSecret(
+        paramsOrFirst: { workflowId: string, triggerHandle: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, triggerHandle: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, triggerHandle: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                triggerHandle: rest[0] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const triggerHandle = params.triggerHandle;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof triggerHandle === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "triggerHandle"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/triggers/{triggerHandle}/rotate-secret'.replace('{workflowId}', String(workflowId)).replace('{triggerHandle}', String(triggerHandle));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Delete a trigger
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.triggerId - The trigger id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsDeleteTrigger(params: { workflowId: string, triggerId: string }): Promise<{}>;
+    /**
+     * Delete a trigger
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} triggerId - The trigger id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsDeleteTrigger(workflowId: string, triggerId: string): Promise<{}>;
+    integrationsDeleteTrigger(
+        paramsOrFirst: { workflowId: string, triggerId: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, triggerId: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, triggerId: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                triggerId: rest[0] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const triggerId = params.triggerId;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof triggerId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "triggerId"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/triggers/{triggerId}'.replace('{workflowId}', String(workflowId)).replace('{triggerId}', String(triggerId));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Update a trigger
+     *
+     * @param {string} params.workflowId - The workflow id.
+     * @param {string} params.triggerId - The trigger id.
+     * @param {boolean} params.active - Whether the trigger is enabled.
+     * @param {IntegrationsCreateTriggerType} params.type - Trigger entry-point type.
+     * @param {object} params.config - Per-type trigger configuration. Fields depend on `type`: webhook → `method` (required HTTP method), optional `public` (expose via the inbound ingress, ADR-0066 — provisioning returns `inbound_secret` once), `authProfile` (ingress verification profile: none|token|basic|hmac-generic|stripe|standard-webhooks; default token) and `authConfig`, whose keys belong to the chosen profile (token: header, prefix; basic: username; hmac-generic: header, prefix, algorithm sha256|sha512, encoding hex|base64; none, stripe, standard-webhooks: none; mode enforce|annotate for all of them) — a key another profile owns is rejected. `secretRef` is deprecated — superseded by authProfile/authConfig; still accepted, and still read when a workflow template declares its required secrets, but it verifies nothing on the inbound path. schedule → `cron` (required) and optional `timezone` (IANA); manual → none.
+     * @param {string} params.name - Optional human-readable label.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    integrationsUpdateTrigger(params: { workflowId: string, triggerId: string, active: boolean, type: IntegrationsCreateTriggerType, config?: object, name?: string }): Promise<{}>;
+    /**
+     * Update a trigger
+     *
+     * @param {string} workflowId - The workflow id.
+     * @param {string} triggerId - The trigger id.
+     * @param {boolean} active - Whether the trigger is enabled.
+     * @param {IntegrationsCreateTriggerType} type - Trigger entry-point type.
+     * @param {object} config - Per-type trigger configuration. Fields depend on `type`: webhook → `method` (required HTTP method), optional `public` (expose via the inbound ingress, ADR-0066 — provisioning returns `inbound_secret` once), `authProfile` (ingress verification profile: none|token|basic|hmac-generic|stripe|standard-webhooks; default token) and `authConfig`, whose keys belong to the chosen profile (token: header, prefix; basic: username; hmac-generic: header, prefix, algorithm sha256|sha512, encoding hex|base64; none, stripe, standard-webhooks: none; mode enforce|annotate for all of them) — a key another profile owns is rejected. `secretRef` is deprecated — superseded by authProfile/authConfig; still accepted, and still read when a workflow template declares its required secrets, but it verifies nothing on the inbound path. schedule → `cron` (required) and optional `timezone` (IANA); manual → none.
+     * @param {string} name - Optional human-readable label.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    integrationsUpdateTrigger(workflowId: string, triggerId: string, active: boolean, type: IntegrationsCreateTriggerType, config?: object, name?: string): Promise<{}>;
+    integrationsUpdateTrigger(
+        paramsOrFirst: { workflowId: string, triggerId: string, active: boolean, type: IntegrationsCreateTriggerType, config?: object, name?: string } | string,
+        ...rest: [(string)?, (boolean)?, (IntegrationsCreateTriggerType)?, (object)?, (string)?]    
+    ): Promise<{}> {
+        let params: { workflowId: string, triggerId: string, active: boolean, type: IntegrationsCreateTriggerType, config?: object, name?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { workflowId: string, triggerId: string, active: boolean, type: IntegrationsCreateTriggerType, config?: object, name?: string };
+        } else {
+            params = {
+                workflowId: paramsOrFirst as string,
+                triggerId: rest[0] as string,
+                active: rest[1] as boolean,
+                type: rest[2] as IntegrationsCreateTriggerType,
+                config: rest[3] as object,
+                name: rest[4] as string            
+            };
+        }
+        
+        const workflowId = params.workflowId;
+        const triggerId = params.triggerId;
+        const active = params.active;
+        const type = params.type;
+        const config = params.config;
+        const name = params.name;
+
+        if (typeof workflowId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "workflowId"');
+        }
+        if (typeof triggerId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "triggerId"');
+        }
+        if (typeof active === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "active"');
+        }
+        if (typeof type === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "type"');
+        }
+
+        const apiPath = '/v1/integrations/workflows/{workflowId}/triggers/{triggerId}'.replace('{workflowId}', String(workflowId)).replace('{triggerId}', String(triggerId));
+        const apiPayload: Payload = {};
+        if (typeof active !== 'undefined') {
+            apiPayload['active'] = active;
+        }
+        if (typeof config !== 'undefined') {
+            apiPayload['config'] = config;
+        }
+        if (typeof name !== 'undefined') {
+            apiPayload['name'] = name;
+        }
+        if (typeof type !== 'undefined') {
+            apiPayload['type'] = type;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
             uri,
             apiHeaders,
             apiPayload

@@ -41,7 +41,7 @@ const result = await productsAssets.productsAssetsUpdate({
     licenseValidFrom: '2026-01-01', // optional
     licenseValidUntil: '2028-12-31', // optional
     purgeAt: '2026-01-01T12:00:00Z', // optional
-    purgeBlockedReason: ''S1230020C1TI25' still has stock at 2 location(s)', // optional
+    purgeBlockedReason: '\'S1230020C1TI25\' still has stock at 2 location(s)', // optional
     rightsHolder: 'Studio Weiss, Stuttgart', // optional
     rightsOrigin: 'Hersteller-Medienportal, Lizenzvertrag 2026-014', // optional
     source: AssetsSource.Storage, // optional

@@ -174,7 +174,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/comments'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -245,7 +245,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "body"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/comments'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -317,7 +317,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "uuid"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}'.replace('{page_id}', pageId).replace('{uuid}', uuid);
+        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}'.replace('{page_id}', String(pageId)).replace('{uuid}', String(uuid));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -387,7 +387,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "body"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}'.replace('{page_id}', pageId).replace('{uuid}', uuid);
+        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}'.replace('{page_id}', String(pageId)).replace('{uuid}', String(uuid));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -453,7 +453,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "uuid"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/resolve'.replace('{page_id}', pageId).replace('{uuid}', uuid);
+        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/resolve'.replace('{page_id}', String(pageId)).replace('{uuid}', String(uuid));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -523,7 +523,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "taskIndex"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/toggle-task'.replace('{page_id}', pageId).replace('{uuid}', uuid);
+        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/toggle-task'.replace('{page_id}', String(pageId)).replace('{uuid}', String(uuid));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -589,7 +589,7 @@ export class PagesCollaboration {
             throw new RevenexxException('Missing required parameter: "uuid"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/unresolve'.replace('{page_id}', pageId).replace('{uuid}', uuid);
+        const apiPath = '/v1/pages/editor/{page_id}/comments/{uuid}/unresolve'.replace('{page_id}', String(pageId)).replace('{uuid}', String(uuid));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

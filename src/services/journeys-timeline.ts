@@ -166,7 +166,7 @@ export class JourneysTimeline {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/enrollment-events/{id}'.replace('{id}', id);
+        const apiPath = '/v1/journeys/enrollment-events/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

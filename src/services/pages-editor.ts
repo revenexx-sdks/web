@@ -272,7 +272,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "index"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/history'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/history'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -333,7 +333,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/last-changed'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/last-changed'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -407,7 +407,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "index"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/mutation-status'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/mutation-status'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -491,7 +491,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "plugin"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/mutations'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/mutations'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -564,7 +564,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/preview-grant'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/preview-grant'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -635,7 +635,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/publish'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/publish'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -696,7 +696,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/revert'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/revert'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -759,7 +759,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "scheduledAt"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/schedule'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/schedule'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -826,7 +826,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/state'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/state'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof langcode !== 'undefined') {
             apiPayload['langcode'] = langcode;
@@ -883,7 +883,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/take-ownership'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/take-ownership'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -969,7 +969,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "uuids"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/templates'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/templates'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['_actor'] = actor;
@@ -1042,7 +1042,7 @@ export class PagesEditor {
             throw new RevenexxException('Missing required parameter: "pageId"');
         }
 
-        const apiPath = '/v1/pages/editor/{page_id}/unschedule'.replace('{page_id}', pageId);
+        const apiPath = '/v1/pages/editor/{page_id}/unschedule'.replace('{page_id}', String(pageId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

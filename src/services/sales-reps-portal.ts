@@ -46,7 +46,7 @@ export class SalesRepsPortal {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/acting/{id}/end'.replace('{id}', id);
+        const apiPath = '/v1/sales-reps/acting/{id}/end'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -188,7 +188,7 @@ export class SalesRepsPortal {
             throw new RevenexxException('Missing required parameter: "organizationId"');
         }
 
-        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts'.replace('{organization_id}', organizationId);
+        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts'.replace('{organization_id}', String(organizationId));
         const apiPayload: Payload = {};
         if (typeof limit !== 'undefined') {
             apiPayload['limit'] = limit;
@@ -257,7 +257,7 @@ export class SalesRepsPortal {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act'.replace('{organization_id}', organizationId).replace('{contact_id}', contactId);
+        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act'.replace('{organization_id}', String(organizationId)).replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;

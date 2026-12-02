@@ -173,7 +173,7 @@ export class MailingsRecipients {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/recipients/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/recipients/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

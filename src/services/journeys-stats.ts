@@ -194,7 +194,7 @@ export class JourneysStats {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/step-stats/{id}'.replace('{id}', id);
+        const apiPath = '/v1/journeys/step-stats/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

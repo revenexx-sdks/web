@@ -506,7 +506,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -555,7 +555,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -685,7 +685,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof attributionModel !== 'undefined') {
             apiPayload['attribution_model'] = attributionModel;
@@ -842,7 +842,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/attach'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/attach'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof adCampaignLinkId !== 'undefined') {
             apiPayload['ad_campaign_link_id'] = adCampaignLinkId;
@@ -935,7 +935,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/collect'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/collect'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1035,7 +1035,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/detach'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/detach'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof adCampaignLinkId !== 'undefined') {
             apiPayload['ad_campaign_link_id'] = adCampaignLinkId;
@@ -1147,7 +1147,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "url"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/links'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/links'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof content !== 'undefined') {
             apiPayload['content'] = content;
@@ -1219,7 +1219,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/performance'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/performance'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof model !== 'undefined') {
             apiPayload['model'] = model;
@@ -1273,7 +1273,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1329,7 +1329,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/results'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/results'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof model !== 'undefined') {
             apiPayload['model'] = model;
@@ -1383,7 +1383,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/workspace'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/campaigns/{id}/workspace'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

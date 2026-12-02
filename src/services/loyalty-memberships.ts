@@ -385,7 +385,7 @@ export class LoyaltyMemberships {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/memberships/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/memberships/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -434,7 +434,7 @@ export class LoyaltyMemberships {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/memberships/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/memberships/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -524,7 +524,7 @@ export class LoyaltyMemberships {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/memberships/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/memberships/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -625,7 +625,7 @@ export class LoyaltyMemberships {
             throw new RevenexxException('Missing required parameter: "reason"');
         }
 
-        const apiPath = '/v1/loyalty/memberships/{id}/adjust'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/memberships/{id}/adjust'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof key !== 'undefined') {
             apiPayload['key'] = key;
@@ -686,7 +686,7 @@ export class LoyaltyMemberships {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/memberships/{id}/progress'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/memberships/{id}/progress'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -742,7 +742,7 @@ export class LoyaltyMemberships {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/memberships/{id}/referral-code'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/memberships/{id}/referral-code'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;

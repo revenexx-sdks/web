@@ -343,7 +343,7 @@ export class PagesDelivery {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/pages/delivery/preview/{token}'.replace('{token}', token);
+        const apiPath = '/v1/pages/delivery/preview/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         if (typeof langcode !== 'undefined') {
             apiPayload['langcode'] = langcode;

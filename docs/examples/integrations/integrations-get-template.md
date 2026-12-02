@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, CubesCreateVcsDeploymentType } from "@revenexx/sdk";
+import { Client, Integrations } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -9,11 +9,8 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsCreateVcsDeployment({
-    integrationId: '',
-    reference: '',
-    type: CubesCreateVcsDeploymentType.Branch,
-    activate: true // optional
+const result = await integrations.integrationsGetTemplate({
+    slug: ''
 });
 
 console.log(result);

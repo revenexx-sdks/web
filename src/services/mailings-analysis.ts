@@ -131,7 +131,7 @@ export class MailingsAnalysis {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/clicks/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/clicks/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -295,7 +295,7 @@ export class MailingsAnalysis {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/engagements/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/engagements/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -346,7 +346,7 @@ export class MailingsAnalysis {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/clicks'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/clicks'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -397,7 +397,7 @@ export class MailingsAnalysis {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/stats'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/stats'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -448,7 +448,7 @@ export class MailingsAnalysis {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/timeline'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/timeline'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -632,7 +632,7 @@ export class MailingsAnalysis {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/stats/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/stats/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

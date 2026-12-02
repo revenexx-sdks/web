@@ -9,9 +9,8 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsGetDeployment({
-    integrationId: '',
-    deploymentId: ''
+const result = await integrations.integrationsListNodeVersions({
+    slug: ''
 });
 
 console.log(result);

@@ -237,7 +237,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "cubeId"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -288,7 +288,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "cubeId"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -379,7 +379,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -471,7 +471,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "cubeId"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/deployments'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}/deployments'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         if (typeof queries !== 'undefined') {
             apiPayload['queries'] = queries;
@@ -550,7 +550,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/deployments'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}/deployments'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -635,7 +635,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "type"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/deployments/vcs'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}/deployments/vcs'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -704,7 +704,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/deployments/{deploymentId}'.replace('{cubeId}', cubeId).replace('{deploymentId}', deploymentId);
+        const apiPath = '/v1/cubes/{cubeId}/deployments/{deploymentId}'.replace('{cubeId}', String(cubeId)).replace('{deploymentId}', String(deploymentId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -761,7 +761,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "cubeId"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/releases'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}/releases'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -829,7 +829,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "cubeId"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/releases/accept'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}/releases/accept'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         if (typeof rc !== 'undefined') {
             apiPayload['rc'] = rc;
@@ -909,7 +909,7 @@ export class Cubes {
             throw new RevenexxException('Missing required parameter: "version"');
         }
 
-        const apiPath = '/v1/cubes/{cubeId}/releases/rebuild'.replace('{cubeId}', cubeId);
+        const apiPath = '/v1/cubes/{cubeId}/releases/rebuild'.replace('{cubeId}', String(cubeId));
         const apiPayload: Payload = {};
         if (typeof commit !== 'undefined') {
             apiPayload['commit'] = commit;

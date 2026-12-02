@@ -424,7 +424,7 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -473,7 +473,7 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -583,7 +583,7 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof clicksTotal !== 'undefined') {
             apiPayload['clicks_total'] = clicksTotal;
@@ -680,7 +680,7 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/ads/accounts/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -743,7 +743,7 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "status"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}/status'.replace('{id}', id);
+        const apiPath = '/v1/ads/accounts/{id}/status'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof error !== 'undefined') {
             apiPayload['error'] = error;

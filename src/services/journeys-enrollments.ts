@@ -208,7 +208,7 @@ export class JourneysEnrollments {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/enrollments/{id}'.replace('{id}', id);
+        const apiPath = '/v1/journeys/enrollments/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -265,7 +265,7 @@ export class JourneysEnrollments {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/journeys/enrollments/{id}/exit'.replace('{id}', id);
+        const apiPath = '/v1/journeys/enrollments/{id}/exit'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

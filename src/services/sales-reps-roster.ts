@@ -418,7 +418,7 @@ export class SalesRepsRoster {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', id);
+        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -469,7 +469,7 @@ export class SalesRepsRoster {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', id);
+        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -581,7 +581,7 @@ export class SalesRepsRoster {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', id);
+        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;

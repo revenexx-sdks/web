@@ -355,7 +355,7 @@ export class InventoriesReservations {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/reservations/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/reservations/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

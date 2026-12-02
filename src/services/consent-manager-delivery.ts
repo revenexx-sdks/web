@@ -69,7 +69,7 @@ export class ConsentManagerDelivery {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/consent-manager/delivery/preview/{token}'.replace('{token}', token);
+        const apiPath = '/v1/consent-manager/delivery/preview/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

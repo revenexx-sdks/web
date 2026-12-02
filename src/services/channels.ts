@@ -556,7 +556,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/channels/types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/channels/types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -607,7 +607,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/channels/types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/channels/types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -691,7 +691,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/channels/types/{id}'.replace('{id}', id);
+        const apiPath = '/v1/channels/types/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -860,7 +860,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/channels/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/channels/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -911,7 +911,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/channels/{id}'.replace('{id}', id);
+        const apiPath = '/v1/channels/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -962,7 +962,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/channels/{id}'.replace('{id}', id);
+        const apiPath = '/v1/channels/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1046,7 +1046,7 @@ export class Channels {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/channels/{id}'.replace('{id}', id);
+        const apiPath = '/v1/channels/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;

@@ -484,7 +484,7 @@ export class PaymentsMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/payments/methods/{id}'.replace('{id}', id);
+        const apiPath = '/v1/payments/methods/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -535,7 +535,7 @@ export class PaymentsMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/payments/methods/{id}'.replace('{id}', id);
+        const apiPath = '/v1/payments/methods/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -659,7 +659,7 @@ export class PaymentsMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/payments/methods/{id}'.replace('{id}', id);
+        const apiPath = '/v1/payments/methods/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -765,7 +765,7 @@ export class PaymentsMethods {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/payments/tax-classes/{code}/usage'.replace('{code}', code);
+        const apiPath = '/v1/payments/tax-classes/{code}/usage'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -424,7 +424,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -473,7 +473,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -579,7 +579,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -673,7 +673,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/checklist'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/checklist'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -724,7 +724,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/figures'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/figures'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -796,7 +796,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/near-next-tier'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/near-next-tier'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof period !== 'undefined') {
             apiPayload['period'] = period;
@@ -867,7 +867,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/open-period'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/open-period'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof period !== 'undefined') {
             apiPayload['period'] = period;
@@ -931,7 +931,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/preview'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/preview'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof period !== 'undefined') {
             apiPayload['period'] = period;
@@ -988,7 +988,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1047,7 +1047,7 @@ export class LoyaltyPrograms {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/loyalty/programs/{id}/start'.replace('{id}', id);
+        const apiPath = '/v1/loyalty/programs/{id}/start'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

@@ -83,7 +83,7 @@ export class QuotesTrail {
             throw new RevenexxException('Missing required parameter: "filename"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/attachments'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/attachments'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof byteSize !== 'undefined') {
             apiPayload['byte_size'] = byteSize;
@@ -172,7 +172,7 @@ export class QuotesTrail {
             throw new RevenexxException('Missing required parameter: "body"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/events'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/events'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;

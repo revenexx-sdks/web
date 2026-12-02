@@ -54,7 +54,7 @@ export class ReviewsPrivacy {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/reviews/contacts/{contact_id}/anonymise'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/reviews/contacts/{contact_id}/anonymise'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

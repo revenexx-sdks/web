@@ -278,7 +278,7 @@ export class JourneysTemplates {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/journeys/templates/{code}/copy'.replace('{code}', code);
+        const apiPath = '/v1/journeys/templates/{code}/copy'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
@@ -334,7 +334,7 @@ export class JourneysTemplates {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/templates/{id}'.replace('{id}', id);
+        const apiPath = '/v1/journeys/templates/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

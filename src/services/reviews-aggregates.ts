@@ -185,7 +185,7 @@ export class ReviewsAggregates {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}/stars'.replace('{id}', id);
+        const apiPath = '/v1/reviews/reviews/{id}/stars'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

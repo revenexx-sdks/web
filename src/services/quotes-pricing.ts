@@ -163,7 +163,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/quotes/items/{id}/remove'.replace('{id}', id);
+        const apiPath = '/v1/quotes/items/{id}/remove'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -227,7 +227,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/follow-up'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/follow-up'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof assignee !== 'undefined') {
             apiPayload['assignee'] = assignee;
@@ -358,7 +358,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/items'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/items'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof configuration !== 'undefined') {
             apiPayload['configuration'] = configuration;
@@ -500,7 +500,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "itemId"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/items/{item_id}'.replace('{id}', id).replace('{item_id}', itemId);
+        const apiPath = '/v1/quotes/quotes/{id}/items/{item_id}'.replace('{id}', String(id)).replace('{item_id}', String(itemId));
         const apiPayload: Payload = {};
         if (typeof discountPercent !== 'undefined') {
             apiPayload['discount_percent'] = discountPercent;
@@ -614,7 +614,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/price'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/price'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
@@ -769,7 +769,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/review'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/review'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -883,7 +883,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/send-reminder'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/send-reminder'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

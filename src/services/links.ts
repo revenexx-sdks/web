@@ -96,7 +96,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "host"');
         }
 
-        const apiPath = '/v1/links/hosts/{host}'.replace('{host}', host);
+        const apiPath = '/v1/links/hosts/{host}'.replace('{host}', String(host));
         const apiPayload: Payload = {};
         if (typeof codeAlphabet !== 'undefined') {
             apiPayload['code_alphabet'] = codeAlphabet;
@@ -366,7 +366,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}'.replace('{link}', link);
+        const apiPath = '/v1/links/links/{link}'.replace('{link}', String(link));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -417,7 +417,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}'.replace('{link}', link);
+        const apiPath = '/v1/links/links/{link}'.replace('{link}', String(link));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -517,7 +517,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}'.replace('{link}', link);
+        const apiPath = '/v1/links/links/{link}'.replace('{link}', String(link));
         const apiPayload: Payload = {};
         if (typeof campaignId !== 'undefined') {
             apiPayload['campaign_id'] = campaignId;
@@ -618,7 +618,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}/qr'.replace('{link}', link);
+        const apiPath = '/v1/links/links/{link}/qr'.replace('{link}', String(link));
         const apiPayload: Payload = {};
         if (typeof format !== 'undefined') {
             apiPayload['format'] = format;
@@ -687,7 +687,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}/qr/check'.replace('{link}', link);
+        const apiPath = '/v1/links/links/{link}/qr/check'.replace('{link}', String(link));
         const apiPayload: Payload = {};
         if (typeof design !== 'undefined') {
             apiPayload['design'] = design;
@@ -753,7 +753,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}/stats'.replace('{link}', link);
+        const apiPath = '/v1/links/links/{link}/stats'.replace('{link}', String(link));
         const apiPayload: Payload = {};
         if (typeof from !== 'undefined') {
             apiPayload['from'] = from;
@@ -908,7 +908,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "color"');
         }
 
-        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', color);
+        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', String(color));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -964,7 +964,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "color"');
         }
 
-        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', color);
+        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', String(color));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1094,7 +1094,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', design);
+        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', String(design));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1150,7 +1150,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', design);
+        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', String(design));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1205,7 +1205,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', design);
+        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', String(design));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1264,7 +1264,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', design);
+        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', String(design));
         const apiPayload: Payload = {};
         if (typeof logo !== 'undefined') {
             apiPayload['logo'] = logo;

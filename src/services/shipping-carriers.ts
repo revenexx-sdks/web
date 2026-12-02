@@ -359,7 +359,7 @@ export class ShippingCarriers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/carriers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/carriers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -410,7 +410,7 @@ export class ShippingCarriers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/carriers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/carriers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -530,7 +530,7 @@ export class ShippingCarriers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/carriers/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/carriers/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;

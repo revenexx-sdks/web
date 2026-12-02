@@ -283,7 +283,7 @@ export class ReviewsRequests {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/reviews/requests/{token}'.replace('{token}', token);
+        const apiPath = '/v1/reviews/requests/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -343,7 +343,7 @@ export class ReviewsRequests {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/reviews/submit/{token}'.replace('{token}', token);
+        const apiPath = '/v1/reviews/submit/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
         if (typeof locale !== 'undefined') {
             apiPayload['locale'] = locale;

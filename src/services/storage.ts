@@ -350,7 +350,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -409,7 +409,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -503,7 +503,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof altText !== 'undefined') {
             apiPayload['alt_text'] = altText;
@@ -588,7 +588,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/download'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}/download'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -649,7 +649,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/permanent'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}/permanent'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -716,7 +716,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/reprocess'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}/reprocess'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -777,7 +777,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -849,7 +849,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/sign'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}/sign'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof ttlSeconds !== 'undefined') {
             apiPayload['ttl_seconds'] = ttlSeconds;
@@ -937,7 +937,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/unpack'.replace('{id}', id);
+        const apiPath = '/v1/storage/assets/{id}/unpack'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof keepArchive !== 'undefined') {
             apiPayload['keep_archive'] = keepArchive;
@@ -1119,7 +1119,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof recursive !== 'undefined') {
             apiPayload['recursive'] = recursive;
@@ -1183,7 +1183,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1261,7 +1261,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof name !== 'undefined') {
             apiPayload['name'] = name;
@@ -1484,7 +1484,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1547,7 +1547,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1637,7 +1637,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', id);
+        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -1721,7 +1721,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}/run'.replace('{id}', id);
+        const apiPath = '/v1/storage/sftp/rules/{id}/run'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1798,7 +1798,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "runId"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}/runs/{runId}'.replace('{id}', id).replace('{runId}', runId);
+        const apiPath = '/v1/storage/sftp/rules/{id}/runs/{runId}'.replace('{id}', String(id)).replace('{runId}', String(runId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

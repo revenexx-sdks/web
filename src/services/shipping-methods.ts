@@ -414,7 +414,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/methods/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/methods/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -465,7 +465,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/methods/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/methods/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -617,7 +617,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/methods/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/methods/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof carrier !== 'undefined') {
             apiPayload['carrier'] = carrier;
@@ -761,7 +761,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "methodId"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers'.replace('{method_id}', methodId);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers'.replace('{method_id}', String(methodId));
         const apiPayload: Payload = {};
         if (typeof limit !== 'undefined') {
             apiPayload['limit'] = limit;
@@ -837,7 +837,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "methodId"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers'.replace('{method_id}', methodId);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers'.replace('{method_id}', String(methodId));
         const apiPayload: Payload = {};
         if (typeof fromValue !== 'undefined') {
             apiPayload['from_value'] = fromValue;
@@ -906,7 +906,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "tiers"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers'.replace('{method_id}', methodId);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers'.replace('{method_id}', String(methodId));
         const apiPayload: Payload = {};
         if (typeof tiers !== 'undefined') {
             apiPayload['tiers'] = Client.toWireKeys(tiers, {"fromValue":{"wire":"from_value","children":null}});
@@ -995,7 +995,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "toValue"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers/ladder'.replace('{method_id}', methodId);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers/ladder'.replace('{method_id}', String(methodId));
         const apiPayload: Payload = {};
         if (typeof basePrice !== 'undefined') {
             apiPayload['base_price'] = basePrice;
@@ -1073,7 +1073,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers/{id}'.replace('{method_id}', methodId).replace('{id}', id);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers/{id}'.replace('{method_id}', String(methodId)).replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1132,7 +1132,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers/{id}'.replace('{method_id}', methodId).replace('{id}', id);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers/{id}'.replace('{method_id}', String(methodId)).replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1203,7 +1203,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/methods/{method_id}/tiers/{id}'.replace('{method_id}', methodId).replace('{id}', id);
+        const apiPath = '/v1/shipping/methods/{method_id}/tiers/{id}'.replace('{method_id}', String(methodId)).replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof fromValue !== 'undefined') {
             apiPayload['from_value'] = fromValue;
@@ -1387,7 +1387,7 @@ export class ShippingMethods {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/shipping/tax-classes/{code}/usage'.replace('{code}', code);
+        const apiPath = '/v1/shipping/tax-classes/{code}/usage'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

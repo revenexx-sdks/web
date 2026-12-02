@@ -9,8 +9,11 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsDelete({
-    integrationId: ''
+const result = await integrations.integrationsCreateCredential({
+    config: {},
+    credentialTypeSlug: '',
+    name: '',
+    network: '' // optional
 });
 
 console.log(result);

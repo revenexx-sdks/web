@@ -9,10 +9,9 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsAcceptRelease({
-    integrationId: '',
-    rc: 1, // optional
-    version: '' // optional
+const result = await integrations.integrationsGetRun({
+    workflowId: '',
+    runId: ''
 });
 
 console.log(result);

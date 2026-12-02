@@ -397,7 +397,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -446,7 +446,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -540,7 +540,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -642,7 +642,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/freeze'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}/freeze'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -715,7 +715,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/preview'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}/preview'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof ruleMatch !== 'undefined') {
             apiPayload['rule_match'] = ruleMatch;
@@ -773,7 +773,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/reach'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}/reach'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -829,7 +829,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/recompute'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}/recompute'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof restart !== 'undefined') {
             apiPayload['restart'] = restart;
@@ -884,7 +884,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -935,7 +935,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/usage'.replace('{id}', id);
+        const apiPath = '/v1/audiences/audiences/{id}/usage'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1072,7 +1072,7 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/audiences/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/audiences/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

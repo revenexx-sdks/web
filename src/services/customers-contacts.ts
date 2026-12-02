@@ -206,7 +206,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contact_events/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contact_events/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -833,7 +833,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "subject"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/events'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/events'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -911,7 +911,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/identity'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/identity'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof createdBy !== 'undefined') {
             apiPayload['created_by'] = createdBy;
@@ -975,7 +975,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/invite'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/invite'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof invitedBy !== 'undefined') {
             apiPayload['invited_by'] = invitedBy;
@@ -1033,7 +1033,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/permissions'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/permissions'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1089,7 +1089,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/registration/approve'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/registration/approve'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof decidedBy !== 'undefined') {
             apiPayload['decided_by'] = decidedBy;
@@ -1156,7 +1156,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "reason"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/registration/reject'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/registration/reject'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof decidedBy !== 'undefined') {
             apiPayload['decided_by'] = decidedBy;
@@ -1219,7 +1219,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/reinvite'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/reinvite'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof url !== 'undefined') {
             apiPayload['url'] = url;
@@ -1279,7 +1279,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/restore-access'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/restore-access'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -1350,7 +1350,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "reason"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/revoke-access'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/revoke-access'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -1411,7 +1411,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contacts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contacts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1462,7 +1462,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contacts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contacts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1570,7 +1570,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contacts/{id}'.replace('{id}', id);
+        const apiPath = '/v1/customers/contacts/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof email !== 'undefined') {
             apiPayload['email'] = email;
@@ -1664,7 +1664,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contacts/{id}/erase'.replace('{id}', id);
+        const apiPath = '/v1/customers/contacts/{id}/erase'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1715,7 +1715,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/customers/contacts/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/customers/contacts/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1805,7 +1805,7 @@ export class CustomersContacts {
             throw new RevenexxException('Missing required parameter: "subject"');
         }
 
-        const apiPath = '/v1/customers/organizations/{organization_id}/events'.replace('{organization_id}', organizationId);
+        const apiPath = '/v1/customers/organizations/{organization_id}/events'.replace('{organization_id}', String(organizationId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;

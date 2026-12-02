@@ -332,7 +332,7 @@ export class ProductsReferences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/reference_entities/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/reference_entities/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -395,7 +395,7 @@ export class ProductsReferences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/reference_entities/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/reference_entities/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -491,7 +491,7 @@ export class ProductsReferences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/reference_entities/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/reference_entities/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -901,7 +901,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/reference_entity_records/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/reference_entity_records/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -964,7 +964,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/reference_entity_records/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/reference_entity_records/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1102,7 +1102,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/reference_entity_records/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/reference_entity_records/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;

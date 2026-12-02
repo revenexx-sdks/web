@@ -24,8 +24,7 @@ const result = await pages.pagesPagesUpdate({
     purgeAt: '2026-01-01T12:00:00Z', // optional
     purgeBlockedReason: 'this record is still referenced by other records', // optional
     route: '/cart', // optional
-    searchText: 'About us
-about-us', // optional
+    searchText: 'About us\nabout-us', // optional
     slug: 'about-us', // optional
     sourceLanguage: 'de', // optional
     status: PageStatus.Draft, // optional

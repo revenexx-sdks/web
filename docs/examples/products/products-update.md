@@ -67,7 +67,7 @@ const result = await products.productsUpdate({
     manufacturerId: '', // optional
     parentId: '', // optional
     purgeAt: '2026-01-01T12:00:00Z', // optional
-    purgeBlockedReason: ''S1230020C1TI25' still has stock at 2 location(s)', // optional
+    purgeBlockedReason: '\'S1230020C1TI25\' still has stock at 2 location(s)', // optional
     quantifiedAssociations: {
         "PRODUCT_SET": {
             "product_models": [],

@@ -808,7 +808,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -871,7 +871,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -967,7 +967,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             apiPayload['data'] = data;
@@ -1142,7 +1142,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/forms/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/forms/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1213,7 +1213,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1272,7 +1272,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1380,7 +1380,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
@@ -1464,7 +1464,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/after-submit'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}/after-submit'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1519,7 +1519,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/checklist'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}/checklist'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1574,7 +1574,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/figures'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}/figures'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1638,7 +1638,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/preview-grant'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}/preview-grant'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof ttlHours !== 'undefined') {
             apiPayload['ttl_hours'] = ttlHours;
@@ -1697,7 +1697,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/preview-grants'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}/preview-grants'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1760,7 +1760,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "grantId"');
         }
 
-        const apiPath = '/v1/forms/{id}/preview-grants/{grant_id}'.replace('{id}', id).replace('{grant_id}', grantId);
+        const apiPath = '/v1/forms/{id}/preview-grants/{grant_id}'.replace('{id}', String(id)).replace('{grant_id}', String(grantId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1815,7 +1815,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/share'.replace('{id}', id);
+        const apiPath = '/v1/forms/{id}/share'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

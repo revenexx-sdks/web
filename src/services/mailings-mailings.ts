@@ -478,7 +478,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -527,7 +527,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -667,7 +667,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof abTestShare !== 'undefined') {
             apiPayload['ab_test_share'] = abTestShare;
@@ -790,7 +790,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/ab-split'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/ab-split'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof share !== 'undefined') {
             apiPayload['share'] = share;
@@ -844,7 +844,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/ab-test'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/ab-test'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -901,7 +901,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/archive'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/archive'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -964,7 +964,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/cancel'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/cancel'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1019,7 +1019,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/checklist'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/checklist'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1078,7 +1078,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/duplicate'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/duplicate'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1133,7 +1133,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/inbox'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/inbox'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1217,7 +1217,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/preview'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/preview'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1293,7 +1293,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/reach'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/reach'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1344,7 +1344,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1408,7 +1408,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/schedule'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/schedule'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof sendAt !== 'undefined') {
             apiPayload['send_at'] = sendAt;
@@ -1486,7 +1486,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/test'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/test'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof locale !== 'undefined') {
             apiPayload['locale'] = locale;
@@ -1556,7 +1556,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/unarchive'.replace('{id}', id);
+        const apiPath = '/v1/mailings/mailings/{id}/unarchive'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

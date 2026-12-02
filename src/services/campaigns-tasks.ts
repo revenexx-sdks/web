@@ -274,7 +274,7 @@ export class CampaignsTasks {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/tasks/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/tasks/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -323,7 +323,7 @@ export class CampaignsTasks {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/tasks/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/tasks/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -401,7 +401,7 @@ export class CampaignsTasks {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/tasks/{id}'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/tasks/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof assignee !== 'undefined') {
             apiPayload['assignee'] = assignee;
@@ -474,7 +474,7 @@ export class CampaignsTasks {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/tasks/{id}/complete'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/tasks/{id}/complete'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -523,7 +523,7 @@ export class CampaignsTasks {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/tasks/{id}/reopen'.replace('{id}', id);
+        const apiPath = '/v1/campaigns/tasks/{id}/reopen'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations } from "@revenexx/sdk";
+import { Client, Integrations, Include } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -9,8 +9,11 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsGet({
-    integrationId: ''
+const result = await integrations.integrationsListTemplates({
+    include: '', // optional
+    slugs: '', // optional
+    includeBody: Include.Definition, // optional
+    slugsBody: '' // optional
 });
 
 console.log(result);

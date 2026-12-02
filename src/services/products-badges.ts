@@ -313,7 +313,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -376,7 +376,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -464,7 +464,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof badgeId !== 'undefined') {
             apiPayload['badge_id'] = badgeId;
@@ -970,7 +970,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/badges/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1033,7 +1033,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/badges/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1137,7 +1137,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/badges/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1259,7 +1259,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}/assign'.replace('{id}', id);
+        const apiPath = '/v1/products/badges/{id}/assign'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof productIds !== 'undefined') {
             apiPayload['product_ids'] = productIds;
@@ -1347,7 +1347,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "conditions"');
         }
 
-        const apiPath = '/v1/products/badges/{id}/rules/preview'.replace('{id}', id);
+        const apiPath = '/v1/products/badges/{id}/rules/preview'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof conditions !== 'undefined') {
             apiPayload['conditions'] = conditions;
@@ -1422,7 +1422,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}/unassign'.replace('{id}', id);
+        const apiPath = '/v1/products/badges/{id}/unassign'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof productIds !== 'undefined') {
             apiPayload['product_ids'] = productIds;
@@ -1628,7 +1628,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_badges/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/product_badges/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

@@ -1137,7 +1137,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_associations/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/product_associations/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1200,7 +1200,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_associations/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/product_associations/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1280,7 +1280,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_associations/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/product_associations/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof associationTypeId !== 'undefined') {
             apiPayload['association_type_id'] = associationTypeId;
@@ -1442,7 +1442,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "key"');
         }
 
-        const apiPath = '/v1/products/setup/{key}'.replace('{key}', key);
+        const apiPath = '/v1/products/setup/{key}'.replace('{key}', String(key));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1493,7 +1493,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "key"');
         }
 
-        const apiPath = '/v1/products/setup/{key}'.replace('{key}', key);
+        const apiPath = '/v1/products/setup/{key}'.replace('{key}', String(key));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1544,7 +1544,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/products/tax-classes/{code}/usage'.replace('{code}', code);
+        const apiPath = '/v1/products/tax-classes/{code}/usage'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1711,7 +1711,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/products/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/products/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1774,7 +1774,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1833,7 +1833,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -2031,7 +2031,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/{id}'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof attributeValues !== 'undefined') {
             apiPayload['attribute_values'] = attributeValues;
@@ -2174,7 +2174,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "value"');
         }
 
-        const apiPath = '/v1/products/{id}/attribute-value'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/attribute-value'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof attribute !== 'undefined') {
             apiPayload['attribute'] = attribute;
@@ -2247,7 +2247,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "channels"');
         }
 
-        const apiPath = '/v1/products/{id}/channels'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/channels'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof channels !== 'undefined') {
             apiPayload['channels'] = channels;
@@ -2313,7 +2313,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/products/{id}/completeness'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/completeness'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2380,7 +2380,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "sku"');
         }
 
-        const apiPath = '/v1/products/{id}/copy'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/copy'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof parts !== 'undefined') {
             apiPayload['parts'] = parts;
@@ -2447,7 +2447,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/{id}/family'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/family'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof familyCode !== 'undefined') {
             apiPayload['family_code'] = familyCode;
@@ -2513,7 +2513,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "manufacturerId"');
         }
 
-        const apiPath = '/v1/products/{id}/manufacturer'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/manufacturer'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof manufacturerId !== 'undefined') {
             apiPayload['manufacturer_id'] = manufacturerId;
@@ -2572,7 +2572,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/{id}/restore'.replace('{id}', id);
+        const apiPath = '/v1/products/{id}/restore'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

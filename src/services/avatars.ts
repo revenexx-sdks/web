@@ -70,7 +70,7 @@ export class Avatars {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/avatars/browsers/{code}'.replace('{code}', code);
+        const apiPath = '/v1/avatars/browsers/{code}'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         if (typeof width !== 'undefined') {
             apiPayload['width'] = width;
@@ -149,7 +149,7 @@ export class Avatars {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/avatars/credit-cards/{code}'.replace('{code}', code);
+        const apiPath = '/v1/avatars/credit-cards/{code}'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         if (typeof width !== 'undefined') {
             apiPayload['width'] = width;
@@ -228,7 +228,7 @@ export class Avatars {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/avatars/flags/{code}'.replace('{code}', code);
+        const apiPath = '/v1/avatars/flags/{code}'.replace('{code}', String(code));
         const apiPayload: Payload = {};
         if (typeof width !== 'undefined') {
             apiPayload['width'] = width;

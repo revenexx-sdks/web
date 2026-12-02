@@ -5,7 +5,7 @@ import type { Models } from '../models';
 import { Format } from '../enums/format';
 import { Mode } from '../enums/mode';
 import { CreateImportTarget } from '../enums/create-import-target';
-import { Direction } from '../enums/direction';
+import { CreateProfileDirection } from '../enums/create-profile-direction';
 import { ApplyMode } from '../enums/apply-mode';
 
 export class Io {
@@ -154,7 +154,7 @@ export class Io {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/io/bulk-jobs/{id}'.replace('{id}', id);
+        const apiPath = '/v1/io/bulk-jobs/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -349,7 +349,7 @@ export class Io {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/io/exports/{id}/url'.replace('{id}', id);
+        const apiPath = '/v1/io/exports/{id}/url'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -544,7 +544,7 @@ sibling for diff + switch-over instead of writing live.
      * 
      *
      * @param {string} params.app - 
-     * @param {Direction} params.direction - 
+     * @param {CreateProfileDirection} params.direction - 
      * @param {string} params.entity - 
      * @param {string} params.format - 
      * @param {string} params.name - 
@@ -562,7 +562,7 @@ empty means global — offered for every market.
      * @throws {RevenexxException}
      * @returns {Promise<Models.IoProfileResource>}
      */
-    createProfile(params: { app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object }): Promise<Models.IoProfileResource>;
+    createProfile(params: { app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object }): Promise<Models.IoProfileResource>;
     /**
      * A tenant-secured, reusable mapping (field rename + transforms + keys)
      * for a direction (`import`/`export`), format, and entity. Runnable
@@ -570,7 +570,7 @@ empty means global — offered for every market.
      * 
      *
      * @param {string} app - 
-     * @param {Direction} direction - 
+     * @param {CreateProfileDirection} direction - 
      * @param {string} entity - 
      * @param {string} format - 
      * @param {string} name - 
@@ -589,19 +589,19 @@ empty means global — offered for every market.
      * @returns {Promise<Models.IoProfileResource>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    createProfile(app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object): Promise<Models.IoProfileResource>;
+    createProfile(app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object): Promise<Models.IoProfileResource>;
     createProfile(
-        paramsOrFirst: { app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object } | string,
-        ...rest: [(Direction)?, (string)?, (string)?, (string)?, (string)?, (ApplyMode)?, (object)?, (string[])?, (object)?]    
+        paramsOrFirst: { app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object } | string,
+        ...rest: [(CreateProfileDirection)?, (string)?, (string)?, (string)?, (string)?, (ApplyMode)?, (object)?, (string[])?, (object)?]    
     ): Promise<Models.IoProfileResource> {
-        let params: { app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
+        let params: { app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
+            params = (paramsOrFirst || {}) as { app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
         } else {
             params = {
                 app: paramsOrFirst as string,
-                direction: rest[0] as Direction,
+                direction: rest[0] as CreateProfileDirection,
                 entity: rest[1] as string,
                 format: rest[2] as string,
                 name: rest[3] as string,
@@ -733,7 +733,7 @@ empty means global — offered for every market.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/io/profiles/{id}'.replace('{id}', id);
+        const apiPath = '/v1/io/profiles/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -788,7 +788,7 @@ empty means global — offered for every market.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/io/profiles/{id}'.replace('{id}', id);
+        const apiPath = '/v1/io/profiles/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -808,7 +808,7 @@ empty means global — offered for every market.
      *
      * @param {string} params.id - 
      * @param {string} params.app - 
-     * @param {Direction} params.direction - 
+     * @param {CreateProfileDirection} params.direction - 
      * @param {string} params.entity - 
      * @param {string} params.format - 
      * @param {string} params.name - 
@@ -826,13 +826,13 @@ empty means global — offered for every market.
      * @throws {RevenexxException}
      * @returns {Promise<Models.IoProfileResource>}
      */
-    updateProfile(params: { id: string, app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object }): Promise<Models.IoProfileResource>;
+    updateProfile(params: { id: string, app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object }): Promise<Models.IoProfileResource>;
     /**
      * Replace a saved profile's mapping, format, or apply mode (tenant-scoped).
      *
      * @param {string} id - 
      * @param {string} app - 
-     * @param {Direction} direction - 
+     * @param {CreateProfileDirection} direction - 
      * @param {string} entity - 
      * @param {string} format - 
      * @param {string} name - 
@@ -851,20 +851,20 @@ empty means global — offered for every market.
      * @returns {Promise<Models.IoProfileResource>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    updateProfile(id: string, app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object): Promise<Models.IoProfileResource>;
+    updateProfile(id: string, app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object): Promise<Models.IoProfileResource>;
     updateProfile(
-        paramsOrFirst: { id: string, app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object } | string,
-        ...rest: [(string)?, (Direction)?, (string)?, (string)?, (string)?, (string)?, (ApplyMode)?, (object)?, (string[])?, (object)?]    
+        paramsOrFirst: { id: string, app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object } | string,
+        ...rest: [(string)?, (CreateProfileDirection)?, (string)?, (string)?, (string)?, (string)?, (ApplyMode)?, (object)?, (string[])?, (object)?]    
     ): Promise<Models.IoProfileResource> {
-        let params: { id: string, app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
+        let params: { id: string, app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, app: string, direction: Direction, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
+            params = (paramsOrFirst || {}) as { id: string, app: string, direction: CreateProfileDirection, entity: string, format: string, name: string, vendor: string, applyMode?: ApplyMode, mapping?: object, markets?: string[], options?: object };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 app: rest[0] as string,
-                direction: rest[1] as Direction,
+                direction: rest[1] as CreateProfileDirection,
                 entity: rest[2] as string,
                 format: rest[3] as string,
                 name: rest[4] as string,
@@ -910,7 +910,7 @@ empty means global — offered for every market.
             throw new RevenexxException('Missing required parameter: "vendor"');
         }
 
-        const apiPath = '/v1/io/profiles/{id}'.replace('{id}', id);
+        const apiPath = '/v1/io/profiles/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof app !== 'undefined') {
             apiPayload['app'] = app;
@@ -1019,7 +1019,7 @@ key. Omitting it on an import answers `422` with
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/io/profiles/{id}/run'.replace('{id}', id);
+        const apiPath = '/v1/io/profiles/{id}/run'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof markets !== 'undefined') {
             apiPayload['markets'] = markets;

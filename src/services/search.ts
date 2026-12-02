@@ -71,7 +71,7 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "collection"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}'.replace('{collection}', collection);
+        const apiPath = '/v1/search/collections/{collection}'.replace('{collection}', String(collection));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -179,7 +179,7 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "collection"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', collection);
+        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', String(collection));
         const apiPayload: Payload = {};
         if (typeof q !== 'undefined') {
             apiPayload['q'] = q;
@@ -329,7 +329,7 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "collection"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', collection);
+        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', String(collection));
         const apiPayload: Payload = {};
         if (typeof excludeFields !== 'undefined') {
             apiPayload['exclude_fields'] = excludeFields;
@@ -431,7 +431,7 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "documentId"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}/documents/{documentId}'.replace('{collection}', collection).replace('{documentId}', documentId);
+        const apiPath = '/v1/search/collections/{collection}/documents/{documentId}'.replace('{collection}', String(collection)).replace('{documentId}', String(documentId));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

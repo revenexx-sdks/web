@@ -66,7 +66,7 @@ export class LoyaltyVocabularies {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/loyalty/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/loyalty/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

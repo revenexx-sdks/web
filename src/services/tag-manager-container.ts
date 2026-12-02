@@ -161,7 +161,7 @@ export class TagManagerContainer {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/container-checks/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/container-checks/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -348,7 +348,7 @@ export class TagManagerContainer {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/container-versions/{id}'.replace('{id}', id);
+        const apiPath = '/v1/tag-manager/container-versions/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

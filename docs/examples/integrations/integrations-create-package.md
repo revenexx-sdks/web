@@ -9,7 +9,7 @@ const client = new Client()
 
 const integrations = new Integrations(client);
 
-const result = await integrations.integrationsCreate({
+const result = await integrations.integrationsCreatePackage({
     integrationId: '',
     name: '',
     enabled: true, // optional

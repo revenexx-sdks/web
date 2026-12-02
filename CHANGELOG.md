@@ -1,3 +1,7 @@
+## v0.11.0
+- Node packages moved to /integrations/packages (listPackages, getPackage, …)
+- New Integration Studio operations under /integrations: workflows, runs, triggers, schedules, templates, nodes, credentials, secrets, dead letters (PE-1670)
+
 ## v0.10.0
 - Breaking: argument order changed on 114 methods (only calls that pass arguments by position break): AudiencesAudiences.audiencesAudiencesCreate, CampaignsAttribution.campaignsAttributionList, CampaignsCampaigns.campaignsCampaignsCreate, CampaignsCampaigns.campaignsCampaignsList, CampaignsCampaigns.campaignsCampaignsUpdate, CampaignsTasks.campaignsTasksCreate, CampaignsTasks.campaignsTasksUpdate, CampaignsTouches.campaignsTouchesList, ConsentManagerRegistry.consentManagerCookiesCreate, ConsentManagerRegistry.consentManagerCookiesUpdate, ConsentManagerRegistry.consentManagerPurposesCreate, ConsentManagerRegistry.consentManagerPurposesUpdate and 102 more
 - Breaking: Customers.customersAuthMfaChallenge, Customers.customersAuthOtpConfirm no longer take userId

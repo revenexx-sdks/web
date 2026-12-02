@@ -94,7 +94,7 @@ export class CustomersLeads {
             throw new RevenexxException('Missing required parameter: "ownerId"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/handover'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/handover'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -185,7 +185,7 @@ export class CustomersLeads {
             throw new RevenexxException('Missing required parameter: "stage"');
         }
 
-        const apiPath = '/v1/customers/contacts/{contact_id}/lifecycle'.replace('{contact_id}', contactId);
+        const apiPath = '/v1/customers/contacts/{contact_id}/lifecycle'.replace('{contact_id}', String(contactId));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;

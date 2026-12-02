@@ -416,7 +416,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -467,7 +467,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -559,7 +559,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/cookies/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof createdAt !== 'undefined') {
             apiPayload['created_at'] = createdAt;
@@ -943,7 +943,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/purposes/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/purposes/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -994,7 +994,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/purposes/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/purposes/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1086,7 +1086,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/purposes/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/purposes/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1601,7 +1601,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/vendors/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/vendors/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1652,7 +1652,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/vendors/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/vendors/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1804,7 +1804,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/vendors/{id}'.replace('{id}', id);
+        const apiPath = '/v1/consent-manager/vendors/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof address !== 'undefined') {
             apiPayload['address'] = address;
@@ -1954,7 +1954,7 @@ export class ConsentManagerRegistry {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/consent-manager/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/consent-manager/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

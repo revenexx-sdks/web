@@ -51,7 +51,7 @@ export class QuotesAcceptance {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/accept'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/accept'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof items !== 'undefined') {
             apiPayload['items'] = items;
@@ -111,7 +111,7 @@ export class QuotesAcceptance {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/decline'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/decline'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;
@@ -178,7 +178,7 @@ export class QuotesAcceptance {
             throw new RevenexxException('Missing required parameter: "orderId"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/ordered'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/ordered'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof itemIds !== 'undefined') {
             apiPayload['item_ids'] = itemIds;
@@ -244,7 +244,7 @@ export class QuotesAcceptance {
             throw new RevenexxException('Missing required parameter: "reason"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/reject'.replace('{id}', id);
+        const apiPath = '/v1/quotes/quotes/{id}/reject'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;

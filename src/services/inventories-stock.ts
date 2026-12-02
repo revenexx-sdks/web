@@ -519,7 +519,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/availability-states/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/availability-states/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -570,7 +570,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/availability-states/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/availability-states/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -666,7 +666,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/availability-states/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/availability-states/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -894,7 +894,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/movements/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/movements/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1589,7 +1589,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/stock/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/stock/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1640,7 +1640,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/stock/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/stock/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1720,7 +1720,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/stock/{id}'.replace('{id}', id);
+        const apiPath = '/v1/inventories/stock/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof availabilityCode !== 'undefined') {
             apiPayload['availability_code'] = availabilityCode;
@@ -1805,7 +1805,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "quantity"');
         }
 
-        const apiPath = '/v1/inventories/stock/{id}/adjust'.replace('{id}', id);
+        const apiPath = '/v1/inventories/stock/{id}/adjust'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof quantity !== 'undefined') {
             apiPayload['quantity'] = quantity;
@@ -1886,7 +1886,7 @@ export class InventoriesStock {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/inventories/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/inventories/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 

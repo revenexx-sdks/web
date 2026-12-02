@@ -5,7 +5,7 @@
 Read the published reviews and figures of a product
 
 ```javascript
-import { Client, ReviewsProducts, Sort } from "@revenexx/sdk";
+import { Client, ReviewsProducts, ReviewsProductsGetSort } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -18,7 +18,7 @@ const reviewsProducts = new ReviewsProducts(client);
 const result = await reviewsProducts.reviewsProductsGet({
     productId: '',
     market: '', // optional
-    sort: Sort.Newest, // optional
+    sort: ReviewsProductsGetSort.Newest, // optional
     limit: 1, // optional
     offset: 1 // optional
 });

@@ -229,7 +229,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/service-levels/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/service-levels/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -280,7 +280,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/service-levels/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/service-levels/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -364,7 +364,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/service-levels/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/service-levels/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -448,7 +448,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/shipping/service-levels/{id}/make-default'.replace('{id}', id);
+        const apiPath = '/v1/shipping/service-levels/{id}/make-default'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -526,7 +526,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/shipping/vocabularies/{name}'.replace('{name}', name);
+        const apiPath = '/v1/shipping/vocabularies/{name}'.replace('{name}', String(name));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -768,7 +768,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/weight-units/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/weight-units/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -819,7 +819,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/weight-units/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/weight-units/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -907,7 +907,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/shipping/weight-units/{id}'.replace('{id}', id);
+        const apiPath = '/v1/shipping/weight-units/{id}'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -994,7 +994,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/shipping/weight-units/{id}/make-base'.replace('{id}', id);
+        const apiPath = '/v1/shipping/weight-units/{id}/make-base'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1057,7 +1057,7 @@ export class ShippingValueLists {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/shipping/weight-units/{id}/make-default'.replace('{id}', id);
+        const apiPath = '/v1/shipping/weight-units/{id}/make-default'.replace('{id}', String(id));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
