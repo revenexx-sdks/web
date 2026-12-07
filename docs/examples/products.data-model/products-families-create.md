@@ -17,6 +17,11 @@ const result = await productsDataModel.productsFamiliesCreate({
         "entitys": "4711",
         "gtin": "4012345000009"
     }, // optional
+    highlightAttributes: [
+        "etim_ef000227",
+        "etim_ef000008",
+        "ip_rating"
+    ], // optional
     imageAttribute: 'main_image', // optional
     labelAttribute: 'name', // optional
     labels: {

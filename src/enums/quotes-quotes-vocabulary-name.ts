@@ -6,5 +6,6 @@ export enum QuotesQuotesVocabularyName {
     Pricereason = 'price-reason',
     Quoteorigin = 'quote-origin',
     Quotestatus = 'quote-status',
+    Releasestatus = 'release-status',
     Visibility = 'visibility',
 }

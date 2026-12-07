@@ -201,7 +201,7 @@ export class QuotesAcceptance {
     }
 
     /**
-     * The merchant will not make an offer — not deliverable, not a customer they serve, a quantity they cannot do. The reason is required: a refusal the buyer cannot read is not a refusal.
+     * The merchant will not make an offer — not deliverable, not a customer they serve, a quantity they cannot do. The reason is required: a refusal the buyer cannot read is not a refusal. A SALES USER needs `revenexx.quotes.manage` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404, and a quote they open names a customer in that scope. They act as the seller, and the trail records them as `rep:<code>`.
      *
      * @param {string} params.id - The quote.
      * @param {string} params.reason - Why the merchant will not quote.
@@ -210,7 +210,7 @@ export class QuotesAcceptance {
      */
     quotesAcceptanceReject(params: { id: string, reason: string }): Promise<Models.Quote>;
     /**
-     * The merchant will not make an offer — not deliverable, not a customer they serve, a quantity they cannot do. The reason is required: a refusal the buyer cannot read is not a refusal.
+     * The merchant will not make an offer — not deliverable, not a customer they serve, a quantity they cannot do. The reason is required: a refusal the buyer cannot read is not a refusal. A SALES USER needs `revenexx.quotes.manage` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404, and a quote they open names a customer in that scope. They act as the seller, and the trail records them as `rep:<code>`.
      *
      * @param {string} id - The quote.
      * @param {string} reason - Why the merchant will not quote.

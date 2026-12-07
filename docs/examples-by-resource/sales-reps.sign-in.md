@@ -141,10 +141,10 @@ console.log(result);
 
 ## sales-reps-auth-mfa-challenge-request
 
-Mail the second-factor code again
+Mail the second-factor code again, or ask for the authenticator's
 
 ```javascript
-import { Client, SalesRepsSignIn } from "@revenexx/sdk";
+import { Client, SalesRepsSignIn, RepMfaFactor } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -155,7 +155,8 @@ const client = new Client()
 const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthMfaChallengeRequest({
-    sessionSecret: ''
+    sessionSecret: '',
+    factor: RepMfaFactor.Email // optional
 });
 
 console.log(result);

@@ -34,6 +34,8 @@ const result = await products.productsList({
     completeness: '{}', // optional
     manufacturerGpsrComplete: true, // optional
     thumbnail: 'acme/products/S1230020C1TI25_front.jpg', // optional
+    classificationPending: true, // optional
+    highlightAttributes: '[]', // optional
     externalId: 'ART-4711', // optional
     externalRefs: '{}', // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional

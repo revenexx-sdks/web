@@ -15,6 +15,10 @@ const result = await punchout.punchoutAccountsCreate({
     name: '',
     protocol: '',
     authStrategy: '', // optional
+    classificationTarget: {
+        "release": "9.0",
+        "system": "ETIM"
+    }, // optional
     credentialDomain: '', // optional
     credentialIdentity: '', // optional
     credentialSecret: '', // optional

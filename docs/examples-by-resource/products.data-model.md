@@ -305,8 +305,31 @@ const result = await productsDataModel.productsAttributeSchema({
     entityRef: 'brand', // optional
     locale: 'de', // optional
     channel: 'b2b', // optional
-    kind: ProductsListKind.Simple // optional
+    kind: ProductsListKind.Simple, // optional
+    system: 'ETIM', // optional
+    classCode: 'EC000062', // optional
+    release: '10.0' // optional
 });
+
+console.log(result);
+```
+
+## products-attribute-types-list
+
+List the attribute types
+
+```javascript
+import { Client, ProductsDataModel } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const productsDataModel = new ProductsDataModel(client);
+
+const result = await productsDataModel.productsAttributeTypesList();
 
 console.log(result);
 ```
@@ -926,6 +949,7 @@ const result = await productsDataModel.productsFamiliesList({
     labelAttribute: 'name', // optional
     imageAttribute: 'main_image', // optional
     labels: '{}', // optional
+    highlightAttributes: '[]', // optional
     active: true, // optional
     externalId: 'EC001234', // optional
     externalRefs: '{}', // optional
@@ -962,6 +986,11 @@ const result = await productsDataModel.productsFamiliesCreate({
         "entitys": "4711",
         "gtin": "4012345000009"
     }, // optional
+    highlightAttributes: [
+        "etim_ef000227",
+        "etim_ef000008",
+        "ip_rating"
+    ], // optional
     imageAttribute: 'main_image', // optional
     labelAttribute: 'name', // optional
     labels: {
@@ -1053,6 +1082,11 @@ const result = await productsDataModel.productsFamiliesUpdate({
         "entitys": "4711",
         "gtin": "4012345000009"
     }, // optional
+    highlightAttributes: [
+        "etim_ef000227",
+        "etim_ef000008",
+        "ip_rating"
+    ], // optional
     imageAttribute: 'main_image', // optional
     labelAttribute: 'name', // optional
     labels: {
@@ -1124,6 +1158,7 @@ const result = await productsDataModel.productsFamilyAttributesList({
     position: 1, // optional
     isRequired: true, // optional
     requiredChannels: '[]', // optional
+    groupId: '', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z' // optional
 });
@@ -1149,6 +1184,7 @@ const productsDataModel = new ProductsDataModel(client);
 const result = await productsDataModel.productsFamilyAttributesCreate({
     attributeId: '',
     familyId: '',
+    groupId: '', // optional
     isRequired: true, // optional
     position: 1, // optional
     requiredChannels: [
@@ -1223,6 +1259,7 @@ const result = await productsDataModel.productsFamilyAttributesUpdate({
     id: '',
     attributeId: '', // optional
     familyId: '', // optional
+    groupId: '', // optional
     isRequired: true, // optional
     position: 1, // optional
     requiredChannels: [

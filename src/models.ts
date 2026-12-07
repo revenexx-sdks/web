@@ -1,5 +1,6 @@
 import { AcceptLineDecision } from "./enums/accept-line-decision"
 import { AcceptResultOrigin } from "./enums/accept-result-origin"
+import { AcceptResultReleaseStatus } from "./enums/accept-result-release-status"
 import { AcceptResultStatus } from "./enums/accept-result-status"
 import { AccountStatusStatus } from "./enums/account-status-status"
 import { AdAccountPlatform } from "./enums/ad-account-platform"
@@ -462,6 +463,7 @@ import { ProductBadgeSource } from "./enums/product-badge-source"
 import { BadgeTone } from "./enums/badge-tone"
 import { ProductCategoriesSource } from "./enums/product-categories-source"
 import { ProductChannelsAssignRequestMode } from "./enums/product-channels-assign-request-mode"
+import { ProductClassificationsSource } from "./enums/product-classifications-source"
 import { ProductCopyRequestParts } from "./enums/product-copy-request-parts"
 import { ProductDefaultsResultReason } from "./enums/product-defaults-result-reason"
 import { ProductGridColumnSource } from "./enums/product-grid-column-source"
@@ -548,10 +550,12 @@ import { PurposeUpdateRequestLegalBasis } from "./enums/purpose-update-request-l
 import { QueryActionTargetType } from "./enums/query-action-target-type"
 import { QueryActionType } from "./enums/query-action-type"
 import { QuoteOrigin } from "./enums/quote-origin"
+import { QuoteReleaseStatus } from "./enums/quote-release-status"
 import { QuoteStatus } from "./enums/quote-status"
 import { QuoteAttachmentDirection } from "./enums/quote-attachment-direction"
 import { QuoteAttachmentVisibility } from "./enums/quote-attachment-visibility"
 import { QuoteDetailOrigin } from "./enums/quote-detail-origin"
+import { QuoteDetailReleaseStatus } from "./enums/quote-detail-release-status"
 import { QuoteDetailStatus } from "./enums/quote-detail-status"
 import { QuoteEventVisibility } from "./enums/quote-event-visibility"
 import { QuoteItemDecision } from "./enums/quote-item-decision"
@@ -566,6 +570,10 @@ import { RepLoginOutcome } from "./enums/rep-login-outcome"
 import { RepLoginChangeReason } from "./enums/rep-login-change-reason"
 import { RepLoginChangeState } from "./enums/rep-login-change-state"
 import { RepLoginRemovalState } from "./enums/rep-login-removal-state"
+import { RepSessionKind } from "./enums/rep-session-kind"
+import { RepMfaFactor } from "./enums/rep-mfa-factor"
+import { RepSecondFactorMethod } from "./enums/rep-second-factor-method"
+import { RepWorklistScope } from "./enums/rep-worklist-scope"
 import { ReservationStatus } from "./enums/reservation-status"
 import { PriceCompareReason } from "./enums/price-compare-reason"
 import { PriceOnRequestReason } from "./enums/price-on-request-reason"
@@ -586,6 +594,8 @@ import { RoleUpdateRequestTone } from "./enums/role-update-request-tone"
 import { RoleUpdateResponseTone } from "./enums/role-update-response-tone"
 import { SalesRepVocabularyDefaultTone } from "./enums/sales-rep-vocabulary-default-tone"
 import { SalesRepVocabularySource } from "./enums/sales-rep-vocabulary-source"
+import { SalesUserRoleScope } from "./enums/sales-user-role-scope"
+import { SalesUserScopeDefault } from "./enums/sales-user-scope-default"
 import { SeedRequestMode } from "./enums/seed-request-mode"
 import { SeedResultMode } from "./enums/seed-result-mode"
 import { SegmentMemberType } from "./enums/segment-member-type"
@@ -863,6 +873,14 @@ export namespace Models {
          * Why it was refused or declined, in the words the other side will read.
          */
         reason?: string | null;
+        /**
+         * That release (`quote_releases.id`). Null on a quote that never needed one.
+         */
+        release_id?: string | null;
+        /**
+         * How the newest discount release of this quote stands, when it has one: `requested` waits for someone who may release it, `released` lets the sales user send it, `declined` was refused with a reason, `lapsed` no longer fits the prices or positions, `used` went out with the quote. Null on a quote that never needed one. The merchant's own state: a buyer never reads it.
+         */
+        release_status?: AcceptResultReleaseStatus;
         /**
          * When the quote was asked for, or opened.
          */
@@ -3817,7 +3835,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         from?: string[];
         /**
-         * Attribute-group code — the section this field belongs in.
+         * Attribute-group code — the section this field belongs in: the group the family files it under (`family_attributes.group_id`, RAD-576), else the attribute's own. Absent when neither names one: such a field comes last, under `ungrouped_label`.
          */
         group?: string;
         /**
@@ -3849,11 +3867,11 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         position?: number;
         /**
-         * The field must not be edited in this context. Today the one cause is a variant axis on a product model; `readonly_reason` says which.
+         * The field must not be edited in this context. Two causes: a variant axis on a product model, and a value the source system leads (`source_led`, RAD-576); `readonly_reason` says which.
          */
         readonly?: boolean;
         /**
-         * Why the field is locked — a variant axis on a product model is set on its variants.
+         * Why the field is locked — a variant axis on a product model is set on its variants; a led value is changed only by an import.
          */
         readonly_reason?: string;
         /**
@@ -3864,6 +3882,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * The family's `is_required`, narrowed to the requested channel when `required_channels` names any.
          */
         required?: boolean;
+        /**
+         * Present when the source system leads this field's values for the tenant (RAD-576): `classification_values` for a classification feature, `attribute_group:<code>` for an attribute filed under a led attribute group (by the attribute's own group, whatever the family shows it under). A person's change answers 403 `field_source_owned`.
+         */
+        source_led?: string;
         /**
          * Where the value lives. Absent on an app whose custom fields are plain columns — then the field name IS the column.
          */
@@ -4000,6 +4022,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
          */
         source_data?: object | null;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
@@ -4202,6 +4228,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         source_data?: object | null;
         /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
+        /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
@@ -4383,6 +4413,24 @@ Which attributes an asset of this family has comes from `attributes` rows with `
     }
 
     /**
+     * Answered when `system` and `class_code` were sent: the class whose order the fields without a group follow.
+     */
+    export type AttributeSchemaClass = {
+        /**
+         * The class.
+         */
+        class_code?: string;
+        /**
+         * False when the class could not be read (the classifications app not installed or not reachable, or no such class): the fields keep the family's order.
+         */
+        ordered?: boolean;
+        /**
+         * The standard.
+         */
+        system?: string;
+    }
+
+    /**
      * The family the fields belong to, or null when none was named — then the answer is every attribute of the `entity_type`, which is what a reference entity or an asset family has instead of a family.
      */
     export type AttributeSchemaFamily = {
@@ -4425,6 +4473,20 @@ Which attributes an asset of this family has comes from `attributes` rows with `
     /**
      * 
      */
+    export type AttributeType = {
+        /**
+         * A plain string, or a locale map keyed by language tag ({ "en": …, "de": … }). Read the requested tag, fall back to `en`.
+         */
+        label?: object;
+        /**
+         * The type, as `attributes.type` stores it.
+         */
+        value?: string;
+    }
+
+    /**
+     * 
+     */
     export type Attributes = {
         /**
          * False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
@@ -4435,7 +4497,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         code?: string;
         /**
-         * Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+         * Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
          */
         config?: object | null;
         /**
@@ -4503,6 +4565,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         source_data?: object | null;
         /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
+        /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
@@ -4537,7 +4603,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         code: string;
         /**
-         * Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+         * Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
          */
         config?: object | null;
         /**
@@ -4734,7 +4800,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         code?: string;
         /**
-         * Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+         * Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
          */
         config?: object | null;
         /**
@@ -11762,6 +11828,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         source_data?: object | null;
         /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `category_tree` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
+        /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
@@ -12907,6 +12977,146 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
+     * 
+     */
+    export type ClassificationValuesClass = {
+        /**
+         * The class, by the standard's code.
+         */
+        class_code?: string;
+        /**
+         * The release; left out, the one in use.
+         */
+        release?: string;
+        /**
+         * import (the default here), manual or derived.
+         */
+        source?: string;
+        /**
+         * The standard.
+         */
+        system?: string;
+    }
+
+    /**
+     * 
+     */
+    export type ClassificationValuesFeature = {
+        /**
+         * The feature code, or ETIM's id with its unit.
+         */
+        feature?: string;
+        /**
+         * The standard; left out when the item has one classification.
+         */
+        system?: string;
+        /**
+         * The unit, by code or symbol.
+         */
+        unit?: string;
+        /**
+         * The value as the source wrote it: an option text or code, a number, true or false.
+         */
+        value?: string;
+        /**
+         * Several values: a range's two ends, or several options.
+         */
+        values?: any[];
+    }
+
+    /**
+     * 
+     */
+    export type ClassificationValuesItem = {
+        /**
+         * Values by attribute code.
+         */
+        attributes?: object;
+        /**
+         * The classifications the product carries.
+         */
+        classifications?: ClassificationValuesClass[];
+        /**
+         * Values by feature, as an import knows them.
+         */
+        features?: ClassificationValuesFeature[];
+        /**
+         * The caller's own key for the item, echoed — a SKU.
+         */
+        key?: string;
+    }
+
+    /**
+     * 
+     */
+    export type ClassificationValuesResolveRequest = {
+        /**
+         * The import's id for this chunk (job and chunk index; the halves of a split chunk append `/1` and `/2`). What a call creates is recorded under it, and a call with the same id, or a half's id, answers those attributes and own features as created again — so a chunk asked again after a call ended without an answer still reports what the first attempt created. Optional: without it nothing is recorded.
+         */
+        correlation_id?: string;
+        /**
+         * Create the classification attribute of a feature that has none.
+         */
+        create_attributes?: boolean;
+        /**
+         * Add a feature the class does not foresee to it as the merchant's own.
+         */
+        create_own_features?: boolean;
+        /**
+         * The products to resolve, at most 200.
+         */
+        items: ClassificationValuesItem[];
+        /**
+         * The language the file is written in (BMEcat's LANGUAGE): an option label matched in another language is stored as its code and counted as a hint (`other_language`). Left out, the languages of the tenant's markets. `languages` takes several.
+         */
+        language?: string;
+        /**
+         * Several languages the file is written in; see `language`.
+         */
+        languages?: string[];
+    }
+
+    /**
+     * 
+     */
+    export type ClassificationValuesResult = {
+        /**
+         * What to store in the product's `attribute_values`.
+         */
+        attribute_values?: object;
+        /**
+         * What `products.classification_pending` should say for this product.
+         */
+        classification_pending?: boolean;
+        /**
+         * Each classification with `check_state`, `release` and `completeness`, as a product classification stores them.
+         */
+        classifications?: object[];
+        /**
+         * The item's key, echoed.
+         */
+        key?: string;
+        /**
+         * The same report a product write answers as `classification_report`.
+         */
+        report?: object;
+        /**
+         * Attribute codes sent that name no attribute; left out of `attribute_values`.
+         */
+        unknown_attributes?: string[];
+    }
+
+    /**
+     * 
+     */
+    export type ClassificationValuesSettleRequest = {
+        /**
+         * Where the last call stopped; leave out to start.
+         */
+        cursor?: string | null;
+    }
+
+    /**
      * A Typesense collection definition, passed through from Typesense. `name` is rewritten back to the tenant's public collection name.
      */
     export type Collection<CollectionField extends Models.CollectionField = Models.DefaultCollectionField> = {
@@ -13793,11 +14003,11 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         metadata?: object | null;
         /**
-         * Amount ceiling for this person, in the market's currency: with the `orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount.
+         * Amount ceiling for this person, in the market's currency: with the `revenexx.orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount.
          */
         order_approval_limit?: number | null;
         /**
-         * How far `orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount.
+         * How far `revenexx.orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `revenexx.orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount.
          */
         order_approval_mode?: ContactOrderApprovalMode;
         /**
@@ -13993,11 +14203,11 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         locale?: string | null;
         /**
-         * Amount ceiling for this person, in the market's currency: with the `orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount. Required with `order_approval_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
+         * Amount ceiling for this person, in the market's currency: with the `revenexx.orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount. Required with `order_approval_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
          */
         order_approval_limit?: number | null;
         /**
-         * How far `orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount. Default 'none'. Leaving 'limited' without sending `order_approval_limit` clears the amount.
+         * How far `revenexx.orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `revenexx.orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount. Default 'none'. Leaving 'limited' without sending `order_approval_limit` clears the amount.
          */
         order_approval_mode?: OrderApprovalMode;
         /**
@@ -14536,11 +14746,11 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         metadata?: object | null;
         /**
-         * Amount ceiling for this person, in the market's currency: with the `orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount.
+         * Amount ceiling for this person, in the market's currency: with the `revenexx.orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount.
          */
         order_approval_limit?: number | null;
         /**
-         * How far `orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount.
+         * How far `revenexx.orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `revenexx.orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount.
          */
         order_approval_mode?: ContactLifecycleResultOrderApprovalMode;
         /**
@@ -14850,7 +15060,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         order_approval_limit?: number | null;
         /**
-         * How far 'orders.approve' is meant to reach: 'none', 'limited' (up to order_approval_limit) or 'unlimited'. Read this, not the null limit, to know whether a ceiling is recorded. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount.
+         * How far 'revenexx.orders.approve' is meant to reach: 'none', 'limited' (up to order_approval_limit) or 'unlimited'. Read this, not the null limit, to know whether a ceiling is recorded. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount.
          */
         order_approval_mode?: OrderApprovalMode;
         /**
@@ -15258,11 +15468,11 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         locale?: string | null;
         /**
-         * Amount ceiling for this person, in the market's currency: with the `orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount. Required with `order_approval_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
+         * Amount ceiling for this person, in the market's currency: with the `revenexx.orders.approve` permission it is the most they are meant to sign off. Set exactly when `order_approval_mode` is 'limited', and then above 0; null otherwise. An amount, never a grant — the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount. Required with `order_approval_mode` 'limited' and refused with any other mode (400 `limited_mode_requires_limit` / `limit_requires_limited_mode`).
          */
         order_approval_limit?: number | null;
         /**
-         * How far `orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount. Default 'none'. Leaving 'limited' without sending `order_approval_limit` clears the amount.
+         * How far `revenexx.orders.approve` is meant to reach for this person: 'none' (the default), 'limited' (up to `order_approval_limit`) or 'unlimited'. Meaningful only with a role that grants `revenexx.orders.approve`; the grant comes from the role. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount. Default 'none'. Leaving 'limited' without sending `order_approval_limit` clears the amount.
          */
         order_approval_mode?: OrderApprovalMode;
         /**
@@ -16604,6 +16814,20 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The slug to resolve with `GET /pages/delivery/page`.
          */
         slug?: string;
+    }
+
+    /**
+     * The tenant's current delivery version.
+     */
+    export type DeliveryVersion = {
+        /**
+         * When the value last changed, or `null` before the first write.
+         */
+        changed_at?: string | null;
+        /**
+         * Opaque; compare for equality only.
+         */
+        version?: string;
     }
 
     /**
@@ -18239,6 +18463,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         external_refs?: object | null;
         /**
+         * The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
+         */
+        highlight_attributes?: object | null;
+        /**
          * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
          */
         id?: string;
@@ -18262,6 +18490,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
          */
         source_data?: object | null;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
@@ -18292,6 +18524,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
          */
         external_refs?: object | null;
+        /**
+         * The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
+         */
+        highlight_attributes?: object | null;
         /**
          * Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
          */
@@ -18342,6 +18578,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The literal `?external_refs=` value this call was understood to carry.
          */
         external_refs?: string;
+        /**
+         * The literal `?highlight_attributes=` value this call was understood to carry.
+         */
+        highlight_attributes?: string;
         /**
          * The literal `?id=` value this call was understood to carry.
          */
@@ -18402,6 +18642,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         external_refs?: object | null;
         /**
+         * The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
+         */
+        highlight_attributes?: object | null;
+        /**
          * Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
          */
         image_attribute?: string | null;
@@ -18444,6 +18688,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         family_id?: string;
         /**
+         * The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
+         */
+        group_id?: string | null;
+        /**
          * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
          */
         id?: string;
@@ -18459,6 +18707,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing.
          */
         required_channels?: object | null;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * When the row was last written. Server-set — it is not part of any request body.
          */
@@ -18477,6 +18729,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The family this link belongs to — one side of the pair that makes an attribute part of a family's form.
          */
         family_id: string;
+        /**
+         * The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
+         */
+        group_id?: string | null;
         /**
          * The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
          */
@@ -18507,6 +18763,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The literal `?family_id=` value this call was understood to carry.
          */
         family_id?: string;
+        /**
+         * The literal `?group_id=` value this call was understood to carry.
+         */
+        group_id?: string;
         /**
          * The literal `?id=` value this call was understood to carry.
          */
@@ -18546,6 +18806,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The family this link belongs to — one side of the pair that makes an attribute part of a family's form.
          */
         family_id?: string;
+        /**
+         * The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
+         */
+        group_id?: string | null;
         /**
          * The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
          */
@@ -18652,6 +18916,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
          */
         source_data?: object | null;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
@@ -26455,6 +26723,10 @@ are no `created_at` / `updated_at` fields on this resource.
          * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
          */
         source_data?: object | null;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `manufacturers` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
@@ -39563,7 +39835,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         order_approval_limit?: number | null;
         /**
-         * How far 'orders.approve' is meant to reach: 'none', 'limited' (up to order_approval_limit) or 'unlimited'. Read this, not the null limit, to know whether a ceiling is recorded. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds orders.approve approves or rejects a colleague's order of any amount.
+         * How far 'revenexx.orders.approve' is meant to reach: 'none', 'limited' (up to order_approval_limit) or 'unlimited'. Read this, not the null limit, to know whether a ceiling is recorded. Recorded for the merchant and for procurement's tiered sign-off; the orders app does not read it — whoever holds revenexx.orders.approve approves or rejects a colleague's order of any amount.
          */
         order_approval_mode?: OrderApprovalMode;
         /**
@@ -39722,6 +39994,10 @@ are no `created_at` / `updated_at` fields on this resource.
          * How many of the target belong to the source — the 4 in "this bundle contains 4 casters". Only meaningful when the association type carries `is_quantified`; null on an ordinary cross-sell.
          */
         quantity?: number | null;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `associations` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * The product the relation points at — the accessory, the spare part, the cross-sell.
          */
@@ -40008,6 +40284,18 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
          */
         channels?: string[];
         /**
+         * True while something of this product still waits for the classification standards (RAD-574): a value of a `classification` attribute stored as not verified (it carries `unverified: true`), or a classification whose class could not be checked. Kept by this app on every write that touches classification values or classifications, and cleared by `POST /products/classification-values/settle` and its nightly schedule once the standards answer. A value sent in a write is dropped.
+         */
+        classification_pending?: boolean;
+        /**
+         * What a write found in the classification values it carried (RAD-574): answered by a product create or update — and `POST /products/{id}/attribute-value` — that wrote a value of a `classification` attribute, and absent otherwise. Never stored, dropped from a write.
+         */
+        classification_report?: object;
+        /**
+         * The product's classes, one per standard, by position: the first is the primary one. What a shop passes to `GET /products/attribute-schema` (`system`, `class_code`, `release`) for the class's order of the features nobody filed. Answered on a single read and on `POST /products/batch` with `full`; never stored on the row and dropped from a write. The full rows are `/products/product_classifications`.
+         */
+        classifications?: object[];
+        /**
          * How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured.
 
 Kept by this app (RAD-375): every write through it that touches the values, the family or the channels measures again, a change to the family's required attributes re-measures its products, and a value sent in a write is dropped. It stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
@@ -40049,6 +40337,14 @@ Kept by this app (RAD-375): every write through it that touches the values, the 
          * Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
          */
         family_variant_id?: string | null;
+        /**
+         * The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
+         */
+        highlight_attributes?: object | null;
+        /**
+         * The features a shop shows at the top of the product page (RAD-587, E44), resolved: from the product's `highlight_attributes`, else its family's, the first six the product holds a value for — an empty value and one marked `invalid` do not count. `label` is the attribute's per language; `value` the value as the catalogue has it — a choice's label per language (a classification code from the classifications app's lookup table, an own option from its options), an amount or `min–max` with `unit` the unit's symbol, true or false for a yes-or-no feature, a text (per language where the attribute is localized). Answered on a single read and on `POST /products/batch` with `full`; never stored, dropped from a write.
+         */
+        highlights?: object[];
         /**
          * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
          */
@@ -40099,6 +40395,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
          */
         source_data?: object | null;
+        /**
+         * Which groups of this product the source system leads for this tenant (RAD-576, setting `source_leading_groups`): one boolean per group, and `attribute_groups` the codes of the attribute groups whose values it leads (`source_leading_attribute_groups`). A led field is changed only by a call no person makes — an import, an integration, a schedule; a person's change answers 403 `field_source_owned`. The Cockpit locks a field on it (`source_led->identity`). Answered on every read, never stored and dropped from a write.
+         */
+        source_led?: ProductSourceLed;
         /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
@@ -40157,6 +40457,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * How the membership came about: 'manual' is hand-picked, 'rule' was materialized by a category rule. The two never touch each other — a recompute only ever inserts and deletes `rule` rows, so a hand-picked membership survives every pass.
          */
         source?: string;
+        /**
+         * Whether the source system leads the hand-filed memberships for this tenant (RAD-576, setting `source_leading_groups`): `categories` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
         /**
          * When the row was last written. Server-set — it is not part of any request body.
          */
@@ -40272,6 +40576,175 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 'add' (the default) keeps what the product has and adds these, 'remove' takes these out, 'replace' sets exactly these.
          */
         mode?: ProductChannelsAssignRequestMode;
+    }
+
+    /**
+     * 
+     */
+    export type ProductClassifications = {
+        /**
+         * What the standard said about the class when it was last asked: 'verified' (the release holds it), 'unverified' (the standards could not be reached; the settle pass asks again) or 'missing' (the release does not hold it — kept, so no import loses it). Kept by this app; a value sent in a write is dropped. `GET /products/vocabularies/classification-check-states` serves the words.
+         */
+        check_state?: string;
+        /**
+         * The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+         */
+        class_code?: string;
+        /**
+         * How many of the class's features the product fills: `filled` of `total`, `ratio` between 0 and 1, the feature codes `missing`, the `release` measured against and `measured_at`. A feature counts as filled when its classification attribute holds a value in any scope that is not marked `invalid`; features the tenant hid are not counted. Kept by this app on every write of the product's classification values and of the classification itself; null until the class could be read.
+         */
+        completeness?: object | null;
+        /**
+         * When the row was created. Server-set — it is not part of any request body.
+         */
+        created_at?: string;
+        /**
+         * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * Sort order of this classification among the product's classifications.
+         */
+        position?: number;
+        /**
+         * The product that carries the classification. Deleting the product deletes its classifications with it.
+         */
+        product_id?: string;
+        /**
+         * The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+         */
+        release?: string;
+        /**
+         * How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+         */
+        source?: string;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `classification_values` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
+        /**
+         * The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+         */
+        system?: string;
+        /**
+         * When the row was last written. Server-set — it is not part of any request body.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type ProductClassificationsCreateRequest = {
+        /**
+         * The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+         */
+        class_code: string;
+        /**
+         * Sort order of this classification among the product's classifications.
+         */
+        position?: number;
+        /**
+         * The product that carries the classification. Deleting the product deletes its classifications with it.
+         */
+        product_id: string;
+        /**
+         * The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+         */
+        release?: string;
+        /**
+         * How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+         */
+        source?: ProductClassificationsSource;
+        /**
+         * The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+         */
+        system: string;
+    }
+
+    /**
+     * The exact-column filters this call was understood to carry, verbatim as they arrived. A query parameter that is not a column of `product_classifications` — `?status=`, a typo, a filter another entity has — is DROPPED and does not appear here, and the list comes back unfiltered. This object is the only way to tell that apart from "nothing matched".
+     */
+    export type ProductClassificationsFilter = {
+        /**
+         * The literal `?check_state=` value this call was understood to carry.
+         */
+        check_state?: string;
+        /**
+         * The literal `?class_code=` value this call was understood to carry.
+         */
+        class_code?: string;
+        /**
+         * The literal `?completeness=` value this call was understood to carry.
+         */
+        completeness?: string;
+        /**
+         * The literal `?created_at=` value this call was understood to carry.
+         */
+        created_at?: string;
+        /**
+         * The literal `?id=` value this call was understood to carry.
+         */
+        id?: string;
+        /**
+         * The literal `?position=` value this call was understood to carry.
+         */
+        position?: string;
+        /**
+         * The literal `?product_id=` value this call was understood to carry.
+         */
+        product_id?: string;
+        /**
+         * The literal `?release=` value this call was understood to carry.
+         */
+        release?: string;
+        /**
+         * The literal `?source=` value this call was understood to carry.
+         */
+        source?: string;
+        /**
+         * The literal `?system=` value this call was understood to carry.
+         */
+        system?: string;
+        /**
+         * The literal `?updated_at=` value this call was understood to carry.
+         */
+        updated_at?: string;
+    }
+
+    export type DefaultProductClassificationsFilter = ProductClassificationsFilter & {
+        [key: string]: any;
+        [__default]: true;
+    };
+
+    /**
+     * Partial update — omitted fields keep their current value.
+     */
+    export type ProductClassificationsUpdateRequest = {
+        /**
+         * The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+         */
+        class_code?: string;
+        /**
+         * Sort order of this classification among the product's classifications.
+         */
+        position?: number;
+        /**
+         * The product that carries the classification. Deleting the product deletes its classifications with it.
+         */
+        product_id?: string;
+        /**
+         * The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+         */
+        release?: string;
+        /**
+         * How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+         */
+        source?: ProductClassificationsSource;
+        /**
+         * The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+         */
+        system?: string;
     }
 
     /**
@@ -40693,6 +41166,40 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
+     * Which groups of this product the source system leads for this tenant (RAD-576, setting `source_leading_groups`): one boolean per group, and `attribute_groups` the codes of the attribute groups whose values it leads (`source_leading_attribute_groups`). A led field is changed only by a call no person makes — an import, an integration, a schedule; a person's change answers 403 `field_source_owned`. The Cockpit locks a field on it (`source_led->identity`). Answered on every read, never stored and dropped from a write.
+     */
+    export type ProductSourceLed = {
+        /**
+         * True while the source system leads `associations`.
+         */
+        associations?: boolean;
+        /**
+         * The codes of the attribute groups whose values the source system leads.
+         */
+        attribute_groups?: string[];
+        /**
+         * True while the source system leads `base_values`.
+         */
+        base_values?: boolean;
+        /**
+         * True while the source system leads `categories`.
+         */
+        categories?: boolean;
+        /**
+         * True while the source system leads `classification_values`.
+         */
+        classification_values?: boolean;
+        /**
+         * True while the source system leads `identity`.
+         */
+        identity?: boolean;
+        /**
+         * True while the source system leads `release`.
+         */
+        release?: boolean;
+    }
+
+    /**
      * What in this app still points at a market tax class, by code.
      */
     export type ProductTaxClassUsage = {
@@ -40788,6 +41295,18 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
          */
         channels?: string[];
         /**
+         * True while something of this product still waits for the classification standards (RAD-574): a value of a `classification` attribute stored as not verified (it carries `unverified: true`), or a classification whose class could not be checked. Kept by this app on every write that touches classification values or classifications, and cleared by `POST /products/classification-values/settle` and its nightly schedule once the standards answer. A value sent in a write is dropped.
+         */
+        classification_pending?: boolean;
+        /**
+         * What a write found in the classification values it carried (RAD-574): answered by a product create or update — and `POST /products/{id}/attribute-value` — that wrote a value of a `classification` attribute, and absent otherwise. Never stored, dropped from a write.
+         */
+        classification_report?: object;
+        /**
+         * The product's classes, one per standard, by position: the first is the primary one. What a shop passes to `GET /products/attribute-schema` (`system`, `class_code`, `release`) for the class's order of the features nobody filed. Answered on a single read and on `POST /products/batch` with `full`; never stored on the row and dropped from a write. The full rows are `/products/product_classifications`.
+         */
+        classifications?: object[];
+        /**
          * How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured.
 
 Kept by this app (RAD-375): every write through it that touches the values, the family or the channels measures again, a change to the family's required attributes re-measures its products, and a value sent in a write is dropped. It stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
@@ -40829,6 +41348,14 @@ Kept by this app (RAD-375): every write through it that touches the values, the 
          * Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
          */
         family_variant_id?: string | null;
+        /**
+         * The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
+         */
+        highlight_attributes?: object | null;
+        /**
+         * The features a shop shows at the top of the product page (RAD-587, E44), resolved: from the product's `highlight_attributes`, else its family's, the first six the product holds a value for — an empty value and one marked `invalid` do not count. `label` is the attribute's per language; `value` the value as the catalogue has it — a choice's label per language (a classification code from the classifications app's lookup table, an own option from its options), an amount or `min–max` with `unit` the unit's symbol, true or false for a yes-or-no feature, a text (per language where the attribute is localized). Answered on a single read and on `POST /products/batch` with `full`; never stored, dropped from a write.
+         */
+        highlights?: object[];
         /**
          * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
          */
@@ -40879,6 +41406,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
          */
         source_data?: object | null;
+        /**
+         * Which groups of this product the source system leads for this tenant (RAD-576, setting `source_leading_groups`): one boolean per group, and `attribute_groups` the codes of the attribute groups whose values it leads (`source_leading_attribute_groups`). A led field is changed only by a call no person makes — an import, an integration, a schedule; a person's change answers 403 `field_source_owned`. The Cockpit locks a field on it (`source_led->identity`). Answered on every read, never stored and dropped from a write.
+         */
+        source_led?: ProductSourceLed;
         /**
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
@@ -41011,6 +41542,10 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
          */
         family_variant_id?: string | null;
         /**
+         * The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
+         */
+        highlight_attributes?: object | null;
+        /**
          * Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
          */
         kind?: ProductsKind;
@@ -41087,6 +41622,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         channels?: string;
         /**
+         * The literal `?classification_pending=` value this call was understood to carry.
+         */
+        classification_pending?: string;
+        /**
          * The literal `?completeness=` value this call was understood to carry.
          */
         completeness?: string;
@@ -41126,6 +41665,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * The literal `?family_variant_id=` value this call was understood to carry.
          */
         family_variant_id?: string;
+        /**
+         * The literal `?highlight_attributes=` value this call was understood to carry.
+         */
+        highlight_attributes?: string;
         /**
          * The literal `?id=` value this call was understood to carry.
          */
@@ -41276,6 +41819,10 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
          * Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
          */
         family_variant_id?: string | null;
+        /**
+         * The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
+         */
+        highlight_attributes?: object | null;
         /**
          * Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
          */
@@ -44185,6 +44732,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         channel_code?: string;
         /**
+         * The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
+         */
+        classification_target?: object | null;
+        /**
          * 
          */
         code?: string;
@@ -44319,6 +44870,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         channel_code: string;
         /**
+         * The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
+         */
+        classification_target?: object | null;
+        /**
          * 
          */
         code: string;
@@ -44432,6 +44987,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 
          */
         channel_code?: string;
+        /**
+         * The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
+         */
+        classification_target?: object | null;
         /**
          * 
          */
@@ -45158,6 +45717,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 
          */
         cart_id?: string;
+        /**
+         * Present when a mapping reads the classification source: which target the lines were classified in, where it came from, or why the fallback was sent.
+         */
+        classification?: object;
         /**
          * Minted for the preview and kept nowhere: a mapping that sends one produces a value of the right shape.
          */
@@ -47188,6 +47751,14 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         reason?: string | null;
         /**
+         * That release (`quote_releases.id`). Null on a quote that never needed one.
+         */
+        release_id?: string | null;
+        /**
+         * How the newest discount release of this quote stands, when it has one: `requested` waits for someone who may release it, `released` lets the sales user send it, `declined` was refused with a reason, `lapsed` no longer fits the prices or positions, `used` went out with the quote. Null on a quote that never needed one. The merchant's own state: a buyer never reads it.
+         */
+        release_status?: QuoteReleaseStatus;
+        /**
          * When the quote was asked for, or opened.
          */
         requested_at?: string | null;
@@ -47245,6 +47816,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * 
      */
     export type QuoteAttachment = {
+        /**
+         * Who attached it, as a person reference: `rep:<code>` for a sales user, `user:<id>` for a Cockpit user the platform proved. Null where nobody was named.
+         */
+        author_ref?: string | null;
         /**
          * How large the file is, in bytes.
          */
@@ -47482,6 +48057,14 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         reason?: string | null;
         /**
+         * That release (`quote_releases.id`). Null on a quote that never needed one.
+         */
+        release_id?: string | null;
+        /**
+         * How the newest discount release of this quote stands, when it has one: `requested` waits for someone who may release it, `released` lets the sales user send it, `declined` was refused with a reason, `lapsed` no longer fits the prices or positions, `used` went out with the quote. Null on a quote that never needed one. The merchant's own state: a buyer never reads it.
+         */
+        release_status?: QuoteDetailReleaseStatus;
+        /**
          * When the quote was asked for, or opened.
          */
         requested_at?: string | null;
@@ -47544,9 +48127,13 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         actor?: string | null;
         /**
-         * Who exactly, where the caller was identified.
+         * Who exactly, where the caller was identified by a uuid.
          */
         actor_id?: string | null;
+        /**
+         * Who exactly, as a person reference: `rep:<code>` for a sales user, `user:<id>` for a Cockpit user the platform proved. Null where nobody was named.
+         */
+        actor_ref?: string | null;
         /**
          * What was written, for a note or a refusal.
          */
@@ -49035,10 +49622,6 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         id?: string;
         /**
-         * Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way.
-         */
-        may_act_for_buyers?: boolean;
-        /**
          * Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
          */
         metadata?: object | null;
@@ -49059,6 +49642,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         primary_count?: number;
         /**
+         * The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers.
+         */
+        roles?: object;
+        /**
          * Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown.
          */
         shows_email?: boolean;
@@ -49074,6 +49661,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
          */
         source_synced_at?: string | null;
+        /**
+         * The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
+         */
+        team_code?: string | null;
         /**
          * The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
          */
@@ -49145,10 +49736,6 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         external_refs?: object | null;
         /**
-         * Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way. Defaults to true.
-         */
-        may_act_for_buyers?: boolean;
-        /**
          * Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
          */
         metadata?: object | null;
@@ -49165,6 +49752,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         platform_user_id?: string | null;
         /**
+         * The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers. Left out on a create, the sales user gets field_sales.
+         */
+        roles?: string[];
+        /**
          * Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown. Defaults to false.
          */
         shows_email?: boolean;
@@ -49180,6 +49771,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
          */
         source_synced_at?: string | null;
+        /**
+         * The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
+         */
+        team_code?: string | null;
         /**
          * The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
          */
@@ -49301,10 +49896,6 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         id?: string;
         /**
-         * The literal `?may_act_for_buyers=` value this call was understood to carry.
-         */
-        may_act_for_buyers?: string;
-        /**
          * The literal `?name=` value this call was understood to carry.
          */
         name?: string;
@@ -49332,6 +49923,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * The literal `?source_synced_at=` value this call was understood to carry.
          */
         source_synced_at?: string;
+        /**
+         * The literal `?team_code=` value this call was understood to carry.
+         */
+        team_code?: string;
         /**
          * The literal `?territory=` value this call was understood to carry.
          */
@@ -49563,7 +50158,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * One sign-in session of a rep, as the identity service holds it.
          */
-        session?: RepSession;
+        session?: RepMeSession;
         /**
          * The login, as far as the portal needs to know it.
          */
@@ -49585,17 +50180,43 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     }
 
     /**
+     * One sign-in session of a rep, as the identity service holds it.
+     */
+    export type RepMeSession = {
+        /**
+         * When this session stops being accepted: the identity service's own expiry or the tenant's maximum session age, whichever comes first.
+         */
+        expire?: string | null;
+        /**
+         * The session id. The rep portal sends it back, with `user_id`, to `me` and to `logout`.
+         */
+        id?: string;
+        /**
+         * `authenticator` — the authenticator app's own sign-in from the QR code: it reads and answers sign-in requests and nothing else, and is refused to every caller that names another client. `sign_in` — every other sign-in.
+         */
+        kind?: RepSessionKind;
+        /**
+         * The platform user the session belongs to — the rep's login (`platform_user_id`).
+         */
+        user_id?: string;
+    }
+
+    /**
      * 
      */
     export type RepMfaChallenge = {
         /**
-         * The challenge the new code answers.
+         * The challenge the code answers.
          */
         challenge_id?: string;
         /**
-         * When the code stops being accepted.
+         * When the challenge stops being accepted.
          */
         expire?: string | null;
+        /**
+         * Which factor the challenge is for.
+         */
+        factor?: RepMfaFactor;
     }
 
     /**
@@ -49607,7 +50228,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         challenge_id: string;
         /**
-         * The code from the mail. Spaces in it do not matter.
+         * The code from the mail, or the authenticator's code for a `totp` challenge. Spaces in it do not matter.
          */
         code: string;
         /**
@@ -49621,6 +50242,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
      */
     export type RepMfaChallengeRequest = {
         /**
+         * `email` (the default): mail a code. `totp`: the code comes from the rep's authenticator.
+         */
+        factor?: RepMfaFactor;
+        /**
          * `session.secret` from the password sign-in's answer. It is the proof the challenge asks for: the user is read from this session, never taken from the body.
          */
         session_secret: string;
@@ -49630,6 +50255,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
      * 
      */
     export type RepMfaConfirmed = {
+        /**
+         * `true` where the tenant allows only the authenticator (`mfa_methods: ["totp"]`) and the rep has none yet. The mailbox proof (the mailed code, a link, a sign-in code) then opens a sign-in for the authenticator's setup and nothing else: `rep` is absent, `me` refuses the session with `authenticator_setup_required`, and only POST and PUT /sales-reps/auth/mfa/authenticator with `session_secret` (and logout) accept it. With `mfa_required: true` it says so before the code is typed. Only the rep portal's server is answered so; an app is refused with 403. Absent otherwise.
+         */
+        authenticator_setup_required?: boolean;
         /**
          * Always false.
          */
@@ -49751,7 +50380,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
      */
     export type RepResolution = {
         /**
-         * Whether the rep may act at all. False refuses the rep at the gateway.
+         * Whether the sales user may act at all. False refuses them at the gateway.
          */
         active?: boolean;
         /**
@@ -49763,7 +50392,11 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         email?: string | null;
         /**
-         * The permissions the rep holds — none today.
+         * Limit name to number, the highest value among the roles that state one. A limit no role states is absent; for the discount the quotes app then applies its central limit alone.
+         */
+        limits?: object;
+        /**
+         * The permission keys the person holds: the union of their active roles' keys. Empty for an inactive sales user.
          */
         permissions?: string[];
         /**
@@ -49771,9 +50404,13 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         rep_code?: string;
         /**
-         * Always false: a rep sees the customers they carry.
+         * The active roles the person holds, for the record.
          */
-        see_all_customers?: boolean;
+        roles?: SalesUserRole[];
+        /**
+         * How far each of the sales user's permission keys reaches, and their team. A key reaches as far as the widest of the roles granting it.
+         */
+        scope?: SalesUserScope;
     }
 
     /**
@@ -49809,11 +50446,19 @@ Which attributes a record of this entity has comes from `attributes` rows with `
      */
     export type RepSignedIn = {
         /**
-         * The challenge the mailed code answers. Present only with `mfa_required: true`.
+         * `true` where the tenant allows only the authenticator (`mfa_methods: ["totp"]`) and the rep has none yet. The mailbox proof (the mailed code, a link, a sign-in code) then opens a sign-in for the authenticator's setup and nothing else: `rep` is absent, `me` refuses the session with `authenticator_setup_required`, and only POST and PUT /sales-reps/auth/mfa/authenticator with `session_secret` (and logout) accept it. With `mfa_required: true` it says so before the code is typed. Only the rep portal's server is answered so; an app is refused with 403. Absent otherwise.
+         */
+        authenticator_setup_required?: boolean;
+        /**
+         * The challenge the mailed code answers. Present only with `mfa_required: true` when the code was mailed, which is when `methods` holds no `totp`.
          */
         challenge_id?: string;
         /**
-         * `true` only after a password sign-in in a tenant that asks for a second factor: the code is already mailed, `challenge_id` names it, `rep` is absent, and `me` refuses the session until PUT /sales-reps/auth/mfa/challenge confirms it.
+         * With `mfa_required: true`, the second factors this rep may give, in the order to offer them: `approve` — confirm on the phone (POST /sales-reps/auth/mfa/approval); `totp` — a code from the authenticator (POST /sales-reps/auth/mfa/challenge with `factor: totp`, then PUT); `email` — a mailed code. `email` is there whenever the tenant allows it, and also when nothing else is usable.
+         */
+        methods?: string[];
+        /**
+         * `true` only after a password sign-in in a tenant that asks for a second factor: `rep` is absent, `methods` says how it may be given, and `me` refuses the session until it is. Without an authenticator the code is already mailed and `challenge_id` names it; PUT /sales-reps/auth/mfa/challenge confirms it.
          */
         mfa_required?: boolean;
         /**
@@ -49851,10 +50496,6 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         external_refs?: object | null;
         /**
-         * Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way. Defaults to true.
-         */
-        may_act_for_buyers?: boolean;
-        /**
          * Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
          */
         metadata?: object | null;
@@ -49871,6 +50512,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         platform_user_id?: string | null;
         /**
+         * The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers. Left out on a create, the sales user gets field_sales.
+         */
+        roles?: string[];
+        /**
          * Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown. Defaults to false.
          */
         shows_email?: boolean;
@@ -49886,6 +50531,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
          */
         source_synced_at?: string | null;
+        /**
+         * The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
+         */
+        team_code?: string | null;
         /**
          * The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
          */
@@ -49937,10 +50586,6 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         login?: RepLoginChange;
         /**
-         * Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way.
-         */
-        may_act_for_buyers?: boolean;
-        /**
          * Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
          */
         metadata?: object | null;
@@ -49961,6 +50606,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         primary_count?: number;
         /**
+         * The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers.
+         */
+        roles?: object;
+        /**
          * Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown.
          */
         shows_email?: boolean;
@@ -49976,6 +50625,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
          */
         source_synced_at?: string | null;
+        /**
+         * The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
+         */
+        team_code?: string | null;
         /**
          * The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
          */
@@ -49998,12 +50651,20 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * One page of the rep's worklist.
          */
         page?: object;
+        /**
+         * How far this worklist reaches for the signed-in sales user.
+         */
+        scope?: RepWorklistScope;
     }
 
     /**
-     * One customer the signed-in rep carries.
+     * One customer in the signed-in sales user's reach.
      */
     export type RepWorklistItem = {
+        /**
+         * Whether the signed-in sales user carries this customer themselves. False for a customer in reach only through their team or the scope `all`; `role` and `is_primary` are then empty.
+         */
+        carried?: boolean;
         /**
          * Whether this rep is THE responsible rep for this customer.
          */
@@ -51517,6 +52178,42 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * Every vocabulary this app publishes, WITHOUT its values — the index a client reads to discover them. Fetch the values with GET /sales-reps/vocabularies/{name}.
          */
         vocabularies?: object[];
+    }
+
+    /**
+     * One role the sales user holds and that grants anything: it is active.
+     */
+    export type SalesUserRole = {
+        /**
+         * The role code.
+         */
+        key?: string;
+        /**
+         * How far this role's keys reach.
+         */
+        scope?: SalesUserRoleScope;
+        /**
+         * What the role is called.
+         */
+        title?: string;
+    }
+
+    /**
+     * How far each of the sales user's permission keys reaches, and their team. A key reaches as far as the widest of the roles granting it.
+     */
+    export type SalesUserScope = {
+        /**
+         * The narrowest scope among the person's roles, `own` when they hold none: how far a capability reaches that has no key for this person (ADR-0148 §14b).
+         */
+        default?: SalesUserScopeDefault;
+        /**
+         * Permission key to `own`, `team` or `all`.
+         */
+        keys?: object;
+        /**
+         * The person's team code, or null when they belong to none.
+         */
+        team?: string | null;
     }
 
     /**
@@ -53755,17 +54452,33 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         id?: string;
         /**
-         * Whether the rep may open the shop as a buyer of a customer they carry. `false` only when the merchant switched it off for this rep: POST /sales-reps/my/customers/{organization_id}/act then refuses, so a client offers the action only while this is `true`. Read at sign-in and again on every `me`.
+         * Limit name to number, the highest among the roles that state one. No `discount_percent` means the central limit of the quotes app applies alone.
          */
-        may_act_for_buyers?: boolean;
+        limits?: object;
         /**
          * What the rep is called.
          */
         name?: string;
         /**
+         * The permission keys the sales user holds, for display: a client offers an action only while its key is here — acting for a buyer is `revenexx.sales_reps.act_for_buyer`. What decides is asked again on every call, never read from this answer.
+         */
+        permissions?: string[];
+        /**
          * The phone on the rep record.
          */
         phone?: string | null;
+        /**
+         * The roles the sales user holds that grant anything (active ones), for display.
+         */
+        roles?: SalesUserRole[];
+        /**
+         * How far each of the sales user's permission keys reaches, and their team. A key reaches as far as the widest of the roles granting it.
+         */
+        scope?: SalesUserScope;
+        /**
+         * The team the sales user belongs to, or null.
+         */
+        team_code?: string | null;
         /**
          * The patch the rep covers, as one label.
          */

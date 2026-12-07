@@ -158,7 +158,7 @@ console.log(result);
 
 ## sales-reps-principal-resolve
 
-Resolve an asserted sales rep for the gateway
+Resolve an asserted sales user for the gateway
 
 ```javascript
 import { Client, SalesRepsPortal } from "@revenexx/sdk";

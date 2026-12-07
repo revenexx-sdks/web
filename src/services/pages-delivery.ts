@@ -442,4 +442,27 @@ export class PagesDelivery {
             apiPayload
         );
     }
+
+    /**
+     * One value that changes after every write that could change what the other delivery reads answer: a publish, a page hidden or deleted, a menu, a library item, a site setting or a template assignment written. A storefront that keeps delivery answers in its own memory polls this every few seconds and drops them when the value changes. Editor steps short of publishing leave it as it was. `"0"` until the tenant first wrote anything.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.DeliveryVersion>}
+     */
+    pagesDeliveryVersion(): Promise<Models.DeliveryVersion> {
+
+        const apiPath = '/v1/pages/delivery/version';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
 }

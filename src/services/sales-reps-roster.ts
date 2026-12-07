@@ -20,7 +20,7 @@ export class SalesRepsRoster {
      * @param {string} params.phone - Filter to rows whose `phone` is exactly this value. How a customer or a colleague reaches this rep, as the merchant writes it. Free text rather than a validated number: an internal extension, a second mobile and a note in brackets are all things that really appear in this field, and refusing them would cost a merchant the information.
      * @param {string} params.territory - Filter by the patch a rep covers. An exact match on one label, because a territory here is text and not a tree — there is no "inside" to search.
      * @param {boolean} params.active - Filter to the reps who are working (`true`) or the ones who have left (`false`). This is the selector a screen uses instead of deleting anybody: a deactivated rep keeps their record and their assignments.
-     * @param {boolean} params.mayActForBuyers - Filter to rows whose `may_act_for_buyers` is exactly this value. Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way.
+     * @param {string} params.teamCode - Filter to rows whose `team_code` is exactly this value. The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {boolean} params.showsEmail - Filter to rows whose `shows_email` is exactly this value. Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown.
      * @param {boolean} params.showsPhone - Filter to rows whose `shows_phone` is exactly this value. Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`.
      * @param {string} params.platformUserId - Find the rep behind a platform login — the reverse lookup every sign-in makes. One login is one rep, so this answers at most one.
@@ -37,7 +37,7 @@ export class SalesRepsRoster {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    salesRepsRepsList(params?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, mayActForBuyers?: boolean, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsRepsList(params?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. This is the roster: `?code=` resolves the one rep an ERP or a customer record names, `?active=false` is the list of the ones who have left, and `?territory=` groups a patch. Nothing in the answer is narrowed by who is asking: an operator and a storefront caller read the same rows, deliberately. A rep does not call this list — a rep reads their own customers at GET /sales-reps/my/customers, and a buyer the reps who carry them at GET /sales-reps/my/reps.
      *
@@ -48,7 +48,7 @@ export class SalesRepsRoster {
      * @param {string} phone - Filter to rows whose `phone` is exactly this value. How a customer or a colleague reaches this rep, as the merchant writes it. Free text rather than a validated number: an internal extension, a second mobile and a note in brackets are all things that really appear in this field, and refusing them would cost a merchant the information.
      * @param {string} territory - Filter by the patch a rep covers. An exact match on one label, because a territory here is text and not a tree — there is no "inside" to search.
      * @param {boolean} active - Filter to the reps who are working (`true`) or the ones who have left (`false`). This is the selector a screen uses instead of deleting anybody: a deactivated rep keeps their record and their assignments.
-     * @param {boolean} mayActForBuyers - Filter to rows whose `may_act_for_buyers` is exactly this value. Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way.
+     * @param {string} teamCode - Filter to rows whose `team_code` is exactly this value. The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {boolean} showsEmail - Filter to rows whose `shows_email` is exactly this value. Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown.
      * @param {boolean} showsPhone - Filter to rows whose `shows_phone` is exactly this value. Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`.
      * @param {string} platformUserId - Find the rep behind a platform login — the reverse lookup every sign-in makes. One login is one rep, so this answers at most one.
@@ -66,15 +66,15 @@ export class SalesRepsRoster {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsList(id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, mayActForBuyers?: boolean, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsRepsList(id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
     salesRepsRepsList(
-        paramsOrFirst?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, mayActForBuyers?: boolean, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (boolean)?, (boolean)?, (string)?, (boolean)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (boolean)?, (boolean)?, (string)?, (boolean)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
     ): Promise<{}> {
-        let params: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, mayActForBuyers?: boolean, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, mayActForBuyers?: boolean, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -84,7 +84,7 @@ export class SalesRepsRoster {
                 phone: rest[3] as string,
                 territory: rest[4] as string,
                 active: rest[5] as boolean,
-                mayActForBuyers: rest[6] as boolean,
+                teamCode: rest[6] as string,
                 showsEmail: rest[7] as boolean,
                 showsPhone: rest[8] as boolean,
                 platformUserId: rest[9] as string,
@@ -108,7 +108,7 @@ export class SalesRepsRoster {
         const phone = params.phone;
         const territory = params.territory;
         const active = params.active;
-        const mayActForBuyers = params.mayActForBuyers;
+        const teamCode = params.teamCode;
         const showsEmail = params.showsEmail;
         const showsPhone = params.showsPhone;
         const platformUserId = params.platformUserId;
@@ -147,8 +147,8 @@ export class SalesRepsRoster {
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
         }
-        if (typeof mayActForBuyers !== 'undefined') {
-            apiPayload['may_act_for_buyers'] = mayActForBuyers;
+        if (typeof teamCode !== 'undefined') {
+            apiPayload['team_code'] = teamCode;
         }
         if (typeof showsEmail !== 'undefined') {
             apiPayload['shows_email'] = showsEmail;
@@ -211,19 +211,20 @@ export class SalesRepsRoster {
      * @param {string} params.email - The rep's address, and NOTHING depends on it being unique or even present. That is the point: it is the column the predecessor used as the primary key, so here it is an ordinary attribute a merchant may leave empty, change, or share between two reps who work one shared mailbox. An import that only knows a code and a name records a usable rep. What a login is bound to is `platform_user_id`, which is a different column for a reason.
      * @param {string} params.externalId - The key this rep has in the system that OWNS them — the ERP's own row id, as distinct from the `code` printed on a customer record. Unique per tenant where it is set. It is the second handle a feed can find a rep by: `code` is the one a human quotes and the one this app's other tables store, and this is the one a synchronisation matches on when even the code has been re-issued.
      * @param {object} params.externalRefs - Every OTHER system that knows this rep, keyed by system name. `external_id` is the leading system; this is the rest, and a new one costs no column. Answered and NOT filterable — see the note on `metadata`.
-     * @param {boolean} params.mayActForBuyers - Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way. Defaults to true.
      * @param {object} params.metadata - Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
      * @param {string} params.phone - How a customer or a colleague reaches this rep, as the merchant writes it. Free text rather than a validated number: an internal extension, a second mobile and a note in brackets are all things that really appear in this field, and refusing them would cost a merchant the information.
      * @param {string} params.platformUserId - The login: the platform user a rep signs in with, in this tenant's identity project. Set by the invitation (`POST /sales-reps/reps/{id}/invite`) or the identity repair, which LINK the platform user that already holds the rep's address — a shop buyer of this tenant, say — instead of creating a second one, so one person has one password. Null until then: creating or importing a rep makes a record, not an account. One login is one rep — an edit handing this rep a login another rep holds is refused with 409 `login_taken`. It is an id and not a secret: no credential, no password hash and no session token is stored in this app at all. Normally left to the invitation. A value another rep already holds is refused with 409 `login_taken`.
+     * @param {string[]} params.roles - The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers. Left out on a create, the sales user gets field_sales.
      * @param {boolean} params.showsEmail - Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown. Defaults to false.
      * @param {boolean} params.showsPhone - Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`. Defaults to false.
      * @param {object} params.sourceData - What the source said about this rep, kept as it said it. Carries the ETag a write-back has to return in `If-Match`, and the source fields this app does not model — without it those are lost on the first edit here. Answered and NOT filterable — see the note on `metadata`.
      * @param {string} params.sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
+     * @param {string} params.teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} params.territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Rep>}
      */
-    salesRepsRepsCreate(params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string }): Promise<Models.Rep>;
+    salesRepsRepsCreate(params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string }): Promise<Models.Rep>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. Two fields are owed and no more: `code` and `name`. That is deliberate and it is the whole difference from the package this replaces — an import that knows only a salesperson code and a name records a usable rep, where an app keyed on the email address would have had to invent one. A code this tenant already holds is refused with 409 rather than merged into: the unique index `(tenant_id, code)` is the guard, the pre-flight read only makes the refusal readable, and two simultaneous creates are separated by the index rather than by that read. Nothing is mailed and nobody is told — creating a rep grants no access at all. Access is the invitation's: POST /sales-reps/reps/{id}/invite.
      *
@@ -233,28 +234,29 @@ export class SalesRepsRoster {
      * @param {string} email - The rep's address, and NOTHING depends on it being unique or even present. That is the point: it is the column the predecessor used as the primary key, so here it is an ordinary attribute a merchant may leave empty, change, or share between two reps who work one shared mailbox. An import that only knows a code and a name records a usable rep. What a login is bound to is `platform_user_id`, which is a different column for a reason.
      * @param {string} externalId - The key this rep has in the system that OWNS them — the ERP's own row id, as distinct from the `code` printed on a customer record. Unique per tenant where it is set. It is the second handle a feed can find a rep by: `code` is the one a human quotes and the one this app's other tables store, and this is the one a synchronisation matches on when even the code has been re-issued.
      * @param {object} externalRefs - Every OTHER system that knows this rep, keyed by system name. `external_id` is the leading system; this is the rest, and a new one costs no column. Answered and NOT filterable — see the note on `metadata`.
-     * @param {boolean} mayActForBuyers - Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way. Defaults to true.
      * @param {object} metadata - Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
      * @param {string} phone - How a customer or a colleague reaches this rep, as the merchant writes it. Free text rather than a validated number: an internal extension, a second mobile and a note in brackets are all things that really appear in this field, and refusing them would cost a merchant the information.
      * @param {string} platformUserId - The login: the platform user a rep signs in with, in this tenant's identity project. Set by the invitation (`POST /sales-reps/reps/{id}/invite`) or the identity repair, which LINK the platform user that already holds the rep's address — a shop buyer of this tenant, say — instead of creating a second one, so one person has one password. Null until then: creating or importing a rep makes a record, not an account. One login is one rep — an edit handing this rep a login another rep holds is refused with 409 `login_taken`. It is an id and not a secret: no credential, no password hash and no session token is stored in this app at all. Normally left to the invitation. A value another rep already holds is refused with 409 `login_taken`.
+     * @param {string[]} roles - The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers. Left out on a create, the sales user gets field_sales.
      * @param {boolean} showsEmail - Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown. Defaults to false.
      * @param {boolean} showsPhone - Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`. Defaults to false.
      * @param {object} sourceData - What the source said about this rep, kept as it said it. Carries the ETag a write-back has to return in `If-Match`, and the source fields this app does not model — without it those are lost on the first edit here. Answered and NOT filterable — see the note on `metadata`.
      * @param {string} sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
+     * @param {string} teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Rep>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsCreate(code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string): Promise<Models.Rep>;
+    salesRepsRepsCreate(code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string): Promise<Models.Rep>;
     salesRepsRepsCreate(
-        paramsOrFirst: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string } | string,
-        ...rest: [(string)?, (boolean)?, (string)?, (string)?, (object)?, (boolean)?, (object)?, (string)?, (string)?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string } | string,
+        ...rest: [(string)?, (boolean)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Rep> {
-        let params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string };
+        let params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -263,15 +265,16 @@ export class SalesRepsRoster {
                 email: rest[2] as string,
                 externalId: rest[3] as string,
                 externalRefs: rest[4] as object,
-                mayActForBuyers: rest[5] as boolean,
-                metadata: rest[6] as object,
-                phone: rest[7] as string,
-                platformUserId: rest[8] as string,
+                metadata: rest[5] as object,
+                phone: rest[6] as string,
+                platformUserId: rest[7] as string,
+                roles: rest[8] as string[],
                 showsEmail: rest[9] as boolean,
                 showsPhone: rest[10] as boolean,
                 sourceData: rest[11] as object,
                 sourceSyncedAt: rest[12] as string,
-                territory: rest[13] as string            
+                teamCode: rest[13] as string,
+                territory: rest[14] as string            
             };
         }
         
@@ -281,14 +284,15 @@ export class SalesRepsRoster {
         const email = params.email;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
-        const mayActForBuyers = params.mayActForBuyers;
         const metadata = params.metadata;
         const phone = params.phone;
         const platformUserId = params.platformUserId;
+        const roles = params.roles;
         const showsEmail = params.showsEmail;
         const showsPhone = params.showsPhone;
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
+        const teamCode = params.teamCode;
         const territory = params.territory;
 
         if (typeof code === 'undefined') {
@@ -315,9 +319,6 @@ export class SalesRepsRoster {
         if (typeof externalRefs !== 'undefined') {
             apiPayload['external_refs'] = externalRefs;
         }
-        if (typeof mayActForBuyers !== 'undefined') {
-            apiPayload['may_act_for_buyers'] = mayActForBuyers;
-        }
         if (typeof metadata !== 'undefined') {
             apiPayload['metadata'] = metadata;
         }
@@ -330,6 +331,9 @@ export class SalesRepsRoster {
         if (typeof platformUserId !== 'undefined') {
             apiPayload['platform_user_id'] = platformUserId;
         }
+        if (typeof roles !== 'undefined') {
+            apiPayload['roles'] = roles;
+        }
         if (typeof showsEmail !== 'undefined') {
             apiPayload['shows_email'] = showsEmail;
         }
@@ -341,6 +345,9 @@ export class SalesRepsRoster {
         }
         if (typeof sourceSyncedAt !== 'undefined') {
             apiPayload['source_synced_at'] = sourceSyncedAt;
+        }
+        if (typeof teamCode !== 'undefined') {
+            apiPayload['team_code'] = teamCode;
         }
         if (typeof territory !== 'undefined') {
             apiPayload['territory'] = territory;
@@ -493,20 +500,21 @@ export class SalesRepsRoster {
      * @param {string} params.email - The rep's address, and NOTHING depends on it being unique or even present. That is the point: it is the column the predecessor used as the primary key, so here it is an ordinary attribute a merchant may leave empty, change, or share between two reps who work one shared mailbox. An import that only knows a code and a name records a usable rep. What a login is bound to is `platform_user_id`, which is a different column for a reason.
      * @param {string} params.externalId - The key this rep has in the system that OWNS them — the ERP's own row id, as distinct from the `code` printed on a customer record. Unique per tenant where it is set. It is the second handle a feed can find a rep by: `code` is the one a human quotes and the one this app's other tables store, and this is the one a synchronisation matches on when even the code has been re-issued.
      * @param {object} params.externalRefs - Every OTHER system that knows this rep, keyed by system name. `external_id` is the leading system; this is the rest, and a new one costs no column. Answered and NOT filterable — see the note on `metadata`.
-     * @param {boolean} params.mayActForBuyers - Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way. Defaults to true.
      * @param {object} params.metadata - Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
      * @param {string} params.name - What the rep is called, as a person reads it — the one field every list of reps has to show. At least one character. It is the field a merchant renames after a marriage or a typo, which is precisely why it is not the identity.
      * @param {string} params.phone - How a customer or a colleague reaches this rep, as the merchant writes it. Free text rather than a validated number: an internal extension, a second mobile and a note in brackets are all things that really appear in this field, and refusing them would cost a merchant the information.
      * @param {string} params.platformUserId - The login: the platform user a rep signs in with, in this tenant's identity project. Set by the invitation (`POST /sales-reps/reps/{id}/invite`) or the identity repair, which LINK the platform user that already holds the rep's address — a shop buyer of this tenant, say — instead of creating a second one, so one person has one password. Null until then: creating or importing a rep makes a record, not an account. One login is one rep — an edit handing this rep a login another rep holds is refused with 409 `login_taken`. It is an id and not a secret: no credential, no password hash and no session token is stored in this app at all. Normally left to the invitation. A value another rep already holds is refused with 409 `login_taken`.
+     * @param {string[]} params.roles - The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers. Left out on a create, the sales user gets field_sales.
      * @param {boolean} params.showsEmail - Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown. Defaults to false.
      * @param {boolean} params.showsPhone - Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`. Defaults to false.
      * @param {object} params.sourceData - What the source said about this rep, kept as it said it. Carries the ETag a write-back has to return in `If-Match`, and the source fields this app does not model — without it those are lost on the first edit here. Answered and NOT filterable — see the note on `metadata`.
      * @param {string} params.sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
+     * @param {string} params.teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} params.territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepUpdated>}
      */
-    salesRepsRepsUpdate(params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, name?: string, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string }): Promise<Models.RepUpdated>;
+    salesRepsRepsUpdate(params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string }): Promise<Models.RepUpdated>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. A partial update: omitted fields keep their value, and a body carrying no field at all is refused rather than answered as a no-op. ⚠ This is where a rep is DEACTIVATED, with `active: false`, and that is what "this person has left" means here — the record stays, the assignments stay, and the impersonation entries naming their code keep pointing at somebody, so the history stays answerable. `code` may be sent only unchanged: both other tables store it and neither has a reference this app could follow, so a rename would silently orphan every one of them. The provenance columns are the other ones to leave alone — `source_data` holds the ETag a write-back to the ERP has to return, and an edit here does not touch it. Deactivating ends the rep's access at once — every sign-in and `me` ask for an active rep — and when the rep has a login the answer carries `login`: it is switched off and its sessions deleted only when no contact of the customers app uses it, because a buyer sharing it keeps the shop. Reactivating switches it back on under the same rule.
      *
@@ -516,29 +524,30 @@ export class SalesRepsRoster {
      * @param {string} email - The rep's address, and NOTHING depends on it being unique or even present. That is the point: it is the column the predecessor used as the primary key, so here it is an ordinary attribute a merchant may leave empty, change, or share between two reps who work one shared mailbox. An import that only knows a code and a name records a usable rep. What a login is bound to is `platform_user_id`, which is a different column for a reason.
      * @param {string} externalId - The key this rep has in the system that OWNS them — the ERP's own row id, as distinct from the `code` printed on a customer record. Unique per tenant where it is set. It is the second handle a feed can find a rep by: `code` is the one a human quotes and the one this app's other tables store, and this is the one a synchronisation matches on when even the code has been re-issued.
      * @param {object} externalRefs - Every OTHER system that knows this rep, keyed by system name. `external_id` is the leading system; this is the rest, and a new one costs no column. Answered and NOT filterable — see the note on `metadata`.
-     * @param {boolean} mayActForBuyers - Whether this rep may open the shop as one of their customers' buyers (POST /sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act). True by default: carrying a customer is what makes a rep act for its buyers, and an operator switches it off for a rep who may only look. It narrows nothing else — the worklist stays readable either way. Defaults to true.
      * @param {object} metadata - Free-form data the tenant keeps on the row. No route in this app reads it; it is stored and handed back unchanged. It is answered and is NOT a query parameter: a jsonb column is compared as a WHOLE document, so `?metadata=north` is refused with 400 `invalid_value` rather than answered with an empty page, and a selector whose every plausible use fails is worse than none.
      * @param {string} name - What the rep is called, as a person reads it — the one field every list of reps has to show. At least one character. It is the field a merchant renames after a marriage or a typo, which is precisely why it is not the identity.
      * @param {string} phone - How a customer or a colleague reaches this rep, as the merchant writes it. Free text rather than a validated number: an internal extension, a second mobile and a note in brackets are all things that really appear in this field, and refusing them would cost a merchant the information.
      * @param {string} platformUserId - The login: the platform user a rep signs in with, in this tenant's identity project. Set by the invitation (`POST /sales-reps/reps/{id}/invite`) or the identity repair, which LINK the platform user that already holds the rep's address — a shop buyer of this tenant, say — instead of creating a second one, so one person has one password. Null until then: creating or importing a rep makes a record, not an account. One login is one rep — an edit handing this rep a login another rep holds is refused with 409 `login_taken`. It is an id and not a secret: no credential, no password hash and no session token is stored in this app at all. Normally left to the invitation. A value another rep already holds is refused with 409 `login_taken`.
+     * @param {string[]} roles - The roles this sales user holds, as a list of role codes (GET /sales-reps/roles). A person may hold several, and their rights are the union: each permission key reaches as far as the widest scope among the roles that grant it, and each limit is the highest among the roles that state one. A role switched off grants nothing, and a code naming no role is refused on a write (400 `unknown_role`). A sales user created without the field gets `["field_sales"]`, and so did every sales user who existed before roles did (2.0.0). An empty list is a person who may sign in and holds no right — under every key they reach only their own customers. Left out on a create, the sales user gets field_sales.
      * @param {boolean} showsEmail - Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown. Defaults to false.
      * @param {boolean} showsPhone - Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`. Defaults to false.
      * @param {object} sourceData - What the source said about this rep, kept as it said it. Carries the ETag a write-back has to return in `If-Match`, and the source fields this app does not model — without it those are lost on the first edit here. Answered and NOT filterable — see the note on `metadata`.
      * @param {string} sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
+     * @param {string} teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepUpdated>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsUpdate(id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, name?: string, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string): Promise<Models.RepUpdated>;
+    salesRepsRepsUpdate(id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string): Promise<Models.RepUpdated>;
     salesRepsRepsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, name?: string, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (object)?, (boolean)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.RepUpdated> {
-        let params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, name?: string, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string };
+        let params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, mayActForBuyers?: boolean, metadata?: object, name?: string, phone?: string, platformUserId?: string, showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, territory?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -547,16 +556,17 @@ export class SalesRepsRoster {
                 email: rest[2] as string,
                 externalId: rest[3] as string,
                 externalRefs: rest[4] as object,
-                mayActForBuyers: rest[5] as boolean,
-                metadata: rest[6] as object,
-                name: rest[7] as string,
-                phone: rest[8] as string,
-                platformUserId: rest[9] as string,
+                metadata: rest[5] as object,
+                name: rest[6] as string,
+                phone: rest[7] as string,
+                platformUserId: rest[8] as string,
+                roles: rest[9] as string[],
                 showsEmail: rest[10] as boolean,
                 showsPhone: rest[11] as boolean,
                 sourceData: rest[12] as object,
                 sourceSyncedAt: rest[13] as string,
-                territory: rest[14] as string            
+                teamCode: rest[14] as string,
+                territory: rest[15] as string            
             };
         }
         
@@ -566,15 +576,16 @@ export class SalesRepsRoster {
         const email = params.email;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
-        const mayActForBuyers = params.mayActForBuyers;
         const metadata = params.metadata;
         const name = params.name;
         const phone = params.phone;
         const platformUserId = params.platformUserId;
+        const roles = params.roles;
         const showsEmail = params.showsEmail;
         const showsPhone = params.showsPhone;
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
+        const teamCode = params.teamCode;
         const territory = params.territory;
 
         if (typeof id === 'undefined') {
@@ -598,9 +609,6 @@ export class SalesRepsRoster {
         if (typeof externalRefs !== 'undefined') {
             apiPayload['external_refs'] = externalRefs;
         }
-        if (typeof mayActForBuyers !== 'undefined') {
-            apiPayload['may_act_for_buyers'] = mayActForBuyers;
-        }
         if (typeof metadata !== 'undefined') {
             apiPayload['metadata'] = metadata;
         }
@@ -613,6 +621,9 @@ export class SalesRepsRoster {
         if (typeof platformUserId !== 'undefined') {
             apiPayload['platform_user_id'] = platformUserId;
         }
+        if (typeof roles !== 'undefined') {
+            apiPayload['roles'] = roles;
+        }
         if (typeof showsEmail !== 'undefined') {
             apiPayload['shows_email'] = showsEmail;
         }
@@ -624,6 +635,9 @@ export class SalesRepsRoster {
         }
         if (typeof sourceSyncedAt !== 'undefined') {
             apiPayload['source_synced_at'] = sourceSyncedAt;
+        }
+        if (typeof teamCode !== 'undefined') {
+            apiPayload['team_code'] = teamCode;
         }
         if (typeof territory !== 'undefined') {
             apiPayload['territory'] = territory;

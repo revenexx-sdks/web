@@ -12,6 +12,7 @@ const productsDataModel = new ProductsDataModel(client);
 const result = await productsDataModel.productsFamilyAttributesCreate({
     attributeId: '',
     familyId: '',
+    groupId: '', // optional
     isRequired: true, // optional
     position: 1, // optional
     requiredChannels: [

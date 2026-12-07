@@ -2,6 +2,7 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
+import { RepMfaFactor } from '../enums/rep-mfa-factor';
 
 export class SalesRepsSignIn {
     client: Client;
@@ -84,7 +85,7 @@ export class SalesRepsSignIn {
     }
 
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The identity service checks the password; a wrong one, an address nobody holds, a blocked login and a login with no active rep — a shop buyer's, a deactivated rep's — all get the same 401. With the tenant's second factor on, the code is mailed here and the answer is `mfa_required: true` with a session `me` refuses until the code is confirmed.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The identity service checks the password; a wrong one, an address nobody holds, a blocked login and a login with no active rep — a shop buyer's, a deactivated rep's — all get the same 401. With the tenant's second factor on, the code is mailed here and the answer is `mfa_required: true` with a session `me` refuses until the code is confirmed. Where the tenant allows only the authenticator and the rep has none, the mailed code opens a sign-in for the authenticator's setup only, which the answer says with `authenticator_setup_required: true`; an app is refused with 403 instead and nothing is mailed.
      *
      * @param {string} params.email - The address the rep signs in with. Compared as the identity service holds it: trimmed and in lower case.
      * @param {string} params.password - The rep's password.
@@ -93,7 +94,7 @@ export class SalesRepsSignIn {
      */
     salesRepsAuthLogin(params: { email: string, password: string }): Promise<Models.RepSignedIn>;
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The identity service checks the password; a wrong one, an address nobody holds, a blocked login and a login with no active rep — a shop buyer's, a deactivated rep's — all get the same 401. With the tenant's second factor on, the code is mailed here and the answer is `mfa_required: true` with a session `me` refuses until the code is confirmed.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The identity service checks the password; a wrong one, an address nobody holds, a blocked login and a login with no active rep — a shop buyer's, a deactivated rep's — all get the same 401. With the tenant's second factor on, the code is mailed here and the answer is `mfa_required: true` with a session `me` refuses until the code is confirmed. Where the tenant allows only the authenticator and the rep has none, the mailed code opens a sign-in for the authenticator's setup only, which the answer says with `authenticator_setup_required: true`; an app is refused with 403 instead and nothing is mailed.
      *
      * @param {string} email - The address the rep signs in with. Compared as the identity service holds it: trimmed and in lower case.
      * @param {string} password - The rep's password.
@@ -279,7 +280,7 @@ export class SalesRepsSignIn {
     }
 
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeems the link once. The link proves the mailbox, so it satisfies the second factor too.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeems the link once. The link proves the mailbox, so it satisfies the second factor too. Where the tenant allows only the authenticator (`mfa_methods: ["totp"]`), the mailbox completes nothing: a rep with an authenticator is answered `mfa_required: true` and owes its code or the phone, and a rep without one gets a sign-in for the authenticator's setup only (`authenticator_setup_required: true`, no `rep`; an app is refused with 403).
      *
      * @param {string} params.secret - `secret` from the sign-in link's query. Single use.
      * @param {string} params.userId - `userId` from the sign-in link's query.
@@ -288,7 +289,7 @@ export class SalesRepsSignIn {
      */
     salesRepsAuthMagicLinkConfirm(params: { secret: string, userId: string }): Promise<Models.RepSignedIn>;
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeems the link once. The link proves the mailbox, so it satisfies the second factor too.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeems the link once. The link proves the mailbox, so it satisfies the second factor too. Where the tenant allows only the authenticator (`mfa_methods: ["totp"]`), the mailbox completes nothing: a rep with an authenticator is answered `mfa_required: true` and owes its code or the phone, and a rep without one gets a sign-in for the authenticator's setup only (`authenticator_setup_required: true`, no `rep`; an app is refused with 403).
      *
      * @param {string} secret - `secret` from the sign-in link's query. Single use.
      * @param {string} userId - `userId` from the sign-in link's query.
@@ -411,36 +412,41 @@ export class SalesRepsSignIn {
     }
 
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The password sign-in already mails the first code; this sends another for the same half-finished sign-in. Needs that sign-in's session secret.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. With `factor: email` (the default) a code is mailed for the half-finished sign-in — again, or for the first time where the sign-in mailed none because the rep has an authenticator. With `factor: totp` nothing is mailed: the challenge names what the authenticator's code answers. Needs that sign-in's session secret.
      *
      * @param {string} params.sessionSecret - `session.secret` from the password sign-in's answer. It is the proof the challenge asks for: the user is read from this session, never taken from the body.
+     * @param {RepMfaFactor} params.factor - `email` (the default): mail a code. `totp`: the code comes from the rep's authenticator.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepMfaChallenge>}
      */
-    salesRepsAuthMfaChallengeRequest(params: { sessionSecret: string }): Promise<Models.RepMfaChallenge>;
+    salesRepsAuthMfaChallengeRequest(params: { sessionSecret: string, factor?: RepMfaFactor }): Promise<Models.RepMfaChallenge>;
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The password sign-in already mails the first code; this sends another for the same half-finished sign-in. Needs that sign-in's session secret.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. With `factor: email` (the default) a code is mailed for the half-finished sign-in — again, or for the first time where the sign-in mailed none because the rep has an authenticator. With `factor: totp` nothing is mailed: the challenge names what the authenticator's code answers. Needs that sign-in's session secret.
      *
      * @param {string} sessionSecret - `session.secret` from the password sign-in's answer. It is the proof the challenge asks for: the user is read from this session, never taken from the body.
+     * @param {RepMfaFactor} factor - `email` (the default): mail a code. `totp`: the code comes from the rep's authenticator.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepMfaChallenge>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAuthMfaChallengeRequest(sessionSecret: string): Promise<Models.RepMfaChallenge>;
+    salesRepsAuthMfaChallengeRequest(sessionSecret: string, factor?: RepMfaFactor): Promise<Models.RepMfaChallenge>;
     salesRepsAuthMfaChallengeRequest(
-        paramsOrFirst: { sessionSecret: string } | string    
+        paramsOrFirst: { sessionSecret: string, factor?: RepMfaFactor } | string,
+        ...rest: [(RepMfaFactor)?]    
     ): Promise<Models.RepMfaChallenge> {
-        let params: { sessionSecret: string };
+        let params: { sessionSecret: string, factor?: RepMfaFactor };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { sessionSecret: string };
+            params = (paramsOrFirst || {}) as { sessionSecret: string, factor?: RepMfaFactor };
         } else {
             params = {
-                sessionSecret: paramsOrFirst as string            
+                sessionSecret: paramsOrFirst as string,
+                factor: rest[0] as RepMfaFactor            
             };
         }
         
         const sessionSecret = params.sessionSecret;
+        const factor = params.factor;
 
         if (typeof sessionSecret === 'undefined') {
             throw new RevenexxException('Missing required parameter: "sessionSecret"');
@@ -448,6 +454,9 @@ export class SalesRepsSignIn {
 
         const apiPath = '/v1/sales-reps/auth/mfa/challenge';
         const apiPayload: Payload = {};
+        if (typeof factor !== 'undefined') {
+            apiPayload['factor'] = factor;
+        }
         if (typeof sessionSecret !== 'undefined') {
             apiPayload['session_secret'] = sessionSecret;
         }
@@ -466,20 +475,20 @@ export class SalesRepsSignIn {
     }
 
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Completes the sign-in the password started: from here `me` accepts the session. Does not answer the secret again — the portal's server already holds it.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Completes the sign-in the password started: from here `me` accepts the session. Does not answer the secret again — the portal's server already holds it. Where the tenant allows only the authenticator and the rep has none, the mailed code completes a sign-in for the authenticator's setup only: `authenticator_setup_required: true` and no `rep` (an app is refused with 403 and the sign-in ended).
      *
      * @param {string} params.challengeId - The challenge from the sign-in, or from the request for a new code.
-     * @param {string} params.code - The code from the mail. Spaces in it do not matter.
+     * @param {string} params.code - The code from the mail, or the authenticator's code for a `totp` challenge. Spaces in it do not matter.
      * @param {string} params.sessionSecret - `session.secret` from the password sign-in's answer. It is the proof the challenge asks for: the user is read from this session, never taken from the body.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepMfaConfirmed>}
      */
     salesRepsAuthMfaChallengeConfirm(params: { challengeId: string, code: string, sessionSecret: string }): Promise<Models.RepMfaConfirmed>;
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Completes the sign-in the password started: from here `me` accepts the session. Does not answer the secret again — the portal's server already holds it.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Completes the sign-in the password started: from here `me` accepts the session. Does not answer the secret again — the portal's server already holds it. Where the tenant allows only the authenticator and the rep has none, the mailed code completes a sign-in for the authenticator's setup only: `authenticator_setup_required: true` and no `rep` (an app is refused with 403 and the sign-in ended).
      *
      * @param {string} challengeId - The challenge from the sign-in, or from the request for a new code.
-     * @param {string} code - The code from the mail. Spaces in it do not matter.
+     * @param {string} code - The code from the mail, or the authenticator's code for a `totp` challenge. Spaces in it do not matter.
      * @param {string} sessionSecret - `session.secret` from the password sign-in's answer. It is the proof the challenge asks for: the user is read from this session, never taken from the body.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepMfaConfirmed>}
@@ -597,7 +606,7 @@ export class SalesRepsSignIn {
     }
 
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeemed with the address the code went to, because the request never answered an id. Usable once; satisfies the second factor. A code takes five wrong tries; after them it is void, even when right, until a new one is asked for. Ten wrong tries of a login's codes within an hour have every code of the login refused until the hour has passed; a sign-in link still works. A login holds one live link or code: asking for a new one voids the one before it. A void code is refused in the same words as a wrong one.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeemed with the address the code went to, because the request never answered an id. Usable once; satisfies the second factor. A code takes five wrong tries; after them it is void, even when right, until a new one is asked for. Ten wrong tries of a login's codes within an hour have every code of the login refused until the hour has passed; a sign-in link still works. A login holds one live link or code: asking for a new one voids the one before it. A void code is refused in the same words as a wrong one. Where the tenant allows only the authenticator (`mfa_methods: ["totp"]`), the mailbox completes nothing: a rep with an authenticator is answered `mfa_required: true` and owes its code or the phone, and a rep without one gets a sign-in for the authenticator's setup only (`authenticator_setup_required: true`, no `rep`; an app is refused with 403).
      *
      * @param {string} params.code - The code from the mail. Spaces and the case of its letters do not matter, and a code mailed before the tenant changed its code format still works until it expires.
      * @param {string} params.email - The address the code was sent to. Compared as the identity service holds it: trimmed and in lower case.
@@ -606,7 +615,7 @@ export class SalesRepsSignIn {
      */
     salesRepsAuthOtpConfirm(params: { code: string, email: string }): Promise<Models.RepSignedIn>;
     /**
-     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeemed with the address the code went to, because the request never answered an id. Usable once; satisfies the second factor. A code takes five wrong tries; after them it is void, even when right, until a new one is asked for. Ten wrong tries of a login's codes within an hour have every code of the login refused until the hour has passed; a sign-in link still works. A login holds one live link or code: asking for a new one voids the one before it. A void code is refused in the same words as a wrong one.
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. Redeemed with the address the code went to, because the request never answered an id. Usable once; satisfies the second factor. A code takes five wrong tries; after them it is void, even when right, until a new one is asked for. Ten wrong tries of a login's codes within an hour have every code of the login refused until the hour has passed; a sign-in link still works. A login holds one live link or code: asking for a new one voids the one before it. A void code is refused in the same words as a wrong one. Where the tenant allows only the authenticator (`mfa_methods: ["totp"]`), the mailbox completes nothing: a rep with an authenticator is answered `mfa_required: true` and owes its code or the phone, and a rep without one gets a sign-in for the authenticator's setup only (`authenticator_setup_required: true`, no `rep`; an app is refused with 403).
      *
      * @param {string} code - The code from the mail. Spaces and the case of its letters do not matter, and a code mailed before the tenant changed its code format still works until it expires.
      * @param {string} email - The address the code was sent to. Compared as the identity service holds it: trimmed and in lower case.

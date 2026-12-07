@@ -375,6 +375,7 @@ export class Io {
      * @param {string} params.entity - 
      * @param {string} params.objectKey - 
      * @param {string} params.vendor - 
+     * @param {boolean} params.dryRun - Parse and merge as for real, then roll back (PE-886).
      * @param {Format} params.format - 
      * @param {string[]} params.keys - Natural-key columns for upsert / delta.
      * @param {number} params.maxRejects - Rejected rows tolerated before the import fails. Omit for
@@ -388,7 +389,7 @@ sibling for diff + switch-over instead of writing live.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    createImport(params: { app: string, entity: string, objectKey: string, vendor: string, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget }): Promise<{}>;
+    createImport(params: { app: string, entity: string, objectKey: string, vendor: string, dryRun?: boolean, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget }): Promise<{}>;
     /**
      * Creates a `bulk_job` and dispatches the engine to import a previously
      * uploaded object into the named entity. The engine streams CSV
@@ -400,6 +401,7 @@ sibling for diff + switch-over instead of writing live.
      * @param {string} entity - 
      * @param {string} objectKey - 
      * @param {string} vendor - 
+     * @param {boolean} dryRun - Parse and merge as for real, then roll back (PE-886).
      * @param {Format} format - 
      * @param {string[]} keys - Natural-key columns for upsert / delta.
      * @param {number} maxRejects - Rejected rows tolerated before the import fails. Omit for
@@ -414,27 +416,28 @@ sibling for diff + switch-over instead of writing live.
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    createImport(app: string, entity: string, objectKey: string, vendor: string, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget): Promise<{}>;
+    createImport(app: string, entity: string, objectKey: string, vendor: string, dryRun?: boolean, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget): Promise<{}>;
     createImport(
-        paramsOrFirst: { app: string, entity: string, objectKey: string, vendor: string, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget } | string,
-        ...rest: [(string)?, (string)?, (string)?, (Format)?, (string[])?, (number)?, (Mode)?, (string)?, (CreateImportTarget)?]    
+        paramsOrFirst: { app: string, entity: string, objectKey: string, vendor: string, dryRun?: boolean, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget } | string,
+        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (Format)?, (string[])?, (number)?, (Mode)?, (string)?, (CreateImportTarget)?]    
     ): Promise<{}> {
-        let params: { app: string, entity: string, objectKey: string, vendor: string, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget };
+        let params: { app: string, entity: string, objectKey: string, vendor: string, dryRun?: boolean, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { app: string, entity: string, objectKey: string, vendor: string, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget };
+            params = (paramsOrFirst || {}) as { app: string, entity: string, objectKey: string, vendor: string, dryRun?: boolean, format?: Format, keys?: string[], maxRejects?: number, mode?: Mode, profileId?: string, target?: CreateImportTarget };
         } else {
             params = {
                 app: paramsOrFirst as string,
                 entity: rest[0] as string,
                 objectKey: rest[1] as string,
                 vendor: rest[2] as string,
-                format: rest[3] as Format,
-                keys: rest[4] as string[],
-                maxRejects: rest[5] as number,
-                mode: rest[6] as Mode,
-                profileId: rest[7] as string,
-                target: rest[8] as CreateImportTarget            
+                dryRun: rest[3] as boolean,
+                format: rest[4] as Format,
+                keys: rest[5] as string[],
+                maxRejects: rest[6] as number,
+                mode: rest[7] as Mode,
+                profileId: rest[8] as string,
+                target: rest[9] as CreateImportTarget            
             };
         }
         
@@ -442,6 +445,7 @@ sibling for diff + switch-over instead of writing live.
         const entity = params.entity;
         const objectKey = params.objectKey;
         const vendor = params.vendor;
+        const dryRun = params.dryRun;
         const format = params.format;
         const keys = params.keys;
         const maxRejects = params.maxRejects;
@@ -466,6 +470,9 @@ sibling for diff + switch-over instead of writing live.
         const apiPayload: Payload = {};
         if (typeof app !== 'undefined') {
             apiPayload['app'] = app;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
         }
         if (typeof entity !== 'undefined') {
             apiPayload['entity'] = entity;
@@ -502,6 +509,81 @@ sibling for diff + switch-over instead of writing live.
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Deletes the file an import read from storage. The job stays as
+     * history: its `progress` keeps `object_key` and gains
+     * `source_removed_at` and `source_removed_by`.
+     * 
+     * Tenant-scoped: an id belonging to another tenant, or to a job that is
+     * not an import, answers `404`. While the job is `pending` or `running`
+     * the engine may still read the file, so the call answers `409`. Only a
+     * key under the tenant's own `io/<tenant>/` prefix is deleted.
+     * 
+     * Repeating the call is harmless and answers the first removal; a file
+     * that is already gone counts as removed. Imports registered before the
+     * job recorded its `object_key` answer `422 no_object`.
+     * 
+     *
+     * @param {string} params.id - The import job's id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    deleteImportSource(params: { id: string }): Promise<{}>;
+    /**
+     * Deletes the file an import read from storage. The job stays as
+     * history: its `progress` keeps `object_key` and gains
+     * `source_removed_at` and `source_removed_by`.
+     * 
+     * Tenant-scoped: an id belonging to another tenant, or to a job that is
+     * not an import, answers `404`. While the job is `pending` or `running`
+     * the engine may still read the file, so the call answers `409`. Only a
+     * key under the tenant's own `io/<tenant>/` prefix is deleted.
+     * 
+     * Repeating the call is harmless and answers the first removal; a file
+     * that is already gone counts as removed. Imports registered before the
+     * job recorded its `object_key` answer `422 no_object`.
+     * 
+     *
+     * @param {string} id - The import job's id.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    deleteImportSource(id: string): Promise<{}>;
+    deleteImportSource(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/io/imports/{id}/source'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
             uri,
             apiHeaders,
             apiPayload
@@ -661,7 +743,7 @@ empty means global — offered for every market.
             apiPayload['format'] = format;
         }
         if (typeof mapping !== 'undefined') {
-            apiPayload['mapping'] = Client.toWireKeys(mapping, {"maxRejects":{"wire":"max_rejects","children":null},"targets":{"wire":"targets","children":{"relations":{"wire":"relations","children":{"parentKeys":{"wire":"parent_keys","children":null},"parentPk":{"wire":"parent_pk","children":null},"sourceKeys":{"wire":"source_keys","children":null}}}}}});
+            apiPayload['mapping'] = Client.toWireKeys(mapping, {"joins":{"wire":"joins","children":{"parentKey":{"wire":"parent_key","children":null}}},"localeMerge":{"wire":"locale_merge","children":null},"maxRejects":{"wire":"max_rejects","children":null},"targets":{"wire":"targets","children":{"relations":{"wire":"relations","children":{"parentKeys":{"wire":"parent_keys","children":null},"parentPk":{"wire":"parent_pk","children":null},"sourceKeys":{"wire":"source_keys","children":null}}}}}});
         }
         if (typeof markets !== 'undefined') {
             apiPayload['markets'] = markets;
@@ -928,7 +1010,7 @@ empty means global — offered for every market.
             apiPayload['format'] = format;
         }
         if (typeof mapping !== 'undefined') {
-            apiPayload['mapping'] = Client.toWireKeys(mapping, {"maxRejects":{"wire":"max_rejects","children":null},"targets":{"wire":"targets","children":{"relations":{"wire":"relations","children":{"parentKeys":{"wire":"parent_keys","children":null},"parentPk":{"wire":"parent_pk","children":null},"sourceKeys":{"wire":"source_keys","children":null}}}}}});
+            apiPayload['mapping'] = Client.toWireKeys(mapping, {"joins":{"wire":"joins","children":{"parentKey":{"wire":"parent_key","children":null}}},"localeMerge":{"wire":"locale_merge","children":null},"maxRejects":{"wire":"max_rejects","children":null},"targets":{"wire":"targets","children":{"relations":{"wire":"relations","children":{"parentKeys":{"wire":"parent_keys","children":null},"parentPk":{"wire":"parent_pk","children":null},"sourceKeys":{"wire":"source_keys","children":null}}}}}});
         }
         if (typeof markets !== 'undefined') {
             apiPayload['markets'] = markets;
@@ -962,6 +1044,11 @@ empty means global — offered for every market.
      * 
      *
      * @param {string} params.id - 
+     * @param {boolean} params.dryRun - Import only (PE-886): parse, resolve and merge as for real,
+then roll back. The job reports its counts with
+`progress.dry_run: true`; `progress.warnings` lists what the
+profile should know without the job failing.
+
      * @param {string[]} params.markets - Target market(s) the imported rows are assigned to (n:m).
 Overrides the profile's own `markets` for this run; an
 empty array means global (no assignment).
@@ -974,13 +1061,18 @@ key. Omitting it on an import answers `422` with
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    runProfile(params: { id: string, markets?: string[], objectKey?: string }): Promise<{}>;
+    runProfile(params: { id: string, dryRun?: boolean, markets?: string[], objectKey?: string }): Promise<{}>;
     /**
      * Dispatches the engine using the saved profile. An import run requires
      * `object_key` (upload first); an export run writes a generated key.
      * 
      *
      * @param {string} id - 
+     * @param {boolean} dryRun - Import only (PE-886): parse, resolve and merge as for real,
+then roll back. The job reports its counts with
+`progress.dry_run: true`; `progress.warnings` lists what the
+profile should know without the job failing.
+
      * @param {string[]} markets - Target market(s) the imported rows are assigned to (n:m).
 Overrides the profile's own `markets` for this run; an
 empty array means global (no assignment).
@@ -994,24 +1086,26 @@ key. Omitting it on an import answers `422` with
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    runProfile(id: string, markets?: string[], objectKey?: string): Promise<{}>;
+    runProfile(id: string, dryRun?: boolean, markets?: string[], objectKey?: string): Promise<{}>;
     runProfile(
-        paramsOrFirst: { id: string, markets?: string[], objectKey?: string } | string,
-        ...rest: [(string[])?, (string)?]    
+        paramsOrFirst: { id: string, dryRun?: boolean, markets?: string[], objectKey?: string } | string,
+        ...rest: [(boolean)?, (string[])?, (string)?]    
     ): Promise<{}> {
-        let params: { id: string, markets?: string[], objectKey?: string };
+        let params: { id: string, dryRun?: boolean, markets?: string[], objectKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, markets?: string[], objectKey?: string };
+            params = (paramsOrFirst || {}) as { id: string, dryRun?: boolean, markets?: string[], objectKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                markets: rest[0] as string[],
-                objectKey: rest[1] as string            
+                dryRun: rest[0] as boolean,
+                markets: rest[1] as string[],
+                objectKey: rest[2] as string            
             };
         }
         
         const id = params.id;
+        const dryRun = params.dryRun;
         const markets = params.markets;
         const objectKey = params.objectKey;
 
@@ -1021,6 +1115,9 @@ key. Omitting it on an import answers `422` with
 
         const apiPath = '/v1/io/profiles/{id}/run'.replace('{id}', String(id));
         const apiPayload: Payload = {};
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
         if (typeof markets !== 'undefined') {
             apiPayload['markets'] = markets;
         }

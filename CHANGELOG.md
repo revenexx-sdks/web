@@ -1,3 +1,44 @@
+## v0.12.0
+- Breaking: argument order changed on 15 methods (only calls that pass arguments by position break): Io.createImport, Io.runProfile, Products.productsCreate, Products.productsList, Products.productsUpdate, ProductsDataModel.productsFamiliesCreate, ProductsDataModel.productsFamiliesList, ProductsDataModel.productsFamiliesUpdate, ProductsDataModel.productsFamilyAttributesCreate, ProductsDataModel.productsFamilyAttributesList, ProductsDataModel.productsFamilyAttributesUpdate, Punchout.punchoutAccountsCreate and 3 more
+- Breaking: SalesRepsRoster.salesRepsRepsCreate, SalesRepsRoster.salesRepsRepsList, SalesRepsRoster.salesRepsRepsUpdate no longer take mayActForBuyers
+- New methods: Io.deleteImportSource, PagesDelivery.pagesDeliveryVersion, Products.productsClassificationValuesResolve, Products.productsClassificationValuesSettle, Products.productsProductClassificationsCreate, Products.productsProductClassificationsDelete, Products.productsProductClassificationsGet, Products.productsProductClassificationsList, Products.productsProductClassificationsUpdate, ProductsDataModel.productsAttributeTypesList
+- New option dryRun on Io.createImport, Io.runProfile
+- New option highlightAttributes on Products.productsCreate, Products.productsUpdate, ProductsDataModel.productsFamiliesCreate, ProductsDataModel.productsFamiliesList, ProductsDataModel.productsFamiliesUpdate
+- New options classificationPending, highlightAttributes on Products.productsList
+- New options classCode, release, system on ProductsDataModel.productsAttributeSchema
+- New option groupId on ProductsDataModel.productsFamilyAttributesCreate, ProductsDataModel.productsFamilyAttributesList, ProductsDataModel.productsFamilyAttributesUpdate
+- New option classificationTarget on Punchout.punchoutAccountsCreate, Punchout.punchoutAccountsUpdate
+- New options roles, teamCode on SalesRepsRoster.salesRepsRepsCreate, SalesRepsRoster.salesRepsRepsUpdate
+- New option teamCode on SalesRepsRoster.salesRepsRepsList
+- New option factor on SalesRepsSignIn.salesRepsAuthMfaChallengeRequest
+- Breaking: field may_act_for_buyers removed from 6 types: Models.Rep, Models.RepCreateRequest, Models.RepFilter, Models.RepUpdateRequest, Models.RepUpdated, Models.SignedInRep
+- Breaking: Models.RepResolution lost field see_all_customers
+- Breaking: removed ContactPermissionsPermissions.AddressesManage, ContactPermissionsPermissions.CartsManage, ContactPermissionsPermissions.CatalogRead, ContactPermissionsPermissions.ContactsManage, ContactPermissionsPermissions.ContactsRead, ContactPermissionsPermissions.OrdersApprove, ContactPermissionsPermissions.OrdersCreate, ContactPermissionsPermissions.OrdersRead, ContactPermissionsPermissions.OrdersRequest, ContactPermissionsPermissions.OrganizationManage, PrincipalResolutionPermissions.AddressesManage, PrincipalResolutionPermissions.CartsManage, PrincipalResolutionPermissions.CatalogRead, PrincipalResolutionPermissions.ContactsManage, PrincipalResolutionPermissions.ContactsRead, PrincipalResolutionPermissions.OrdersApprove, PrincipalResolutionPermissions.OrdersCreate, PrincipalResolutionPermissions.OrdersRead, PrincipalResolutionPermissions.OrdersRequest, PrincipalResolutionPermissions.OrganizationManage
+- Breaking: field session type changed on Models.RepMe
+- New fields release_id, release_status on Models.AcceptResult, Models.Quote, Models.QuoteDetail
+- New field source_led on Models.AttributeField, Models.AttributeGroups, Models.AttributeOptions, Models.Attributes, Models.Categories, Models.FamilyVariants, Models.Manufacturers, Models.ProductAssociations, Models.ProductCategories
+- New fields highlight_attributes, source_led on Models.Families
+- New field highlight_attributes on Models.FamiliesCreateRequest, Models.FamiliesFilter, Models.FamiliesUpdateRequest, Models.ProductsCreateRequest, Models.ProductsUpdateRequest
+- New fields group_id, source_led on Models.FamilyAttributes
+- New field group_id on Models.FamilyAttributesCreateRequest, Models.FamilyAttributesFilter, Models.FamilyAttributesUpdateRequest
+- New fields classification_pending, classification_report, classifications, highlight_attributes, highlights, source_led on Models.ProductBatchRow, Models.Products
+- New fields classification_pending, highlight_attributes on Models.ProductsFilter
+- New field classification_target on Models.PunchoutAccount, Models.PunchoutAccountCreateRequest, Models.PunchoutAccountUpdateRequest
+- New field classification on Models.PunchoutReturnPreview
+- New field author_ref on Models.QuoteAttachment
+- New field actor_ref on Models.QuoteEvent
+- New fields roles, team_code on Models.Rep, Models.RepCreateRequest, Models.RepUpdateRequest, Models.RepUpdated
+- New field team_code on Models.RepFilter
+- New field factor on Models.RepMfaChallenge, Models.RepMfaChallengeRequest
+- New field authenticator_setup_required on Models.RepMfaConfirmed
+- New fields limits, roles, scope on Models.RepResolution
+- New fields authenticator_setup_required, methods on Models.RepSignedIn
+- New field scope on Models.RepWorklist
+- New field carried on Models.RepWorklistItem
+- New fields limits, permissions, roles, scope, team_code on Models.SignedInRep
+- New types: AcceptResultReleaseStatus, CheckState, Models.AttributeSchemaClass, Models.AttributeType, Models.ClassificationValuesClass, Models.ClassificationValuesFeature, Models.ClassificationValuesItem, Models.ClassificationValuesResolveRequest, Models.ClassificationValuesResult, Models.ClassificationValuesSettleRequest, Models.DefaultProductClassificationsFilter, Models.DeliveryVersion and 18 more
+- New enum values: ContactPermissionsPermissions.RevenexxCartsManage, ContactPermissionsPermissions.RevenexxCustomersAddressesManage, ContactPermissionsPermissions.RevenexxCustomersContactsManage, ContactPermissionsPermissions.RevenexxCustomersContactsRead, ContactPermissionsPermissions.RevenexxCustomersOrganizationsManage, ContactPermissionsPermissions.RevenexxOrderlistsManage, ContactPermissionsPermissions.RevenexxOrdersApprove, ContactPermissionsPermissions.RevenexxOrdersCreate, ContactPermissionsPermissions.RevenexxOrdersRead, ContactPermissionsPermissions.RevenexxOrdersRequest, ContactPermissionsPermissions.RevenexxPricesRead, PrincipalResolutionPermissions.RevenexxCartsManage and 11 more
+
 ## v0.11.0
 - Node packages moved to /integrations/packages (listPackages, getPackage, …)
 - New Integration Studio operations under /integrations: workflows, runs, triggers, schedules, templates, nodes, credentials, secrets, dead letters (PE-1670)

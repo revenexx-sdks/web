@@ -85,7 +85,7 @@ export class SalesRepsPortal {
     }
 
     /**
-     * Every customer the signed-in rep carries, in the order the coverage was recorded, each with the role the rep has there, whether they are the responsible rep, and who the customer is as the customers app answers it. Exactly the rep's own coverage: a customer the rep does not carry is absent rather than refused, and another rep's worklist cannot be read here at all. Paged 50 at a time at most.
+     * Every customer in the signed-in sales user's reach for `revenexx.customers.organizations.read` (the narrowest scope of their roles when they do not hold it): with `own` the customers they carry, in the order the coverage was recorded; with `team` the customers every member of their team carries (only their own without a team); with `all` every customer, as the customers app lists them. Each item says whether the person carries it themselves, the role they have there, whether they are the responsible rep, and who the customer is as the customers app answers it. A customer out of reach is absent rather than refused. `scope` says which reach this page was read with. Paged 50 at a time at most.
      *
      * @param {number} params.limit - Page size (default and maximum 50). A larger value is clamped.
      * @param {number} params.offset - Row offset (default 0).
@@ -94,7 +94,7 @@ export class SalesRepsPortal {
      */
     salesRepsMyCustomersList(params?: { limit?: number, offset?: number }): Promise<Models.RepWorklist>;
     /**
-     * Every customer the signed-in rep carries, in the order the coverage was recorded, each with the role the rep has there, whether they are the responsible rep, and who the customer is as the customers app answers it. Exactly the rep's own coverage: a customer the rep does not carry is absent rather than refused, and another rep's worklist cannot be read here at all. Paged 50 at a time at most.
+     * Every customer in the signed-in sales user's reach for `revenexx.customers.organizations.read` (the narrowest scope of their roles when they do not hold it): with `own` the customers they carry, in the order the coverage was recorded; with `team` the customers every member of their team carries (only their own without a team); with `all` every customer, as the customers app lists them. Each item says whether the person carries it themselves, the role they have there, whether they are the responsible rep, and who the customer is as the customers app answers it. A customer out of reach is absent rather than refused. `scope` says which reach this page was read with. Paged 50 at a time at most.
      *
      * @param {number} limit - Page size (default and maximum 50). A larger value is clamped.
      * @param {number} offset - Row offset (default 0).
@@ -144,7 +144,7 @@ export class SalesRepsPortal {
     }
 
     /**
-     * The contacts of one customer the rep carries, as the customers app answers them — the list a rep picks whom to act as from. A customer the rep does not carry is a 404, whether it exists or not.
+     * The contacts of one customer in the sales user's reach for `revenexx.customers.contacts.read`, as the customers app answers them — the list a sales user picks whom to act as from. A customer out of reach is a 404, whether it exists or not.
      *
      * @param {string} params.organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {number} params.limit - Page size (default 50, max 200).
@@ -154,7 +154,7 @@ export class SalesRepsPortal {
      */
     salesRepsMyCustomersContactsList(params: { organizationId: string, limit?: number, offset?: number }): Promise<Models.RepCustomerContacts>;
     /**
-     * The contacts of one customer the rep carries, as the customers app answers them — the list a rep picks whom to act as from. A customer the rep does not carry is a 404, whether it exists or not.
+     * The contacts of one customer in the sales user's reach for `revenexx.customers.contacts.read`, as the customers app answers them — the list a sales user picks whom to act as from. A customer out of reach is a 404, whether it exists or not.
      *
      * @param {string} organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {number} limit - Page size (default 50, max 200).
@@ -210,7 +210,7 @@ export class SalesRepsPortal {
     }
 
     /**
-     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: the rep has to be allowed to act (`may_act_for_buyers`), carry the customer, and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
+     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
      *
      * @param {string} params.organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {string} params.contactId - The person to act as. It has to belong to the customer in the path.
@@ -220,7 +220,7 @@ export class SalesRepsPortal {
      */
     salesRepsMyCustomersContactsAct(params: { organizationId: string, contactId: string, reason?: string }): Promise<Models.RepActed>;
     /**
-     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: the rep has to be allowed to act (`may_act_for_buyers`), carry the customer, and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
+     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
      *
      * @param {string} organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {string} contactId - The person to act as. It has to belong to the customer in the path.
@@ -360,7 +360,7 @@ export class SalesRepsPortal {
     }
 
     /**
-     * The capability the API gateway calls to turn `X-Revenexx-Principal: rep:<code>` into the caller it forwards (this app is the role provider for subject `sales_rep`). Sent `{rep_code}`, it answers the rep: `active` is true only for a rep the merchant has not deactivated, and the gateway refuses an inactive one before any app runs. `permissions` is empty — a rep holds no permission of the ledger yet — and `see_all_customers` is false: which customers a rep covers is this app's lookup, never a header. The code is composed (Unicode NFC) before it is compared, as the stored code is.
+     * The capability the API gateway calls to turn `X-Revenexx-Principal: rep:<code>` into the caller it forwards (this app is the role provider for subject `sales_user`). Sent `{rep_code}`, it answers the person in the shape every role provider answers (ADR-0148 §22): `active` is true only for a sales user the merchant has not deactivated, and the gateway refuses an inactive one before any app runs. `permissions` is the union of the keys of the person's active roles; `roles` names those roles; `scope` maps each key to how far it reaches (`own`, `team`, `all` — the widest among the roles granting it), with `default` the narrowest of the person's roles and `team` their team code; `limits` holds each limit at the highest value a role states. The gateway asks on every call (30 seconds cached), so a change takes effect within half a minute. An inactive sales user holds nothing. The code is composed (Unicode NFC) before it is compared, as the stored code is.
      *
      * @param {string} params.repCode - The code the rep portal asserted.
      * @throws {RevenexxException}
@@ -368,7 +368,7 @@ export class SalesRepsPortal {
      */
     salesRepsPrincipalResolve(params: { repCode: string }): Promise<Models.RepResolution>;
     /**
-     * The capability the API gateway calls to turn `X-Revenexx-Principal: rep:<code>` into the caller it forwards (this app is the role provider for subject `sales_rep`). Sent `{rep_code}`, it answers the rep: `active` is true only for a rep the merchant has not deactivated, and the gateway refuses an inactive one before any app runs. `permissions` is empty — a rep holds no permission of the ledger yet — and `see_all_customers` is false: which customers a rep covers is this app's lookup, never a header. The code is composed (Unicode NFC) before it is compared, as the stored code is.
+     * The capability the API gateway calls to turn `X-Revenexx-Principal: rep:<code>` into the caller it forwards (this app is the role provider for subject `sales_user`). Sent `{rep_code}`, it answers the person in the shape every role provider answers (ADR-0148 §22): `active` is true only for a sales user the merchant has not deactivated, and the gateway refuses an inactive one before any app runs. `permissions` is the union of the keys of the person's active roles; `roles` names those roles; `scope` maps each key to how far it reaches (`own`, `team`, `all` — the widest among the roles granting it), with `default` the narrowest of the person's roles and `team` their team code; `limits` holds each limit at the highest value a role states. The gateway asks on every call (30 seconds cached), so a change takes effect within half a minute. An inactive sales user holds nothing. The code is composed (Unicode NFC) before it is compared, as the stored code is.
      *
      * @param {string} repCode - The code the rep portal asserted.
      * @throws {RevenexxException}

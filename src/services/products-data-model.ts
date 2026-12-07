@@ -881,10 +881,13 @@ export class ProductsDataModel {
      * @param {string} params.locale - Resolves labels and the storage path of every localizable field. Any spelling of a locale the tenant's markets configure (`de`, `de-DE`, `de_DE`, `deu`); it is resolved to the key a value is written under, so a market locale like `de-AT` answers the paths under `de` when the tenant keys by language. Omitted: labels fall back to English and localizable fields report a null path.
      * @param {string} params.channel - Resolves the storage path of every scopable field, and narrows `required` to the channels the family requires the attribute in.
      * @param {ProductsListKind} params.kind - The product kind the fields are for. 'model' locks the family's variant axes, which are set on the variants.
+     * @param {string} params.system - With `class_code`: the product's class, so the fields nobody filed (`ungrouped_label`) follow the class's order of its features instead of the family's positions. Sent alone, or with a class that cannot be read, nothing is reordered; `class.ordered` says which.
+     * @param {string} params.classCode - The class whose order the fields nobody filed follow; with `system`.
+     * @param {string} params.release - The release of that class; left out, the one in use.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsAttributeSchema(params?: { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind }): Promise<{}>;
+    productsAttributeSchema(params?: { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind, system?: string, classCode?: string, release?: string }): Promise<{}>;
     /**
      * Which fields does this family have — one ready-to-render list, not six joined tables. The catalog's SHAPE is tenant data: a product's properties are rows in `attributes`, grouped by `attribute_groups`, selected per family by `family_attributes`, with their permitted values in `attribute_options` and their variant axes in `family_variants`. Reading that shape used to mean five reads, a join, and a private `attributes.type` → input mapping in every client — and that mapping is the part that must live here, because the type list carries no CHECK by design and an integrator extends it. Answers one field list instead, ordered by group then by the family's own ordering. Without a family it answers every attribute declared for `entity_type`/`entity_ref` — the shape of a reference entity's records or an asset family, which have attributes but no family. Writes nothing.
      *
@@ -895,19 +898,22 @@ export class ProductsDataModel {
      * @param {string} locale - Resolves labels and the storage path of every localizable field. Any spelling of a locale the tenant's markets configure (`de`, `de-DE`, `de_DE`, `deu`); it is resolved to the key a value is written under, so a market locale like `de-AT` answers the paths under `de` when the tenant keys by language. Omitted: labels fall back to English and localizable fields report a null path.
      * @param {string} channel - Resolves the storage path of every scopable field, and narrows `required` to the channels the family requires the attribute in.
      * @param {ProductsListKind} kind - The product kind the fields are for. 'model' locks the family's variant axes, which are set on the variants.
+     * @param {string} system - With `class_code`: the product's class, so the fields nobody filed (`ungrouped_label`) follow the class's order of its features instead of the family's positions. Sent alone, or with a class that cannot be read, nothing is reordered; `class.ordered` says which.
+     * @param {string} classCode - The class whose order the fields nobody filed follow; with `system`.
+     * @param {string} release - The release of that class; left out, the one in use.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsAttributeSchema(familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind): Promise<{}>;
+    productsAttributeSchema(familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind, system?: string, classCode?: string, release?: string): Promise<{}>;
     productsAttributeSchema(
-        paramsOrFirst?: { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind } | string,
-        ...rest: [(string)?, (EntityType)?, (string)?, (string)?, (string)?, (ProductsListKind)?]    
+        paramsOrFirst?: { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind, system?: string, classCode?: string, release?: string } | string,
+        ...rest: [(string)?, (EntityType)?, (string)?, (string)?, (string)?, (ProductsListKind)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind };
+        let params: { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind, system?: string, classCode?: string, release?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind };
+            params = (paramsOrFirst || {}) as { familyId?: string, familyCode?: string, entityType?: EntityType, entityRef?: string, locale?: string, channel?: string, kind?: ProductsListKind, system?: string, classCode?: string, release?: string };
         } else {
             params = {
                 familyId: paramsOrFirst as string,
@@ -916,7 +922,10 @@ export class ProductsDataModel {
                 entityRef: rest[2] as string,
                 locale: rest[3] as string,
                 channel: rest[4] as string,
-                kind: rest[5] as ProductsListKind            
+                kind: rest[5] as ProductsListKind,
+                system: rest[6] as string,
+                classCode: rest[7] as string,
+                release: rest[8] as string            
             };
         }
         
@@ -927,6 +936,9 @@ export class ProductsDataModel {
         const locale = params.locale;
         const channel = params.channel;
         const kind = params.kind;
+        const system = params.system;
+        const classCode = params.classCode;
+        const release = params.release;
 
 
         const apiPath = '/v1/products/attribute-schema';
@@ -952,6 +964,38 @@ export class ProductsDataModel {
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;
         }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof classCode !== 'undefined') {
+            apiPayload['class_code'] = classCode;
+        }
+        if (typeof release !== 'undefined') {
+            apiPayload['release'] = release;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The attribute types a merchant may choose for a new attribute, with their names: the types the Cockpit offers, and `classification` beside them while the classifications app is installed for the tenant and answers. Without that app the type is not offered, and every other type is.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsAttributeTypesList(): Promise<{}> {
+
+        const apiPath = '/v1/products/attribute-types';
+        const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
@@ -1246,7 +1290,7 @@ export class ProductsDataModel {
     /**
      * Deletes one attribute group by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
-     * `attributes.group_id` is set to null instead, so the rows that pointed at it survive the delete rather than going with it.
+     * `attributes.group_id` and `family_attributes.group_id` are set to null instead, so the rows that pointed at it survive the delete rather than going with it.
      * 
      * An id no attribute group of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
@@ -1258,7 +1302,7 @@ export class ProductsDataModel {
     /**
      * Deletes one attribute group by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
-     * `attributes.group_id` is set to null instead, so the rows that pointed at it survive the delete rather than going with it.
+     * `attributes.group_id` and `family_attributes.group_id` are set to null instead, so the rows that pointed at it survive the delete rather than going with it.
      * 
      * An id no attribute group of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
@@ -2081,7 +2125,7 @@ export class ProductsDataModel {
      * @param {boolean} params.isFilterable - Exact match on `is_filterable`. Offer this attribute as a filter in a product list. `GET /products/grid` reports exactly these attributes in its `filters` array, and nothing else reads the flag.
      * @param {boolean} params.usableInGrid - Exact match on `usable_in_grid`. Show this attribute as a COLUMN in the product grid. `GET /products/grid` returns a column definition and a per-row value for exactly these.
      * @param {string} params.validation - Exact match on `validation`. Limits a value has to satisfy, as a flat object. The seven keys a client can act on are `min`, `max`, `min_length`, `max_length`, `pattern`, `min_items`, `max_items` — `GET /products/attribute-schema` republishes those and leaves anything else the tenant stored untouched. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
-     * @param {string} params.config - Exact match on `config`. Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} params.config - Exact match on `config`. Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.labels - Exact match on `labels`. The field label a person sees, keyed by language tag. Resolution falls back to English and then to the code, so an untranslated attribute is still renderable. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {number} params.position - Exact match on `position`. Where the field sits inside its group. A family may override it for its own form through `family_attributes.position`; this is the attribute's default.
      * @param {boolean} params.active - Exact match on `active`. False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
@@ -2119,7 +2163,7 @@ export class ProductsDataModel {
      * @param {boolean} isFilterable - Exact match on `is_filterable`. Offer this attribute as a filter in a product list. `GET /products/grid` reports exactly these attributes in its `filters` array, and nothing else reads the flag.
      * @param {boolean} usableInGrid - Exact match on `usable_in_grid`. Show this attribute as a COLUMN in the product grid. `GET /products/grid` returns a column definition and a per-row value for exactly these.
      * @param {string} validation - Exact match on `validation`. Limits a value has to satisfy, as a flat object. The seven keys a client can act on are `min`, `max`, `min_length`, `max_length`, `pattern`, `min_items`, `max_items` — `GET /products/attribute-schema` republishes those and leaves anything else the tenant stored untouched. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
-     * @param {string} config - Exact match on `config`. Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} config - Exact match on `config`. Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} labels - Exact match on `labels`. The field label a person sees, keyed by language tag. Resolution falls back to English and then to the code, so an untranslated attribute is still renderable. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {number} position - Exact match on `position`. Where the field sits inside its group. A family may override it for its own form through `family_attributes.position`; this is the attribute's default.
      * @param {boolean} active - Exact match on `active`. False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
@@ -2310,7 +2354,7 @@ export class ProductsDataModel {
      * @param {string} params.code - The attribute's stable identifier — the KEY its value is stored under inside `attribute_values`, and the name a category rule addresses as `attribute:<code>`. Unique per (`entity_type`, `entity_ref`) in this tenant.
      * @param {string} params.type - Which editor the value asks for — 'text', 'select', 'metric', 'price', 'asset_collection', 'reference_entity'. Carries no CHECK on purpose: an integrator adds a type, and `GET /products/attribute-schema` maps an unknown one onto a text field rather than refusing to answer.
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
-     * @param {object} params.config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+     * @param {object} params.config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
      * @param {string} params.entityRef - Narrows `entity_type` to ONE reference entity or asset family, by its code — the attributes of `brand` rather than of every reference entity. Null for a plain product attribute.
      * @param {string} params.entityType - Which kind of record carries this attribute: 'product' for the catalog itself, 'reference_entity', 'asset' or 'category' for the other things in this app that have attributes. Deliberately carries no CHECK — a tenant that models a fifth kind is served on it too.
      * @param {string} params.externalId - The key this attribute has in the system that owns the property model — an ETIM feature, an eCl@ss property, a column of a supplier's data sheet. Unique per tenant where set. It is the half that survives a rename of `code`, so an import maps a source property onto an attribute once rather than on every run.
@@ -2342,7 +2386,7 @@ export class ProductsDataModel {
      * @param {string} code - The attribute's stable identifier — the KEY its value is stored under inside `attribute_values`, and the name a category rule addresses as `attribute:<code>`. Unique per (`entity_type`, `entity_ref`) in this tenant.
      * @param {string} type - Which editor the value asks for — 'text', 'select', 'metric', 'price', 'asset_collection', 'reference_entity'. Carries no CHECK on purpose: an integrator adds a type, and `GET /products/attribute-schema` maps an unknown one onto a text field rather than refusing to answer.
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
-     * @param {object} config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+     * @param {object} config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
      * @param {string} entityRef - Narrows `entity_type` to ONE reference entity or asset family, by its code — the attributes of `brand` rather than of every reference entity. Null for a plain product attribute.
      * @param {string} entityType - Which kind of record carries this attribute: 'product' for the catalog itself, 'reference_entity', 'asset' or 'category' for the other things in this app that have attributes. Deliberately carries no CHECK — a tenant that models a fifth kind is served on it too.
      * @param {string} externalId - The key this attribute has in the system that owns the property model — an ETIM feature, an eCl@ss property, a column of a supplier's data sheet. Unique per tenant where set. It is the half that survives a rename of `code`, so an import maps a source property onto an attribute once rather than on every run.
@@ -2639,7 +2683,7 @@ export class ProductsDataModel {
      * @param {string} params.id - The `attributes` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/attributes`. An id no attribute of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} params.code - The attribute's stable identifier — the KEY its value is stored under inside `attribute_values`, and the name a category rule addresses as `attribute:<code>`. Unique per (`entity_type`, `entity_ref`) in this tenant.
-     * @param {object} params.config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+     * @param {object} params.config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
      * @param {string} params.entityRef - Narrows `entity_type` to ONE reference entity or asset family, by its code — the attributes of `brand` rather than of every reference entity. Null for a plain product attribute.
      * @param {string} params.entityType - Which kind of record carries this attribute: 'product' for the catalog itself, 'reference_entity', 'asset' or 'category' for the other things in this app that have attributes. Deliberately carries no CHECK — a tenant that models a fifth kind is served on it too.
      * @param {string} params.externalId - The key this attribute has in the system that owns the property model — an ETIM feature, an eCl@ss property, a column of a supplier's data sheet. Unique per tenant where set. It is the half that survives a rename of `code`, so an import maps a source property onto an attribute once rather than on every run.
@@ -2672,7 +2716,7 @@ export class ProductsDataModel {
      * @param {string} id - The `attributes` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/attributes`. An id no attribute of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} code - The attribute's stable identifier — the KEY its value is stored under inside `attribute_values`, and the name a category rule addresses as `attribute:<code>`. Unique per (`entity_type`, `entity_ref`) in this tenant.
-     * @param {object} config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`.
+     * @param {object} config - Type-specific settings; which keys apply depends on `type`. The ones this app reads: `units` (the unit list a measure attribute offers) and `reference_entity` (which entity a reference attribute draws its options from). The ones the cockpit edits alongside them: `unit`, `metric_family`, `decimals_allowed`, `asset_family`, `max_file_size`, `allowed_extensions`. For type `classification` (RAD-574): `system` and `feature` name the feature of the standard and cannot change, and `value_type` (select, number, range, boolean, text), `unit` (the unit's code) and `unit_symbol` are filled from the standard on create; `multiple: true` stores a select as several codes.
      * @param {string} entityRef - Narrows `entity_type` to ONE reference entity or asset family, by its code — the attributes of `brand` rather than of every reference entity. Null for a plain product attribute.
      * @param {string} entityType - Which kind of record carries this attribute: 'product' for the catalog itself, 'reference_entity', 'asset' or 'category' for the other things in this app that have attributes. Deliberately carries no CHECK — a tenant that models a fifth kind is served on it too.
      * @param {string} externalId - The key this attribute has in the system that owns the property model — an ETIM feature, an eCl@ss property, a column of a supplier's data sheet. Unique per tenant where set. It is the half that survives a rename of `code`, so an import maps a source property onto an attribute once rather than on every run.
@@ -2907,6 +2951,7 @@ export class ProductsDataModel {
      * @param {string} params.labelAttribute - Exact match on `label_attribute`. Which attribute CODE carries the display name of a product in this family. A product's name is an attribute, not a column, and which attribute it is, is per family. Null falls back to the `default_label_attribute` setting and then to the conventional `name`.
      * @param {string} params.imageAttribute - Exact match on `image_attribute`. Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
      * @param {string} params.labels - Exact match on `labels`. What the family is called, per language tag — the name an operator picks from, while the code is what everything else joins on. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} params.highlightAttributes - Exact match on `highlight_attributes`. The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {boolean} params.active - Exact match on `active`. False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} params.externalId - Exact match on `external_id`. The key this family has in the system that owns the classification — an ETIM class, an eCl@ss class, a supplier's article type. Unique per tenant where set, and what an import joins on to decide which family a delivered article belongs in.
      * @param {string} params.externalRefs - Exact match on `external_refs`. Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
@@ -2918,7 +2963,7 @@ export class ProductsDataModel {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsFamiliesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    productsFamiliesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, highlightAttributes?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
     /**
      * A family decides WHICH attributes a product has — the set is `family_attributes`, and every family-driven surface follows from it. It also names which attribute carries the display name (`label_attribute`) and which carries the main image. A product with no family has no required attributes at all, so its completeness cannot be measured and its name never resolves past the SKU; `POST /products/{id}/family` is the call that ends that state.
      * 
@@ -2934,6 +2979,7 @@ export class ProductsDataModel {
      * @param {string} labelAttribute - Exact match on `label_attribute`. Which attribute CODE carries the display name of a product in this family. A product's name is an attribute, not a column, and which attribute it is, is per family. Null falls back to the `default_label_attribute` setting and then to the conventional `name`.
      * @param {string} imageAttribute - Exact match on `image_attribute`. Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
      * @param {string} labels - Exact match on `labels`. What the family is called, per language tag — the name an operator picks from, while the code is what everything else joins on. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} highlightAttributes - Exact match on `highlight_attributes`. The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {boolean} active - Exact match on `active`. False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} externalId - Exact match on `external_id`. The key this family has in the system that owns the classification — an ETIM class, an eCl@ss class, a supplier's article type. Unique per tenant where set, and what an import joins on to decide which family a delivered article belongs in.
      * @param {string} externalRefs - Exact match on `external_refs`. Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
@@ -2946,15 +2992,15 @@ export class ProductsDataModel {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsFamiliesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsFamiliesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, highlightAttributes?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
     productsFamiliesList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, highlightAttributes?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, highlightAttributes?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, code?: string, labelAttribute?: string, imageAttribute?: string, labels?: string, highlightAttributes?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -2965,14 +3011,15 @@ export class ProductsDataModel {
                 labelAttribute: rest[4] as string,
                 imageAttribute: rest[5] as string,
                 labels: rest[6] as string,
-                active: rest[7] as boolean,
-                externalId: rest[8] as string,
-                externalRefs: rest[9] as string,
-                sourceSyncedAt: rest[10] as string,
-                sourceData: rest[11] as string,
-                metadata: rest[12] as string,
-                createdAt: rest[13] as string,
-                updatedAt: rest[14] as string            
+                highlightAttributes: rest[7] as string,
+                active: rest[8] as boolean,
+                externalId: rest[9] as string,
+                externalRefs: rest[10] as string,
+                sourceSyncedAt: rest[11] as string,
+                sourceData: rest[12] as string,
+                metadata: rest[13] as string,
+                createdAt: rest[14] as string,
+                updatedAt: rest[15] as string            
             };
         }
         
@@ -2984,6 +3031,7 @@ export class ProductsDataModel {
         const labelAttribute = params.labelAttribute;
         const imageAttribute = params.imageAttribute;
         const labels = params.labels;
+        const highlightAttributes = params.highlightAttributes;
         const active = params.active;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
@@ -3019,6 +3067,9 @@ export class ProductsDataModel {
         }
         if (typeof labels !== 'undefined') {
             apiPayload['labels'] = labels;
+        }
+        if (typeof highlightAttributes !== 'undefined') {
+            apiPayload['highlight_attributes'] = highlightAttributes;
         }
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -3068,6 +3119,7 @@ export class ProductsDataModel {
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} params.externalId - The key this family has in the system that owns the classification — an ETIM class, an eCl@ss class, a supplier's article type. Unique per tenant where set, and what an import joins on to decide which family a delivered article belongs in.
      * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object} params.highlightAttributes - The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
      * @param {string} params.imageAttribute - Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
      * @param {string} params.labelAttribute - Which attribute CODE carries the display name of a product in this family. A product's name is an attribute, not a column, and which attribute it is, is per family. Null falls back to the `default_label_attribute` setting and then to the conventional `name`.
      * @param {object} params.labels - What the family is called, per language tag — the name an operator picks from, while the code is what everything else joins on.
@@ -3077,7 +3129,7 @@ export class ProductsDataModel {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Families>}
      */
-    productsFamiliesCreate(params: { code: string, active?: boolean, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.Families>;
+    productsFamiliesCreate(params: { code: string, active?: boolean, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.Families>;
     /**
      * Creates one family and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -3089,6 +3141,7 @@ export class ProductsDataModel {
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} externalId - The key this family has in the system that owns the classification — an ETIM class, an eCl@ss class, a supplier's article type. Unique per tenant where set, and what an import joins on to decide which family a delivered article belongs in.
      * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object} highlightAttributes - The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
      * @param {string} imageAttribute - Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
      * @param {string} labelAttribute - Which attribute CODE carries the display name of a product in this family. A product's name is an attribute, not a column, and which attribute it is, is per family. Null falls back to the `default_label_attribute` setting and then to the conventional `name`.
      * @param {object} labels - What the family is called, per language tag — the name an operator picks from, while the code is what everything else joins on.
@@ -3099,27 +3152,28 @@ export class ProductsDataModel {
      * @returns {Promise<Models.Families>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsFamiliesCreate(code: string, active?: boolean, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string): Promise<Models.Families>;
+    productsFamiliesCreate(code: string, active?: boolean, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string): Promise<Models.Families>;
     productsFamiliesCreate(
-        paramsOrFirst: { code: string, active?: boolean, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string } | string,
-        ...rest: [(boolean)?, (string)?, (object)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?]    
+        paramsOrFirst: { code: string, active?: boolean, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string } | string,
+        ...rest: [(boolean)?, (string)?, (object)?, (object)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?]    
     ): Promise<Models.Families> {
-        let params: { code: string, active?: boolean, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
+        let params: { code: string, active?: boolean, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, active?: boolean, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
+            params = (paramsOrFirst || {}) as { code: string, active?: boolean, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 active: rest[0] as boolean,
                 externalId: rest[1] as string,
                 externalRefs: rest[2] as object,
-                imageAttribute: rest[3] as string,
-                labelAttribute: rest[4] as string,
-                labels: rest[5] as object,
-                metadata: rest[6] as object,
-                sourceData: rest[7] as object,
-                sourceSyncedAt: rest[8] as string            
+                highlightAttributes: rest[3] as object,
+                imageAttribute: rest[4] as string,
+                labelAttribute: rest[5] as string,
+                labels: rest[6] as object,
+                metadata: rest[7] as object,
+                sourceData: rest[8] as object,
+                sourceSyncedAt: rest[9] as string            
             };
         }
         
@@ -3127,6 +3181,7 @@ export class ProductsDataModel {
         const active = params.active;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
+        const highlightAttributes = params.highlightAttributes;
         const imageAttribute = params.imageAttribute;
         const labelAttribute = params.labelAttribute;
         const labels = params.labels;
@@ -3151,6 +3206,9 @@ export class ProductsDataModel {
         }
         if (typeof externalRefs !== 'undefined') {
             apiPayload['external_refs'] = externalRefs;
+        }
+        if (typeof highlightAttributes !== 'undefined') {
+            apiPayload['highlight_attributes'] = highlightAttributes;
         }
         if (typeof imageAttribute !== 'undefined') {
             apiPayload['image_attribute'] = imageAttribute;
@@ -3187,7 +3245,7 @@ export class ProductsDataModel {
     /**
      * Deletes one family by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
-     * It takes what hangs off it: family attributes (`family_id`), family variants (`family_id`) are deleted with it. `products.family_id` is set to null instead, so the rows that pointed at it survive the delete rather than going with it.
+     * It takes what hangs off it: family attributes (`family_id`), family variants (`family_id`), class family rules (`family_id`) are deleted with it. `products.family_id` is set to null instead, so the rows that pointed at it survive the delete rather than going with it.
      * 
      * An id no family of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
@@ -3199,7 +3257,7 @@ export class ProductsDataModel {
     /**
      * Deletes one family by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
-     * It takes what hangs off it: family attributes (`family_id`), family variants (`family_id`) are deleted with it. `products.family_id` is set to null instead, so the rows that pointed at it survive the delete rather than going with it.
+     * It takes what hangs off it: family attributes (`family_id`), family variants (`family_id`), class family rules (`family_id`) are deleted with it. `products.family_id` is set to null instead, so the rows that pointed at it survive the delete rather than going with it.
      * 
      * An id no family of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
@@ -3318,6 +3376,7 @@ export class ProductsDataModel {
      * @param {string} params.code - The family's stable identifier — which set of attributes a product of this family HAS. Unique per tenant, and the value `GET /products/attribute-schema?family_code=` resolves.
      * @param {string} params.externalId - The key this family has in the system that owns the classification — an ETIM class, an eCl@ss class, a supplier's article type. Unique per tenant where set, and what an import joins on to decide which family a delivered article belongs in.
      * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object} params.highlightAttributes - The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
      * @param {string} params.imageAttribute - Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
      * @param {string} params.labelAttribute - Which attribute CODE carries the display name of a product in this family. A product's name is an attribute, not a column, and which attribute it is, is per family. Null falls back to the `default_label_attribute` setting and then to the conventional `name`.
      * @param {object} params.labels - What the family is called, per language tag — the name an operator picks from, while the code is what everything else joins on.
@@ -3327,7 +3386,7 @@ export class ProductsDataModel {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Families>}
      */
-    productsFamiliesUpdate(params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.Families>;
+    productsFamiliesUpdate(params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.Families>;
     /**
      * Updates one family by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -3340,6 +3399,7 @@ export class ProductsDataModel {
      * @param {string} code - The family's stable identifier — which set of attributes a product of this family HAS. Unique per tenant, and the value `GET /products/attribute-schema?family_code=` resolves.
      * @param {string} externalId - The key this family has in the system that owns the classification — an ETIM class, an eCl@ss class, a supplier's article type. Unique per tenant where set, and what an import joins on to decide which family a delivered article belongs in.
      * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object} highlightAttributes - The features a shop shows at the top of the product page for this family, as attribute codes in the order shown (RAD-587, E44). A product may name its own instead. A read of a product answers the first six it holds a value for, resolved, as `highlights`. Each code must be a product attribute; at most 20.
      * @param {string} imageAttribute - Which attribute code carries the product's main image — the one a grid thumbnail and a picker read.
      * @param {string} labelAttribute - Which attribute CODE carries the display name of a product in this family. A product's name is an attribute, not a column, and which attribute it is, is per family. Null falls back to the `default_label_attribute` setting and then to the conventional `name`.
      * @param {object} labels - What the family is called, per language tag — the name an operator picks from, while the code is what everything else joins on.
@@ -3350,15 +3410,15 @@ export class ProductsDataModel {
      * @returns {Promise<Models.Families>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsFamiliesUpdate(id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string): Promise<Models.Families>;
+    productsFamiliesUpdate(id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string): Promise<Models.Families>;
     productsFamiliesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?]    
     ): Promise<Models.Families> {
-        let params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
+        let params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, highlightAttributes?: object, imageAttribute?: string, labelAttribute?: string, labels?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -3366,12 +3426,13 @@ export class ProductsDataModel {
                 code: rest[1] as string,
                 externalId: rest[2] as string,
                 externalRefs: rest[3] as object,
-                imageAttribute: rest[4] as string,
-                labelAttribute: rest[5] as string,
-                labels: rest[6] as object,
-                metadata: rest[7] as object,
-                sourceData: rest[8] as object,
-                sourceSyncedAt: rest[9] as string            
+                highlightAttributes: rest[4] as object,
+                imageAttribute: rest[5] as string,
+                labelAttribute: rest[6] as string,
+                labels: rest[7] as object,
+                metadata: rest[8] as object,
+                sourceData: rest[9] as object,
+                sourceSyncedAt: rest[10] as string            
             };
         }
         
@@ -3380,6 +3441,7 @@ export class ProductsDataModel {
         const code = params.code;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
+        const highlightAttributes = params.highlightAttributes;
         const imageAttribute = params.imageAttribute;
         const labelAttribute = params.labelAttribute;
         const labels = params.labels;
@@ -3404,6 +3466,9 @@ export class ProductsDataModel {
         }
         if (typeof externalRefs !== 'undefined') {
             apiPayload['external_refs'] = externalRefs;
+        }
+        if (typeof highlightAttributes !== 'undefined') {
+            apiPayload['highlight_attributes'] = highlightAttributes;
         }
         if (typeof imageAttribute !== 'undefined') {
             apiPayload['image_attribute'] = imageAttribute;
@@ -3517,12 +3582,13 @@ export class ProductsDataModel {
      * @param {number} params.position - Exact match on `position`. The family's own ordering of this attribute, which overrides the attribute's default `position` in this family's form.
      * @param {boolean} params.isRequired - Exact match on `is_required`. The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
      * @param {string} params.requiredChannels - Exact match on `required_channels`. Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} params.groupId - Exact match on `group_id`. The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
      * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsFamilyAttributesList(params?: { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    productsFamilyAttributesList(params?: { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, groupId?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
     /**
      * One link between a family and an attribute — the row that puts an attribute INTO a family's form. It carries the family's own ordering of that attribute, which overrides the attribute's default position, and `is_required`, which is the flag `POST /products/{id}/completeness` measures and nothing else reads. `required_channels` narrows "required" to named channels; null or empty means required EVERYWHERE, not nowhere.
      * 
@@ -3539,21 +3605,22 @@ export class ProductsDataModel {
      * @param {number} position - Exact match on `position`. The family's own ordering of this attribute, which overrides the attribute's default `position` in this family's form.
      * @param {boolean} isRequired - Exact match on `is_required`. The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
      * @param {string} requiredChannels - Exact match on `required_channels`. Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} groupId - Exact match on `group_id`. The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
      * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsFamilyAttributesList(limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsFamilyAttributesList(limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, groupId?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
     productsFamilyAttributesList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, createdAt?: string, updatedAt?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (boolean)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, groupId?: string, createdAt?: string, updatedAt?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (boolean)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, createdAt?: string, updatedAt?: string };
+        let params: { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, groupId?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, createdAt?: string, updatedAt?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, familyId?: string, attributeId?: string, position?: number, isRequired?: boolean, requiredChannels?: string, groupId?: string, createdAt?: string, updatedAt?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -3565,8 +3632,9 @@ export class ProductsDataModel {
                 position: rest[5] as number,
                 isRequired: rest[6] as boolean,
                 requiredChannels: rest[7] as string,
-                createdAt: rest[8] as string,
-                updatedAt: rest[9] as string            
+                groupId: rest[8] as string,
+                createdAt: rest[9] as string,
+                updatedAt: rest[10] as string            
             };
         }
         
@@ -3579,6 +3647,7 @@ export class ProductsDataModel {
         const position = params.position;
         const isRequired = params.isRequired;
         const requiredChannels = params.requiredChannels;
+        const groupId = params.groupId;
         const createdAt = params.createdAt;
         const updatedAt = params.updatedAt;
 
@@ -3612,6 +3681,9 @@ export class ProductsDataModel {
         if (typeof requiredChannels !== 'undefined') {
             apiPayload['required_channels'] = requiredChannels;
         }
+        if (typeof groupId !== 'undefined') {
+            apiPayload['group_id'] = groupId;
+        }
         if (typeof createdAt !== 'undefined') {
             apiPayload['created_at'] = createdAt;
         }
@@ -3640,13 +3712,14 @@ export class ProductsDataModel {
      *
      * @param {string} params.attributeId - The attribute the family carries. One row per (family, attribute); deleting either side deletes the link.
      * @param {string} params.familyId - The family this link belongs to — one side of the pair that makes an attribute part of a family's form.
+     * @param {string} params.groupId - The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
      * @param {boolean} params.isRequired - The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
      * @param {number} params.position - The family's own ordering of this attribute, which overrides the attribute's default `position` in this family's form.
      * @param {object} params.requiredChannels - Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FamilyAttributes>}
      */
-    productsFamilyAttributesCreate(params: { attributeId: string, familyId: string, isRequired?: boolean, position?: number, requiredChannels?: object }): Promise<Models.FamilyAttributes>;
+    productsFamilyAttributesCreate(params: { attributeId: string, familyId: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object }): Promise<Models.FamilyAttributes>;
     /**
      * Creates one family attribute and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -3656,6 +3729,7 @@ export class ProductsDataModel {
      *
      * @param {string} attributeId - The attribute the family carries. One row per (family, attribute); deleting either side deletes the link.
      * @param {string} familyId - The family this link belongs to — one side of the pair that makes an attribute part of a family's form.
+     * @param {string} groupId - The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
      * @param {boolean} isRequired - The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
      * @param {number} position - The family's own ordering of this attribute, which overrides the attribute's default `position` in this family's form.
      * @param {object} requiredChannels - Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing.
@@ -3663,27 +3737,29 @@ export class ProductsDataModel {
      * @returns {Promise<Models.FamilyAttributes>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsFamilyAttributesCreate(attributeId: string, familyId: string, isRequired?: boolean, position?: number, requiredChannels?: object): Promise<Models.FamilyAttributes>;
+    productsFamilyAttributesCreate(attributeId: string, familyId: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object): Promise<Models.FamilyAttributes>;
     productsFamilyAttributesCreate(
-        paramsOrFirst: { attributeId: string, familyId: string, isRequired?: boolean, position?: number, requiredChannels?: object } | string,
-        ...rest: [(string)?, (boolean)?, (number)?, (object)?]    
+        paramsOrFirst: { attributeId: string, familyId: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object } | string,
+        ...rest: [(string)?, (string)?, (boolean)?, (number)?, (object)?]    
     ): Promise<Models.FamilyAttributes> {
-        let params: { attributeId: string, familyId: string, isRequired?: boolean, position?: number, requiredChannels?: object };
+        let params: { attributeId: string, familyId: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { attributeId: string, familyId: string, isRequired?: boolean, position?: number, requiredChannels?: object };
+            params = (paramsOrFirst || {}) as { attributeId: string, familyId: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object };
         } else {
             params = {
                 attributeId: paramsOrFirst as string,
                 familyId: rest[0] as string,
-                isRequired: rest[1] as boolean,
-                position: rest[2] as number,
-                requiredChannels: rest[3] as object            
+                groupId: rest[1] as string,
+                isRequired: rest[2] as boolean,
+                position: rest[3] as number,
+                requiredChannels: rest[4] as object            
             };
         }
         
         const attributeId = params.attributeId;
         const familyId = params.familyId;
+        const groupId = params.groupId;
         const isRequired = params.isRequired;
         const position = params.position;
         const requiredChannels = params.requiredChannels;
@@ -3702,6 +3778,9 @@ export class ProductsDataModel {
         }
         if (typeof familyId !== 'undefined') {
             apiPayload['family_id'] = familyId;
+        }
+        if (typeof groupId !== 'undefined') {
+            apiPayload['group_id'] = groupId;
         }
         if (typeof isRequired !== 'undefined') {
             apiPayload['is_required'] = isRequired;
@@ -3858,13 +3937,14 @@ export class ProductsDataModel {
      * @param {string} params.id - The `family_attributes` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/family_attributes`. An id no family attribute of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} params.attributeId - The attribute the family carries. One row per (family, attribute); deleting either side deletes the link.
      * @param {string} params.familyId - The family this link belongs to — one side of the pair that makes an attribute part of a family's form.
+     * @param {string} params.groupId - The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
      * @param {boolean} params.isRequired - The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
      * @param {number} params.position - The family's own ordering of this attribute, which overrides the attribute's default `position` in this family's form.
      * @param {object} params.requiredChannels - Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FamilyAttributes>}
      */
-    productsFamilyAttributesUpdate(params: { id: string, attributeId?: string, familyId?: string, isRequired?: boolean, position?: number, requiredChannels?: object }): Promise<Models.FamilyAttributes>;
+    productsFamilyAttributesUpdate(params: { id: string, attributeId?: string, familyId?: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object }): Promise<Models.FamilyAttributes>;
     /**
      * Updates one family attribute by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -3875,6 +3955,7 @@ export class ProductsDataModel {
      * @param {string} id - The `family_attributes` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/family_attributes`. An id no family attribute of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} attributeId - The attribute the family carries. One row per (family, attribute); deleting either side deletes the link.
      * @param {string} familyId - The family this link belongs to — one side of the pair that makes an attribute part of a family's form.
+     * @param {string} groupId - The display group this family files the attribute under (RAD-576) — the section of the product form and the datasheet it appears in for products of THIS family. Wins over the attribute's own `group_id` inside the family; null falls back to it. A group nobody created is refused with 400 `unknown_group`, a retired one with 409 `entry_inactive`; deleting the group sets this back to null.
      * @param {boolean} isRequired - The attribute has to carry a value for a product of this family to count as complete. `POST /products/{id}/completeness` measures exactly these and nothing else.
      * @param {number} position - The family's own ordering of this attribute, which overrides the attribute's default `position` in this family's form.
      * @param {object} requiredChannels - Narrows `is_required` to named channels. NULL or an empty list means required EVERYWHERE, not nowhere — that is how every required link in the wild is stored, and reading an empty list as "nowhere" reports a fully configured family as demanding nothing.
@@ -3882,29 +3963,31 @@ export class ProductsDataModel {
      * @returns {Promise<Models.FamilyAttributes>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsFamilyAttributesUpdate(id: string, attributeId?: string, familyId?: string, isRequired?: boolean, position?: number, requiredChannels?: object): Promise<Models.FamilyAttributes>;
+    productsFamilyAttributesUpdate(id: string, attributeId?: string, familyId?: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object): Promise<Models.FamilyAttributes>;
     productsFamilyAttributesUpdate(
-        paramsOrFirst: { id: string, attributeId?: string, familyId?: string, isRequired?: boolean, position?: number, requiredChannels?: object } | string,
-        ...rest: [(string)?, (string)?, (boolean)?, (number)?, (object)?]    
+        paramsOrFirst: { id: string, attributeId?: string, familyId?: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object } | string,
+        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (number)?, (object)?]    
     ): Promise<Models.FamilyAttributes> {
-        let params: { id: string, attributeId?: string, familyId?: string, isRequired?: boolean, position?: number, requiredChannels?: object };
+        let params: { id: string, attributeId?: string, familyId?: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, attributeId?: string, familyId?: string, isRequired?: boolean, position?: number, requiredChannels?: object };
+            params = (paramsOrFirst || {}) as { id: string, attributeId?: string, familyId?: string, groupId?: string, isRequired?: boolean, position?: number, requiredChannels?: object };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 attributeId: rest[0] as string,
                 familyId: rest[1] as string,
-                isRequired: rest[2] as boolean,
-                position: rest[3] as number,
-                requiredChannels: rest[4] as object            
+                groupId: rest[2] as string,
+                isRequired: rest[3] as boolean,
+                position: rest[4] as number,
+                requiredChannels: rest[5] as object            
             };
         }
         
         const id = params.id;
         const attributeId = params.attributeId;
         const familyId = params.familyId;
+        const groupId = params.groupId;
         const isRequired = params.isRequired;
         const position = params.position;
         const requiredChannels = params.requiredChannels;
@@ -3920,6 +4003,9 @@ export class ProductsDataModel {
         }
         if (typeof familyId !== 'undefined') {
             apiPayload['family_id'] = familyId;
+        }
+        if (typeof groupId !== 'undefined') {
+            apiPayload['group_id'] = groupId;
         }
         if (typeof isRequired !== 'undefined') {
             apiPayload['is_required'] = isRequired;

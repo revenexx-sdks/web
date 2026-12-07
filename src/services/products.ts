@@ -7,6 +7,9 @@ import { ProductsListKind } from '../enums/products-list-kind';
 import { ProductsListStatus } from '../enums/products-list-status';
 import { ProductsKind } from '../enums/products-kind';
 import { ProductsStatus } from '../enums/products-status';
+import { ProductsProductClassificationsListSource } from '../enums/products-product-classifications-list-source';
+import { CheckState } from '../enums/check-state';
+import { ProductClassificationsSource } from '../enums/product-classifications-source';
 import { ProductsChannelsAssignMode } from '../enums/products-channels-assign-mode';
 import { ProductsCopyParts } from '../enums/products-copy-parts';
 
@@ -48,6 +51,8 @@ export class Products {
      * @param {string} params.completeness - Exact match on `completeness`. How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {boolean} params.manufacturerGpsrComplete - Exact match on `manufacturer_gpsr_complete`. Whether the product's manufacturer carries complete GPSR data — the manufacturer's own `gpsr_complete`, copied onto the product so a list can filter the products whose offer lacks it. Null without a manufacturer. Kept by this app: on every write through it that names a manufacturer, and on all of a manufacturer's products when that manufacturer's GPSR state changes. Read-only: a write that names it has it dropped.
      * @param {string} params.thumbnail - Exact match on `thumbnail`. The address of the product's picture: the value of the attribute its family names as its image, in the common values — the first item of a list, a collection item's path, an asset code resolved to that asset's delivery key or external URL, a key or URL as it is. Null without a family, an image attribute, a value, or a live asset for a code. Kept by this app so a list can show it: on every product write through it, on all of a family's products when the family's image attribute changes, on the products showing an asset whose address changes or that goes to the trash, and nightly for the products written past this app in the last day. A product read answers it worked out fresh. Read-only: a write that names it has it dropped.
+     * @param {boolean} params.classificationPending - Exact match on `classification_pending`. True while something of this product still waits for the classification standards (RAD-574): a value of a `classification` attribute stored as not verified (it carries `unverified: true`), or a classification whose class could not be checked. Kept by this app on every write that touches classification values or classifications, and cleared by `POST /products/classification-values/settle` and its nightly schedule once the standards answer. A value sent in a write is dropped.
+     * @param {string} params.highlightAttributes - Exact match on `highlight_attributes`. The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.externalId - Exact match on `external_id`. The key this article has in the system that OWNS it — for a catalog fed by BMEcat, the PIM's own id for the row. It is NOT the `sku`: the SKU is the merchant's article number, typed by people and printed on paper, while this is whatever the feeding system calls the same article, often a number nobody outside it sees. Unique per tenant where set, so a repeated import upserts on it instead of matching on SKU and founding a second product. Null for a product created here.
      * @param {string} params.externalRefs - Exact match on `external_refs`. Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} params.sourceSyncedAt - Exact match on `source_synced_at`. When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
@@ -63,7 +68,7 @@ export class Products {
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
-    productsList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
+    productsList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, classificationPending?: boolean, highlightAttributes?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
     /**
      * The catalog itself. A product row carries only what every product has — SKU, kind, family, enabled, tax class — and everything the tenant modelled lives in the `attribute_values` jsonb document, keyed by attribute CODE inside one of four scope buckets (common, per locale, per channel, per channel and locale). `label` is a generated column, maintained by the database so a grid of twenty thousand rows can sort and filter on a name with no join. `kind` says where the row sits in the variant hierarchy: a `model` carries what its variants share and is never sold itself.
      * 
@@ -95,6 +100,8 @@ export class Products {
      * @param {string} completeness - Exact match on `completeness`. How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {boolean} manufacturerGpsrComplete - Exact match on `manufacturer_gpsr_complete`. Whether the product's manufacturer carries complete GPSR data — the manufacturer's own `gpsr_complete`, copied onto the product so a list can filter the products whose offer lacks it. Null without a manufacturer. Kept by this app: on every write through it that names a manufacturer, and on all of a manufacturer's products when that manufacturer's GPSR state changes. Read-only: a write that names it has it dropped.
      * @param {string} thumbnail - Exact match on `thumbnail`. The address of the product's picture: the value of the attribute its family names as its image, in the common values — the first item of a list, a collection item's path, an asset code resolved to that asset's delivery key or external URL, a key or URL as it is. Null without a family, an image attribute, a value, or a live asset for a code. Kept by this app so a list can show it: on every product write through it, on all of a family's products when the family's image attribute changes, on the products showing an asset whose address changes or that goes to the trash, and nightly for the products written past this app in the last day. A product read answers it worked out fresh. Read-only: a write that names it has it dropped.
+     * @param {boolean} classificationPending - Exact match on `classification_pending`. True while something of this product still waits for the classification standards (RAD-574): a value of a `classification` attribute stored as not verified (it carries `unverified: true`), or a classification whose class could not be checked. Kept by this app on every write that touches classification values or classifications, and cleared by `POST /products/classification-values/settle` and its nightly schedule once the standards answer. A value sent in a write is dropped.
+     * @param {string} highlightAttributes - Exact match on `highlight_attributes`. The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} externalId - Exact match on `external_id`. The key this article has in the system that OWNS it — for a catalog fed by BMEcat, the PIM's own id for the row. It is NOT the `sku`: the SKU is the merchant's article number, typed by people and printed on paper, while this is whatever the feeding system calls the same article, often a number nobody outside it sees. Unique per tenant where set, so a repeated import upserts on it instead of matching on SKU and founding a second product. Null for a product created here.
      * @param {string} externalRefs - Exact match on `external_refs`. Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
      * @param {string} sourceSyncedAt - Exact match on `source_synced_at`. When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
@@ -111,15 +118,15 @@ export class Products {
      * @returns {Promise<{}>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
+    productsList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, classificationPending?: boolean, highlightAttributes?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
     productsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
-        ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (ProductsListKind)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (ProductsListStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, classificationPending?: boolean, highlightAttributes?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
+        ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (ProductsListKind)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (ProductsListStatus)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
+        let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, classificationPending?: boolean, highlightAttributes?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, sku?: string, kind?: ProductsListKind, parentId?: string, familyId?: string, familyVariantId?: string, manufacturerId?: string, enabled?: boolean, status?: ProductsListStatus, statusChangedAt?: string, channelRelease?: string, channels?: string, taxClass?: string, baseValues?: string, attributeValues?: string, label?: string, quantifiedAssociations?: string, completeness?: string, manufacturerGpsrComplete?: boolean, thumbnail?: string, classificationPending?: boolean, highlightAttributes?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -146,18 +153,20 @@ export class Products {
                 completeness: rest[20] as string,
                 manufacturerGpsrComplete: rest[21] as boolean,
                 thumbnail: rest[22] as string,
-                externalId: rest[23] as string,
-                externalRefs: rest[24] as string,
-                sourceSyncedAt: rest[25] as string,
-                sourceData: rest[26] as string,
-                createdAt: rest[27] as string,
-                updatedAt: rest[28] as string,
-                deletedAt: rest[29] as string,
-                deletedBy: rest[30] as string,
-                deletedById: rest[31] as string,
-                trashBatch: rest[32] as string,
-                purgeAt: rest[33] as string,
-                purgeBlockedReason: rest[34] as string            
+                classificationPending: rest[23] as boolean,
+                highlightAttributes: rest[24] as string,
+                externalId: rest[25] as string,
+                externalRefs: rest[26] as string,
+                sourceSyncedAt: rest[27] as string,
+                sourceData: rest[28] as string,
+                createdAt: rest[29] as string,
+                updatedAt: rest[30] as string,
+                deletedAt: rest[31] as string,
+                deletedBy: rest[32] as string,
+                deletedById: rest[33] as string,
+                trashBatch: rest[34] as string,
+                purgeAt: rest[35] as string,
+                purgeBlockedReason: rest[36] as string            
             };
         }
         
@@ -185,6 +194,8 @@ export class Products {
         const completeness = params.completeness;
         const manufacturerGpsrComplete = params.manufacturerGpsrComplete;
         const thumbnail = params.thumbnail;
+        const classificationPending = params.classificationPending;
+        const highlightAttributes = params.highlightAttributes;
         const externalId = params.externalId;
         const externalRefs = params.externalRefs;
         const sourceSyncedAt = params.sourceSyncedAt;
@@ -272,6 +283,12 @@ export class Products {
         }
         if (typeof thumbnail !== 'undefined') {
             apiPayload['thumbnail'] = thumbnail;
+        }
+        if (typeof classificationPending !== 'undefined') {
+            apiPayload['classification_pending'] = classificationPending;
+        }
+        if (typeof highlightAttributes !== 'undefined') {
+            apiPayload['highlight_attributes'] = highlightAttributes;
         }
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
@@ -363,6 +380,7 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.familyId - The family that decides which attributes this product HAS. Without one nothing is required, completeness cannot be computed and the display name never resolves — `POST /products/{id}/family` is the call that sets it and computes completeness in the same step.
      * @param {string} params.familyVariantId - Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
+     * @param {object} params.highlightAttributes - The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
      * @param {ProductsKind} params.kind - Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
      * @param {string} params.manufacturerId - The manufacturer record this product is made by — the one that carries the GPSR data a product offer has to show. Null when no manufacturer is linked; the older free text `attribute_values.common.manufacturer` stays readable while catalogs move over (`POST /products/manufacturers/migrate` links them). Deleting the manufacturer leaves the product unlinked, not deleted.
      * @param {string} params.name - The product's name, stored as the `name` value under the first of the `label_locales` (German when none is set). A shortcut for writing that one value of `attribute_values`.
@@ -380,7 +398,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @throws {RevenexxException}
      * @returns {Promise<Models.Products>}
      */
-    productsCreate(params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
+    productsCreate(params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
     /**
      * Creates one product and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -422,6 +440,7 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} familyId - The family that decides which attributes this product HAS. Without one nothing is required, completeness cannot be computed and the display name never resolves — `POST /products/{id}/family` is the call that sets it and computes completeness in the same step.
      * @param {string} familyVariantId - Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
+     * @param {object} highlightAttributes - The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
      * @param {ProductsKind} kind - Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
      * @param {string} manufacturerId - The manufacturer record this product is made by — the one that carries the GPSR data a product offer has to show. Null when no manufacturer is linked; the older free text `attribute_values.common.manufacturer` stays readable while catalogs move over (`POST /products/manufacturers/migrate` links them). Deleting the manufacturer leaves the product unlinked, not deleted.
      * @param {string} name - The product's name, stored as the `name` value under the first of the `label_locales` (German when none is set). A shortcut for writing that one value of `attribute_values`.
@@ -440,15 +459,15 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @returns {Promise<Models.Products>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCreate(sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
+    productsCreate(sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
     productsCreate(
-        paramsOrFirst: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
-        ...rest: [(object)?, (object)?, (string)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
+        paramsOrFirst: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
+        ...rest: [(object)?, (object)?, (string)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (object)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
     ): Promise<Models.Products> {
-        let params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+        let params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+            params = (paramsOrFirst || {}) as { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         } else {
             params = {
                 sku: paramsOrFirst as string,
@@ -466,18 +485,19 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
                 externalRefs: rest[11] as object,
                 familyId: rest[12] as string,
                 familyVariantId: rest[13] as string,
-                kind: rest[14] as ProductsKind,
-                manufacturerId: rest[15] as string,
-                name: rest[16] as string,
-                parentId: rest[17] as string,
-                purgeAt: rest[18] as string,
-                purgeBlockedReason: rest[19] as string,
-                quantifiedAssociations: rest[20] as object,
-                sourceData: rest[21] as object,
-                sourceSyncedAt: rest[22] as string,
-                status: rest[23] as ProductsStatus,
-                taxClass: rest[24] as string,
-                trashBatch: rest[25] as string            
+                highlightAttributes: rest[14] as object,
+                kind: rest[15] as ProductsKind,
+                manufacturerId: rest[16] as string,
+                name: rest[17] as string,
+                parentId: rest[18] as string,
+                purgeAt: rest[19] as string,
+                purgeBlockedReason: rest[20] as string,
+                quantifiedAssociations: rest[21] as object,
+                sourceData: rest[22] as object,
+                sourceSyncedAt: rest[23] as string,
+                status: rest[24] as ProductsStatus,
+                taxClass: rest[25] as string,
+                trashBatch: rest[26] as string            
             };
         }
         
@@ -496,6 +516,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         const externalRefs = params.externalRefs;
         const familyId = params.familyId;
         const familyVariantId = params.familyVariantId;
+        const highlightAttributes = params.highlightAttributes;
         const kind = params.kind;
         const manufacturerId = params.manufacturerId;
         const name = params.name;
@@ -556,6 +577,9 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         }
         if (typeof familyVariantId !== 'undefined') {
             apiPayload['family_variant_id'] = familyVariantId;
+        }
+        if (typeof highlightAttributes !== 'undefined') {
+            apiPayload['highlight_attributes'] = highlightAttributes;
         }
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;
@@ -677,6 +701,149 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         }
         if (typeof skus !== 'undefined') {
             apiPayload['skus'] = skus;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The one resolution path a product write takes, for up to 200 products at once and WITHOUT writing a product — what a bulk import (baseline-io) calls before it writes through its own channel. Each item names its classifications and its values, by attribute code (`attributes`) or by the feature as the import knows it (`features`: `{system, feature, value | values, unit}`; ETIM's BMEcat id `EF000008EU570448` carries the unit). Answered per item: the values to store under the attribute codes, whether the product waits for the standards, each classification checked with its release and completeness, and the report. An attribute missing for a feature is created (unless `create_attributes` is false), and a feature the class does not foresee is added to it as the merchant's own (unless `create_own_features` is false). Nothing is refused for a value.
+     *
+     * @param {Models.ClassificationValuesItem[]} params.items - The products to resolve, at most 200.
+     * @param {string} params.correlationId - The import's id for this chunk (job and chunk index; the halves of a split chunk append `/1` and `/2`). What a call creates is recorded under it, and a call with the same id, or a half's id, answers those attributes and own features as created again — so a chunk asked again after a call ended without an answer still reports what the first attempt created. Optional: without it nothing is recorded.
+     * @param {boolean} params.createAttributes - Create the classification attribute of a feature that has none.
+     * @param {boolean} params.createOwnFeatures - Add a feature the class does not foresee to it as the merchant's own.
+     * @param {string} params.language - The language the file is written in (BMEcat's LANGUAGE): an option label matched in another language is stored as its code and counted as a hint (`other_language`). Left out, the languages of the tenant's markets. `languages` takes several.
+     * @param {string[]} params.languages - Several languages the file is written in; see `language`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsClassificationValuesResolve(params: { items: Models.ClassificationValuesItem[], correlationId?: string, createAttributes?: boolean, createOwnFeatures?: boolean, language?: string, languages?: string[] }): Promise<{}>;
+    /**
+     * The one resolution path a product write takes, for up to 200 products at once and WITHOUT writing a product — what a bulk import (baseline-io) calls before it writes through its own channel. Each item names its classifications and its values, by attribute code (`attributes`) or by the feature as the import knows it (`features`: `{system, feature, value | values, unit}`; ETIM's BMEcat id `EF000008EU570448` carries the unit). Answered per item: the values to store under the attribute codes, whether the product waits for the standards, each classification checked with its release and completeness, and the report. An attribute missing for a feature is created (unless `create_attributes` is false), and a feature the class does not foresee is added to it as the merchant's own (unless `create_own_features` is false). Nothing is refused for a value.
+     *
+     * @param {Models.ClassificationValuesItem[]} items - The products to resolve, at most 200.
+     * @param {string} correlationId - The import's id for this chunk (job and chunk index; the halves of a split chunk append `/1` and `/2`). What a call creates is recorded under it, and a call with the same id, or a half's id, answers those attributes and own features as created again — so a chunk asked again after a call ended without an answer still reports what the first attempt created. Optional: without it nothing is recorded.
+     * @param {boolean} createAttributes - Create the classification attribute of a feature that has none.
+     * @param {boolean} createOwnFeatures - Add a feature the class does not foresee to it as the merchant's own.
+     * @param {string} language - The language the file is written in (BMEcat's LANGUAGE): an option label matched in another language is stored as its code and counted as a hint (`other_language`). Left out, the languages of the tenant's markets. `languages` takes several.
+     * @param {string[]} languages - Several languages the file is written in; see `language`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationValuesResolve(items: Models.ClassificationValuesItem[], correlationId?: string, createAttributes?: boolean, createOwnFeatures?: boolean, language?: string, languages?: string[]): Promise<{}>;
+    productsClassificationValuesResolve(
+        paramsOrFirst: { items: Models.ClassificationValuesItem[], correlationId?: string, createAttributes?: boolean, createOwnFeatures?: boolean, language?: string, languages?: string[] } | Models.ClassificationValuesItem[],
+        ...rest: [(string)?, (boolean)?, (boolean)?, (string)?, (string[])?]    
+    ): Promise<{}> {
+        let params: { items: Models.ClassificationValuesItem[], correlationId?: string, createAttributes?: boolean, createOwnFeatures?: boolean, language?: string, languages?: string[] };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'correlationId' in paramsOrFirst || 'createAttributes' in paramsOrFirst || 'createOwnFeatures' in paramsOrFirst || 'language' in paramsOrFirst || 'languages' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { items: Models.ClassificationValuesItem[], correlationId?: string, createAttributes?: boolean, createOwnFeatures?: boolean, language?: string, languages?: string[] };
+        } else {
+            params = {
+                items: paramsOrFirst as Models.ClassificationValuesItem[],
+                correlationId: rest[0] as string,
+                createAttributes: rest[1] as boolean,
+                createOwnFeatures: rest[2] as boolean,
+                language: rest[3] as string,
+                languages: rest[4] as string[]            
+            };
+        }
+        
+        const items = params.items;
+        const correlationId = params.correlationId;
+        const createAttributes = params.createAttributes;
+        const createOwnFeatures = params.createOwnFeatures;
+        const language = params.language;
+        const languages = params.languages;
+
+        if (typeof items === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "items"');
+        }
+
+        const apiPath = '/v1/products/classification-values/resolve';
+        const apiPayload: Payload = {};
+        if (typeof correlationId !== 'undefined') {
+            apiPayload['correlation_id'] = correlationId;
+        }
+        if (typeof createAttributes !== 'undefined') {
+            apiPayload['create_attributes'] = createAttributes;
+        }
+        if (typeof createOwnFeatures !== 'undefined') {
+            apiPayload['create_own_features'] = createOwnFeatures;
+        }
+        if (typeof items !== 'undefined') {
+            apiPayload['items'] = Client.toWireKeys(items, {"classifications":{"wire":"classifications","children":{"classCode":{"wire":"class_code","children":null}}}});
+        }
+        if (typeof language !== 'undefined') {
+            apiPayload['language'] = language;
+        }
+        if (typeof languages !== 'undefined') {
+            apiPayload['languages'] = languages;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Resolves again every product waiting for the classification standards (`classification_pending`), a page at a time while the budget lasts: values stored while the standards could not be reached are resolved, classifications that could not be checked are checked. Caller-driven: send the answered `cursor` back until `done`. Changes nothing, and says so, while the classifications app is not installed (`installed: false`) or cannot be reached (`standards_reachable: false`). The nightly `settle-classification-values` schedule runs the same pass.
+     *
+     * @param {string} params.cursor - Where the last call stopped; leave out to start.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsClassificationValuesSettle(params?: { cursor?: string }): Promise<{}>;
+    /**
+     * Resolves again every product waiting for the classification standards (`classification_pending`), a page at a time while the budget lasts: values stored while the standards could not be reached are resolved, classifications that could not be checked are checked. Caller-driven: send the answered `cursor` back until `done`. Changes nothing, and says so, while the classifications app is not installed (`installed: false`) or cannot be reached (`standards_reachable: false`). The nightly `settle-classification-values` schedule runs the same pass.
+     *
+     * @param {string} cursor - Where the last call stopped; leave out to start.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationValuesSettle(cursor?: string): Promise<{}>;
+    productsClassificationValuesSettle(
+        paramsOrFirst?: { cursor?: string } | string    
+    ): Promise<{}> {
+        let params: { cursor?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { cursor?: string };
+        } else {
+            params = {
+                cursor: paramsOrFirst as string            
+            };
+        }
+        
+        const cursor = params.cursor;
+
+
+        const apiPath = '/v1/products/classification-values/settle';
+        const apiPayload: Payload = {};
+        if (typeof cursor !== 'undefined') {
+            apiPayload['cursor'] = cursor;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1312,6 +1479,491 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * Every column of `product_classifications` is an exact-match query parameter, `order` sorts by one column, and `limit`/`offset` page through `page.total`. A query key that is NOT a column is dropped rather than refused, and the `filter` object echoes the ones that were understood — that echo is the only way to tell an unfiltered answer from an empty one. It reads rows exactly as they are stored: no join is resolved, no jsonb value is unpacked.
+     * 
+     * The classifications of products in the trash are left out, and `page.total` does not count them: a product in the trash keeps its classifications for a restore, but acts nowhere. Read by its id, such a classification still answers.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
+     * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
+     * @param {string} params.id - Exact match on `id`. The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+     * @param {string} params.productId - Exact match on `product_id`. The product that carries the classification. Deleting the product deletes its classifications with it.
+     * @param {string} params.system - Exact match on `system`. The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+     * @param {string} params.release - Exact match on `release`. The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+     * @param {string} params.classCode - Exact match on `class_code`. The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+     * @param {ProductsProductClassificationsListSource} params.source - Exact match on `source`. How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+     * @param {CheckState} params.checkState - Exact match on `check_state`. What the standard said about the class when it was last asked: 'verified' (the release holds it), 'unverified' (the standards could not be reached; the settle pass asks again) or 'missing' (the release does not hold it — kept, so no import loses it). Kept by this app; a value sent in a write is dropped. `GET /products/vocabularies/classification-check-states` serves the words.
+     * @param {string} params.completeness - Exact match on `completeness`. How many of the class's features the product fills: `filled` of `total`, `ratio` between 0 and 1, the feature codes `missing`, the `release` measured against and `measured_at`. A feature counts as filled when its classification attribute holds a value in any scope that is not marked `invalid`; features the tenant hid are not counted. Kept by this app on every write of the product's classification values and of the classification itself; null until the class could be read. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {number} params.position - Exact match on `position`. Sort order of this classification among the product's classifications.
+     * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
+     * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsProductClassificationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, system?: string, release?: string, classCode?: string, source?: ProductsProductClassificationsListSource, checkState?: CheckState, completeness?: string, position?: number, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    /**
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * Every column of `product_classifications` is an exact-match query parameter, `order` sorts by one column, and `limit`/`offset` page through `page.total`. A query key that is NOT a column is dropped rather than refused, and the `filter` object echoes the ones that were understood — that echo is the only way to tell an unfiltered answer from an empty one. It reads rows exactly as they are stored: no join is resolved, no jsonb value is unpacked.
+     * 
+     * The classifications of products in the trash are left out, and `page.total` does not count them: a product in the trash keeps its classifications for a restore, but acts nowhere. Read by its id, such a classification still answers.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
+     * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
+     * @param {string} id - Exact match on `id`. The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+     * @param {string} productId - Exact match on `product_id`. The product that carries the classification. Deleting the product deletes its classifications with it.
+     * @param {string} system - Exact match on `system`. The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+     * @param {string} release - Exact match on `release`. The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+     * @param {string} classCode - Exact match on `class_code`. The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+     * @param {ProductsProductClassificationsListSource} source - Exact match on `source`. How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+     * @param {CheckState} checkState - Exact match on `check_state`. What the standard said about the class when it was last asked: 'verified' (the release holds it), 'unverified' (the standards could not be reached; the settle pass asks again) or 'missing' (the release does not hold it — kept, so no import loses it). Kept by this app; a value sent in a write is dropped. `GET /products/vocabularies/classification-check-states` serves the words.
+     * @param {string} completeness - Exact match on `completeness`. How many of the class's features the product fills: `filled` of `total`, `ratio` between 0 and 1, the feature codes `missing`, the `release` measured against and `measured_at`. A feature counts as filled when its classification attribute holds a value in any scope that is not marked `invalid`; features the tenant hid are not counted. Kept by this app on every write of the product's classification values and of the classification itself; null until the class could be read. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {number} position - Exact match on `position`. Sort order of this classification among the product's classifications.
+     * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
+     * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsProductClassificationsList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, system?: string, release?: string, classCode?: string, source?: ProductsProductClassificationsListSource, checkState?: CheckState, completeness?: string, position?: number, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsProductClassificationsList(
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, system?: string, release?: string, classCode?: string, source?: ProductsProductClassificationsListSource, checkState?: CheckState, completeness?: string, position?: number, createdAt?: string, updatedAt?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (ProductsProductClassificationsListSource)?, (CheckState)?, (string)?, (number)?, (string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, system?: string, release?: string, classCode?: string, source?: ProductsProductClassificationsListSource, checkState?: CheckState, completeness?: string, position?: number, createdAt?: string, updatedAt?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, productId?: string, system?: string, release?: string, classCode?: string, source?: ProductsProductClassificationsListSource, checkState?: CheckState, completeness?: string, position?: number, createdAt?: string, updatedAt?: string };
+        } else {
+            params = {
+                limit: paramsOrFirst as number,
+                offset: rest[0] as number,
+                order: rest[1] as string,
+                id: rest[2] as string,
+                productId: rest[3] as string,
+                system: rest[4] as string,
+                release: rest[5] as string,
+                classCode: rest[6] as string,
+                source: rest[7] as ProductsProductClassificationsListSource,
+                checkState: rest[8] as CheckState,
+                completeness: rest[9] as string,
+                position: rest[10] as number,
+                createdAt: rest[11] as string,
+                updatedAt: rest[12] as string            
+            };
+        }
+        
+        const limit = params.limit;
+        const offset = params.offset;
+        const order = params.order;
+        const id = params.id;
+        const productId = params.productId;
+        const system = params.system;
+        const release = params.release;
+        const classCode = params.classCode;
+        const source = params.source;
+        const checkState = params.checkState;
+        const completeness = params.completeness;
+        const position = params.position;
+        const createdAt = params.createdAt;
+        const updatedAt = params.updatedAt;
+
+
+        const apiPath = '/v1/products/product_classifications';
+        const apiPayload: Payload = {};
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        if (typeof offset !== 'undefined') {
+            apiPayload['offset'] = offset;
+        }
+        if (typeof order !== 'undefined') {
+            apiPayload['order'] = order;
+        }
+        if (typeof id !== 'undefined') {
+            apiPayload['id'] = id;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof release !== 'undefined') {
+            apiPayload['release'] = release;
+        }
+        if (typeof classCode !== 'undefined') {
+            apiPayload['class_code'] = classCode;
+        }
+        if (typeof source !== 'undefined') {
+            apiPayload['source'] = source;
+        }
+        if (typeof checkState !== 'undefined') {
+            apiPayload['check_state'] = checkState;
+        }
+        if (typeof completeness !== 'undefined') {
+            apiPayload['completeness'] = completeness;
+        }
+        if (typeof position !== 'undefined') {
+            apiPayload['position'] = position;
+        }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Creates one product classification and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
+     * 
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * `product_id`, `system`, `class_code` are the only columns the database refuses the row without; everything else has a default or is nullable. A second row with the same `product_id`, `system`, `release` answers 409.
+     *
+     * @param {string} params.classCode - The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+     * @param {string} params.productId - The product that carries the classification. Deleting the product deletes its classifications with it.
+     * @param {string} params.system - The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+     * @param {number} params.position - Sort order of this classification among the product's classifications.
+     * @param {string} params.release - The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+     * @param {ProductClassificationsSource} params.source - How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassifications>}
+     */
+    productsProductClassificationsCreate(params: { classCode: string, productId: string, system: string, position?: number, release?: string, source?: ProductClassificationsSource }): Promise<Models.ProductClassifications>;
+    /**
+     * Creates one product classification and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
+     * 
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * `product_id`, `system`, `class_code` are the only columns the database refuses the row without; everything else has a default or is nullable. A second row with the same `product_id`, `system`, `release` answers 409.
+     *
+     * @param {string} classCode - The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+     * @param {string} productId - The product that carries the classification. Deleting the product deletes its classifications with it.
+     * @param {string} system - The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+     * @param {number} position - Sort order of this classification among the product's classifications.
+     * @param {string} release - The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+     * @param {ProductClassificationsSource} source - How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassifications>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsProductClassificationsCreate(classCode: string, productId: string, system: string, position?: number, release?: string, source?: ProductClassificationsSource): Promise<Models.ProductClassifications>;
+    productsProductClassificationsCreate(
+        paramsOrFirst: { classCode: string, productId: string, system: string, position?: number, release?: string, source?: ProductClassificationsSource } | string,
+        ...rest: [(string)?, (string)?, (number)?, (string)?, (ProductClassificationsSource)?]    
+    ): Promise<Models.ProductClassifications> {
+        let params: { classCode: string, productId: string, system: string, position?: number, release?: string, source?: ProductClassificationsSource };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { classCode: string, productId: string, system: string, position?: number, release?: string, source?: ProductClassificationsSource };
+        } else {
+            params = {
+                classCode: paramsOrFirst as string,
+                productId: rest[0] as string,
+                system: rest[1] as string,
+                position: rest[2] as number,
+                release: rest[3] as string,
+                source: rest[4] as ProductClassificationsSource            
+            };
+        }
+        
+        const classCode = params.classCode;
+        const productId = params.productId;
+        const system = params.system;
+        const position = params.position;
+        const release = params.release;
+        const source = params.source;
+
+        if (typeof classCode === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "classCode"');
+        }
+        if (typeof productId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "productId"');
+        }
+        if (typeof system === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "system"');
+        }
+
+        const apiPath = '/v1/products/product_classifications';
+        const apiPayload: Payload = {};
+        if (typeof classCode !== 'undefined') {
+            apiPayload['class_code'] = classCode;
+        }
+        if (typeof position !== 'undefined') {
+            apiPayload['position'] = position;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof release !== 'undefined') {
+            apiPayload['release'] = release;
+        }
+        if (typeof source !== 'undefined') {
+            apiPayload['source'] = source;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Deletes one product classification by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
+     * 
+     * Nothing in this schema references it, so nothing else changes.
+     * 
+     * An id no product classification of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
+     *
+     * @param {string} params.id - The `product_classifications` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_classifications`. An id no product classification of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsProductClassificationsDelete(params: { id: string }): Promise<{}>;
+    /**
+     * Deletes one product classification by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
+     * 
+     * Nothing in this schema references it, so nothing else changes.
+     * 
+     * An id no product classification of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
+     *
+     * @param {string} id - The `product_classifications` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_classifications`. An id no product classification of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsProductClassificationsDelete(id: string): Promise<{}>;
+    productsProductClassificationsDelete(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/product_classifications/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Reads one product classification by its id — the whole row, every column, as it is stored.
+     * 
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * An id no product classification of this tenant carries answers 404, and so does one belonging to another tenant: row-level security makes that row invisible rather than forbidden. A malformed id answers 400 before the route is reached.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {string} params.id - The `product_classifications` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_classifications`. An id no product classification of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassifications>}
+     */
+    productsProductClassificationsGet(params: { id: string }): Promise<Models.ProductClassifications>;
+    /**
+     * Reads one product classification by its id — the whole row, every column, as it is stored.
+     * 
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * An id no product classification of this tenant carries answers 404, and so does one belonging to another tenant: row-level security makes that row invisible rather than forbidden. A malformed id answers 400 before the route is reached.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {string} id - The `product_classifications` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_classifications`. An id no product classification of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassifications>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsProductClassificationsGet(id: string): Promise<Models.ProductClassifications>;
+    productsProductClassificationsGet(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.ProductClassifications> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/product_classifications/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Updates one product classification by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
+     * 
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * A body that names nothing writable is refused with 400 rather than answered as a no-op, an id nobody carries answers 404, and a value that collides on `product_id`, `system`, `release` answers 409.
+     *
+     * @param {string} params.id - The `product_classifications` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_classifications`. An id no product classification of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.classCode - The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+     * @param {number} params.position - Sort order of this classification among the product's classifications.
+     * @param {string} params.productId - The product that carries the classification. Deleting the product deletes its classifications with it.
+     * @param {string} params.release - The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+     * @param {ProductClassificationsSource} params.source - How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+     * @param {string} params.system - The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassifications>}
+     */
+    productsProductClassificationsUpdate(params: { id: string, classCode?: string, position?: number, productId?: string, release?: string, source?: ProductClassificationsSource, system?: string }): Promise<Models.ProductClassifications>;
+    /**
+     * Updates one product classification by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
+     * 
+     * One classification of one product: a class of a standard (ETIM, ECLASS, UNSPSC, GS1 GPC, the tenant's own) in a release. A product carries any number of them — several standards side by side, next to its own categories and attributes (RAD-574). Every write that changes the class asks the classifications app and keeps the answer in `check_state` instead of refusing; giving a product a class resolves the values it already holds in that standard; `completeness` says how many of the class's features it fills. The classification values themselves are attributes of type `classification` in `attribute_values`.
+     * 
+     * A body that names nothing writable is refused with 400 rather than answered as a no-op, an id nobody carries answers 404, and a value that collides on `product_id`, `system`, `release` answers 409.
+     *
+     * @param {string} id - The `product_classifications` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_classifications`. An id no product classification of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} classCode - The class, by the standard's own code. Checked against the standard on every write that changes it, and never refused for what the answer was: `check_state` says it.
+     * @param {number} position - Sort order of this classification among the product's classifications.
+     * @param {string} productId - The product that carries the classification. Deleting the product deletes its classifications with it.
+     * @param {string} release - The release of the standard the class was given in. Filled with the release the tenant uses when a write leaves it out and the standards answer; empty while that could not be asked. One classification per product, standard and release.
+     * @param {ProductClassificationsSource} source - How the product came to carry it: 'import' (brought by an import), 'manual' (given by a person, the default) or 'derived' (translated from another classification by a mapping). `GET /products/vocabularies/classification-sources` serves the words.
+     * @param {string} system - The classification standard, by its code in capitals: `ETIM`, `ECLASS`, `UNSPSC`, `GS1_GPC`, a revenexx standard or the tenant's own. A lower-case code is stored in capitals.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassifications>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsProductClassificationsUpdate(id: string, classCode?: string, position?: number, productId?: string, release?: string, source?: ProductClassificationsSource, system?: string): Promise<Models.ProductClassifications>;
+    productsProductClassificationsUpdate(
+        paramsOrFirst: { id: string, classCode?: string, position?: number, productId?: string, release?: string, source?: ProductClassificationsSource, system?: string } | string,
+        ...rest: [(string)?, (number)?, (string)?, (string)?, (ProductClassificationsSource)?, (string)?]    
+    ): Promise<Models.ProductClassifications> {
+        let params: { id: string, classCode?: string, position?: number, productId?: string, release?: string, source?: ProductClassificationsSource, system?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, classCode?: string, position?: number, productId?: string, release?: string, source?: ProductClassificationsSource, system?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                classCode: rest[0] as string,
+                position: rest[1] as number,
+                productId: rest[2] as string,
+                release: rest[3] as string,
+                source: rest[4] as ProductClassificationsSource,
+                system: rest[5] as string            
+            };
+        }
+        
+        const id = params.id;
+        const classCode = params.classCode;
+        const position = params.position;
+        const productId = params.productId;
+        const release = params.release;
+        const source = params.source;
+        const system = params.system;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/product_classifications/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof classCode !== 'undefined') {
+            apiPayload['class_code'] = classCode;
+        }
+        if (typeof position !== 'undefined') {
+            apiPayload['position'] = position;
+        }
+        if (typeof productId !== 'undefined') {
+            apiPayload['product_id'] = productId;
+        }
+        if (typeof release !== 'undefined') {
+            apiPayload['release'] = release;
+        }
+        if (typeof source !== 'undefined') {
+            apiPayload['source'] = source;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Releases, once per tenant, the products that were live before the release status existed: every product that is `enabled`, still `draft`, and whose status nobody has moved since (`status_changed_at` is empty) becomes `released`. A product a merchant created or moved since carries a status time and is left alone, as is every other status and every switched-off product. Each release is an ordinary update, so the product's history keeps an entry for it, with a note saying what it was.
      * 
      * **Run by hand, never on its own.** Nothing calls this route but a person; a deploy does not.
@@ -1887,6 +2539,7 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.familyId - The family that decides which attributes this product HAS. Without one nothing is required, completeness cannot be computed and the display name never resolves — `POST /products/{id}/family` is the call that sets it and computes completeness in the same step.
      * @param {string} params.familyVariantId - Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
+     * @param {object} params.highlightAttributes - The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
      * @param {ProductsKind} params.kind - Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
      * @param {string} params.manufacturerId - The manufacturer record this product is made by — the one that carries the GPSR data a product offer has to show. Null when no manufacturer is linked; the older free text `attribute_values.common.manufacturer` stays readable while catalogs move over (`POST /products/manufacturers/migrate` links them). Deleting the manufacturer leaves the product unlinked, not deleted.
      * @param {string} params.parentId - The product MODEL this variant belongs to. Only a `variant` carries one. Deleting the model leaves its variants behind with a null parent rather than deleting them.
@@ -1904,7 +2557,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @throws {RevenexxException}
      * @returns {Promise<Models.Products>}
      */
-    productsUpdate(params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
+    productsUpdate(params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
     /**
      * Updates one product by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -1944,6 +2597,7 @@ Defaults to `{}`, and an empty object is a normal state — a record nobody has 
      * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} familyId - The family that decides which attributes this product HAS. Without one nothing is required, completeness cannot be computed and the display name never resolves — `POST /products/{id}/family` is the call that sets it and computes completeness in the same step.
      * @param {string} familyVariantId - Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
+     * @param {object} highlightAttributes - The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
      * @param {ProductsKind} kind - Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
      * @param {string} manufacturerId - The manufacturer record this product is made by — the one that carries the GPSR data a product offer has to show. Null when no manufacturer is linked; the older free text `attribute_values.common.manufacturer` stays readable while catalogs move over (`POST /products/manufacturers/migrate` links them). Deleting the manufacturer leaves the product unlinked, not deleted.
      * @param {string} parentId - The product MODEL this variant belongs to. Only a `variant` carries one. Deleting the model leaves its variants behind with a null parent rather than deleting them.
@@ -1962,15 +2616,15 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @returns {Promise<Models.Products>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsUpdate(id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
+    productsUpdate(id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
     productsUpdate(
-        paramsOrFirst: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
-        ...rest: [(object)?, (object)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
+        ...rest: [(object)?, (object)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (object)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
     ): Promise<Models.Products> {
-        let params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+        let params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
+            params = (paramsOrFirst || {}) as { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1986,18 +2640,19 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
                 externalRefs: rest[9] as object,
                 familyId: rest[10] as string,
                 familyVariantId: rest[11] as string,
-                kind: rest[12] as ProductsKind,
-                manufacturerId: rest[13] as string,
-                parentId: rest[14] as string,
-                purgeAt: rest[15] as string,
-                purgeBlockedReason: rest[16] as string,
-                quantifiedAssociations: rest[17] as object,
-                sku: rest[18] as string,
-                sourceData: rest[19] as object,
-                sourceSyncedAt: rest[20] as string,
-                status: rest[21] as ProductsStatus,
-                taxClass: rest[22] as string,
-                trashBatch: rest[23] as string            
+                highlightAttributes: rest[12] as object,
+                kind: rest[13] as ProductsKind,
+                manufacturerId: rest[14] as string,
+                parentId: rest[15] as string,
+                purgeAt: rest[16] as string,
+                purgeBlockedReason: rest[17] as string,
+                quantifiedAssociations: rest[18] as object,
+                sku: rest[19] as string,
+                sourceData: rest[20] as object,
+                sourceSyncedAt: rest[21] as string,
+                status: rest[22] as ProductsStatus,
+                taxClass: rest[23] as string,
+                trashBatch: rest[24] as string            
             };
         }
         
@@ -2014,6 +2669,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         const externalRefs = params.externalRefs;
         const familyId = params.familyId;
         const familyVariantId = params.familyVariantId;
+        const highlightAttributes = params.highlightAttributes;
         const kind = params.kind;
         const manufacturerId = params.manufacturerId;
         const parentId = params.parentId;
@@ -2068,6 +2724,9 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         }
         if (typeof familyVariantId !== 'undefined') {
             apiPayload['family_variant_id'] = familyVariantId;
+        }
+        if (typeof highlightAttributes !== 'undefined') {
+            apiPayload['highlight_attributes'] = highlightAttributes;
         }
         if (typeof kind !== 'undefined') {
             apiPayload['kind'] = kind;

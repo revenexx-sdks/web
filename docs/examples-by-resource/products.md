@@ -40,6 +40,8 @@ const result = await products.productsList({
     completeness: '{}', // optional
     manufacturerGpsrComplete: true, // optional
     thumbnail: 'acme/products/S1230020C1TI25_front.jpg', // optional
+    classificationPending: true, // optional
+    highlightAttributes: '[]', // optional
     externalId: 'ART-4711', // optional
     externalRefs: '{}', // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
@@ -128,6 +130,10 @@ const result = await products.productsCreate({
     }, // optional
     familyId: '', // optional
     familyVariantId: '', // optional
+    highlightAttributes: [
+        "etim_ef000227",
+        "etim_ef000008"
+    ], // optional
     kind: ProductsKind.Simple, // optional
     manufacturerId: '', // optional
     name: 'Akku-Bohrschrauber 18V', // optional
@@ -181,6 +187,55 @@ const result = await products.productsBatch({
     full: true, // optional
     ids: [], // optional
     skus: [] // optional
+});
+
+console.log(result);
+```
+
+## products-classification-values-resolve
+
+Resolve classification values for an import
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationValuesResolve({
+    items: [],
+    correlationId: 'job-7f3c:4', // optional
+    createAttributes: true, // optional
+    createOwnFeatures: true, // optional
+    language: 'deu', // optional
+    languages: [] // optional
+});
+
+console.log(result);
+```
+
+## products-classification-values-settle
+
+Settle classification values stored unverified
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationValuesSettle({
+    cursor: '' // optional
 });
 
 console.log(result);
@@ -362,6 +417,140 @@ const result = await products.productsProductAssociationsUpdate({
     productId: '', // optional
     quantity: 4, // optional
     targetProductId: '' // optional
+});
+
+console.log(result);
+```
+
+## products-product-classifications-list
+
+List product classifications
+
+```javascript
+import { Client, Products, ProductsProductClassificationsListSource, CheckState } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsProductClassificationsList({
+    limit: 1, // optional
+    offset: 1, // optional
+    order: 'created_at.desc', // optional
+    id: '', // optional
+    productId: '', // optional
+    system: 'ETIM', // optional
+    release: '10.0', // optional
+    classCode: 'EC000062', // optional
+    source: ProductsProductClassificationsListSource.Import, // optional
+    checkState: CheckState.Verified, // optional
+    completeness: '{}', // optional
+    position: 1, // optional
+    createdAt: '2026-01-01T12:00:00Z', // optional
+    updatedAt: '2026-01-01T12:00:00Z' // optional
+});
+
+console.log(result);
+```
+
+## products-product-classifications-create
+
+Create product classification
+
+```javascript
+import { Client, Products, ProductClassificationsSource } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsProductClassificationsCreate({
+    classCode: 'EC000062',
+    productId: '',
+    system: 'ETIM',
+    position: 1, // optional
+    release: '10.0', // optional
+    source: ProductClassificationsSource.Import // optional
+});
+
+console.log(result);
+```
+
+## products-product-classifications-delete
+
+Delete product classification
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsProductClassificationsDelete({
+    id: ''
+});
+
+console.log(result);
+```
+
+## products-product-classifications-get
+
+Get product classification
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsProductClassificationsGet({
+    id: ''
+});
+
+console.log(result);
+```
+
+## products-product-classifications-update
+
+Update product classification
+
+```javascript
+import { Client, Products, ProductClassificationsSource } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsProductClassificationsUpdate({
+    id: '',
+    classCode: 'EC000062', // optional
+    position: 1, // optional
+    productId: '', // optional
+    release: '10.0', // optional
+    source: ProductClassificationsSource.Import, // optional
+    system: 'ETIM' // optional
 });
 
 console.log(result);
@@ -674,6 +863,10 @@ const result = await products.productsUpdate({
     }, // optional
     familyId: '', // optional
     familyVariantId: '', // optional
+    highlightAttributes: [
+        "etim_ef000227",
+        "etim_ef000008"
+    ], // optional
     kind: ProductsKind.Simple, // optional
     manufacturerId: '', // optional
     parentId: '', // optional

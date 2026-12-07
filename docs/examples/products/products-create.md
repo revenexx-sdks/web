@@ -65,6 +65,10 @@ const result = await products.productsCreate({
     }, // optional
     familyId: '', // optional
     familyVariantId: '', // optional
+    highlightAttributes: [
+        "etim_ef000227",
+        "etim_ef000008"
+    ], // optional
     kind: ProductsKind.Simple, // optional
     manufacturerId: '', // optional
     name: 'Akku-Bohrschrauber 18V', // optional

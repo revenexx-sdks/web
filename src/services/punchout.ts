@@ -90,6 +90,7 @@ export class Punchout {
      * @param {string} params.name - 
      * @param {string} params.protocol - 
      * @param {string} params.authStrategy - Null is ignored: a new account takes the default, a corrected one keeps its value.
+     * @param {object} params.classificationTarget - The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
      * @param {string} params.credentialDomain - 
      * @param {string} params.credentialIdentity - 
      * @param {string} params.credentialSecret - 
@@ -115,7 +116,7 @@ export class Punchout {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      */
-    punchoutAccountsCreate(params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsCreate(params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
     /**
      *
      * @param {string} channelCode - 
@@ -123,6 +124,7 @@ export class Punchout {
      * @param {string} name - 
      * @param {string} protocol - 
      * @param {string} authStrategy - Null is ignored: a new account takes the default, a corrected one keeps its value.
+     * @param {object} classificationTarget - The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
      * @param {string} credentialDomain - 
      * @param {string} credentialIdentity - 
      * @param {string} credentialSecret - 
@@ -149,15 +151,15 @@ export class Punchout {
      * @returns {Promise<Models.PunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsCreate(channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsCreate(channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
     punchoutAccountsCreate(
-        paramsOrFirst: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutAccount> {
-        let params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+        let params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+            params = (paramsOrFirst || {}) as { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         } else {
             params = {
                 channelCode: paramsOrFirst as string,
@@ -165,28 +167,29 @@ export class Punchout {
                 name: rest[1] as string,
                 protocol: rest[2] as string,
                 authStrategy: rest[3] as string,
-                credentialDomain: rest[4] as string,
-                credentialIdentity: rest[5] as string,
-                credentialSecret: rest[6] as string,
-                echoEntryParameters: rest[7] as boolean,
-                enabled: rest[8] as boolean,
-                externalId: rest[9] as string,
-                externalRefs: rest[10] as object,
-                fallbackContactId: rest[11] as string,
-                frameAncestors: rest[12] as string,
-                idsCustomerName: rest[13] as string,
-                loginToken: rest[14] as string,
-                metadata: rest[15] as object,
-                organizationId: rest[16] as string,
-                protocolVersion: rest[17] as string,
-                purchaseMode: rest[18] as string,
-                secureOci: rest[19] as boolean,
-                sessionTtlOverrideMinutes: rest[20] as number,
-                sharedSecret: rest[21] as string,
-                sourceData: rest[22] as object,
-                sourceSyncedAt: rest[23] as string,
-                startPageUrl: rest[24] as string,
-                unknownUserPolicy: rest[25] as string            
+                classificationTarget: rest[4] as object,
+                credentialDomain: rest[5] as string,
+                credentialIdentity: rest[6] as string,
+                credentialSecret: rest[7] as string,
+                echoEntryParameters: rest[8] as boolean,
+                enabled: rest[9] as boolean,
+                externalId: rest[10] as string,
+                externalRefs: rest[11] as object,
+                fallbackContactId: rest[12] as string,
+                frameAncestors: rest[13] as string,
+                idsCustomerName: rest[14] as string,
+                loginToken: rest[15] as string,
+                metadata: rest[16] as object,
+                organizationId: rest[17] as string,
+                protocolVersion: rest[18] as string,
+                purchaseMode: rest[19] as string,
+                secureOci: rest[20] as boolean,
+                sessionTtlOverrideMinutes: rest[21] as number,
+                sharedSecret: rest[22] as string,
+                sourceData: rest[23] as object,
+                sourceSyncedAt: rest[24] as string,
+                startPageUrl: rest[25] as string,
+                unknownUserPolicy: rest[26] as string            
             };
         }
         
@@ -195,6 +198,7 @@ export class Punchout {
         const name = params.name;
         const protocol = params.protocol;
         const authStrategy = params.authStrategy;
+        const classificationTarget = params.classificationTarget;
         const credentialDomain = params.credentialDomain;
         const credentialIdentity = params.credentialIdentity;
         const credentialSecret = params.credentialSecret;
@@ -238,6 +242,9 @@ export class Punchout {
         }
         if (typeof channelCode !== 'undefined') {
             apiPayload['channel_code'] = channelCode;
+        }
+        if (typeof classificationTarget !== 'undefined') {
+            apiPayload['classification_target'] = classificationTarget;
         }
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -431,6 +438,7 @@ export class Punchout {
      * @param {string} params.id - 
      * @param {string} params.authStrategy - Null is ignored: a new account takes the default, a corrected one keeps its value.
      * @param {string} params.channelCode - 
+     * @param {object} params.classificationTarget - The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
      * @param {string} params.code - 
      * @param {string} params.credentialDomain - 
      * @param {string} params.credentialIdentity - 
@@ -459,12 +467,13 @@ export class Punchout {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      */
-    punchoutAccountsUpdate(params: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsUpdate(params: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
     /**
      *
      * @param {string} id - 
      * @param {string} authStrategy - Null is ignored: a new account takes the default, a corrected one keeps its value.
      * @param {string} channelCode - 
+     * @param {object} classificationTarget - The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
      * @param {string} code - 
      * @param {string} credentialDomain - 
      * @param {string} credentialIdentity - 
@@ -494,51 +503,53 @@ export class Punchout {
      * @returns {Promise<Models.PunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsUpdate(id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsUpdate(id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
     punchoutAccountsUpdate(
-        paramsOrFirst: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
+        ...rest: [(string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutAccount> {
-        let params: { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+        let params: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, authStrategy?: string, channelCode?: string, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+            params = (paramsOrFirst || {}) as { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 authStrategy: rest[0] as string,
                 channelCode: rest[1] as string,
-                code: rest[2] as string,
-                credentialDomain: rest[3] as string,
-                credentialIdentity: rest[4] as string,
-                credentialSecret: rest[5] as string,
-                echoEntryParameters: rest[6] as boolean,
-                enabled: rest[7] as boolean,
-                externalId: rest[8] as string,
-                externalRefs: rest[9] as object,
-                fallbackContactId: rest[10] as string,
-                frameAncestors: rest[11] as string,
-                idsCustomerName: rest[12] as string,
-                loginToken: rest[13] as string,
-                metadata: rest[14] as object,
-                name: rest[15] as string,
-                organizationId: rest[16] as string,
-                protocol: rest[17] as string,
-                protocolVersion: rest[18] as string,
-                purchaseMode: rest[19] as string,
-                secureOci: rest[20] as boolean,
-                sessionTtlOverrideMinutes: rest[21] as number,
-                sharedSecret: rest[22] as string,
-                sourceData: rest[23] as object,
-                sourceSyncedAt: rest[24] as string,
-                startPageUrl: rest[25] as string,
-                unknownUserPolicy: rest[26] as string            
+                classificationTarget: rest[2] as object,
+                code: rest[3] as string,
+                credentialDomain: rest[4] as string,
+                credentialIdentity: rest[5] as string,
+                credentialSecret: rest[6] as string,
+                echoEntryParameters: rest[7] as boolean,
+                enabled: rest[8] as boolean,
+                externalId: rest[9] as string,
+                externalRefs: rest[10] as object,
+                fallbackContactId: rest[11] as string,
+                frameAncestors: rest[12] as string,
+                idsCustomerName: rest[13] as string,
+                loginToken: rest[14] as string,
+                metadata: rest[15] as object,
+                name: rest[16] as string,
+                organizationId: rest[17] as string,
+                protocol: rest[18] as string,
+                protocolVersion: rest[19] as string,
+                purchaseMode: rest[20] as string,
+                secureOci: rest[21] as boolean,
+                sessionTtlOverrideMinutes: rest[22] as number,
+                sharedSecret: rest[23] as string,
+                sourceData: rest[24] as object,
+                sourceSyncedAt: rest[25] as string,
+                startPageUrl: rest[26] as string,
+                unknownUserPolicy: rest[27] as string            
             };
         }
         
         const id = params.id;
         const authStrategy = params.authStrategy;
         const channelCode = params.channelCode;
+        const classificationTarget = params.classificationTarget;
         const code = params.code;
         const credentialDomain = params.credentialDomain;
         const credentialIdentity = params.credentialIdentity;
@@ -576,6 +587,9 @@ export class Punchout {
         }
         if (typeof channelCode !== 'undefined') {
             apiPayload['channel_code'] = channelCode;
+        }
+        if (typeof classificationTarget !== 'undefined') {
+            apiPayload['classification_target'] = classificationTarget;
         }
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -3501,7 +3515,7 @@ export class Punchout {
     }
 
     /**
-     * One vocabulary in full: every permitted value with its title, its description and the badge tone a UI colours it with. The values are read out of the column's CHECK constraint, so the served set IS the set the database accepts and the set the mapping engine understands — a mapping editor offering anything else would produce silently empty fields. `mapping-sources` carries the 25 sources of ADR-0003 (three of them namespaced `cxml.*`, offered only for a cXML account) and `mapping-mutators` the 20 chainable mutators; each value's description names the config keys it reads and which of them are required. Answers 404 for an unknown name.
+     * One vocabulary in full: every permitted value with its title, its description and the badge tone a UI colours it with. The values are read out of the column's CHECK constraint, so the served set IS the set the database accepts and the set the mapping engine understands — a mapping editor offering anything else would produce silently empty fields. `mapping-sources` carries the 26 sources of ADR-0003 (three of them namespaced `cxml.*`, offered only for a cXML account) and `mapping-mutators` the 20 chainable mutators; each value's description names the config keys it reads and which of them are required. Answers 404 for an unknown name.
      *
      * @param {PunchoutVocabulariesGetName} params.name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
@@ -3509,7 +3523,7 @@ export class Punchout {
      */
     punchoutVocabulariesGet(params: { name: PunchoutVocabulariesGetName }): Promise<Models.PunchoutVocabulary>;
     /**
-     * One vocabulary in full: every permitted value with its title, its description and the badge tone a UI colours it with. The values are read out of the column's CHECK constraint, so the served set IS the set the database accepts and the set the mapping engine understands — a mapping editor offering anything else would produce silently empty fields. `mapping-sources` carries the 25 sources of ADR-0003 (three of them namespaced `cxml.*`, offered only for a cXML account) and `mapping-mutators` the 20 chainable mutators; each value's description names the config keys it reads and which of them are required. Answers 404 for an unknown name.
+     * One vocabulary in full: every permitted value with its title, its description and the badge tone a UI colours it with. The values are read out of the column's CHECK constraint, so the served set IS the set the database accepts and the set the mapping engine understands — a mapping editor offering anything else would produce silently empty fields. `mapping-sources` carries the 26 sources of ADR-0003 (three of them namespaced `cxml.*`, offered only for a cXML account) and `mapping-mutators` the 20 chainable mutators; each value's description names the config keys it reads and which of them are required. Answers 404 for an unknown name.
      *
      * @param {PunchoutVocabulariesGetName} name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}

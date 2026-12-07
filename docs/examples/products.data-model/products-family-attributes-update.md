@@ -13,6 +13,7 @@ const result = await productsDataModel.productsFamilyAttributesUpdate({
     id: '',
     attributeId: '', // optional
     familyId: '', // optional
+    groupId: '', // optional
     isRequired: true, // optional
     position: 1, // optional
     requiredChannels: [
