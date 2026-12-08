@@ -1731,13 +1731,13 @@ export class CustomersContacts {
     }
 
     /**
-     * Same row as the contact route, reached from the organization. 'contact_id' is required and must belong to THIS organization — the picker offering the contacts is not filtered, so the membership check here is what stops a call with one company being filed under someone else's person.
+     * Same row as the contact route, reached from the organization. With 'contact_id' the entry is filed under that person, who must belong to THIS organization — the picker offering the contacts is not filtered, so the membership check here is what stops a call with one company being filed under someone else's person. Without 'contact_id' the entry is on the company alone and names no person: a message to a whole company, for instance (7.1.0).
      *
-     * @param {string} params.organizationId - The company the entry is filed under. The `contact_id` in the body has to belong to it.
-     * @param {string} params.contactId - The person dealt with. Must be a contact of this organization.
+     * @param {string} params.organizationId - The company the entry is filed under. A `contact_id` in the body has to belong to it.
      * @param {string} params.subject - One line a person can scan in a timeline. Required — an entry nobody can read at a glance is not worth the row.
      * @param {string} params.actor - Who logged it (operator id or email). Free text; this app does not resolve it.
      * @param {string} params.assignee - Who does the follow-up — a name or a sales-rep code, as the caller names them. Free text; this app does not resolve it.
+     * @param {string} params.contactId - The person dealt with. Must be a contact of this organization. Absent or null: an entry on the company alone.
      * @param {string} params.dueAt - When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
      * @param {ContactActivityKind} params.kind - What happened. 'system' is deliberately NOT accepted — those rows are the registration decision trail and are written by the approve/reject routes. Default 'note'.
      * @param {string} params.note - The long form. Stored inside the event payload as `note`, not as a column of its own.
@@ -1745,15 +1745,15 @@ export class CustomersContacts {
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactEvent>}
      */
-    customersOrganizationsEventsCreate(params: { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string }): Promise<Models.ContactEvent>;
+    customersOrganizationsEventsCreate(params: { organizationId: string, subject: string, actor?: string, assignee?: string, contactId?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string }): Promise<Models.ContactEvent>;
     /**
-     * Same row as the contact route, reached from the organization. 'contact_id' is required and must belong to THIS organization — the picker offering the contacts is not filtered, so the membership check here is what stops a call with one company being filed under someone else's person.
+     * Same row as the contact route, reached from the organization. With 'contact_id' the entry is filed under that person, who must belong to THIS organization — the picker offering the contacts is not filtered, so the membership check here is what stops a call with one company being filed under someone else's person. Without 'contact_id' the entry is on the company alone and names no person: a message to a whole company, for instance (7.1.0).
      *
-     * @param {string} organizationId - The company the entry is filed under. The `contact_id` in the body has to belong to it.
-     * @param {string} contactId - The person dealt with. Must be a contact of this organization.
+     * @param {string} organizationId - The company the entry is filed under. A `contact_id` in the body has to belong to it.
      * @param {string} subject - One line a person can scan in a timeline. Required — an entry nobody can read at a glance is not worth the row.
      * @param {string} actor - Who logged it (operator id or email). Free text; this app does not resolve it.
      * @param {string} assignee - Who does the follow-up — a name or a sales-rep code, as the caller names them. Free text; this app does not resolve it.
+     * @param {string} contactId - The person dealt with. Must be a contact of this organization. Absent or null: an entry on the company alone.
      * @param {string} dueAt - When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
      * @param {ContactActivityKind} kind - What happened. 'system' is deliberately NOT accepted — those rows are the registration decision trail and are written by the approve/reject routes. Default 'note'.
      * @param {string} note - The long form. Stored inside the event payload as `note`, not as a column of its own.
@@ -1762,22 +1762,22 @@ export class CustomersContacts {
      * @returns {Promise<Models.ContactEvent>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersOrganizationsEventsCreate(organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string): Promise<Models.ContactEvent>;
+    customersOrganizationsEventsCreate(organizationId: string, subject: string, actor?: string, assignee?: string, contactId?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string): Promise<Models.ContactEvent>;
     customersOrganizationsEventsCreate(
-        paramsOrFirst: { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string } | string,
+        paramsOrFirst: { organizationId: string, subject: string, actor?: string, assignee?: string, contactId?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (ContactActivityKind)?, (string)?, (string)?]    
     ): Promise<Models.ContactEvent> {
-        let params: { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
+        let params: { organizationId: string, subject: string, actor?: string, assignee?: string, contactId?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, subject: string, actor?: string, assignee?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
+            params = (paramsOrFirst || {}) as { organizationId: string, subject: string, actor?: string, assignee?: string, contactId?: string, dueAt?: string, kind?: ContactActivityKind, note?: string, occurredAt?: string };
         } else {
             params = {
                 organizationId: paramsOrFirst as string,
-                contactId: rest[0] as string,
-                subject: rest[1] as string,
-                actor: rest[2] as string,
-                assignee: rest[3] as string,
+                subject: rest[0] as string,
+                actor: rest[1] as string,
+                assignee: rest[2] as string,
+                contactId: rest[3] as string,
                 dueAt: rest[4] as string,
                 kind: rest[5] as ContactActivityKind,
                 note: rest[6] as string,
@@ -1786,10 +1786,10 @@ export class CustomersContacts {
         }
         
         const organizationId = params.organizationId;
-        const contactId = params.contactId;
         const subject = params.subject;
         const actor = params.actor;
         const assignee = params.assignee;
+        const contactId = params.contactId;
         const dueAt = params.dueAt;
         const kind = params.kind;
         const note = params.note;
@@ -1797,9 +1797,6 @@ export class CustomersContacts {
 
         if (typeof organizationId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "organizationId"');
-        }
-        if (typeof contactId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "contactId"');
         }
         if (typeof subject === 'undefined') {
             throw new RevenexxException('Missing required parameter: "subject"');

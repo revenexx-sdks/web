@@ -14309,7 +14309,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         assignee?: string | null;
         /**
-         * The person this entry is about. Always set: even a company-level activity is filed against somebody, so a timeline never has anonymous rows.
+         * The person this entry is about. Null for an entry on the company alone — a decision about the company, or an activity logged on the company without a person (a message to everybody there).
          */
         contact_id?: string | null;
         /**
@@ -14341,7 +14341,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         occurred_at?: string | null;
         /**
-         * The company this entry belongs to, DERIVED from the contact and never taken from a request body — which is what stops a call with one company being filed under someone else's person. Null when the contact has no organization.
+         * The company this entry belongs to: DERIVED from the contact, or the company addressed in the URL for an entry on the company alone, and never taken from a request body — which is what stops a call with one company being filed under someone else's person. Null when the contact has no organization.
          */
         organization_id?: string | null;
         /**
@@ -34742,9 +34742,9 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         assignee?: string | null;
         /**
-         * The person dealt with. Must be a contact of this organization.
+         * The person dealt with. Must be a contact of this organization. Absent or null: an entry on the company alone.
          */
-        contact_id: string;
+        contact_id?: string | null;
         /**
          * When the follow-up is due. Makes the entry a follow-up: it is listed under Follow-ups until POST /customers/contact_events/{id}/done. Null or absent: a plain entry.
          */
