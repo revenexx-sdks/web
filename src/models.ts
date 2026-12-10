@@ -140,6 +140,9 @@ import { ChannelVocabularyTone } from "./enums/channel-vocabulary-tone"
 import { ChannelVocabularyName } from "./enums/channel-vocabulary-name"
 import { ChannelVocabularySource } from "./enums/channel-vocabulary-source"
 import { ChannelVocabularyRefName } from "./enums/channel-vocabulary-ref-name"
+import { ClassificationFormClassState } from "./enums/classification-form-class-state"
+import { ClassificationFormFieldDataType } from "./enums/classification-form-field-data-type"
+import { ClassificationFormFieldOrigin } from "./enums/classification-form-field-origin"
 import { ConfirmResponseChannel } from "./enums/confirm-response-channel"
 import { ConfirmResponseState } from "./enums/confirm-response-state"
 import { ConsentEventChannel } from "./enums/consent-event-channel"
@@ -151,6 +154,7 @@ import { ConsentImportLegalBasis } from "./enums/consent-import-legal-basis"
 import { ConsentImportState } from "./enums/consent-import-state"
 import { ConsentImportRequestChannel } from "./enums/consent-import-request-channel"
 import { ConsentImportRequestLegalBasis } from "./enums/consent-import-request-legal-basis"
+import { VendorLegalBasisOverride } from "./enums/vendor-legal-basis-override"
 import { ConsentRecordAction } from "./enums/consent-record-action"
 import { ConsentRecordSurface } from "./enums/consent-record-surface"
 import { ConsentRecordCreateRequestAction } from "./enums/consent-record-create-request-action"
@@ -207,6 +211,8 @@ import { CostCentersVocabularyTone } from "./enums/cost-centers-vocabulary-tone"
 import { CostCentersVocabularyName } from "./enums/cost-centers-vocabulary-name"
 import { CostCentersVocabularySource } from "./enums/cost-centers-vocabulary-source"
 import { CostCentersVocabularySummaryName } from "./enums/cost-centers-vocabulary-summary-name"
+import { CustomersVocabularyDefaultTone } from "./enums/customers-vocabulary-default-tone"
+import { CustomersVocabularySource } from "./enums/customers-vocabulary-source"
 import { PagePopupFrequency } from "./enums/page-popup-frequency"
 import { PagePopupTrigger } from "./enums/page-popup-trigger"
 import { DirectOrderBudgetBasis } from "./enums/direct-order-budget-basis"
@@ -250,6 +256,8 @@ import { FormSummaryAttentionTone } from "./enums/form-summary-attention-tone"
 import { FormsVocabularyTone } from "./enums/forms-vocabulary-tone"
 import { FormsVocabularyName } from "./enums/forms-vocabulary-name"
 import { FormsVocabularySummaryName } from "./enums/forms-vocabulary-summary-name"
+import { HighlightOptionOrigin } from "./enums/highlight-option-origin"
+import { HighlightsAssignReportClassFeatures } from "./enums/highlights-assign-report-class-features"
 import { InventoryReceiveWarningCode } from "./enums/inventory-receive-warning-code"
 import { InventoryVocabularyDefaultTone } from "./enums/inventory-vocabulary-default-tone"
 import { InventoryVocabularySource } from "./enums/inventory-vocabulary-source"
@@ -299,6 +307,7 @@ import { LoyaltyMembershipHolder } from "./enums/loyalty-membership-holder"
 import { LoyaltyMembershipStatus } from "./enums/loyalty-membership-status"
 import { LoyaltyMembershipPatchStatus } from "./enums/loyalty-membership-patch-status"
 import { LoyaltyMembershipWriteStatus } from "./enums/loyalty-membership-write-status"
+import { LoyaltyPointLedgerEntryKind } from "./enums/loyalty-point-ledger-entry-kind"
 import { LoyaltyProgramHolder } from "./enums/loyalty-program-holder"
 import { LoyaltyProgramKind } from "./enums/loyalty-program-kind"
 import { LoyaltyProgramPeriod } from "./enums/loyalty-program-period"
@@ -345,6 +354,10 @@ import { MarketReadinessCheckId } from "./enums/market-readiness-check-id"
 import { MarketReadinessWarningReasons } from "./enums/market-readiness-warning-reasons"
 import { MarketReadinessSeverity } from "./enums/market-readiness-severity"
 import { MarketReadinessReportWarningReasons } from "./enums/market-readiness-report-warning-reasons"
+import { SubscriptionChannel } from "./enums/subscription-channel"
+import { SubscriptionLegalBasis } from "./enums/subscription-legal-basis"
+import { SubscriptionSource } from "./enums/subscription-source"
+import { SubscriptionState } from "./enums/subscription-state"
 import { MarketsVocabularyTone } from "./enums/markets-vocabulary-tone"
 import { MarketsVocabularyName } from "./enums/markets-vocabulary-name"
 import { MarketsVocabularySource } from "./enums/markets-vocabulary-source"
@@ -425,6 +438,7 @@ import { PaymentTermUpdateRequestTone } from "./enums/payment-term-update-reques
 import { PaymentVocabularyTone } from "./enums/payment-vocabulary-tone"
 import { PendingApprovalApproverType } from "./enums/pending-approval-approver-type"
 import { PendingApprovalStatus } from "./enums/pending-approval-status"
+import { PermissionHolderScope } from "./enums/permission-holder-scope"
 import { PointLedgerEntryKind } from "./enums/point-ledger-entry-kind"
 import { PreferenceCentreChannel } from "./enums/preference-centre-channel"
 import { PreferenceLinksRequestChannel } from "./enums/preference-links-request-channel"
@@ -561,6 +575,11 @@ import { QuoteEventVisibility } from "./enums/quote-event-visibility"
 import { QuoteItemDecision } from "./enums/quote-item-decision"
 import { QuoteItemPriceReason } from "./enums/quote-item-price-reason"
 import { QuoteLineInputPriceReason } from "./enums/quote-line-input-price-reason"
+import { QuoteReleaseDecidedStatus } from "./enums/quote-release-decided-status"
+import { QuoteReleaseDeclinedStatus } from "./enums/quote-release-declined-status"
+import { QuoteReleaseRequestedStatus } from "./enums/quote-release-requested-status"
+import { QuotesVocabularyDefaultTone } from "./enums/quotes-vocabulary-default-tone"
+import { QuotesVocabularySource } from "./enums/quotes-vocabulary-source"
 import { RedemptionReleaseReason } from "./enums/redemption-release-reason"
 import { RedemptionState } from "./enums/redemption-state"
 import { ReferralState } from "./enums/referral-state"
@@ -571,7 +590,9 @@ import { RepLoginChangeReason } from "./enums/rep-login-change-reason"
 import { RepLoginChangeState } from "./enums/rep-login-change-state"
 import { RepLoginRemovalState } from "./enums/rep-login-removal-state"
 import { RepSessionKind } from "./enums/rep-session-kind"
+import { RepMfaApprovalStatus } from "./enums/rep-mfa-approval-status"
 import { RepMfaFactor } from "./enums/rep-mfa-factor"
+import { RepSignInDecision } from "./enums/rep-sign-in-decision"
 import { RepSecondFactorMethod } from "./enums/rep-second-factor-method"
 import { RepWorklistScope } from "./enums/rep-worklist-scope"
 import { ReservationStatus } from "./enums/reservation-status"
@@ -582,10 +603,10 @@ import { PriceTaxBasisSource } from "./enums/price-tax-basis-source"
 import { ReviewSource } from "./enums/review-source"
 import { ReviewState } from "./enums/review-state"
 import { ReviewFormState } from "./enums/review-form-state"
-import { ReviewRequestState } from "./enums/review-request-state"
 import { ReviewSubmitResultRequestState } from "./enums/review-submit-result-request-state"
 import { ReviewWriteSource } from "./enums/review-write-source"
 import { ReviewWriteState } from "./enums/review-write-state"
+import { ReviewsReviewRequestState } from "./enums/reviews-review-request-state"
 import { RewardRedemptionState } from "./enums/reward-redemption-state"
 import { RoleCatalogResponseSource } from "./enums/role-catalog-response-source"
 import { RoleCopyResponseTone } from "./enums/role-copy-response-tone"
@@ -594,6 +615,10 @@ import { RoleUpdateRequestTone } from "./enums/role-update-request-tone"
 import { RoleUpdateResponseTone } from "./enums/role-update-response-tone"
 import { SalesRepVocabularyDefaultTone } from "./enums/sales-rep-vocabulary-default-tone"
 import { SalesRepVocabularySource } from "./enums/sales-rep-vocabulary-source"
+import { SalesRoleScope } from "./enums/sales-role-scope"
+import { SalesRoleCreateRequestScope } from "./enums/sales-role-create-request-scope"
+import { SalesRoleUpdateRequestScope } from "./enums/sales-role-update-request-scope"
+import { SalesUserMembershipScope } from "./enums/sales-user-membership-scope"
 import { SalesUserRoleScope } from "./enums/sales-user-role-scope"
 import { SalesUserScopeDefault } from "./enums/sales-user-scope-default"
 import { SeedRequestMode } from "./enums/seed-request-mode"
@@ -620,6 +645,7 @@ import { ShippingRatesBasisMatrixBasisDefault } from "./enums/shipping-rates-bas
 import { ShippingServiceLevelCreateRequestTone } from "./enums/shipping-service-level-create-request-tone"
 import { ShippingServiceLevelRowTone } from "./enums/shipping-service-level-row-tone"
 import { ShippingServiceLevelUpdateRequestTone } from "./enums/shipping-service-level-update-request-tone"
+import { ShippingShippingWeightUnitRowTone } from "./enums/shipping-shipping-weight-unit-row-tone"
 import { ShippingTaxUnresolvedReason } from "./enums/shipping-tax-unresolved-reason"
 import { ShippingTaxMarketSource } from "./enums/shipping-tax-market-source"
 import { ShippingTaxContextVia } from "./enums/shipping-tax-context-via"
@@ -639,10 +665,6 @@ import { StoreAssetRequestVisibility } from "./enums/store-asset-request-visibil
 import { SubmitCartResultOutcome } from "./enums/submit-cart-result-outcome"
 import { SubmitItemType } from "./enums/submit-item-type"
 import { SubmitResultOutcome } from "./enums/submit-result-outcome"
-import { SubscriptionChannel } from "./enums/subscription-channel"
-import { SubscriptionLegalBasis } from "./enums/subscription-legal-basis"
-import { SubscriptionSource } from "./enums/subscription-source"
-import { SubscriptionState } from "./enums/subscription-state"
 import { SubscriptionRequestChannel } from "./enums/subscription-request-channel"
 import { SubscriptionRequestSource } from "./enums/subscription-request-source"
 import { SubscriptionTypeCreateRequestChannels } from "./enums/subscription-type-create-request-channels"
@@ -657,9 +679,9 @@ import { TagManagerTriggerInputKind } from "./enums/tag-manager-trigger-input-ki
 import { TagManagerVariableKind } from "./enums/tag-manager-variable-kind"
 import { TagManagerVariableInputKind } from "./enums/tag-manager-variable-input-kind"
 import { TagManagerVocabularySource } from "./enums/tag-manager-vocabulary-source"
+import { TextMappingApplyResultApplyState } from "./enums/text-mapping-apply-result-apply-state"
 import { TurnoverEntrySource } from "./enums/turnover-entry-source"
 import { ValidationFailedResponseStatus } from "./enums/validation-failed-response-status"
-import { VendorLegalBasisOverride } from "./enums/vendor-legal-basis-override"
 import { VendorCreateRequestLegalBasisOverride } from "./enums/vendor-create-request-legal-basis-override"
 import { VendorUpdateRequestLegalBasisOverride } from "./enums/vendor-update-request-legal-basis-override"
 import { VocabularyTone } from "./enums/vocabulary-tone"
@@ -3891,6 +3913,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         storage?: AttributeFieldStorage;
         /**
+         * Whether a storefront shows this field (PE-1898): the attribute's own `storefront_visible` AND that of the group it is shown under — the family's display group when it names one, else the attribute's own (`group`). True when neither says false. `active` plays no part. The field is answered either way: a form still needs it.
+         */
+        storefront_visible?: boolean;
+        /**
          * The control to draw. Mapped from `attributes.type`, which carries no CHECK on purpose — an unknown type answers 'text' rather than nothing.
          */
         type?: string;
@@ -4031,6 +4057,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         source_synced_at?: string | null;
         /**
+         * Whether a storefront shows the attributes shown under this group (PE-1898). False for a section of control data — conversion factors, price calculation types, packaging — that administration needs and a shop must not display. Independent of `active`, which is about assignment only. `GET /products/attribute-schema` answers the resolved value per field. A person may change it while the source system leads `catalog_structure`.
+         */
+        storefront_visible?: boolean;
+        /**
          * When the row was last written. Server-set — it is not part of any request body.
          */
         updated_at?: string;
@@ -4076,6 +4106,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
+        /**
+         * Whether a storefront shows the attributes shown under this group (PE-1898). False for a section of control data — conversion factors, price calculation types, packaging — that administration needs and a shop must not display. Independent of `active`, which is about assignment only. `GET /products/attribute-schema` answers the resolved value per field. A person may change it while the source system leads `catalog_structure`.
+         */
+        storefront_visible?: boolean;
     }
 
     /**
@@ -4127,6 +4161,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         source_synced_at?: string;
         /**
+         * The literal `?storefront_visible=` value this call was understood to carry.
+         */
+        storefront_visible?: string;
+        /**
          * The literal `?updated_at=` value this call was understood to carry.
          */
         updated_at?: string;
@@ -4177,6 +4215,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
+        /**
+         * Whether a storefront shows the attributes shown under this group (PE-1898). False for a section of control data — conversion factors, price calculation types, packaging — that administration needs and a shop must not display. Independent of `active`, which is about assignment only. `GET /products/attribute-schema` answers the resolved value per field. A person may change it while the source system leads `catalog_structure`.
+         */
+        storefront_visible?: boolean;
     }
 
     /**
@@ -4573,6 +4615,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         source_synced_at?: string | null;
         /**
+         * Whether a storefront shows this attribute (PE-1898). It is shown only when this flag and that of the group it is shown under are both true — `GET /products/attribute-schema` answers that resolved value per field. Independent of `active`, which is about assignment only. A person may change it while the source system leads `catalog_structure`.
+         */
+        storefront_visible?: boolean;
+        /**
          * Which editor the value asks for — 'text', 'select', 'metric', 'price', 'asset_collection', 'reference_entity'. Carries no CHECK on purpose: an integrator adds a type, and `GET /products/attribute-schema` maps an unknown one onto a text field rather than refusing to answer.
          */
         type?: string;
@@ -4666,6 +4712,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
+        /**
+         * Whether a storefront shows this attribute (PE-1898). It is shown only when this flag and that of the group it is shown under are both true — `GET /products/attribute-schema` answers that resolved value per field. Independent of `active`, which is about assignment only. A person may change it while the source system leads `catalog_structure`.
+         */
+        storefront_visible?: boolean;
         /**
          * Which editor the value asks for — 'text', 'select', 'metric', 'price', 'asset_collection', 'reference_entity'. Carries no CHECK on purpose: an integrator adds a type, and `GET /products/attribute-schema` maps an unknown one onto a text field rather than refusing to answer.
          */
@@ -4765,6 +4815,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         source_synced_at?: string;
         /**
+         * The literal `?storefront_visible=` value this call was understood to carry.
+         */
+        storefront_visible?: string;
+        /**
          * The literal `?type=` value this call was understood to carry.
          */
         type?: string;
@@ -4863,6 +4917,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
          */
         source_synced_at?: string | null;
+        /**
+         * Whether a storefront shows this attribute (PE-1898). It is shown only when this flag and that of the group it is shown under are both true — `GET /products/attribute-schema` answers that resolved value per field. Independent of `active`, which is about assignment only. A person may change it while the source system leads `catalog_structure`.
+         */
+        storefront_visible?: boolean;
         /**
          * Which editor the value asks for — 'text', 'select', 'metric', 'price', 'asset_collection', 'reference_entity'. Carries no CHECK on purpose: an integrator adds a type, and `GET /products/attribute-schema` maps an unknown one onto a text field rather than refusing to answer.
          */
@@ -10375,6 +10433,58 @@ response carries no `tenant_id` (the listing envelope does) and no
     /**
      * 
      */
+    export type CampaignsVocabulary = {
+        /**
+         * The app that owns this vocabulary.
+         */
+        app: string;
+        /**
+         * Always true: a value outside the list is refused.
+         */
+        closed?: boolean;
+        /**
+         * The tone of a value that names none.
+         */
+        default_tone?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        description?: object | null;
+        /**
+         * Vocabulary name, unique within the app.
+         */
+        name: string;
+        /**
+         * Where the values come from: the database CHECK (`schema`) or this app's code.
+         */
+        source?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        title?: object;
+        /**
+         * The allowed values, in display order.
+         */
+        values: object[];
+    }
+
+    /**
+     * 
+     */
+    export type CampaignsVocabularyIndex = {
+        /**
+         * The app that owns these vocabularies.
+         */
+        app: string;
+        /**
+         * Every vocabulary this app publishes, without its values; one call per vocabulary fills it.
+         */
+        vocabularies: object[];
+    }
+
+    /**
+     * 
+     */
     export type Cart = {
         /**
          * When the cart was abandoned — by hand, or by the cart-maintenance sweep. This is the only instant the abandonment funnel has, and nothing else in the platform writes it. carts.reopen clears it.
@@ -11760,6 +11870,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         deleted_by_id?: string | null;
         /**
+         * The codes this category had before, the one given up last first, each with `until`, when it was given up — so an address built from an old code (a storefront category URL) still finds the category. Maintained by this app on every update through it that changes `code`: the code given up is added, a code taken back is removed, and the last twenty are kept. A code may be listed by more than one category; a category holding it now comes first, then the one with the latest `until`. Read-only: a write that names it has it dropped.
+         */
+        earlier_codes?: object | null;
+        /**
          * The key this category has in the system that owns the classification — an ETIM or eCl@ss group, a BMEcat catalogue group, the ERP's own product group. Unique per tenant where set. `code` stays this app's identifier and a merchant may rename it; this is what the source calls the same node, which is what keeps the next import pointing at it.
          */
         external_id?: string | null;
@@ -11844,7 +11958,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         updated_at?: string;
         /**
-         * Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with one exception: `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). Nothing else here is read by this app.
+         * Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
          */
         values?: object | null;
     }
@@ -11930,7 +12044,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         trash_batch?: string | null;
         /**
-         * Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with one exception: `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). Nothing else here is read by this app.
+         * Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
          */
         values?: object | null;
     }
@@ -11967,6 +12081,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The literal `?deleted_by_id=` value this call was understood to carry.
          */
         deleted_by_id?: string;
+        /**
+         * The literal `?earlier_codes=` value this call was understood to carry.
+         */
+        earlier_codes?: string;
         /**
          * The literal `?external_id=` value this call was understood to carry.
          */
@@ -12139,7 +12257,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         trash_batch?: string | null;
         /**
-         * Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with one exception: `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). Nothing else here is read by this app.
+         * Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
          */
         values?: object | null;
     }
@@ -12979,6 +13097,241 @@ response carries no `tenant_id` (the listing envelope does) and no
     /**
      * 
      */
+    export type ClassFamilyRules = {
+        /**
+         * The class, by the standard's code. One rule per class and standard. Not checked against the standard: a rule for a class no product gets never applies.
+         */
+        class_code?: string;
+        /**
+         * The name the standard gives the class, per language, read when the rule is written; null when the standards could not be read then, until the apply-text-mappings schedule names it. Kept by this app; a value sent in a write is dropped.
+         */
+        class_label?: object | null;
+        /**
+         * When the row was created. Server-set — it is not part of any request body.
+         */
+        created_at?: string;
+        /**
+         * The family a product WITHOUT a family gets when it is given the class. A product that has a family keeps it. A retired family is refused with 409 `entry_inactive`; deleting the family deletes the rule.
+         */
+        family_id?: string;
+        /**
+         * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * Whether the source system leads these records for this tenant (RAD-576, setting `source_leading_groups`): `catalog_structure` true means only a call no person makes — an import, an integration, a schedule — creates, changes or deletes them, and a person's write answers 403 `field_source_owned`. The Cockpit locks the form on it. Answered on every read, never stored and dropped from a write; a cached read may show a settings change up to half an hour late.
+         */
+        source_led?: object;
+        /**
+         * The standard of the class, by its code in capitals.
+         */
+        system?: string;
+        /**
+         * When the row was last written. Server-set — it is not part of any request body.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type ClassFamilyRulesCreateRequest = {
+        /**
+         * The class, by the standard's code. One rule per class and standard. Not checked against the standard: a rule for a class no product gets never applies.
+         */
+        class_code: string;
+        /**
+         * The family a product WITHOUT a family gets when it is given the class. A product that has a family keeps it. A retired family is refused with 409 `entry_inactive`; deleting the family deletes the rule.
+         */
+        family_id: string;
+        /**
+         * The standard of the class, by its code in capitals.
+         */
+        system: string;
+    }
+
+    /**
+     * The exact-column filters this call was understood to carry, verbatim as they arrived. A query parameter that is not a column of `class_family_rules` — `?status=`, a typo, a filter another entity has — is DROPPED and does not appear here, and the list comes back unfiltered. This object is the only way to tell that apart from "nothing matched".
+     */
+    export type ClassFamilyRulesFilter = {
+        /**
+         * The literal `?class_code=` value this call was understood to carry.
+         */
+        class_code?: string;
+        /**
+         * The literal `?class_label=` value this call was understood to carry.
+         */
+        class_label?: string;
+        /**
+         * The literal `?created_at=` value this call was understood to carry.
+         */
+        created_at?: string;
+        /**
+         * The literal `?family_id=` value this call was understood to carry.
+         */
+        family_id?: string;
+        /**
+         * The literal `?id=` value this call was understood to carry.
+         */
+        id?: string;
+        /**
+         * The literal `?system=` value this call was understood to carry.
+         */
+        system?: string;
+        /**
+         * The literal `?updated_at=` value this call was understood to carry.
+         */
+        updated_at?: string;
+    }
+
+    export type DefaultClassFamilyRulesFilter = ClassFamilyRulesFilter & {
+        [key: string]: any;
+        [__default]: true;
+    };
+
+    /**
+     * Partial update — omitted fields keep their current value.
+     */
+    export type ClassFamilyRulesUpdateRequest = {
+        /**
+         * The class, by the standard's code. One rule per class and standard. Not checked against the standard: a rule for a class no product gets never applies.
+         */
+        class_code?: string;
+        /**
+         * The family a product WITHOUT a family gets when it is given the class. A product that has a family keeps it. A retired family is refused with 409 `entry_inactive`; deleting the family deletes the rule.
+         */
+        family_id?: string;
+        /**
+         * The standard of the class, by its code in capitals.
+         */
+        system?: string;
+    }
+
+    /**
+     * The product's class in one standard as a form.
+     */
+    export type ClassificationForm = {
+        /**
+         * What reading the class answered: `missing` the release does not hold it, `unreachable` the standards are down, `absent` the classifications app is not installed, `none` no class.
+         */
+        class_state?: ClassificationFormClassState;
+        /**
+         * The product's classification in the standard (`id`, `class_code`, `release`, `source`, `check_state`, `completeness`, `label`), or null when it has none.
+         */
+        classification?: object | null;
+        /**
+         * The class's features, in the class's order.
+         */
+        features?: ClassificationFormField[];
+        /**
+         * False when the classifications app is not installed.
+         */
+        installed?: boolean;
+        /**
+         * Values of this standard the product holds for features its class does not list — kept, for example, after a class change.
+         */
+        outside_class?: ClassificationFormField[];
+        /**
+         * False while the class could not be read.
+         */
+        standards_reachable?: boolean;
+        /**
+         * The standard.
+         */
+        system?: string;
+    }
+
+    /**
+     * One feature as a form field.
+     */
+    export type ClassificationFormField = {
+        /**
+         * The attribute that stands for the feature (`id`, `code`), or null while none does — a save creates it.
+         */
+        attribute?: object | null;
+        /**
+         * The code the attribute has, or will have.
+         */
+        attribute_code?: string;
+        /**
+         * The feature code.
+         */
+        code?: string;
+        /**
+         * What kind of value the feature takes.
+         */
+        data_type?: ClassificationFormFieldDataType;
+        /**
+         * Label per language.
+         */
+        label?: object;
+        /**
+         * The marks the value carries: `unresolved`, `not_a_number`, `not_a_boolean`, `not_a_range`, `unit_mismatch`, `outside_class`, `unverified`.
+         */
+        marks?: string[];
+        /**
+         * Whether a select stores several codes.
+         */
+        multiple?: boolean;
+        /**
+         * `standard` or `own` (a feature the tenant added to the class). Only for a feature of the class.
+         */
+        origin?: ClassificationFormFieldOrigin;
+        /**
+         * Values stored per language or channel.
+         */
+        other_scopes?: object[];
+        /**
+         * The unit's code.
+         */
+        unit?: string | null;
+        /**
+         * The unit's symbol, for display.
+         */
+        unit_symbol?: string | null;
+        /**
+         * The product's value in the common scope, as stored; null when none.
+         */
+        value?: string;
+        /**
+         * The values a select offers, the tenant's adaptations laid over. Only for a feature of the class.
+         */
+        values?: object[];
+    }
+
+    /**
+     * Classes for the product, with why.
+     */
+    export type ClassificationSuggestions = {
+        /**
+         * The product's classification in the standard (`id`, `class_code`, `release`, `check_state`), or null.
+         */
+        current?: object | null;
+        /**
+         * False when the classifications app is not installed: only neighbours were counted.
+         */
+        installed?: boolean;
+        /**
+         * Neighbours' classes first, the most frequent first; then the search hits.
+         */
+        items?: object[];
+        /**
+         * False when the search could not be asked.
+         */
+        standards_reachable?: boolean;
+        /**
+         * The standard.
+         */
+        system?: string;
+        /**
+         * The words of the name that were searched.
+         */
+        terms?: string[];
+    }
+
+    /**
+     * 
+     */
     export type ClassificationValuesClass = {
         /**
          * The class, by the standard's code.
@@ -13114,6 +13467,74 @@ response carries no `tenant_id` (the listing envelope does) and no
          * Where the last call stopped; leave out to start.
          */
         cursor?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type ClassificationValuesWriteRequest = {
+        /**
+         * Ignored: a bulk dialog sends the class it narrowed its pickers to.
+         */
+        class_code?: string | null;
+        /**
+         * Instead of `values`, one feature — the shape a bulk dialog sends.
+         */
+        feature?: string;
+        /**
+         * The standard.
+         */
+        system: string;
+        /**
+         * With `feature`: the value as typed. Empty or null clears.
+         */
+        value?: string;
+        /**
+         * With `feature`: a value picked from the standard. Wins over `value`.
+         */
+        value_code?: string | null;
+        /**
+         * Feature code to value, at most 200. A value as any write takes it (a code, an option text, `"35 mm"`, `[10, 40]`, `true`); null clears.
+         */
+        values?: object;
+    }
+
+    /**
+     * What the save stored.
+     */
+    export type ClassificationValuesWriteResult = {
+        /**
+         * Attributes created for features that had none.
+         */
+        attributes_created?: string[];
+        /**
+         * Features no attribute could be created for (`system`, `feature`, `code`, `message`); their values were not stored.
+         */
+        attributes_failed?: object[];
+        /**
+         * What the resolution found, as every write reports it.
+         */
+        classification_report?: object | null;
+        /**
+         * The product's class in one standard as a form.
+         */
+        form?: ClassificationForm;
+        /**
+         * The product's id.
+         */
+        id?: string;
+        /**
+         * Its SKU.
+         */
+        sku?: string;
+        /**
+         * The standard.
+         */
+        system?: string;
+        /**
+         * Values that changed and were written. A value the same as the stored one, as it would be stored, is not written; when none changed, nothing is written at all — `updated_at` and the completeness stay as they were — and this is 0.
+         */
+        written?: number;
     }
 
     /**
@@ -13533,6 +13954,112 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
+     * One tool a merchant uses, as they declare it: the company behind it, where data goes, the purposes it serves and the storage it leaves on a device.
+     */
+    export type ConsentManagerVendor = {
+        /**
+         * The company's postal address, as the banner names it.
+         */
+        address?: string | null;
+        /**
+         * The catalogue entry this vendor was adopted from; null for a vendor the tenant described themselves. It is provenance — nothing re-reads the catalogue through it.
+         */
+        catalog_key?: string | null;
+        /**
+         * Null unless this vendor was adopted from the catalogue and the shipped catalogue is newer. Then it names both versions. Nothing about the vendor changes until the merchant adopts it again with `refresh: true`.
+         */
+        catalog_update?: object | null;
+        /**
+         * The catalogue version the adopted copy was taken from. A read flags the vendor when the shipped catalogue is newer, and nothing changes until the merchant refreshes it.
+         */
+        catalog_version?: string | null;
+        /**
+         * What kind of tool this is — analytics, advertising, chat, video — as the catalogue groups it. Presentation only.
+         */
+        category?: string | null;
+        /**
+         * Other vendors this one loads in turn — Google Tag Manager loading Google Analytics — by vendor code, so the banner can name every link of the chain.
+         */
+        chains?: string[] | null;
+        /**
+         * The vendor's fixed identity, as the Tag Manager, the visitor's cookie and every record name it. Lowercase letters, digits and '-'. For an adopted vendor it is the catalogue key.
+         */
+        code?: string;
+        /**
+         * The legal entity behind the tool, as the banner names it.
+         */
+        company?: string | null;
+        /**
+         * The company's country, ISO 3166-1 alpha-2.
+         */
+        country?: string | null;
+        /**
+         * When the row was created. Server-set.
+         */
+        created_at?: string;
+        /**
+         * What the tool does, in the banner's second layer. A text per language tag, e.g. { "de": "…", "en": "…" }.
+         */
+        description?: object | null;
+        /**
+         * Where the vendor's data processing terms are published, if anywhere.
+         */
+        dpa_url?: string | null;
+        /**
+         * The hosts the tool contacts. A storefront blocks requests to them until the vendor is allowed; the Tag Manager checks its tags against them.
+         */
+        hosts?: string[] | null;
+        /**
+         * The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
+         */
+        id?: string;
+        /**
+         * Whether this row takes part in the next published version. Switching it off keeps the row and leaves it out of every version published afterwards; versions already published are untouched.
+         */
+        is_active?: boolean;
+        /**
+         * This vendor's own legal basis where it differs from its purpose's — a cookieless statistics tool on `legitimate_interest` while the rest of statistics waits for `consent`. Null means the purpose's basis applies. The effective basis is this ?? the purpose's.
+         */
+        legal_basis_override?: VendorLegalBasisOverride;
+        /**
+         * The vendor's logo for the admin UI, as a base64 data URI of an SVG, PNG, JPEG or WebP image, at most 20480 characters. Adoption copies the catalogue's logo. Null shows the vendor's initials. It is never part of the delivered policy.
+         */
+        logo?: string | null;
+        /**
+         * The tool as a visitor knows it.
+         */
+        name?: string;
+        /**
+         * Where this row sorts in the order a screen and the banner show them, ascending. Presentation only.
+         */
+        position?: number;
+        /**
+         * The vendor's own privacy policy, linked from the banner.
+         */
+        privacy_policy_url?: string | null;
+        /**
+         * The `@nuxt/scripts` registry entry the storefront loads this tool through, where one exists.
+         */
+        registry_key?: string | null;
+        /**
+         * How long the vendor keeps the data, as the banner states it. A text per language tag, e.g. { "de": "…", "en": "…" }.
+         */
+        retention_note?: object | null;
+        /**
+         * Whether data reaches a country outside the EU/EEA. The banner says so, because a visitor is owed it before agreeing.
+         */
+        third_country_transfer?: boolean;
+        /**
+         * What a third-country transfer rests on, in the words the banner shows.
+         */
+        transfer_basis?: string | null;
+        /**
+         * When the row was last written. Server-set — every route that changes the row stamps it.
+         */
+        updated_at?: string;
+    }
+
+    /**
      * 
      */
     export type ConsentMirrorResult = {
@@ -13717,17 +14244,33 @@ response carries no `tenant_id` (the listing envelope does) and no
      */
     export type ConsentSummary = {
         /**
-         * 
+         * Records per action.
          */
-        attention?: object[];
+        actions?: object;
         /**
-         * 
+         * The start applied.
          */
-        kpis?: object[];
+        from?: string | null;
         /**
-         * Always empty: consents have no dates to plan.
+         * The market counted.
          */
-        upcoming?: object[];
+        market?: string;
+        /**
+         * Per purpose code: granted, denied, objected and the granted rate.
+         */
+        purposes?: object;
+        /**
+         * Records counted.
+         */
+        records?: number;
+        /**
+         * The end applied.
+         */
+        to?: string | null;
+        /**
+         * True when the count stopped at 10,000 records.
+         */
+        truncated?: boolean;
     }
 
     /**
@@ -16494,6 +17037,62 @@ response carries no `tenant_id` (the listing envelope does) and no
     /**
      * 
      */
+    export type CustomersVocabulary = {
+        /**
+         * This app's name — the part before the dot in the qualified id.
+         */
+        app?: string;
+        /**
+         * True when the values are the complete permitted set. For a CHECK-backed vocabulary the constraint guarantees it; for a table-backed one the app refuses a value outside the rows, and for `locales` outside the configured list — the same guarantee by three mechanisms.
+         */
+        closed?: boolean;
+        /**
+         * The tone an unlabelled value gets.
+         */
+        default_tone?: CustomersVocabularyDefaultTone;
+        /**
+         * A plain string, or a locale map keyed by language tag ({ "en": …, "de": … }). Read the requested tag, fall back to `en`. A curated label is a map; a value nobody labelled is humanized into a plain string.
+         */
+        description?: object | null;
+        /**
+         * The values of a table-backed vocabulary the merchant set inactive, in the same shape. Not to be offered — they are here so a screen can still render the title and tone of a record that already carries one. Always present: empty on a vocabulary the data or a setting owns, where nothing can be retired.
+         */
+        inactive?: object[];
+        /**
+         * The vocabulary this is.
+         */
+        name?: string;
+        /**
+         * 'schema' — a CHECK constraint owns the set. 'table' — the tenant's own rows do. 'defaults' — a table-backed set the tenant never wrote down, answered from the built-ins. 'tenant' — the merchant configured the values through a setting (locales).
+         */
+        source?: CustomersVocabularySource;
+        /**
+         * A plain string, or a locale map keyed by language tag ({ "en": …, "de": … }). Read the requested tag, fall back to `en`. A curated label is a map; a value nobody labelled is humanized into a plain string.
+         */
+        title?: object;
+        /**
+         * Every value a new record may take, in the order a select should offer them. A value the merchant set inactive is not among them.
+         */
+        values?: object[];
+    }
+
+    /**
+     * 
+     */
+    export type CustomersVocabularyIndex = {
+        /**
+         * This app's name — the part before the dot in the qualified id `customers.<name>`.
+         */
+        app?: string;
+        /**
+         * Every vocabulary this app publishes, without their values.
+         */
+        vocabularies?: object[];
+    }
+
+    /**
+     * 
+     */
     export type DeclineRequest = {
         /**
          * Why, in the words the merchant will read.
@@ -18869,6 +19468,118 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
+     * One classification feature the family lists without a group of its own, and the display group suggested for it.
+     */
+    export type FamilyGroupSuggestion = {
+        /**
+         * Its code.
+         */
+        attribute_code?: string;
+        /**
+         * The attribute.
+         */
+        attribute_id?: string;
+        /**
+         * The feature's label in the requested language.
+         */
+        attribute_label?: string;
+        /**
+         * The attribute's own group, which the feature shows in until a family group is set; null for none ("Weitere Merkmale").
+         */
+        current_group?: string | null;
+        /**
+         * The family attribute (the link) the suggestion files — what `POST …/group-suggestions/apply` takes to accept it.
+         */
+        family_attribute_id?: string;
+        /**
+         * The group's code: the tenant's group when it has one with this code or label, else the code it would be created with.
+         */
+        group_code?: string;
+        /**
+         * Whether the tenant has the group already.
+         */
+        group_exists?: boolean;
+        /**
+         * The tenant's group, or null when accepting creates it.
+         */
+        group_id?: string | null;
+        /**
+         * The group's label in the requested language.
+         */
+        group_label?: string;
+        /**
+         * The feature, the group and why, as one line for a picker.
+         */
+        label?: string;
+        /**
+         * Why: `by` unit (with the `unit` that matched) or feature (with the `word` of its name that matched).
+         */
+        reason?: object;
+        /**
+         * Why, in the requested language (German unless English is asked for): the unit (`Einheit V`, `unit V`) or the word of the name (`Wort „licht“`, `word "light"`) it was found by.
+         */
+        reason_label?: string;
+    }
+
+    /**
+     * 
+     */
+    export type FamilyGroupSuggestions = {
+        /**
+         * Classification features the family lists without a group of its own.
+         */
+        considered?: number;
+        /**
+         * The family: `id` and `code`.
+         */
+        family?: object;
+        /**
+         * One per feature placed, in the family's order.
+         */
+        suggestions?: FamilyGroupSuggestion[];
+        /**
+         * Of those, the ones neither unit nor name placed.
+         */
+        unmatched?: number;
+    }
+
+    /**
+     * 
+     */
+    export type FamilyGroupSuggestionsApplyRequest = {
+        /**
+         * The family attributes whose suggestion is accepted. Left out: every suggestion.
+         */
+        family_attributes?: string[];
+    }
+
+    /**
+     * 
+     */
+    export type FamilyGroupSuggestionsApplyResult = {
+        /**
+         * Family attributes filed.
+         */
+        applied?: number;
+        /**
+         * The family: `id` and `code`.
+         */
+        family?: object;
+        /**
+         * What was filed where.
+         */
+        filed?: object[];
+        /**
+         * The codes of the groups created.
+         */
+        groups_created?: string[];
+        /**
+         * Ids named that carry no suggestion (any more).
+         */
+        not_suggested?: string[];
+    }
+
+    /**
      * 
      */
     export type FamilyVariants = {
@@ -20889,6 +21600,130 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
     }
 
     /**
+     * 
+     */
+    export type HighlightOption = {
+        /**
+         * The attribute code a highlight list names.
+         */
+        code?: string;
+        /**
+         * The attribute's labels, per language.
+         */
+        labels?: object | null;
+        /**
+         * `family`: a classification feature of the family, in its order; `product`: one the product holds a value for that the family does not list; `chosen`: named by the stored list besides.
+         */
+        origin?: HighlightOptionOrigin;
+    }
+
+    /**
+     * 
+     */
+    export type HighlightOptions = {
+        /**
+         * The stored list, in its order.
+         */
+        chosen?: string[];
+        /**
+         * What the highlights can be picked from, in order.
+         */
+        items?: HighlightOption[];
+        /**
+         * How many a product page shows at most.
+         */
+        max?: number;
+    }
+
+    /**
+     * 
+     */
+    export type HighlightsAssignReport = {
+        /**
+         * Labels several attributes matched: `total`, `by_step` (class_feature, family_order, classification_first, majority, alphabetical) and up to 20 `examples` `{ sku, label, candidates, chosen, step }`.
+         */
+        ambiguous?: object;
+        /**
+         * Step 1: `read` when the classifications app answered, `unavailable` when it could not be read (step 1 was skipped, so a write may choose otherwise than a dry run did), `not_needed` when no label was ambiguous.
+         */
+        class_features?: HighlightsAssignReportClassFeatures;
+        /**
+         * Whether rows naming no highlight cleared the list.
+         */
+        clear_empty?: boolean;
+        /**
+         * Whether nothing was written.
+         */
+        dry_run?: boolean;
+        /**
+         * SKUs named by more than one row.
+         */
+        duplicate_skus?: string[];
+        /**
+         * Up to 5 `{ sku, error }` of writes the store refused.
+         */
+        failed_examples?: object[];
+        /**
+         * `requested` = `mapped` + `unmapped` + `not_found` (the highlights of rows whose SKU no live product carries), and `truncated` beyond 20 per product.
+         */
+        highlights?: object;
+        /**
+         * Per label (compared form): the `label` as first sent, `mapped`, `no_attribute` (no attribute carries the label), `no_value` (the product holds no value for one that does), and the codes `chosen` with their counts.
+         */
+        labels?: object;
+        /**
+         * `found`, `not_found` and the `not_found_skus` — no live product carries them.
+         */
+        products?: object;
+        /**
+         * `written`, `unchanged`, `cleared` (stored as null), `skipped` (left as it is, see `skipped`) and `failed` (the store refused the write) — in a dry run, what a write would do.
+         */
+        products_written?: object;
+        /**
+         * Rows sent.
+         */
+        rows?: number;
+        /**
+         * Products left as they are: `no_match` (the row named highlights, none mapped), `no_highlights` (the row named none and `clear_empty` was not set), and up to 20 `examples` `{ sku, reason }`.
+         */
+        skipped?: object;
+        /**
+         * Per label (compared form), the codes chosen by a single match or steps 1 to 3, with their counts: the evidence for `prefer`.
+         */
+        tally?: object;
+        /**
+         * `codes` naming no product attribute, with how often.
+         */
+        unknown_codes?: object;
+        /**
+         * Up to 20 `{ sku, label, reason }`.
+         */
+        unmapped_examples?: object[];
+    }
+
+    /**
+     * 
+     */
+    export type HighlightsAssignRequest = {
+        /**
+         * True: a row naming no highlight clears the product's own list (stored as null). Default: such a row is skipped. A row whose highlights none map is always skipped.
+         */
+        clear_empty?: boolean;
+        /**
+         * True: map and report, write nothing.
+         */
+        dry_run?: boolean;
+        /**
+         * Per label, the attribute step 4 takes when it is among the candidates: a file-wide majority from the dry runs' `tally`.
+         */
+        prefer?: object;
+        /**
+         * One row per product. A SKU named twice: the later row wins.
+         */
+        rows: object[];
+    }
+
+    /**
      * One occasion on which a rep acted for a buyer — which rep, in which organization, as which contact, from when until when, and why. Append-only: the entry records what happened and is never edited, because the session that is minted for this is a BUYER session and this row is the only record anywhere that somebody else was behind it.
      */
     export type Impersonation = {
@@ -22793,6 +23628,58 @@ are no `created_at` / `updated_at` fields on this resource.
     }
 
     /**
+     * 
+     */
+    export type JourneysVocabulary = {
+        /**
+         * The app that owns this vocabulary.
+         */
+        app: string;
+        /**
+         * Always true: a value outside the list is refused.
+         */
+        closed?: boolean;
+        /**
+         * The tone of a value that names none.
+         */
+        default_tone?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        description?: object | null;
+        /**
+         * Vocabulary name, unique within the app.
+         */
+        name: string;
+        /**
+         * Where the values come from: the database CHECK (`schema`) or this app's code.
+         */
+        source?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        title?: object;
+        /**
+         * The allowed values, in display order.
+         */
+        values: object[];
+    }
+
+    /**
+     * 
+     */
+    export type JourneysVocabularyIndex = {
+        /**
+         * The app that owns these vocabularies.
+         */
+        app: string;
+        /**
+         * Every vocabulary this app publishes, without its values; one call per vocabulary fills it.
+         */
+        vocabularies: object[];
+    }
+
+    /**
      * No payload — send {}.
      */
     export type LapseRunRequest = {
@@ -24120,6 +25007,64 @@ are no `created_at` / `updated_at` fields on this resource.
     }
 
     /**
+     * The booking.
+     */
+    export type LoyaltyPointLedgerEntry = {
+        /**
+         * When the points moved.
+         */
+        at?: string;
+        /**
+         * When the row was created. Written by the database.
+         */
+        created_at?: string;
+        /**
+         * What makes a retried booking write nothing: e.g. `earn:<order>:<membership>`, `redeem:<redemption>`. Unique per tenant.
+         */
+        entry_key?: string;
+        /**
+         * When what is left of this credit expires. Empty: never.
+         */
+        expires_at?: string | null;
+        /**
+         * The row's own id, generated by the database. A caller never sends one.
+         */
+        id?: string | null;
+        /**
+         * `earn`, `redeem`, `expire`, `adjust` or `reverse`.
+         */
+        kind?: LoyaltyPointLedgerEntryKind;
+        /**
+         * The membership this row belongs to.
+         */
+        membership_id?: string;
+        /**
+         * The order this row came from.
+         */
+        order_id?: string | null;
+        /**
+         * Signed: a credit is positive, a debit negative.
+         */
+        points?: number;
+        /**
+         * Why: an order number, a reward code, a correction note.
+         */
+        reason?: string | null;
+        /**
+         * The redemption this debit paid for.
+         */
+        redemption_id?: string | null;
+        /**
+         * What is left of a credit to spend or to expire. 0 on debits.
+         */
+        remaining?: number;
+        /**
+         * The reward a redemption bought.
+         */
+        reward_id?: string | null;
+    }
+
+    /**
      * 
      */
     export type LoyaltyProgram = {
@@ -24821,6 +25766,58 @@ are no `created_at` / `updated_at` fields on this resource.
          * The threshold. 0 makes an entry tier every member holds.
          */
         threshold_value?: number;
+    }
+
+    /**
+     * 
+     */
+    export type LoyaltyVocabulary = {
+        /**
+         * The app that owns this vocabulary.
+         */
+        app: string;
+        /**
+         * Always true: a value outside the list is refused.
+         */
+        closed?: boolean;
+        /**
+         * The tone of a value that names none.
+         */
+        default_tone?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        description?: object | null;
+        /**
+         * Vocabulary name, unique within the app.
+         */
+        name: string;
+        /**
+         * Where the values come from: the database CHECK (`schema`) or this app's code.
+         */
+        source?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        title?: object;
+        /**
+         * The allowed values, in display order.
+         */
+        values: object[];
+    }
+
+    /**
+     * 
+     */
+    export type LoyaltyVocabularyIndex = {
+        /**
+         * The app that owns these vocabularies.
+         */
+        app: string;
+        /**
+         * Every vocabulary this app publishes, without its values; one call per vocabulary fills it.
+         */
+        vocabularies: object[];
     }
 
     /**
@@ -26479,6 +27476,58 @@ are no `created_at` / `updated_at` fields on this resource.
          * The promotions voucher batch every recipient draws one code from at send time.
          */
         voucher_batch_id?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type MailingsVocabulary = {
+        /**
+         * The app that owns this vocabulary.
+         */
+        app: string;
+        /**
+         * Always true: a value outside the list is refused.
+         */
+        closed?: boolean;
+        /**
+         * The tone of a value that names none.
+         */
+        default_tone?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        description?: object | null;
+        /**
+         * Vocabulary name, unique within the app.
+         */
+        name: string;
+        /**
+         * Where the values come from: the database CHECK (`schema`) or this app's code.
+         */
+        source?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        title?: object;
+        /**
+         * The allowed values, in display order.
+         */
+        values: object[];
+    }
+
+    /**
+     * 
+     */
+    export type MailingsVocabularyIndex = {
+        /**
+         * The app that owns these vocabularies.
+         */
+        app: string;
+        /**
+         * Every vocabulary this app publishes, without its values; one call per vocabulary fills it.
+         */
+        vocabularies: object[];
     }
 
     /**
@@ -28496,6 +29545,222 @@ are no `created_at` / `updated_at` fields on this resource.
     }
 
     /**
+     * 
+     */
+    export type MarketingConsentsConfirmRequest = {
+        /**
+         * The person's IP address.
+         */
+        ip?: string;
+        /**
+         * The confirmation page.
+         */
+        page_url?: string;
+        /**
+         * The person's browser.
+         */
+        user_agent?: string;
+    }
+
+    /**
+     * 
+     */
+    export type MarketingConsentsConsentSummary = {
+        /**
+         * 
+         */
+        attention?: object[];
+        /**
+         * 
+         */
+        kpis?: object[];
+        /**
+         * Always empty: consents have no dates to plan.
+         */
+        upcoming?: object[];
+    }
+
+    /**
+     * One address's standing on one subscription type and channel, with its legal basis.
+     */
+    export type MarketingConsentsSubscription = {
+        /**
+         * The address: a lower-cased email or an E.164 phone number. Null after an erasure.
+         */
+        address?: string | null;
+        /**
+         * SHA-256 of the normalised address, hex. Every lookup goes through it, and it is the only part of the address an erasure keeps.
+         */
+        address_hash?: string;
+        /**
+         * Where the latest sign-up came from, as its caller sent it: UTM values, the ad click id and its kind (gclid, fbclid, li_fat_id, msclkid), landing page, referrer and the visitor's consent-banner state { ads, analytics, policy_version, purposes? } — the same object an order carries. Every subscription.* announcement carries it, so an ad platform can be told about a confirmed sign-up when the visitor allowed it. Null for imports, the back office and the existing-customer basis, when none was sent, and after an erasure.
+         */
+        attribution?: object | null;
+        /**
+         * The campaign the sign-up came from, as the caller named it (a campaigns id). Attribution only.
+         */
+        campaign_ref?: string | null;
+        /**
+         * How the address is reached: email, sms or whatsapp.
+         */
+        channel?: SubscriptionChannel;
+        /**
+         * When the sequencer accepted the confirmation message. Null while none went out — the sign-up stands, the person can ask again.
+         */
+        confirmation_sent_at?: string | null;
+        /**
+         * When the subscription became confirmed: the click, an order (existing customer), an import, or the sign-up itself on a type without double opt-in.
+         */
+        confirmed_at?: string | null;
+        /**
+         * The published consent text — wording and version — the person agreed to. Null for the existing-customer basis and for imports, which saw no wording.
+         */
+        consent_text_id?: string | null;
+        /**
+         * The `customers` contact holding the address. Null until one exists — a sign-up creates one at lifecycle stage `subscriber` — and after an erasure.
+         */
+        contact_id?: string | null;
+        /**
+         * When the row was created. Server-set.
+         */
+        created_at?: string;
+        /**
+         * When the address was erased on request. The row keeps type, basis, times and the address hash.
+         */
+        erased_at?: string | null;
+        /**
+         * The key of this record in the system that leads it — a marketing tool, an ERP, an ad platform. Unique per tenant when set; an import matches on it.
+         */
+        external_id?: string | null;
+        /**
+         * Every OTHER system that knows this record, keyed by system name. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document.
+         */
+        external_refs?: object | null;
+        /**
+         * The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
+         */
+        id?: string;
+        /**
+         * When a pending sign-up lapses if nobody clicks.
+         */
+        lapse_at?: string | null;
+        /**
+         * Why a send is allowed: consent_doi (double opt-in), consent_single (imported single opt-in, weaker proof), existing_customer (§7 (3) UWG) or contract (never a basis for advertising).
+         */
+        legal_basis?: SubscriptionLegalBasis;
+        /**
+         * The language of the sign-up, used for the confirmation mail and the preference centre.
+         */
+        locale?: string | null;
+        /**
+         * The market code the row was written in, taken from `x-revenexx-market`; '' is the shop as a whole.
+         */
+        market?: string;
+        /**
+         * When the latest sign-up for this address and type arrived.
+         */
+        requested_at?: string | null;
+        /**
+         * Where it came from: form, storefront (a shop sign-up box), import, admin, unsubscribe_header (RFC 8058 one-click), preference_centre, order, complaint (a spam report) — and, on events only, system (the lapse job).
+         */
+        source?: SubscriptionSource;
+        /**
+         * The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
+         */
+        source_data?: object | null;
+        /**
+         * What exactly it came from: a form id, an order id, a message id, an import id.
+         */
+        source_ref?: string | null;
+        /**
+         * When a sync last wrote this record from its source system. Null for a record only ever kept here.
+         */
+        source_synced_at?: string | null;
+        /**
+         * Where the subscription stands: pending (waiting for the click), confirmed, withdrawn or lapsed (the click never came). Only confirmed can make a send allowed.
+         */
+        state?: SubscriptionState;
+        /**
+         * The subscription type this row belongs to.
+         */
+        subscription_type_id?: string;
+        /**
+         * The id of the suppression this app wrote into the sequencer for the withdrawal, so the sweep can tell this app's own rows from unsubscribes it has to act on.
+         */
+        suppression_ref?: string | null;
+        /**
+         * When the sequencer's suppression received the withdrawal. Null on a withdrawn row means the hourly job will try again.
+         */
+        suppression_written_at?: string | null;
+        /**
+         * When the row was last written. Server-set.
+         */
+        updated_at?: string;
+        /**
+         * When it was withdrawn.
+         */
+        withdrawn_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type MarketingConsentsVocabulary = {
+        /**
+         * This app.
+         */
+        app?: string;
+        /**
+         * Always true.
+         */
+        closed?: boolean;
+        /**
+         * Per language tag.
+         */
+        description?: object;
+        /**
+         * The set.
+         */
+        name?: string;
+        /**
+         * Always code.
+         */
+        source?: string;
+        /**
+         * Per language tag.
+         */
+        title?: object;
+        /**
+         * The values.
+         */
+        values?: object[];
+    }
+
+    /**
+     * 
+     */
+    export type MarketingConsentsVocabularyIndex = {
+        /**
+         * This app.
+         */
+        app?: string;
+        /**
+         * The sets.
+         */
+        vocabularies?: object[];
+    }
+
+    /**
+     * 
+     */
+    export type MarketingConsentsWithdrawRequest = {
+        /**
+         * Why, in the operator's words — kept as the proof's source reference.
+         */
+        reason?: string;
+    }
+
+    /**
      * No payload — send {}.
      */
     export type MarketsDefaultsRequest = {
@@ -29500,7 +30765,7 @@ are no `created_at` / `updated_at` fields on this resource.
         /**
          * The rows on this page.
          */
-        items?: NumberRange[];
+        items?: QuotesNumberRange[];
         /**
          * Where this page sits in the result set.
          */
@@ -34062,6 +35327,10 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         id?: string;
         /**
+         * The booked position quantities of this shipment.
+         */
+        items?: OrderShipmentItem[];
+        /**
          * Free-form data for the caller — the warehouse system's own reference for this handover. Stored and returned untouched.
          */
         metadata?: object | null;
@@ -34529,6 +35798,92 @@ are no `created_at` / `updated_at` fields on this resource.
          * The quote.
          */
         quote_id?: string;
+    }
+
+    /**
+     * One handover to a carrier — a delivery note. An order has as many of these as it took to get the goods out; each carries the position quantities it booked.
+     */
+    export type OrdersOrderShipment = {
+        /**
+         * Who is carrying it, by name — what an ERP or a customer notification reads. Free text: this app neither validates it nor knows the carrier's API. Older and imported shipments carry only this.
+         */
+        carrier?: string | null;
+        /**
+         * The carrier's code as the shipping app keeps it (its carriers' `code`), so shipments can be grouped and named by carrier however the name was spelled. Stored as given: this app does not read the shipping app, so it cannot check that the code exists. Null on shipments booked before the code was recorded, and on any a caller booked with a name only.
+         */
+        carrier_code?: string | null;
+        /**
+         * When the shipment was booked here, which is not necessarily when it left — that is shipped_at.
+         */
+        created_at?: string;
+        /**
+         * When the parcel arrived, as reported or as given by hand. Null until delivered.
+         */
+        delivered_at?: string | null;
+        /**
+         * A sentence about the delivery, e.g. who signed for it. Null when none was given.
+         */
+        delivery_note?: string | null;
+        /**
+         * Who said it arrived: 'carrier' (tracking) or 'manual' (the back office). Null until delivered.
+         */
+        delivery_source?: OrderShipmentDeliverySource;
+        /**
+         * Whether the parcel arrived: 'unknown' until something reports, 'in_transit', 'exception' (a delivery problem), 'delivered', or 'returned' to the sender. Set to 'delivered' by POST /orders/shipments/{id}/mark-delivered.
+         */
+        delivery_status?: OrderShipmentDeliveryStatus;
+        /**
+         * The key this shipment has in the system that issued it — the ERP's or the warehouse's handle on the delivery. `number` beside it is the DELIVERY NOTE number, which is what a customer asking after their parcel quotes; this is what a write-back addresses. Unique per tenant where set. Null for a shipment booked here.
+         */
+        external_id?: string | null;
+        /**
+         * Every OTHER system that knows this shipment, keyed by system name — a second ERP, a procurement platform, a portal. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document, so look the row up by `external_id` and read this off the answer.
+         */
+        external_refs?: object | null;
+        /**
+         * Primary key of the shipment.
+         */
+        id?: string;
+        /**
+         * Free-form data for the caller — the warehouse system's own reference for this handover. Stored and returned untouched.
+         */
+        metadata?: object | null;
+        /**
+         * The DELIVERY NOTE number — drawn from the tenant's delivery range, unique per tenant, and a different series from the order number. A caller may supply its own when the number is issued by the warehouse system instead.
+         */
+        number?: string;
+        /**
+         * The order this shipment belongs to. Deleting the order deletes its shipments.
+         */
+        order_id?: string;
+        /**
+         * The buyer's organization, copied from the order when the shipment is booked. Null on shipments booked before it was recorded.
+         */
+        organization_id?: string | null;
+        /**
+         * When the goods actually left. Defaults to now, and a caller may backdate it — a shipment booked on Monday for a Friday handover says Friday.
+         */
+        shipped_at?: string;
+        /**
+         * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model, so they survive a round trip instead of being lost on the first edit. Nothing here reads it, and no transition clears it.
+         */
+        source_data?: object | null;
+        /**
+         * When this shipment was last confirmed against its source. What a delta run asks for changes since, and what tells an operator that a feed has gone quiet — an edit made here does not touch it, because it says when the SOURCE was last seen, not when the row changed. Null for a shipment no source owns.
+         */
+        source_synced_at?: string | null;
+        /**
+         * The consignment number the carrier issued. Free text: every carrier formats it differently and this app stores whatever it is given.
+         */
+        tracking_code?: string | null;
+        /**
+         * Where a human can follow the parcel. Supplied by the caller — this app does not build it, because only the caller knows the carrier's tracking address.
+         */
+        tracking_url?: string | null;
+        /**
+         * When the shipment row last changed. A delivery is booked once here and no address changes it afterwards, so today it equals created_at — it exists so that the correction that will come (a tracking code the carrier issues hours later) has somewhere to say when it arrived, rather than being indistinguishable from the original booking.
+         */
+        updated_at?: string;
     }
 
     /**
@@ -37552,6 +38907,42 @@ are no `created_at` / `updated_at` fields on this resource.
     /**
      * 
      */
+    export type PermissionHolder = {
+        /**
+         * The name a person reads.
+         */
+        name?: string;
+        /**
+         * The person reference `rep:<code>`, the recipient of a person occasion at the Sequencer.
+         */
+        reference?: string;
+        /**
+         * The sales user's code.
+         */
+        rep_code?: string;
+        /**
+         * How far the key reaches for this person: the widest among their roles granting it.
+         */
+        scope?: PermissionHolderScope;
+    }
+
+    /**
+     * 
+     */
+    export type PermissionHolders = {
+        /**
+         * The people, by code. Empty when nobody holds the key for this customer.
+         */
+        items?: PermissionHolder[];
+        /**
+         * How many there are.
+         */
+        total?: number;
+    }
+
+    /**
+     * 
+     */
     export type PermissionLedger = {
         /**
          * Area key → its name per language.
@@ -37658,7 +39049,7 @@ are no `created_at` / `updated_at` fields on this resource.
         /**
          * The booking.
          */
-        entry?: PointLedgerEntry;
+        entry?: LoyaltyPointLedgerEntry;
     }
 
     /**
@@ -37710,7 +39101,7 @@ are no `created_at` / `updated_at` fields on this resource.
         /**
          * The booking.
          */
-        entry?: PointLedgerEntry;
+        entry?: LoyaltyPointLedgerEntry;
         /**
          * The membership the points went to.
          */
@@ -40350,6 +41741,10 @@ Kept by this app (RAD-375): every write through it that touches the values, the 
          */
         id?: string;
         /**
+         * The code of the attribute the product's family names as its `image_attribute` (RAD-642): where a storefront reads the product's pictures from, without reading the family. Answered wherever `thumbnail` is — a single read, a list and a whole-row batch — as the family stores it, whatever the attribute's `storefront_visible`; the fields read says whether a storefront shows it. Null without a family or when the family names none. Kept on the family, so a write that names it has it dropped.
+         */
+        image_attribute?: string | null;
+        /**
          * Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
          */
         kind?: string;
@@ -40576,6 +41971,108 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 'add' (the default) keeps what the product has and adds these, 'remove' takes these out, 'replace' sets exactly these.
          */
         mode?: ProductChannelsAssignRequestMode;
+    }
+
+    /**
+     * 
+     */
+    export type ProductClassificationChangeRequest = {
+        /**
+         * The class to give the product.
+         */
+        class_code: string;
+        /**
+         * The release; empty or absent for the one in use.
+         */
+        release?: string | null;
+        /**
+         * The standard.
+         */
+        system: string;
+    }
+
+    /**
+     * What the change did.
+     */
+    export type ProductClassificationChangeResult = {
+        /**
+         * False when the product held that class already.
+         */
+        changed?: boolean;
+        /**
+         * The classification as stored now.
+         */
+        classification?: object;
+        /**
+         * What placing the values again found, as every write reports it.
+         */
+        classification_report?: object | null;
+        /**
+         * The family a catalogue rule gave the product for its new class (`class_family_rules`, decision E3): only a product without a family gets one. Null when none was given.
+         */
+        family_by_rule?: object | null;
+        /**
+         * The product's class in one standard as a form.
+         */
+        form?: ClassificationForm;
+        /**
+         * The product's id.
+         */
+        id?: string;
+        /**
+         * The class it held before, or null.
+         */
+        previous_class_code?: string | null;
+        /**
+         * Its SKU.
+         */
+        sku?: string;
+        /**
+         * The standard.
+         */
+        system?: string;
+    }
+
+    /**
+     * How classified the assortment is.
+     */
+    export type ProductClassificationSummary = {
+        /**
+         * The `top` classes, most products first.
+         */
+        classes?: object[];
+        /**
+         * Over every measured classification.
+         */
+        completeness?: object;
+        /**
+         * Per most-used class, the features that suit a shop filter.
+         */
+        filter_suggestions?: object[];
+        /**
+         * Marked values in the scanned products, per mark.
+         */
+        issue_counts?: object;
+        /**
+         * The work list: per mark and attribute (and reason), most products first; at most 100.
+         */
+        issues?: object[];
+        /**
+         * Coverage of the products not in the trash.
+         */
+        products?: object;
+        /**
+         * What was read.
+         */
+        scanned?: object;
+        /**
+         * Per standard, most products first.
+         */
+        systems?: object[];
+        /**
+         * The `below` the answer was counted with.
+         */
+        threshold?: number;
     }
 
     /**
@@ -41313,6 +42810,10 @@ Kept by this app (RAD-375): every write through it that touches the values, the 
          */
         completeness?: object | null;
         /**
+         * What came along besides the product, counted.
+         */
+        copied_parts?: object;
+        /**
          * When the row was created. Server-set — it is not part of any request body.
          */
         created_at?: string;
@@ -41360,6 +42861,10 @@ Kept by this app (RAD-375): every write through it that touches the values, the 
          * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
          */
         id?: string;
+        /**
+         * The code of the attribute the product's family names as its `image_attribute` (RAD-642): where a storefront reads the product's pictures from, without reading the family. Answered wherever `thumbnail` is — a single read, a list and a whole-row batch — as the family stores it, whatever the attribute's `storefront_visible`; the fields read says whether a storefront shows it. Null without a family or when the family names none. Kept on the family, so a write that names it has it dropped.
+         */
+        image_attribute?: string | null;
         /**
          * Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
          */
@@ -41747,6 +43252,217 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         [key: string]: any;
         [__default]: true;
     };
+
+    /**
+     * 
+     */
+    export type ProductsProductBadges = {
+        /**
+         * Its labels, lowest priority first. Empty when it shows none.
+         */
+        badges?: ResolvedProductBadge[];
+        /**
+         * The product.
+         */
+        product_id?: string;
+        /**
+         * Its SKU.
+         */
+        sku?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type ProductsProducts = {
+        /**
+         * Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
+
+Four buckets, and an attribute's own flags decide which one it writes to:
+
+  `common`                    the attribute is neither localizable nor scopable — one value, full stop.
+                              `{"common": {"net_weight": 2.4, "colour": "black"}}`
+  `locale_specific`           `localizable`: one value per locale key.
+                              `{"locale_specific": {"de": {"name": "Akku-Bohrschrauber"}}}`
+  `channel_specific`          `scopable`: one value per channel.
+                              `{"channel_specific": {"b2b": {"minimum_order_quantity": 6}}}`
+  `channel_locale_specific`   both: one value per channel AND locale key.
+                              `{"channel_locale_specific": {"b2b": {"de": {"description": "…"}}}}`
+
+A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
+
+A reader takes the most specific bucket that carries the code and falls back through locale, then channel, then `common`. `common` is always last and always consulted, because early imports wrote everything there whatever an attribute's flags said — a reader that skipped it reports an imported catalog as empty. `GET /products/attribute-schema` answers, per field, the exact path a value belongs at (`storage.path`) and that full fallback order (`from`), so no client has to re-derive any of this.
+
+The value itself is whatever the attribute's `type` implies: a string, a number, a boolean, an option CODE for a select (never its label), a list of codes for a multi-select, `{"amount": …, "unit": …}` for a measure, a list of `{"amount": …, "currency": …}` for a price, an asset code for media.
+
+Defaults to `{}`, and an empty object is a normal state — a record nobody has enriched yet. The declared type also admits an array only because every jsonb column of this app shares one mapping; an array is not meaningful here and every reader in this app treats a non-object as empty.
+         */
+        attribute_values?: object;
+        /**
+         * The labels the product shows right now (RAD-537), lowest `priority` first: what `POST /products/badges/resolve` answers for it, without `text`. Answered on a single read and on `POST /products/batch` with `full`, not on a list; never stored on the row and dropped from a write.
+         */
+        badges?: ProductBadge[];
+        /**
+         * The commercial basics of the article, kept beside the attribute values because every family has them: `unit` (sales unit), `min_order_quantity`, `order_interval`, `packaging`, `customs_tariff_number`, `country_of_origin`, `weight`, `gtin`. The keys are the Cockpit's; this app stores the object as sent and refuses anything that is not an object. A copy keeps everything but `gtin`.
+         */
+        base_values?: object;
+        /**
+         * Release per sales channel, for a tenant that releases channel by channel: an object keyed by the channel's `code` from the channels app, each value one of the `status` words — usually 'released', 'in_review' or 'blocked'. Null when the product is released as a whole. The database refuses anything that is not an object.
+         */
+        channel_release?: object | null;
+        /**
+         * The sales channels that offer this product, as the channels app's channel codes. An empty list (the default) offers it in none. `POST /products/{id}/channels` adds, removes or replaces codes for one product, which is what a bulk assignment over a selection calls. This app stores the codes as sent; it does not ask the channels app whether they exist.
+         */
+        channels?: string[];
+        /**
+         * True while something of this product still waits for the classification standards (RAD-574): a value of a `classification` attribute stored as not verified (it carries `unverified: true`), or a classification whose class could not be checked. Kept by this app on every write that touches classification values or classifications, and cleared by `POST /products/classification-values/settle` and its nightly schedule once the standards answer. A value sent in a write is dropped.
+         */
+        classification_pending?: boolean;
+        /**
+         * What a write found in the classification values it carried (RAD-574): answered by a product create or update — and `POST /products/{id}/attribute-value` — that wrote a value of a `classification` attribute, and absent otherwise. Never stored, dropped from a write.
+         */
+        classification_report?: object;
+        /**
+         * The product's classes, one per standard, by position: the first is the primary one. What a shop passes to `GET /products/attribute-schema` (`system`, `class_code`, `release`) for the class's order of the features nobody filed. Answered on a single read and on `POST /products/batch` with `full`; never stored on the row and dropped from a write. The full rows are `/products/product_classifications`.
+         */
+        classifications?: object[];
+        /**
+         * How much of what this product's family REQUIRES it actually carries — the number a merchandiser works down. `required` counts the attributes the family marks `is_required`, `filled` how many of those carry a value in ANY bucket, `ratio` is filled/required between 0 and 1 (a family that requires nothing is 1, not undefined), `missing` lists the codes with no value anywhere, sorted, `channels` holds the same figures per channel, `basis` fingerprints the requirements measured against, and `computed_at` is when it was measured.
+
+Kept by this app (RAD-375): every write through it that touches the values, the family or the channels measures again, a change to the family's required attributes re-measures its products, and a value sent in a write is dropped. It stays null for a product with no family — there is nothing to measure it against, and 0 % would be a lie.
+         */
+        completeness?: object | null;
+        /**
+         * When the row was created. Server-set — it is not part of any request body.
+         */
+        created_at?: string;
+        /**
+         * When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
+         */
+        deleted_at?: string | null;
+        /**
+         * Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
+         */
+        deleted_by?: string | null;
+        /**
+         * The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
+         */
+        deleted_by_id?: string | null;
+        /**
+         * Whether the product is offered. A create defaults it from the `new_products_enabled_by_default` tenant setting rather than blindly to true, so an import does not publish twenty thousand unfinished products the moment it lands. An explicit value in the body always wins.
+         */
+        enabled?: boolean;
+        /**
+         * The key this article has in the system that OWNS it — for a catalog fed by BMEcat, the PIM's own id for the row. It is NOT the `sku`: the SKU is the merchant's article number, typed by people and printed on paper, while this is whatever the feeding system calls the same article, often a number nobody outside it sees. Unique per tenant where set, so a repeated import upserts on it instead of matching on SKU and founding a second product. Null for a product created here.
+         */
+        external_id?: string | null;
+        /**
+         * Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+         */
+        external_refs?: object | null;
+        /**
+         * The family that decides which attributes this product HAS. Without one nothing is required, completeness cannot be computed and the display name never resolves — `POST /products/{id}/family` is the call that sets it and computes completeness in the same step.
+         */
+        family_id?: string | null;
+        /**
+         * Which variant structure of the family this product follows — the axes it splits on. Null on a simple product.
+         */
+        family_variant_id?: string | null;
+        /**
+         * The features this product shows at the top of its page instead of its family's (RAD-587, E44), as attribute codes in the order shown. Null or an empty list takes the family's list. Each code must be a product attribute; at most 20. A read answers the resolved `highlights`.
+         */
+        highlight_attributes?: object | null;
+        /**
+         * The features a shop shows at the top of the product page (RAD-587, E44), resolved: from the product's `highlight_attributes`, else its family's, the first six the product holds a value for — an empty value and one marked `invalid` do not count. `label` is the attribute's per language; `value` the value as the catalogue has it — a choice's label per language (a classification code from the classifications app's lookup table, an own option from its options), an amount or `min–max` with `unit` the unit's symbol, true or false for a yes-or-no feature, a text (per language where the attribute is localized). Answered on a single read and on `POST /products/batch` with `full`; never stored, dropped from a write.
+         */
+        highlights?: object[];
+        /**
+         * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The code of the attribute the product's family names as its `image_attribute` (RAD-642): where a storefront reads the product's pictures from, without reading the family. Answered wherever `thumbnail` is — a single read, a list and a whole-row batch — as the family stores it, whatever the attribute's `storefront_visible`; the fields read says whether a storefront shows it. Null without a family or when the family names none. Kept on the family, so a write that names it has it dropped.
+         */
+        image_attribute?: string | null;
+        /**
+         * Where the product sits in the variant hierarchy. 'simple' stands on its own. 'model' carries the values its variants share and is never sold itself. 'variant' carries the axis values and points at its model through `parent_id`.
+         */
+        kind?: string;
+        /**
+         * The display name, maintained by the DATABASE so a grid of twenty thousand rows can sort and filter on a name with no join. It is the first of `attribute_values.common.name`, `…common.label`, the `de-DE`/`en-US`/`de`/`en` locale buckets (and the older `de_DE`/`en_US`, which no write can create any longer), `…common.manufacturer_aid`, and finally the SKU — so a value is ALWAYS present, and a label equal to the SKU means the catalog holds no name for this product. A generated column: it cannot be written, and a create or update that names it has it dropped rather than refused. The family-aware answer, which can consult `families.label_attribute` and report where the name came from, is `POST /products/labels`.
+         */
+        label?: string | null;
+        /**
+         * The manufacturer record `manufacturer_id` names, as its `id`, `code` and `name` — answered on every product read, never stored and dropped from a write. Null when the product names none.
+         */
+        manufacturer?: object | null;
+        /**
+         * Whether the product's manufacturer carries complete GPSR data — the manufacturer's own `gpsr_complete`, copied onto the product so a list can filter the products whose offer lacks it. Null without a manufacturer. Kept by this app: on every write through it that names a manufacturer, and on all of a manufacturer's products when that manufacturer's GPSR state changes. Read-only: a write that names it has it dropped.
+         */
+        manufacturer_gpsr_complete?: boolean | null;
+        /**
+         * The manufacturer record this product is made by — the one that carries the GPSR data a product offer has to show. Null when no manufacturer is linked; the older free text `attribute_values.common.manufacturer` stays readable while catalogs move over (`POST /products/manufacturers/migrate` links them). Deleting the manufacturer leaves the product unlinked, not deleted.
+         */
+        manufacturer_id?: string | null;
+        /**
+         * The product MODEL this variant belongs to. Only a `variant` carries one. Deleting the model leaves its variants behind with a null parent rather than deleting them.
+         */
+        parent_id?: string | null;
+        /**
+         * When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
+         */
+        purge_at?: string | null;
+        /**
+         * Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
+         */
+        purge_blocked_reason?: string | null;
+        /**
+         * The import-side mirror of associations that carry a quantity — a bundle, a bill of materials, a spare-parts set. NOTHING IN THIS APP READS OR WRITES IT: no route produces it, no route consumes it, and it is null on every product this app has created. The surface that IS served is relational — `product_associations`, whose `quantity` column holds the number, guarded by `association_types.is_quantified`.
+
+It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed by association type code, and the column lets that document round-trip instead of being dropped. The database enforces no shape on it, so what a reader finds is whatever the importer wrote; the example is the conventional form.
+         */
+        quantified_associations?: object | null;
+        /**
+         * The merchant's own article number — unique per tenant, and the value every integration (ERP, shop, feed, price list) joins on. The one identifier a person types, and the fallback this app shows when the catalog holds no name.
+         */
+        sku?: string;
+        /**
+         * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+         */
+        source_data?: object | null;
+        /**
+         * Which groups of this product the source system leads for this tenant (RAD-576, setting `source_leading_groups`): one boolean per group, and `attribute_groups` the codes of the attribute groups whose values it leads (`source_leading_attribute_groups`). A led field is changed only by a call no person makes — an import, an integration, a schedule; a person's change answers 403 `field_source_owned`. The Cockpit locks a field on it (`source_led->identity`). Answered on every read, never stored and dropped from a write.
+         */
+        source_led?: ProductSourceLed;
+        /**
+         * When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
+         */
+        source_synced_at?: string | null;
+        /**
+         * Where the product stands in its release — 'draft' (newly created, the default), 'in_progress' (being worked on), 'in_review' (waiting for release), 'released' (released to the channels), 'phase_out' (sold off, not reordered) or 'blocked' (must not be sold). It sits beside `enabled`, which stays what a shop reads; this app does not derive one from the other. `GET /products/vocabularies/product-status` serves the words and tones.
+         */
+        status?: string;
+        /**
+         * When `status` last changed. Set by this app on every write through it that changes the status, and on a create; a write that names it has it dropped. Null on a product nobody has given a status through this app since the column exists.
+         */
+        status_changed_at?: string | null;
+        /**
+         * The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
+         */
+        tax_class?: string | null;
+        /**
+         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored, the first item of a list. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
+         */
+        thumbnail?: string | null;
+        /**
+         * The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
+         */
+        trash_batch?: string | null;
+        /**
+         * When the row was last written. Server-set — it is not part of any request body.
+         */
+        updated_at?: string;
+    }
 
     /**
      * Partial update — omitted fields keep their current value.
@@ -44855,6 +46571,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 
          */
         updated_at?: string;
+        /**
+         * Present only when the saved account has something to look at. fallback_cannot_order: an IDS account whose purchase mode lets buyers order names a fallback contact without the orders.create permission, so a buyer shopping as them can at most request an order. A purchase mode other than 'transfer' sent for an OCI or cXML account is not a warning: it is saved as 'transfer'.
+         */
+        warnings?: object[];
     }
 
     /**
@@ -45202,7 +46922,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         /**
          * The account as it now stands, carrying the finding.
          */
-        account?: PunchoutAccount;
+        account?: PunchoutPunchoutAccount2;
         /**
          * What the outcome means for the setup — a theme without the entry layer, a `static` adapter, no bound domain.
          */
@@ -45653,6 +47373,150 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * Nothing: the visit is named in the path, and the order is found by the visit's cart.
      */
     export type PunchoutOrderedRequest = {
+    }
+
+    /**
+     * 
+     */
+    export type PunchoutPunchoutAccount = {
+        /**
+         * 
+         */
+        auth_strategy?: string;
+        /**
+         * 
+         */
+        channel_code?: string;
+        /**
+         * The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
+         */
+        classification_target?: object | null;
+        /**
+         * 
+         */
+        code?: string;
+        /**
+         * 
+         */
+        created_at?: string;
+        /**
+         * 
+         */
+        credential_domain?: string | null;
+        /**
+         * 
+         */
+        credential_identity?: string | null;
+        /**
+         * OCI only: send the entry call's own query parameters back with the hand-back, for an SRM that expects them. Credential parameters are never sent back.
+         */
+        echo_entry_parameters?: boolean;
+        /**
+         * 
+         */
+        enabled?: boolean;
+        /**
+         * 
+         */
+        entry_probe_at?: string | null;
+        /**
+         * 
+         */
+        entry_probe_detail?: string | null;
+        /**
+         * 
+         */
+        entry_probe_status?: string | null;
+        /**
+         * 
+         */
+        entry_probe_url?: string | null;
+        /**
+         * The address the external system calls — derived from the tenant's storefront address (or the account's own start page) and the account's protocol and code, never typed. Null while neither names an absolute http(s) address. Ignored on write.
+         */
+        entry_url?: string | null;
+        /**
+         * The key this punchout account has in the system that OWNS it. An account is a partner identity, and the procurement platform on the other side knows the relationship by an id of its own — a supplier id, a vendor number, an IDS customer name. Unique per tenant where it is set, so a repeated import updates the account it wrote last time instead of adding a second one. `code` is what this shop calls the partner; this is what the partner calls itself. Null for an account an operator typed in, which is the ordinary case.
+         */
+        external_id?: string | null;
+        /**
+         * Every OTHER system that knows this partner, keyed by system name — the ERP's vendor number beside the procurement platform's supplier id, because one customer commonly reaches this shop through both. `external_id` is the leading system; this is the rest, and the next one costs no column. Not something to search on: this contract publishes no column filter at all, and the store compares such a field as a whole document — look the account up by `external_id` and read this off the answer.
+         */
+        external_refs?: object | null;
+        /**
+         * 
+         */
+        fallback_contact_id?: string | null;
+        /**
+         * The sites that may show this account's visits inside a frame — the address of the procurement system or trade software that embeds the shop, as http(s) origins separated by spaces or new lines (`*.` allows one level of subdomain). The storefront answers them as the visit's `frame-ancestors`, and only for the visit. Empty — the ordinary case — means the shop opens in a window of its own and cannot be framed. Anything that is not an origin is refused.
+         */
+        frame_ancestors?: string | null;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * 
+         */
+        ids_customer_name?: string | null;
+        /**
+         * Free-form jsonb this tenant owns, and the extension point this entity has never had — anything about the partner relationship that this app does not model, up to the day it earns a column. Nothing here is read when a visit is served: the account's own columns are what the app acts on, `source_data` is what the source said, and this is what you say.
+         */
+        metadata?: object | null;
+        /**
+         * 
+         */
+        name?: string;
+        /**
+         * 
+         */
+        organization_id?: string | null;
+        /**
+         * 
+         */
+        protocol?: string;
+        /**
+         * The version of its protocol the account speaks — one of GET /punchout/vocabularies/protocol-versions for that protocol: OCI 4.0 or 5.0 (it decides which fields a hand-back carries), an IDS version this shop answers `SV` with. A cXML account states none; each cXML document carries its own. Any other value is refused. Omitted means the protocol's default.
+         */
+        protocol_version?: string | null;
+        /**
+         * 
+         */
+        purchase_mode?: string;
+        /**
+         * 
+         */
+        secure_oci?: boolean;
+        /**
+         * How long a visit of this account stays open, overriding the tenant's `session_ttl_minutes` setting. Null — the ordinary case — means the tenant's lifetime.
+         */
+        session_ttl_override_minutes?: number | null;
+        /**
+         * What the source said about this account, kept as it said it. Carries the ETag a write-back has to hand back in `If-Match`, and the source fields this app does not model — without it those are lost on the first edit made here. Not a place for anything the partner authenticates with: what an ERP sends to get in is written to the account's own write-only fields, which no route answers.
+         */
+        source_data?: object | null;
+        /**
+         * When this account was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. Editing the account here does not touch it: it says when the SOURCE was last seen, not when the row changed. Null for an account no source owns.
+         */
+        source_synced_at?: string | null;
+        /**
+         * Where a buyer of THIS account lands after entry, overriding the tenant's `storefront_url` setting. Leave it empty: the entry URL is derived from the storefront address (`entry_url`), and an override is for a buyer who should land on a page of their own. Its host is the host the entry URL is derived from.
+         */
+        start_page_url?: string | null;
+        /**
+         * 
+         */
+        unknown_user_policy?: string;
+        /**
+         * 
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * The account as it now stands, carrying the finding.
+     */
+    export type PunchoutPunchoutAccount2 = {
     }
 
     /**
@@ -48387,6 +50251,368 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     /**
      * 
      */
+    export type QuoteRelease = {
+        /**
+         * When it stopped mattering: declined, lapsed or used.
+         */
+        closed_at?: string | null;
+        /**
+         * When the row was written, stamped by the database.
+         */
+        created_at?: string;
+        /**
+         * When it was released or declined.
+         */
+        decided_at?: string | null;
+        /**
+         * Who released or declined it, as a person reference: `rep:<code>`, or `user:<id>` for the back office. Never the requester.
+         */
+        decided_by?: string | null;
+        /**
+         * The highest discount among the positions when the release was asked for, in percent.
+         */
+        discount_percent?: number | null;
+        /**
+         * A hash of the positions as they stood when the release was asked for: each position, its article, quantity, list price and quoted price. When the positions no longer hash to it, the release lapses.
+         */
+        fingerprint?: string;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The limit the requester was held to then, in percent: their own, never above the central one.
+         */
+        limit_percent?: number | null;
+        /**
+         * What the requester wrote with the request, for whoever decides it.
+         */
+        note?: string | null;
+        /**
+         * How many people who may release it were told of the request by push and in their inbox.
+         */
+        notified?: number;
+        /**
+         * The quote's customer. Whose scope it is in decides who may release it and who reads the request.
+         */
+        organization_id?: string | null;
+        /**
+         * The quote whose discount is asked to be released.
+         */
+        quote_id?: string;
+        /**
+         * Its number, kept with the request so a worklist and a message name it without a second read.
+         */
+        quote_number?: string | null;
+        /**
+         * Why it was declined, in the words the requester reads.
+         */
+        reason?: string | null;
+        /**
+         * When it was asked for.
+         */
+        requested_at?: string;
+        /**
+         * Who asked, as a person reference (`rep:<code>`). The person told of the decision.
+         */
+        requested_by?: string;
+        /**
+         * The revision of the quote the request was made on. A release fits only this revision.
+         */
+        revision?: number;
+        /**
+         * `requested` waits for someone who may release it. `released` lets the sales user send the quote with exactly these positions. `declined` was refused, with a `reason`. `lapsed`: a price or a position changed after it was asked for or granted, or the quote went out or was refused another way, and a new release is needed. `used`: the quote was sent under it.
+         */
+        status?: QuoteReleaseStatus;
+        /**
+         * When the row last changed, stamped by the app on every write.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type QuoteReleaseDecided = {
+        /**
+         * When it stopped mattering: declined, lapsed or used.
+         */
+        closed_at?: string | null;
+        /**
+         * When the row was written, stamped by the database.
+         */
+        created_at?: string;
+        /**
+         * When it was released or declined.
+         */
+        decided_at?: string | null;
+        /**
+         * Who released or declined it, as a person reference: `rep:<code>`, or `user:<id>` for the back office. Never the requester.
+         */
+        decided_by?: string | null;
+        /**
+         * The highest discount among the positions when the release was asked for, in percent.
+         */
+        discount_percent?: number | null;
+        /**
+         * A hash of the positions as they stood when the release was asked for: each position, its article, quantity, list price and quoted price. When the positions no longer hash to it, the release lapses.
+         */
+        fingerprint?: string;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The limit the requester was held to then, in percent: their own, never above the central one.
+         */
+        limit_percent?: number | null;
+        /**
+         * What the requester wrote with the request, for whoever decides it.
+         */
+        note?: string | null;
+        /**
+         * How many people who may release it were told of the request by push and in their inbox.
+         */
+        notified?: number;
+        /**
+         * The quote's customer. Whose scope it is in decides who may release it and who reads the request.
+         */
+        organization_id?: string | null;
+        /**
+         * The quote whose discount is asked to be released.
+         */
+        quote_id?: string;
+        /**
+         * Its number, kept with the request so a worklist and a message name it without a second read.
+         */
+        quote_number?: string | null;
+        /**
+         * Why it was declined, in the words the requester reads.
+         */
+        reason?: string | null;
+        /**
+         * When it was asked for.
+         */
+        requested_at?: string;
+        /**
+         * Who asked, as a person reference (`rep:<code>`). The person told of the decision.
+         */
+        requested_by?: string;
+        /**
+         * Whether the Sequencer took the message to the requester.
+         */
+        requester_told?: boolean;
+        /**
+         * The revision of the quote the request was made on. A release fits only this revision.
+         */
+        revision?: number;
+        /**
+         * `requested` waits for someone who may release it. `released` lets the sales user send the quote with exactly these positions. `declined` was refused, with a `reason`. `lapsed`: a price or a position changed after it was asked for or granted, or the quote went out or was refused another way, and a new release is needed. `used`: the quote was sent under it.
+         */
+        status?: QuoteReleaseDecidedStatus;
+        /**
+         * When the row last changed, stamped by the app on every write.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type QuoteReleaseDeclined = {
+        /**
+         * When it stopped mattering: declined, lapsed or used.
+         */
+        closed_at?: string | null;
+        /**
+         * When the row was written, stamped by the database.
+         */
+        created_at?: string;
+        /**
+         * When it was released or declined.
+         */
+        decided_at?: string | null;
+        /**
+         * Who released or declined it, as a person reference: `rep:<code>`, or `user:<id>` for the back office. Never the requester.
+         */
+        decided_by?: string | null;
+        /**
+         * The highest discount among the positions when the release was asked for, in percent.
+         */
+        discount_percent?: number | null;
+        /**
+         * A hash of the positions as they stood when the release was asked for: each position, its article, quantity, list price and quoted price. When the positions no longer hash to it, the release lapses.
+         */
+        fingerprint?: string;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The limit the requester was held to then, in percent: their own, never above the central one.
+         */
+        limit_percent?: number | null;
+        /**
+         * What the requester wrote with the request, for whoever decides it.
+         */
+        note?: string | null;
+        /**
+         * How many people who may release it were told of the request by push and in their inbox.
+         */
+        notified?: number;
+        /**
+         * The quote's customer. Whose scope it is in decides who may release it and who reads the request.
+         */
+        organization_id?: string | null;
+        /**
+         * The quote whose discount is asked to be released.
+         */
+        quote_id?: string;
+        /**
+         * Its number, kept with the request so a worklist and a message name it without a second read.
+         */
+        quote_number?: string | null;
+        /**
+         * Why it was declined, in the words the requester reads.
+         */
+        reason?: string | null;
+        /**
+         * When it was asked for.
+         */
+        requested_at?: string;
+        /**
+         * Who asked, as a person reference (`rep:<code>`). The person told of the decision.
+         */
+        requested_by?: string;
+        /**
+         * Whether the Sequencer took the message to the requester.
+         */
+        requester_told?: boolean;
+        /**
+         * The revision of the quote the request was made on. A release fits only this revision.
+         */
+        revision?: number;
+        /**
+         * `requested` waits for someone who may release it. `released` lets the sales user send the quote with exactly these positions. `declined` was refused, with a `reason`. `lapsed`: a price or a position changed after it was asked for or granted, or the quote went out or was refused another way, and a new release is needed. `used`: the quote was sent under it.
+         */
+        status?: QuoteReleaseDeclinedStatus;
+        /**
+         * When the row last changed, stamped by the app on every write.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type QuoteReleaseList = {
+        /**
+         * The exact-column filters this list understood. A key that made it through is in here — which is how "no rows match" is told apart from "the column was spelled wrong and dropped".
+         */
+        filter?: object;
+        /**
+         * The rows on this page.
+         */
+        items?: QuoteRelease[];
+        /**
+         * Where this page sits in the result set.
+         */
+        page?: object;
+    }
+
+    /**
+     * 
+     */
+    export type QuoteReleaseRequested = {
+        /**
+         * How many people may release it for this customer; null when they could not be asked.
+         */
+        approvers?: number | null;
+        /**
+         * When it stopped mattering: declined, lapsed or used.
+         */
+        closed_at?: string | null;
+        /**
+         * When the row was written, stamped by the database.
+         */
+        created_at?: string;
+        /**
+         * When it was released or declined.
+         */
+        decided_at?: string | null;
+        /**
+         * Who released or declined it, as a person reference: `rep:<code>`, or `user:<id>` for the back office. Never the requester.
+         */
+        decided_by?: string | null;
+        /**
+         * The highest discount among the positions when the release was asked for, in percent.
+         */
+        discount_percent?: number | null;
+        /**
+         * A hash of the positions as they stood when the release was asked for: each position, its article, quantity, list price and quoted price. When the positions no longer hash to it, the release lapses.
+         */
+        fingerprint?: string;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The limit the requester was held to then, in percent: their own, never above the central one.
+         */
+        limit_percent?: number | null;
+        /**
+         * What the requester wrote with the request, for whoever decides it.
+         */
+        note?: string | null;
+        /**
+         * How many people who may release it were told of the request by push and in their inbox.
+         */
+        notified?: number;
+        /**
+         * The quote's customer. Whose scope it is in decides who may release it and who reads the request.
+         */
+        organization_id?: string | null;
+        /**
+         * The quote whose discount is asked to be released.
+         */
+        quote_id?: string;
+        /**
+         * Its number, kept with the request so a worklist and a message name it without a second read.
+         */
+        quote_number?: string | null;
+        /**
+         * Why it was declined, in the words the requester reads.
+         */
+        reason?: string | null;
+        /**
+         * True when an open request for the same positions answered.
+         */
+        repeated?: boolean;
+        /**
+         * When it was asked for.
+         */
+        requested_at?: string;
+        /**
+         * Who asked, as a person reference (`rep:<code>`). The person told of the decision.
+         */
+        requested_by?: string;
+        /**
+         * The revision of the quote the request was made on. A release fits only this revision.
+         */
+        revision?: number;
+        /**
+         * `requested` waits for someone who may release it. `released` lets the sales user send the quote with exactly these positions. `declined` was refused, with a `reason`. `lapsed`: a price or a position changed after it was asked for or granted, or the quote went out or was refused another way, and a new release is needed. `used`: the quote was sent under it.
+         */
+        status?: QuoteReleaseRequestedStatus;
+        /**
+         * When the row last changed, stamped by the app on every write.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
     export type QuoteRequest = {
         /**
          * Where an invoice would go, in the platform address type (customers app). The old flat shape (`street`, `zip`, `city`, `country`, …) is accepted and mapped first. An address read back may be sent again: the old keys beside the type are dropped. Checked against the country's rules; an invalid one answers 400 naming the field.
@@ -48448,6 +50674,130 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * When this quote was last confirmed against its source.
          */
         source_synced_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type QuotesNumberRange = {
+        /**
+         * Whether quote numbers may be drawn from this range. True by default. A quote that would draw from an inactive range is refused with 422 `number_range_inactive` — never recreated or drawn from another range. Numbers already issued stay, and seeding never switches a range back on.
+         */
+        active?: boolean;
+        /**
+         * What a market points at to draw from this range. Unique per tenant; `quote` is the one this app seeds.
+         */
+        code?: string;
+        /**
+         * The last number drawn. The next draw adds `step` and stores the result, so a number is never handed out twice.
+         */
+        counter?: number;
+        /**
+         * When the row was written, stamped by the database.
+         */
+        created_at?: string;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The name per locale, keyed by locale code, e.g. `{"de": "Angebotsnummern", "en": "Quote numbers"}`. Falls back to `title` for a locale that is missing. A standard range created before names existed is given them by the next seed or draw; a name already there is never overwritten.
+         */
+        labels?: object | null;
+        /**
+         * The number the next draw will issue, formatted with this range's prefix, digits and suffix. Written by the app on every write and every draw; what the Cockpit shows as the preview. Not writable.
+         */
+        next_number?: string | null;
+        /**
+         * How many digits the counter is padded to. 6 gives `000001`.
+         */
+        padding?: number;
+        /**
+         * How far apart position numbers sit on a new quote — 10 leaves room to insert a line later without renumbering.
+         */
+        position_step?: number;
+        /**
+         * Put in front of the counter — `ANG-` produces `ANG-000001`.
+         */
+        prefix?: string;
+        /**
+         * How far the counter moves per draw. 1 is consecutive; a larger step leaves gaps on purpose.
+         */
+        step?: number;
+        /**
+         * Put after the counter. Empty on the standard range.
+         */
+        suffix?: string;
+        /**
+         * The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
+         */
+        title?: string | null;
+        /**
+         * When the row last changed, stamped by the app on every write.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type QuotesSeedRequest = {
+    }
+
+    /**
+     * 
+     */
+    export type QuotesSeedResult = {
+        /**
+         * How many ranges this call created.
+         */
+        created?: number;
+        /**
+         * How many were already there.
+         */
+        existing?: number;
+        /**
+         * The ranges created by this call.
+         */
+        ranges?: QuotesNumberRange[];
+    }
+
+    /**
+     * 
+     */
+    export type QuotesVocabulary = {
+        /**
+         * Always `quotes`.
+         */
+        app?: string;
+        /**
+         * True when the values are every value the database accepts.
+         */
+        closed?: boolean;
+        /**
+         * The tone of a value nobody labelled.
+         */
+        default_tone?: QuotesVocabularyDefaultTone;
+        /**
+         * What the list is for, by language.
+         */
+        description?: object;
+        /**
+         * The list asked for.
+         */
+        name?: string;
+        /**
+         * `schema` for a list the database enforces. Null on a list this app only writes.
+         */
+        source?: QuotesVocabularySource;
+        /**
+         * What the list is called, by language.
+         */
+        title?: object;
+        /**
+         * The values, in the order they should be offered.
+         */
+        values?: object[];
     }
 
     /**
@@ -49338,6 +51688,22 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     }
 
     /**
+     * 
+     */
+    export type ReleaseDecisionInput = {
+    }
+
+    /**
+     * 
+     */
+    export type ReleaseDeclineInput = {
+        /**
+         * Why the discount is not released, in the words the sales user reads.
+         */
+        reason: string;
+    }
+
+    /**
      * Send `{}` for a dry run from the start.
      */
     export type ReleaseMigrationRequest = {
@@ -49379,6 +51745,16 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * 
          */
         order_id: string;
+    }
+
+    /**
+     * 
+     */
+    export type ReleaseRequestInput = {
+        /**
+         * What the requester tells whoever decides, e.g. why the discount is worth it.
+         */
+        note?: string;
     }
 
     /**
@@ -49709,6 +52085,104 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * The shop address that signs the buyer in, for one use within the hour.
          */
         url?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorConfirm = {
+        /**
+         * The code the authenticator shows now. Spaces do not matter.
+         */
+        code: string;
+        /**
+         * Instead of asserting the rep: `session.secret` of a sign-in the rep portal's server holds. The rep is the session's, and the session has to stand as `me` asks it, full or for the setup only. This is how a sign-in marked `authenticator_setup_required` (the tenant allows only the authenticator, the rep has none) reaches the setup, the one thing it opens. Ignored when the gateway names a rep.
+         */
+        session_secret?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorConfirmed = {
+        /**
+         * Always true.
+         */
+        confirmed?: boolean;
+        /**
+         * Only with `session_secret`: whether that sign-in now owes the authenticator's code (or the phone) before `me` accepts it — `true` where the tenant allows only the authenticator and the sign-in proved only the mailbox.
+         */
+        mfa_required?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorEnrol = {
+        /**
+         * `rx_enrol` from the QR code. Single use.
+         */
+        enrolment: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorRemoveRequest = {
+        /**
+         * The challenge of the mailed code, from the 202 answer.
+         */
+        challenge_id?: string;
+        /**
+         * Fresh proof, for a confirmed authenticator: the code it shows now, or, with `challenge_id`, the code just mailed. Without it a code is mailed and the answer is 202.
+         */
+        code?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorRemoved = {
+        /**
+         * How many phone sign-ins were ended.
+         */
+        chains_ended?: number;
+        /**
+         * Always true.
+         */
+        removed?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorSetup = {
+        /**
+         * Until when the enrolment token in the link can be redeemed.
+         */
+        expires_at?: string;
+        /**
+         * The `otpauth://totp/…` link for the QR code, with the revenexx parameters. A credential: shown once, never stored by the surface.
+         */
+        otpauth_url?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepAuthenticatorSetupRequest = {
+        /**
+         * The challenge of the mailed code, from the 202 answer.
+         */
+        challenge_id?: string;
+        /**
+         * Fresh proof, for a confirmed authenticator: the code it shows now, or, with `challenge_id`, the code just mailed. Without it a code is mailed and the answer is 202.
+         */
+        code?: string;
+        /**
+         * Instead of asserting the rep: `session.secret` of a sign-in the rep portal's server holds. The rep is the session's, and the session has to stand as `me` asks it, full or for the setup only. This is how a sign-in marked `authenticator_setup_required` (the tenant allows only the authenticator, the rep has none) reaches the setup, the one thing it opens. Ignored when the gateway names a rep.
+         */
+        session_secret?: string;
     }
 
     /**
@@ -50204,6 +52678,82 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     /**
      * 
      */
+    export type RepMfaApproval = {
+        /**
+         * When the request ends unanswered.
+         */
+        expires_at?: string;
+        /**
+         * The number to show; the rep taps it on the phone.
+         */
+        number?: number;
+        /**
+         * Whether the push went out. The phone also finds the request when it is opened.
+         */
+        pushed?: boolean;
+        /**
+         * The request, for PUT.
+         */
+        request_id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepMfaApprovalPoll = {
+        /**
+         * From POST.
+         */
+        request_id: string;
+        /**
+         * `session.secret` from the password sign-in's answer, the proof of the half-finished sign-in. A public client sends `mfa_token` instead, and the gateway puts the secret in.
+         */
+        session_secret: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepMfaApprovalRequest = {
+        /**
+         * The visitor's address, for the phone and the mail. Read only from the rep portal's server (an API key caller); for any other caller the address is the gateway's `X-Revenexx-Client-Ip`.
+         */
+        ip?: string;
+        /**
+         * `session.secret` from the password sign-in's answer, the proof of the half-finished sign-in. A public client sends `mfa_token` instead, and the gateway puts the secret in.
+         */
+        session_secret: string;
+        /**
+         * The visitor's user agent, for the phone to show what is signing in. Read only from the rep portal's server (an API key caller); ignored from any other caller.
+         */
+        user_agent?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepMfaApprovalState = {
+        /**
+         * With `approved` only: always false.
+         */
+        mfa_required?: boolean;
+        /**
+         * The signed-in rep's own record, as the portal shows it — nothing about any other rep.
+         */
+        rep?: SignedInRep;
+        /**
+         * One sign-in session of a rep, as the identity service holds it.
+         */
+        session?: RepSession;
+        /**
+         * How the request stands.
+         */
+        status?: RepMfaApprovalStatus;
+    }
+
+    /**
+     * 
+     */
     export type RepMfaChallenge = {
         /**
          * The challenge the code answers.
@@ -50439,6 +52989,74 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * The platform user the session belongs to — the rep's login (`platform_user_id`).
          */
         user_id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type RepSignInAnswer = {
+        /**
+         * With `approve`: the authenticator's current code.
+         */
+        code?: string;
+        /**
+         * What the rep decided.
+         */
+        decision: RepSignInDecision;
+        /**
+         * With `approve`: the number the rep tapped.
+         */
+        number?: number;
+    }
+
+    /**
+     * Nothing: a request answered is 204 without a body.
+     */
+    export type RepSignInAnswered = {
+    }
+
+    /**
+     * One sign-in waiting for the phone.
+     */
+    export type RepSignInRequest = {
+        /**
+         * The browser and system signing in, as far as known.
+         */
+        client?: string | null;
+        /**
+         * When the sign-in asked.
+         */
+        created_at?: string;
+        /**
+         * When the request ends unanswered.
+         */
+        expires_at?: string;
+        /**
+         * The request, for POST /sales-reps/auth/approvals/{id}.
+         */
+        id?: string;
+        /**
+         * The three numbers to offer; the surface shows one of them.
+         */
+        numbers?: number[];
+        /**
+         * What is being signed in to.
+         */
+        service?: string;
+        /**
+         * The tenant, by the name the authenticator shows for it.
+         */
+        tenant?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type RepSignInRequests = {
+        /**
+         * The open requests.
+         */
+        requests?: RepSignInRequest[];
     }
 
     /**
@@ -51431,77 +54049,9 @@ Which attributes a record of this entity has comes from `attributes` rows with `
      */
     export type ReviewRequest = {
         /**
-         * The person, as customers knows them. Null once anonymised.
+         * Who takes it. The caller when left out.
          */
-        contact_id?: string;
-        /**
-         * When the row was created. Written by the database.
-         */
-        created_at?: string;
-        /**
-         * Until when the link can be used.
-         */
-        expires_at?: string;
-        /**
-         * The row's own id, generated by the database. A caller never sends one.
-         */
-        id?: string | null;
-        /**
-         * How often a link was issued for this order and contact; above 1 after an expired link was replaced.
-         */
-        issued_count?: number;
-        /**
-         * Those products as the order named them: `{ product_id, sku, name }`.
-         */
-        items?: string;
-        /**
-         * The journey step that asked for the link, e.g. `journey:<id>:<step>`.
-         */
-        journey_ref?: string | null;
-        /**
-         * The language the review is written in, e.g. de-DE.
-         */
-        locale?: string | null;
-        /**
-         * The market code the row belongs to.
-         */
-        market?: string | null;
-        /**
-         * Free-form JSON a caller may keep on the row. Nothing here reads it.
-         */
-        metadata?: string;
-        /**
-         * The order, as the orders app knows it.
-         */
-        order_id?: string;
-        /**
-         * The order number, copied for display.
-         */
-        order_number?: string | null;
-        /**
-         * The company the review speaks for: the company of the order when the order is the contact's own, else the contact's company, as customers knows it.
-         */
-        organization_id?: string | null;
-        /**
-         * The products of the order the link asks to review.
-         */
-        product_ids?: string;
-        /**
-         * How many of the products are reviewed.
-         */
-        reviewed_count?: number;
-        /**
-         * `issued` (open), `used` (every product reviewed) or `expired`.
-         */
-        state?: ReviewRequestState;
-        /**
-         * When the row last changed.
-         */
-        updated_at?: string;
-        /**
-         * When the last product was reviewed.
-         */
-        used_at?: string | null;
+        owner_id?: string;
     }
 
     /**
@@ -51659,6 +54209,84 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     /**
      * 
      */
+    export type ReviewsReviewRequest = {
+        /**
+         * The person, as customers knows them. Null once anonymised.
+         */
+        contact_id?: string;
+        /**
+         * When the row was created. Written by the database.
+         */
+        created_at?: string;
+        /**
+         * Until when the link can be used.
+         */
+        expires_at?: string;
+        /**
+         * The row's own id, generated by the database. A caller never sends one.
+         */
+        id?: string | null;
+        /**
+         * How often a link was issued for this order and contact; above 1 after an expired link was replaced.
+         */
+        issued_count?: number;
+        /**
+         * Those products as the order named them: `{ product_id, sku, name }`.
+         */
+        items?: string;
+        /**
+         * The journey step that asked for the link, e.g. `journey:<id>:<step>`.
+         */
+        journey_ref?: string | null;
+        /**
+         * The language the review is written in, e.g. de-DE.
+         */
+        locale?: string | null;
+        /**
+         * The market code the row belongs to.
+         */
+        market?: string | null;
+        /**
+         * Free-form JSON a caller may keep on the row. Nothing here reads it.
+         */
+        metadata?: string;
+        /**
+         * The order, as the orders app knows it.
+         */
+        order_id?: string;
+        /**
+         * The order number, copied for display.
+         */
+        order_number?: string | null;
+        /**
+         * The company the review speaks for: the company of the order when the order is the contact's own, else the contact's company, as customers knows it.
+         */
+        organization_id?: string | null;
+        /**
+         * The products of the order the link asks to review.
+         */
+        product_ids?: string;
+        /**
+         * How many of the products are reviewed.
+         */
+        reviewed_count?: number;
+        /**
+         * `issued` (open), `used` (every product reviewed) or `expired`.
+         */
+        state?: ReviewsReviewRequestState;
+        /**
+         * When the row last changed.
+         */
+        updated_at?: string;
+        /**
+         * When the last product was reviewed.
+         */
+        used_at?: string | null;
+    }
+
+    /**
+     * 
+     */
     export type ReviewsSummary = {
         /**
          * 
@@ -51672,6 +54300,58 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * Always empty: reviews plan no dated sends.
          */
         upcoming?: object[];
+    }
+
+    /**
+     * 
+     */
+    export type ReviewsVocabulary = {
+        /**
+         * The app that owns this vocabulary.
+         */
+        app: string;
+        /**
+         * Always true: a value outside the list is refused.
+         */
+        closed?: boolean;
+        /**
+         * The tone of a value that names none.
+         */
+        default_tone?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        description?: object | null;
+        /**
+         * Vocabulary name, unique within the app.
+         */
+        name: string;
+        /**
+         * Where the values come from: the database CHECK (`schema`) or this app's code.
+         */
+        source?: string;
+        /**
+         * A plain string, or a locale map keyed by language tag ({"en": …, "de": …}). Read the requested tag, fall back to `en`.
+         */
+        title?: object;
+        /**
+         * The allowed values, in display order.
+         */
+        values: object[];
+    }
+
+    /**
+     * 
+     */
+    export type ReviewsVocabularyIndex = {
+        /**
+         * The app that owns these vocabularies.
+         */
+        app: string;
+        /**
+         * Every vocabulary this app publishes, without its values; one call per vocabulary fills it.
+         */
+        vocabularies: object[];
     }
 
     /**
@@ -52178,6 +54858,378 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * Every vocabulary this app publishes, WITHOUT its values — the index a client reads to discover them. Fetch the values with GET /sales-reps/vocabularies/{name}.
          */
         vocabularies?: object[];
+    }
+
+    /**
+     * One role a tenant gives its sales users: the permission keys it grants, how far they reach (the scope `own`, `team` or `all`), and the limits it states. A sales user holds several roles, and their rights are the union. Four are built in — Read-only, Field sales, Inside sales and Sales management — and a tenant changes, copies, switches off and adds roles.
+     */
+    export type SalesRole = {
+        /**
+         * False when the tenant switched this role off: it then grants nothing to anybody holding it, and it is not given anew (409 `role_inactive`). Whoever holds it keeps the code in their list, so switching it back on restores their rights. True by default.
+         */
+        active?: boolean;
+        /**
+         * When the row was created. Server-set: it is in no request body, and a value sent for it is ignored.
+         */
+        created_at?: string;
+        /**
+         * What this role may do, in one sentence, as an administrator reads it under the choice.
+         */
+        description?: string | null;
+        /**
+         * The description per language tag, on the same rule as `labels`.
+         */
+        descriptions?: object | null;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * True for one of the four roles this app ships. Such a role is changed like any other but not deleted — it is switched off instead, because the next upgrade would seed it again. Never written.
+         */
+        is_system?: boolean;
+        /**
+         * The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`.
+         */
+        key?: string;
+        /**
+         * The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
+         */
+        labels?: object | null;
+        /**
+         * The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter.
+         */
+        limits?: object;
+        /**
+         * The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it.
+         */
+        permissions?: string[];
+        /**
+         * Where this role sits in the order a list offers the roles, ascending. Presentation only.
+         */
+        position?: number;
+        /**
+         * How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it.
+         */
+        scope?: SalesRoleScope;
+        /**
+         * What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
+         */
+        title?: string;
+        /**
+         * When the row was last written. Server-set — every route that changes this row stamps it.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type SalesRoleCopyRequest = {
+        /**
+         * The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out, it is made from the title.
+         */
+        key?: string;
+        /**
+         * What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
+         */
+        title: string;
+    }
+
+    /**
+     * Add one role. `title` is owed and nothing else.
+     */
+    export type SalesRoleCreateRequest = {
+        /**
+         * False when the tenant switched this role off: it then grants nothing to anybody holding it, and it is not given anew (409 `role_inactive`). Whoever holds it keeps the code in their list, so switching it back on restores their rights. True by default. Defaults to true.
+         */
+        active?: boolean;
+        /**
+         * What this role may do, in one sentence, as an administrator reads it under the choice.
+         */
+        description?: string | null;
+        /**
+         * The description per language tag, on the same rule as `labels`.
+         */
+        descriptions?: object | null;
+        /**
+         * The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out on a create, it is made from the title.
+         */
+        key?: string;
+        /**
+         * The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
+         */
+        labels?: object | null;
+        /**
+         * The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
+         */
+        limits?: object | null;
+        /**
+         * The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it. Sent, it replaces the whole set; defaults to none.
+         */
+        permissions?: string[];
+        /**
+         * Where this role sits in the order a list offers the roles, ascending. Presentation only. Defaults to 0.
+         */
+        position?: number;
+        /**
+         * How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it. Defaults to own.
+         */
+        scope?: SalesRoleCreateRequestScope;
+        /**
+         * What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
+         */
+        title: string;
+    }
+
+    /**
+     * No payload — send {}.
+     */
+    export type SalesRoleDefaultsRequest = {
+    }
+
+    /**
+     * 
+     */
+    export type SalesRoleDefaultsResponse = {
+        /**
+         * The role codes this call added.
+         */
+        created?: string[];
+        /**
+         * The role codes that were there already; their keys may have been topped up (`migrated`).
+         */
+        existing?: string[];
+        /**
+         * The upgrade of stored keys: old names moved to the new ones, and the catalogue keys a built-in role lacked added. Empty lists and zeros when nothing was missing.
+         */
+        migrated?: object;
+    }
+
+    /**
+     * The exact-column filters this call was understood to carry, verbatim as they arrived. A query parameter that is not a column of `roles` — a typo, a filter another entity has, `?q=` — is DROPPED and cannot appear here, and the list comes back unfiltered. This object is the only way to tell that apart from "nothing matched". Every value is a string, whatever the column's type: this is the query string, not the parsed row.
+     */
+    export type SalesRoleFilter = {
+        /**
+         * The literal `?active=` value this call was understood to carry.
+         */
+        active?: string;
+        /**
+         * The literal `?created_at=` value this call was understood to carry.
+         */
+        created_at?: string;
+        /**
+         * The literal `?description=` value this call was understood to carry.
+         */
+        description?: string;
+        /**
+         * The literal `?id=` value this call was understood to carry.
+         */
+        id?: string;
+        /**
+         * The literal `?is_system=` value this call was understood to carry.
+         */
+        is_system?: string;
+        /**
+         * The literal `?key=` value this call was understood to carry.
+         */
+        key?: string;
+        /**
+         * The literal `?position=` value this call was understood to carry.
+         */
+        position?: string;
+        /**
+         * The literal `?scope=` value this call was understood to carry.
+         */
+        scope?: string;
+        /**
+         * The literal `?title=` value this call was understood to carry.
+         */
+        title?: string;
+        /**
+         * The literal `?updated_at=` value this call was understood to carry.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type SalesRolePermissionsRequest = {
+        /**
+         * The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it.
+         */
+        permissions: string[];
+    }
+
+    /**
+     * Partial update — omitted fields keep their value. `key` may be sent only unchanged.
+     */
+    export type SalesRoleUpdateRequest = {
+        /**
+         * False when the tenant switched this role off: it then grants nothing to anybody holding it, and it is not given anew (409 `role_inactive`). Whoever holds it keeps the code in their list, so switching it back on restores their rights. True by default. Defaults to true.
+         */
+        active?: boolean;
+        /**
+         * What this role may do, in one sentence, as an administrator reads it under the choice.
+         */
+        description?: string | null;
+        /**
+         * The description per language tag, on the same rule as `labels`.
+         */
+        descriptions?: object | null;
+        /**
+         * The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out on a create, it is made from the title.
+         */
+        key?: string;
+        /**
+         * The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
+         */
+        labels?: object | null;
+        /**
+         * The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
+         */
+        limits?: object | null;
+        /**
+         * The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it. Sent, it replaces the whole set; defaults to none.
+         */
+        permissions?: string[];
+        /**
+         * Where this role sits in the order a list offers the roles, ascending. Presentation only. Defaults to 0.
+         */
+        position?: number;
+        /**
+         * How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it. Defaults to own.
+         */
+        scope?: SalesRoleUpdateRequestScope;
+        /**
+         * What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
+         */
+        title?: string;
+    }
+
+    /**
+     * One team of sales users. A sales user belongs to at most one, and the scope `team` reaches the customers every member carries.
+     */
+    export type SalesTeam = {
+        /**
+         * The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it.
+         */
+        code?: string;
+        /**
+         * When the row was created. Server-set: it is in no request body, and a value sent for it is ignored.
+         */
+        created_at?: string;
+        /**
+         * What the team is, in a sentence. Optional.
+         */
+        description?: string | null;
+        /**
+         * The row's own id, generated by the database. A caller never sends one — it reads one back and puts it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * What the team is called, as a list shows it. At least one character.
+         */
+        name?: string;
+        /**
+         * When the row was last written. Server-set — every route that changes this row stamps it.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type SalesTeamCreateRequest = {
+        /**
+         * The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it.
+         */
+        code: string;
+        /**
+         * What the team is, in a sentence. Optional.
+         */
+        description?: string | null;
+        /**
+         * What the team is called, as a list shows it. At least one character.
+         */
+        name: string;
+    }
+
+    /**
+     * The exact-column filters this call was understood to carry, verbatim as they arrived. A query parameter that is not a column of `teams` — a typo, a filter another entity has, `?q=` — is DROPPED and cannot appear here, and the list comes back unfiltered. This object is the only way to tell that apart from "nothing matched". Every value is a string, whatever the column's type: this is the query string, not the parsed row.
+     */
+    export type SalesTeamFilter = {
+        /**
+         * The literal `?code=` value this call was understood to carry.
+         */
+        code?: string;
+        /**
+         * The literal `?created_at=` value this call was understood to carry.
+         */
+        created_at?: string;
+        /**
+         * The literal `?description=` value this call was understood to carry.
+         */
+        description?: string;
+        /**
+         * The literal `?id=` value this call was understood to carry.
+         */
+        id?: string;
+        /**
+         * The literal `?name=` value this call was understood to carry.
+         */
+        name?: string;
+        /**
+         * The literal `?updated_at=` value this call was understood to carry.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * 
+     */
+    export type SalesTeamUpdateRequest = {
+        /**
+         * The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it. May be sent only unchanged.
+         */
+        code?: string;
+        /**
+         * What the team is, in a sentence. Optional.
+         */
+        description?: string | null;
+        /**
+         * What the team is called, as a list shows it. At least one character.
+         */
+        name?: string;
+    }
+
+    /**
+     * 
+     */
+    export type SalesUserMembership = {
+        /**
+         * The ids in that scope, deduplicated: organization ids for `customers`, `rep:<code>` references for `owners`. Empty when nothing is in it.
+         */
+        ids?: string[];
+    }
+
+    /**
+     * 
+     */
+    export type SalesUserMembershipRequest = {
+        /**
+         * What to list: `customers` or `owners`. Any other dimension is answered 422.
+         */
+        dimension: string;
+        /**
+         * The sales user the gateway resolved.
+         */
+        rep_code: string;
+        /**
+         * The scope to resolve. `all` needs no membership.
+         */
+        scope: SalesUserMembershipScope;
     }
 
     /**
@@ -54030,6 +57082,72 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     }
 
     /**
+     * 
+     */
+    export type ShippingShippingWeightUnitRow = {
+        /**
+         * False when the merchant retired this weight unit. It stays valid on every record and setting that already names it, and its title still resolves, but it is no longer offered or accepted for a new assignment — the vocabulary a picker reads leaves it out. The default cannot be inactive.
+         */
+        active?: boolean;
+        /**
+         * What a rate request names in `weight_unit`, and what a market's `weight_unit` setting stores. Immutable once created — renaming it would orphan every row carrying it.
+         */
+        code?: string;
+        /**
+         * When the row was created (UTC).
+         */
+        created_at?: string;
+        /**
+         * The sentence under the title, explaining when to pick this weight unit. Null when the title says enough.
+         */
+        description?: string | null;
+        /**
+         * Localized descriptions. A flat map keyed by locale — the Cockpit falls back to `en`. Null means the row has no translations and every client shows the untranslated column instead.
+         */
+        descriptions?: object | null;
+        /**
+         * How many BASE units (kilograms) one of this unit weighs — a tonne is 1000, a gram 0.001, a pound 0.45359237. This number prices parcels: every weight matrix converts a request through it. Must be > 0; the base unit is fixed at 1 and rejects a change.
+         */
+        factor?: number;
+        /**
+         * Row id, assigned by the database on insert.
+         */
+        id?: string;
+        /**
+         * The anchor every other factor is expressed in. Exactly one row, not writable and not deletable; it moves only through POST …/make-base, which rescales every factor so no weight changes meaning.
+         */
+        is_base?: boolean;
+        /**
+         * The unit a market whose `weight_unit` setting is unset keys its tiers in. Exactly one row carries it.
+         */
+        is_default?: boolean;
+        /**
+         * Seeded on install rather than typed by the merchant. Still renameable and still deletable; it only says where the row came from.
+         */
+        is_system?: boolean;
+        /**
+         * Localized titles. A flat map keyed by locale — the Cockpit falls back to `en`. Null means the row has no translations and every client shows the untranslated column instead.
+         */
+        labels?: object | null;
+        /**
+         * Sort order in a select — the collection is returned in it.
+         */
+        position?: number;
+        /**
+         * What an operator reads in a select. The name a merchant renames; the code underneath never moves.
+         */
+        title?: string;
+        /**
+         * Semantic badge colour for a UI listing the set. The client owns what each tone looks like.
+         */
+        tone?: ShippingShippingWeightUnitRowTone;
+        /**
+         * When the row was last written (UTC).
+         */
+        updated_at?: string;
+    }
+
+    /**
      * What in this app still points at a market tax class, by code.
      */
     export type ShippingTaxClassUsage = {
@@ -54379,6 +57497,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * Sort order in a select — the collection is returned in it.
          */
         position?: number;
+        /**
+         * How many other units had their factor rescaled.
+         */
+        rescaled?: number;
         /**
          * What an operator reads in a select. The name a merchant renames; the code underneath never moves.
          */
@@ -55658,6 +58780,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         state?: SubscriptionState;
         /**
+         * The code and labels of the type.
+         */
+        subscription_type?: object | null;
+        /**
          * The subscription type this row belongs to.
          */
         subscription_type_id?: string;
@@ -55764,7 +58890,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * One address's standing on one subscription type and channel, with its legal basis.
          */
-        subscription?: Subscription;
+        subscription?: MarketingConsentsSubscription;
     }
 
     /**
@@ -57005,6 +60131,231 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     }
 
     /**
+     * 
+     */
+    export type TextMappingApplyRequest = {
+        /**
+         * Start from the first product again.
+         */
+        restart?: boolean;
+    }
+
+    /**
+     * The mapping after the pass.
+     */
+    export type TextMappingApplyResult = {
+        /**
+         * Products rewritten so far.
+         */
+        applied_products?: number;
+        /**
+         * Whether the pass has finished.
+         */
+        apply_state?: TextMappingApplyResultApplyState;
+        /**
+         * The mapping's id.
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type TextMappings = {
+        /**
+         * When the last pass finished. Kept by this app.
+         */
+        applied_at?: string | null;
+        /**
+         * How many products the passes rewrote. Applying the mapping again goes on counting: a product rewritten before holds the value and is not counted twice. A new `value_code` counts from 0. Kept by this app.
+         */
+        applied_products?: number;
+        /**
+         * Where the last pass stopped: the id of the last product it read. Kept by this app.
+         */
+        apply_cursor?: string | null;
+        /**
+         * How far rewriting the products that held the text has come: 'pending', 'running' (a pass stopped and goes on under the schedule or `POST /products/text_mappings/{id}/apply`) or 'done'. Kept by this app. `GET /products/vocabularies/text-mapping-states` serves the words.
+         */
+        apply_state?: string;
+        /**
+         * The code of the attribute that stands for the feature, derived from the standard and the feature. Kept by this app; a value sent in a write is dropped.
+         */
+        attribute_code?: string;
+        /**
+         * When the row was created. Server-set — it is not part of any request body.
+         */
+        created_at?: string;
+        /**
+         * The feature the text is a value of — in every class of the standard.
+         */
+        feature?: string;
+        /**
+         * The name the standard gives the feature, per language, read when the mapping is written; null until the apply-text-mappings schedule names one written while the standards could not be read. Kept by this app.
+         */
+        feature_label?: object | null;
+        /**
+         * The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+         */
+        id?: string;
+        /**
+         * The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+         */
+        locale?: string;
+        /**
+         * The standard of the feature, by its code in capitals.
+         */
+        system?: string;
+        /**
+         * The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+         */
+        text?: string;
+        /**
+         * The text as it is compared: Unicode-normalised, blanks collapsed, lower case. Kept by this app.
+         */
+        text_key?: string;
+        /**
+         * When the row was last written. Server-set — it is not part of any request body.
+         */
+        updated_at?: string;
+        /**
+         * The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+         */
+        value_code?: string;
+        /**
+         * The name the standard gives the value, per language, read with `feature_label`. Kept by this app.
+         */
+        value_label?: object | null;
+    }
+
+    /**
+     * 
+     */
+    export type TextMappingsCreateRequest = {
+        /**
+         * The feature the text is a value of — in every class of the standard.
+         */
+        feature: string;
+        /**
+         * The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+         */
+        locale?: string;
+        /**
+         * The standard of the feature, by its code in capitals.
+         */
+        system: string;
+        /**
+         * The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+         */
+        text: string;
+        /**
+         * The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+         */
+        value_code: string;
+    }
+
+    /**
+     * The exact-column filters this call was understood to carry, verbatim as they arrived. A query parameter that is not a column of `text_mappings` — `?status=`, a typo, a filter another entity has — is DROPPED and does not appear here, and the list comes back unfiltered. This object is the only way to tell that apart from "nothing matched".
+     */
+    export type TextMappingsFilter = {
+        /**
+         * The literal `?applied_at=` value this call was understood to carry.
+         */
+        applied_at?: string;
+        /**
+         * The literal `?applied_products=` value this call was understood to carry.
+         */
+        applied_products?: string;
+        /**
+         * The literal `?apply_cursor=` value this call was understood to carry.
+         */
+        apply_cursor?: string;
+        /**
+         * The literal `?apply_state=` value this call was understood to carry.
+         */
+        apply_state?: string;
+        /**
+         * The literal `?attribute_code=` value this call was understood to carry.
+         */
+        attribute_code?: string;
+        /**
+         * The literal `?created_at=` value this call was understood to carry.
+         */
+        created_at?: string;
+        /**
+         * The literal `?feature=` value this call was understood to carry.
+         */
+        feature?: string;
+        /**
+         * The literal `?feature_label=` value this call was understood to carry.
+         */
+        feature_label?: string;
+        /**
+         * The literal `?id=` value this call was understood to carry.
+         */
+        id?: string;
+        /**
+         * The literal `?locale=` value this call was understood to carry.
+         */
+        locale?: string;
+        /**
+         * The literal `?system=` value this call was understood to carry.
+         */
+        system?: string;
+        /**
+         * The literal `?text=` value this call was understood to carry.
+         */
+        text?: string;
+        /**
+         * The literal `?text_key=` value this call was understood to carry.
+         */
+        text_key?: string;
+        /**
+         * The literal `?updated_at=` value this call was understood to carry.
+         */
+        updated_at?: string;
+        /**
+         * The literal `?value_code=` value this call was understood to carry.
+         */
+        value_code?: string;
+        /**
+         * The literal `?value_label=` value this call was understood to carry.
+         */
+        value_label?: string;
+    }
+
+    export type DefaultTextMappingsFilter = TextMappingsFilter & {
+        [key: string]: any;
+        [__default]: true;
+    };
+
+    /**
+     * Partial update — omitted fields keep their current value.
+     */
+    export type TextMappingsUpdateRequest = {
+        /**
+         * The feature the text is a value of — in every class of the standard.
+         */
+        feature?: string;
+        /**
+         * The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+         */
+        locale?: string;
+        /**
+         * The standard of the feature, by its code in capitals.
+         */
+        system?: string;
+        /**
+         * The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+         */
+        text?: string;
+        /**
+         * The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+         */
+        value_code?: string;
+    }
+
+    /**
      * Send `{}` for a dry run from the start.
      */
     export type ThumbnailRefreshRequest = {
@@ -57347,6 +60698,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         company?: string | null;
         /**
+         * The cookies and storage entries this vendor sets.
+         */
+        cookies?: Cookie[];
+        /**
          * The company's country, ISO 3166-1 alpha-2.
          */
         country?: string | null;
@@ -57394,6 +60749,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * The vendor's own privacy policy, linked from the banner.
          */
         privacy_policy_url?: string | null;
+        /**
+         * The codes of the purposes this vendor serves.
+         */
+        purposes?: string[];
         /**
          * The `@nuxt/scripts` registry entry the storefront loads this tool through, where one exists.
          */
@@ -58419,7 +61778,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * One address's standing on one subscription type and channel, with its legal basis.
          */
-        subscription?: Subscription;
+        subscription?: MarketingConsentsSubscription;
         /**
          * What the sequencer's suppression got: written; failed (the hourly job retries); skipped (no address left); null when nothing changed.
          */

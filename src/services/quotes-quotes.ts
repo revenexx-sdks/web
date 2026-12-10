@@ -775,21 +775,21 @@ export class QuotesQuotes {
      *
      * @param {QuotesQuotesVocabularyName} params.name - Which list.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.QuotesVocabulary>}
      */
-    quotesQuotesVocabulary(params: { name: QuotesQuotesVocabularyName }): Promise<Models.Vocabulary>;
+    quotesQuotesVocabulary(params: { name: QuotesQuotesVocabularyName }): Promise<Models.QuotesVocabulary>;
     /**
      * One list, value by value, with the title a person reads in English and German, a badge tone and whether the value ends a quote. The lists backed by a database constraint are closed and carry exactly the values the database accepts; the trail's entry kinds and actors are written only by this app and are served as known values, not as a promise that nothing else appears.
      *
      * @param {QuotesQuotesVocabularyName} name - Which list.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.QuotesVocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesQuotesVocabulary(name: QuotesQuotesVocabularyName): Promise<Models.Vocabulary>;
+    quotesQuotesVocabulary(name: QuotesQuotesVocabularyName): Promise<Models.QuotesVocabulary>;
     quotesQuotesVocabulary(
         paramsOrFirst: { name: QuotesQuotesVocabularyName } | QuotesQuotesVocabularyName    
-    ): Promise<Models.Vocabulary> {
+    ): Promise<Models.QuotesVocabulary> {
         let params: { name: QuotesQuotesVocabularyName };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('name' in paramsOrFirst))) {

@@ -13,9 +13,9 @@ export class LoyaltyVocabularies {
     /**
      *
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyIndex>}
+     * @returns {Promise<Models.LoyaltyVocabularyIndex>}
      */
-    loyaltyVocabulariesList(): Promise<Models.VocabularyIndex> {
+    loyaltyVocabulariesList(): Promise<Models.LoyaltyVocabularyIndex> {
 
         const apiPath = '/v1/loyalty/vocabularies';
         const apiPayload: Payload = {};
@@ -36,20 +36,20 @@ export class LoyaltyVocabularies {
      *
      * @param {string} params.name - e.g. agreement-states
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.LoyaltyVocabulary>}
      */
-    loyaltyVocabulariesGet(params: { name: string }): Promise<Models.Vocabulary>;
+    loyaltyVocabulariesGet(params: { name: string }): Promise<Models.LoyaltyVocabulary>;
     /**
      *
      * @param {string} name - e.g. agreement-states
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.LoyaltyVocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyVocabulariesGet(name: string): Promise<Models.Vocabulary>;
+    loyaltyVocabulariesGet(name: string): Promise<Models.LoyaltyVocabulary>;
     loyaltyVocabulariesGet(
         paramsOrFirst: { name: string } | string    
-    ): Promise<Models.Vocabulary> {
+    ): Promise<Models.LoyaltyVocabulary> {
         let params: { name: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

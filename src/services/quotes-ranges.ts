@@ -2,7 +2,6 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
-import { PagesSeedMode } from '../enums/pages-seed-mode';
 
 export class QuotesRanges {
     client: Client;
@@ -101,9 +100,9 @@ export class QuotesRanges {
      * @param {string} params.title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} params.updatedAt - When the row last changed, stamped by the app on every write.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.NumberRange>}
+     * @returns {Promise<Models.QuotesNumberRange>}
      */
-    quotesRangesCreate(params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string }): Promise<Models.NumberRange>;
+    quotesRangesCreate(params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string }): Promise<Models.QuotesNumberRange>;
     /**
      * Adds a counter, so one market can number its quotes differently from another. The code is unique per tenant.
      *
@@ -121,14 +120,14 @@ export class QuotesRanges {
      * @param {string} title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} updatedAt - When the row last changed, stamped by the app on every write.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.NumberRange>}
+     * @returns {Promise<Models.QuotesNumberRange>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesCreate(code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string): Promise<Models.NumberRange>;
+    quotesRangesCreate(code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string): Promise<Models.QuotesNumberRange>;
     quotesRangesCreate(
         paramsOrFirst: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string } | string,
         ...rest: [(boolean)?, (number)?, (string)?, (object)?, (string)?, (number)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<Models.NumberRange> {
+    ): Promise<Models.QuotesNumberRange> {
         let params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -227,76 +226,43 @@ export class QuotesRanges {
     /**
      * Creates the `quote` range if it is missing. Idempotent, and what an integration calls first — the install event does not reliably fire on a marketplace install. A range that exists is left as it is, so one a merchant switched off stays off.
      *
-     * @param {object} params.actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
-     * @param {object[]} params.library - The reusable blocks to create. Idempotent by label among live items. One without a label or without a block tree is reported under `skipped`.
-     * @param {object[]} params.menus - The menus to create. One with no key or no label is reported under `skipped`.
-     * @param {PagesSeedMode} params.mode - `fill` (the default) adds what is missing and keeps everything that exists. `reset` replaces every section that is sent — pages, menus and library items go to the trash first, site settings are removed — and must be asked for by name.
-     * @param {object[]} params.pages - The pages to create. One that has no `slug` or no `title` is reported under `skipped` rather than refused, so one bad entry never loses the rest.
-     * @param {object} params.settings - Site settings by key — the same values `PUT /pages/settings/site/{key}` stores. In fill only keys the tenant has not set are written; in reset every existing key is removed first. A key that is not a valid setting name, an empty value or one over 128 KiB is reported under `skipped`.
+     * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<Models.SeedResult>}
+     * @returns {Promise<Models.QuotesSeedResult>}
      */
-    quotesRangesDefaults(params?: { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object }): Promise<Models.SeedResult>;
+    quotesRangesDefaults(params: { data: object }): Promise<Models.QuotesSeedResult>;
     /**
      * Creates the `quote` range if it is missing. Idempotent, and what an integration calls first — the install event does not reliably fire on a marketplace install. A range that exists is left as it is, so one a merchant switched off stays off.
      *
-     * @param {object} actor - Optional. The person a server acts for, so steps, comments and edit states carry their name. Attribution, not a credential: when the gateway names the acting person, that person wins and `_actor` only lends a name to the same id; otherwise `_actor` names the actor; without either, the actor is the identity the call was made with. A caller that presents the person's own token names the same id as that token's subject, so reads, which have no body, resolve to the same person.
-     * @param {object[]} library - The reusable blocks to create. Idempotent by label among live items. One without a label or without a block tree is reported under `skipped`.
-     * @param {object[]} menus - The menus to create. One with no key or no label is reported under `skipped`.
-     * @param {PagesSeedMode} mode - `fill` (the default) adds what is missing and keeps everything that exists. `reset` replaces every section that is sent — pages, menus and library items go to the trash first, site settings are removed — and must be asked for by name.
-     * @param {object[]} pages - The pages to create. One that has no `slug` or no `title` is reported under `skipped` rather than refused, so one bad entry never loses the rest.
-     * @param {object} settings - Site settings by key — the same values `PUT /pages/settings/site/{key}` stores. In fill only keys the tenant has not set are written; in reset every existing key is removed first. A key that is not a valid setting name, an empty value or one over 128 KiB is reported under `skipped`.
+     * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<Models.SeedResult>}
+     * @returns {Promise<Models.QuotesSeedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesDefaults(actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object): Promise<Models.SeedResult>;
+    quotesRangesDefaults(data: object): Promise<Models.QuotesSeedResult>;
     quotesRangesDefaults(
-        paramsOrFirst?: { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object } | object,
-        ...rest: [(object[])?, (object[])?, (PagesSeedMode)?, (object[])?, (object)?]    
-    ): Promise<Models.SeedResult> {
-        let params: { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object };
+        paramsOrFirst: { data: object } | object    
+    ): Promise<Models.QuotesSeedResult> {
+        let params: { data: object };
         
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('actor' in paramsOrFirst || 'library' in paramsOrFirst || 'menus' in paramsOrFirst || 'mode' in paramsOrFirst || 'pages' in paramsOrFirst || 'settings' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { actor?: object, library?: object[], menus?: object[], mode?: PagesSeedMode, pages?: object[], settings?: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object };
         } else {
             params = {
-                actor: paramsOrFirst as object,
-                library: rest[0] as object[],
-                menus: rest[1] as object[],
-                mode: rest[2] as PagesSeedMode,
-                pages: rest[3] as object[],
-                settings: rest[4] as object            
+                data: paramsOrFirst as object            
             };
         }
         
-        const actor = params.actor;
-        const library = params.library;
-        const menus = params.menus;
-        const mode = params.mode;
-        const pages = params.pages;
-        const settings = params.settings;
+        const data = params.data;
 
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
 
         const apiPath = '/v1/quotes/number-ranges/defaults';
         const apiPayload: Payload = {};
-        if (typeof actor !== 'undefined') {
-            apiPayload['_actor'] = actor;
-        }
-        if (typeof library !== 'undefined') {
-            apiPayload['library'] = Client.toWireKeys(library, {"tree":{"wire":"tree","children":{"fragmentName":{"wire":"fragment_name","children":null},"propsI18n":{"wire":"props_i18n","children":null}}}});
-        }
-        if (typeof menus !== 'undefined') {
-            apiPayload['menus'] = menus;
-        }
-        if (typeof mode !== 'undefined') {
-            apiPayload['mode'] = mode;
-        }
-        if (typeof pages !== 'undefined') {
-            apiPayload['pages'] = Client.toWireKeys(pages, {"blocks":{"wire":"blocks","children":{"fragmentName":{"wire":"fragment_name","children":null},"propsI18n":{"wire":"props_i18n","children":null}}}});
-        }
-        if (typeof settings !== 'undefined') {
-            apiPayload['settings'] = settings;
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -368,21 +334,21 @@ export class QuotesRanges {
      *
      * @param {string} params.id - The number range.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.NumberRange>}
+     * @returns {Promise<Models.QuotesNumberRange>}
      */
-    quotesRangesGet(params: { id: string }): Promise<Models.NumberRange>;
+    quotesRangesGet(params: { id: string }): Promise<Models.QuotesNumberRange>;
     /**
      * Reads one counter, including where it currently stands.
      *
      * @param {string} id - The number range.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.NumberRange>}
+     * @returns {Promise<Models.QuotesNumberRange>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesGet(id: string): Promise<Models.NumberRange>;
+    quotesRangesGet(id: string): Promise<Models.QuotesNumberRange>;
     quotesRangesGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.NumberRange> {
+    ): Promise<Models.QuotesNumberRange> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -433,9 +399,9 @@ export class QuotesRanges {
      * @param {string} params.title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} params.updatedAt - When the row last changed, stamped by the app on every write.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.NumberRange>}
+     * @returns {Promise<Models.QuotesNumberRange>}
      */
-    quotesRangesUpdate(params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string }): Promise<Models.NumberRange>;
+    quotesRangesUpdate(params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string }): Promise<Models.QuotesNumberRange>;
     /**
      * Changes a counter — its prefix, its padding, or the counter itself. A range that has drawn a number keeps its `code` (409 `range_in_use`). The counter only moves forward: a lower one would hand out numbers quotes already carry, so it is refused with 422 `counter_rewind`. A counter sent back as it stands is no change.
      *
@@ -455,14 +421,14 @@ export class QuotesRanges {
      * @param {string} title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} updatedAt - When the row last changed, stamped by the app on every write.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.NumberRange>}
+     * @returns {Promise<Models.QuotesNumberRange>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesUpdate(id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string): Promise<Models.NumberRange>;
+    quotesRangesUpdate(id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string): Promise<Models.QuotesNumberRange>;
     quotesRangesUpdate(
         paramsOrFirst: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string } | string,
         ...rest: [(boolean)?, (string)?, (number)?, (string)?, (string)?, (object)?, (string)?, (number)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<Models.NumberRange> {
+    ): Promise<Models.QuotesNumberRange> {
         let params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

@@ -30,6 +30,7 @@ const result = await productsDataModel.productsAttributesList({
     labels: '{}', // optional
     position: 1, // optional
     active: true, // optional
+    storefrontVisible: true, // optional
     externalId: 'EF000123', // optional
     externalRefs: '{}', // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional

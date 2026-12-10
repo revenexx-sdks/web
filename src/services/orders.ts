@@ -1982,9 +1982,9 @@ export class Orders {
      * @param {string} params.deliveredAt - When the parcel arrived, if not now.
      * @param {string} params.note - A sentence about the delivery, e.g. who signed for it.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.OrderShipment>}
+     * @returns {Promise<Models.OrdersOrderShipment>}
      */
-    ordersShipmentsMarkDelivered(params: { id: string, deliveredAt?: string, note?: string }): Promise<Models.OrderShipment>;
+    ordersShipmentsMarkDelivered(params: { id: string, deliveredAt?: string, note?: string }): Promise<Models.OrdersOrderShipment>;
     /**
      * Where no carrier interface reports delivery, the back office records it: delivery_status becomes 'delivered', delivered_at is the given time or now, delivery_source is 'manual' and the optional note is kept. It books nothing — quantities moved when the shipment was created — and fires no topic; the order's trail records an order.shipment.delivered entry. A shipment already marked delivered answers 422.
      *
@@ -1992,14 +1992,14 @@ export class Orders {
      * @param {string} deliveredAt - When the parcel arrived, if not now.
      * @param {string} note - A sentence about the delivery, e.g. who signed for it.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.OrderShipment>}
+     * @returns {Promise<Models.OrdersOrderShipment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    ordersShipmentsMarkDelivered(id: string, deliveredAt?: string, note?: string): Promise<Models.OrderShipment>;
+    ordersShipmentsMarkDelivered(id: string, deliveredAt?: string, note?: string): Promise<Models.OrdersOrderShipment>;
     ordersShipmentsMarkDelivered(
         paramsOrFirst: { id: string, deliveredAt?: string, note?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<Models.OrderShipment> {
+    ): Promise<Models.OrdersOrderShipment> {
         let params: { id: string, deliveredAt?: string, note?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

@@ -1,3 +1,9 @@
+## v0.14.0
+- Breaking: per-app vocabulary types replace the shared Vocabulary and VocabularyIndex models (for example CampaignsVocabulary)
+- Breaking: the request bodies of marketing-consents confirm and withdraw, quotes review and quotes number-range defaults now list only the fields those endpoints accept
+- Breaking: search collection parameters take a string
+- Regenerated from the latest API specification
+
 ## v0.13.0
 - Breaking: argument order changed on 1 method (only calls that pass arguments by position break): CustomersContacts.customersOrganizationsEventsCreate
 - Breaking: parameter origin type changed on QuotesQuotes.quotesQuotesList

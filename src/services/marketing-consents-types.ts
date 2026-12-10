@@ -1436,9 +1436,9 @@ export class MarketingConsentsTypes {
      * The closed value sets behind this app's columns, with their words: channels, subscription-states, legal-bases, consent-event-kinds, consent-sources, eligibility-reasons, import-states.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyIndex>}
+     * @returns {Promise<Models.MarketingConsentsVocabularyIndex>}
      */
-    marketingConsentsVocabulariesList(): Promise<Models.VocabularyIndex> {
+    marketingConsentsVocabulariesList(): Promise<Models.MarketingConsentsVocabularyIndex> {
 
         const apiPath = '/v1/marketing-consents/vocabularies';
         const apiPayload: Payload = {};
@@ -1460,21 +1460,21 @@ export class MarketingConsentsTypes {
      *
      * @param {MarketingConsentsVocabulariesGetName} params.name - The set.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.MarketingConsentsVocabulary>}
      */
-    marketingConsentsVocabulariesGet(params: { name: MarketingConsentsVocabulariesGetName }): Promise<Models.Vocabulary>;
+    marketingConsentsVocabulariesGet(params: { name: MarketingConsentsVocabulariesGetName }): Promise<Models.MarketingConsentsVocabulary>;
     /**
      * One closed value set: every value with its label per language and a tone for a badge.
      *
      * @param {MarketingConsentsVocabulariesGetName} name - The set.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.MarketingConsentsVocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsVocabulariesGet(name: MarketingConsentsVocabulariesGetName): Promise<Models.Vocabulary>;
+    marketingConsentsVocabulariesGet(name: MarketingConsentsVocabulariesGetName): Promise<Models.MarketingConsentsVocabulary>;
     marketingConsentsVocabulariesGet(
         paramsOrFirst: { name: MarketingConsentsVocabulariesGetName } | MarketingConsentsVocabulariesGetName    
-    ): Promise<Models.Vocabulary> {
+    ): Promise<Models.MarketingConsentsVocabulary> {
         let params: { name: MarketingConsentsVocabulariesGetName };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('name' in paramsOrFirst))) {

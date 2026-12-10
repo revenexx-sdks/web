@@ -35,7 +35,7 @@ export class CustomersLeads {
     }
 
     /**
-     * Names the sales rep who owns the person (`owner_id`, a rep CODE of the sales-reps app) and files a task for that rep on the person's timeline — the Cockpit's "An Vertrieb übergeben". The stage is left alone: accepting the lead is the rep's own step (sql). Publishes `contact.handed_over` on the person's channel with the new and the previous owner and the task. A code the sales-reps app does not know is refused; where that app is not installed, the code is taken as given.
+     * Names the sales rep who owns the person (`owner_id`, a rep CODE of the sales-reps app) and files a task for that rep on the person's timeline — the Cockpit's "An Vertrieb übergeben". The stage is left alone: accepting the lead is the rep's own step (sql). Publishes `contact.handed_over` on the person's channel with the new and the previous owner and the task. A code the sales-reps app does not know is refused; where that app is not installed, the code is taken as given. A SALES USER needs `revenexx.customers.leads.manage` and reaches only the people of the organizations in their data scope for that key, and the people they own (`owner_id` is their code), with or without a company: any other person is a 404, and nothing is written.
      *
      * @param {string} params.contactId - The person to hand over.
      * @param {string} params.ownerId - The rep code who takes the lead.
@@ -48,7 +48,7 @@ export class CustomersLeads {
      */
     customersContactsHandover(params: { contactId: string, ownerId: string, actor?: string, dueAt?: string, note?: string, subject?: string }): Promise<Models.ContactHandoverResult>;
     /**
-     * Names the sales rep who owns the person (`owner_id`, a rep CODE of the sales-reps app) and files a task for that rep on the person's timeline — the Cockpit's "An Vertrieb übergeben". The stage is left alone: accepting the lead is the rep's own step (sql). Publishes `contact.handed_over` on the person's channel with the new and the previous owner and the task. A code the sales-reps app does not know is refused; where that app is not installed, the code is taken as given.
+     * Names the sales rep who owns the person (`owner_id`, a rep CODE of the sales-reps app) and files a task for that rep on the person's timeline — the Cockpit's "An Vertrieb übergeben". The stage is left alone: accepting the lead is the rep's own step (sql). Publishes `contact.handed_over` on the person's channel with the new and the previous owner and the task. A code the sales-reps app does not know is refused; where that app is not installed, the code is taken as given. A SALES USER needs `revenexx.customers.leads.manage` and reaches only the people of the organizations in their data scope for that key, and the people they own (`owner_id` is their code), with or without a company: any other person is a 404, and nothing is written.
      *
      * @param {string} contactId - The person to hand over.
      * @param {string} ownerId - The rep code who takes the lead.
@@ -126,7 +126,7 @@ export class CustomersLeads {
     }
 
     /**
-     * Sets the PERSON's lifecycle stage (subscriber, lead, mql, sql, opportunity, customer, or a stage of the tenant's own) and announces it once as `contact.lifecycle_changed` on the person's channel. A repeat of the stage the person already holds changes nothing, announces nothing and answers `changed: false`. A person without a lead source yet takes `lead_source` / `lead_source_ref` from the body; one that has a source keeps it. The journeys step `set_lifecycle_stage`, the Cockpit's Qualifizieren action and a form listener all call this.
+     * Sets the PERSON's lifecycle stage (subscriber, lead, mql, sql, opportunity, customer, or a stage of the tenant's own) and announces it once as `contact.lifecycle_changed` on the person's channel. A repeat of the stage the person already holds changes nothing, announces nothing and answers `changed: false`. A person without a lead source yet takes `lead_source` / `lead_source_ref` from the body; one that has a source keeps it. The journeys step `set_lifecycle_stage`, the Cockpit's Qualifizieren action and a form listener all call this. A SALES USER needs `revenexx.customers.leads.manage` and reaches only the people of the organizations in their data scope for that key, and the people they own (`owner_id` is their code), with or without a company: any other person is a 404, and nothing is written.
      *
      * @param {string} params.contactId - The person to move.
      * @param {string} params.stage - The stage to move to — a code of GET /customers/contact-lifecycle-stages.
@@ -139,7 +139,7 @@ export class CustomersLeads {
      */
     customersContactsLifecycle(params: { contactId: string, stage: string, actor?: string, leadSource?: LeadSource, leadSourceRef?: string, reason?: string }): Promise<Models.ContactLifecycleResult>;
     /**
-     * Sets the PERSON's lifecycle stage (subscriber, lead, mql, sql, opportunity, customer, or a stage of the tenant's own) and announces it once as `contact.lifecycle_changed` on the person's channel. A repeat of the stage the person already holds changes nothing, announces nothing and answers `changed: false`. A person without a lead source yet takes `lead_source` / `lead_source_ref` from the body; one that has a source keeps it. The journeys step `set_lifecycle_stage`, the Cockpit's Qualifizieren action and a form listener all call this.
+     * Sets the PERSON's lifecycle stage (subscriber, lead, mql, sql, opportunity, customer, or a stage of the tenant's own) and announces it once as `contact.lifecycle_changed` on the person's channel. A repeat of the stage the person already holds changes nothing, announces nothing and answers `changed: false`. A person without a lead source yet takes `lead_source` / `lead_source_ref` from the body; one that has a source keeps it. The journeys step `set_lifecycle_stage`, the Cockpit's Qualifizieren action and a form listener all call this. A SALES USER needs `revenexx.customers.leads.manage` and reaches only the people of the organizations in their data scope for that key, and the people they own (`owner_id` is their code), with or without a company: any other person is a 404, and nothing is written.
      *
      * @param {string} contactId - The person to move.
      * @param {string} stage - The stage to move to — a code of GET /customers/contact-lifecycle-stages.

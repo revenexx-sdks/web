@@ -20,78 +20,61 @@ export class MarketingConsentsSubscriptions {
      * The double opt-in click, called by the storefront's confirmation page. Turns the pending subscription confirmed on the consent_doi basis and writes the proof with the person's IP and browser. A second click answers the same without writing anything. An expired link lapses the sign-up.
      *
      * @param {string} params.token - The token from the confirmation message.
-     * @param {string} params.purchaseRequestId - 
-     * @param {object[]} params.allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
-     * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
-     * @param {string} params.note - 
-     * @param {string} params.orderId - 
+     * @param {string} params.ip - The person's IP address.
+     * @param {string} params.pageUrl - The confirmation page.
+     * @param {string} params.userAgent - The person's browser.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConfirmResponse>}
      */
-    marketingConsentsSubscriptionsConfirm(params: { token: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string }): Promise<Models.ConfirmResponse>;
+    marketingConsentsSubscriptionsConfirm(params: { token: string, ip?: string, pageUrl?: string, userAgent?: string }): Promise<Models.ConfirmResponse>;
     /**
      * The double opt-in click, called by the storefront's confirmation page. Turns the pending subscription confirmed on the consent_doi basis and writes the proof with the person's IP and browser. A second click answers the same without writing anything. An expired link lapses the sign-up.
      *
      * @param {string} token - The token from the confirmation message.
-     * @param {string} purchaseRequestId - 
-     * @param {object[]} allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
-     * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
-     * @param {string} note - 
-     * @param {string} orderId - 
+     * @param {string} ip - The person's IP address.
+     * @param {string} pageUrl - The confirmation page.
+     * @param {string} userAgent - The person's browser.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConfirmResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsConfirm(token: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string): Promise<Models.ConfirmResponse>;
+    marketingConsentsSubscriptionsConfirm(token: string, ip?: string, pageUrl?: string, userAgent?: string): Promise<Models.ConfirmResponse>;
     marketingConsentsSubscriptionsConfirm(
-        paramsOrFirst: { token: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string } | string,
-        ...rest: [(string)?, (object[])?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { token: string, ip?: string, pageUrl?: string, userAgent?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.ConfirmResponse> {
-        let params: { token: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string };
+        let params: { token: string, ip?: string, pageUrl?: string, userAgent?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { token: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string };
+            params = (paramsOrFirst || {}) as { token: string, ip?: string, pageUrl?: string, userAgent?: string };
         } else {
             params = {
                 token: paramsOrFirst as string,
-                purchaseRequestId: rest[0] as string,
-                allocations: rest[1] as object[],
-                currency: rest[2] as string,
-                note: rest[3] as string,
-                orderId: rest[4] as string            
+                ip: rest[0] as string,
+                pageUrl: rest[1] as string,
+                userAgent: rest[2] as string            
             };
         }
         
         const token = params.token;
-        const purchaseRequestId = params.purchaseRequestId;
-        const allocations = params.allocations;
-        const currency = params.currency;
-        const note = params.note;
-        const orderId = params.orderId;
+        const ip = params.ip;
+        const pageUrl = params.pageUrl;
+        const userAgent = params.userAgent;
 
         if (typeof token === 'undefined') {
             throw new RevenexxException('Missing required parameter: "token"');
         }
-        if (typeof purchaseRequestId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "purchaseRequestId"');
-        }
 
         const apiPath = '/v1/marketing-consents/confirm/{token}'.replace('{token}', String(token));
         const apiPayload: Payload = {};
-        if (typeof allocations !== 'undefined') {
-            apiPayload['allocations'] = Client.toWireKeys(allocations, {"costCenterId":{"wire":"cost_center_id","children":null}});
+        if (typeof ip !== 'undefined') {
+            apiPayload['ip'] = ip;
         }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
+        if (typeof pageUrl !== 'undefined') {
+            apiPayload['page_url'] = pageUrl;
         }
-        if (typeof note !== 'undefined') {
-            apiPayload['note'] = note;
-        }
-        if (typeof orderId !== 'undefined') {
-            apiPayload['order_id'] = orderId;
-        }
-        if (typeof purchaseRequestId !== 'undefined') {
-            apiPayload['purchase_request_id'] = purchaseRequestId;
+        if (typeof userAgent !== 'undefined') {
+            apiPayload['user_agent'] = userAgent;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -917,21 +900,21 @@ export class MarketingConsentsSubscriptions {
      *
      * @param {string} params.id - The subscription.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Subscription>}
+     * @returns {Promise<Models.MarketingConsentsSubscription>}
      */
-    marketingConsentsSubscriptionsGet(params: { id: string }): Promise<Models.Subscription>;
+    marketingConsentsSubscriptionsGet(params: { id: string }): Promise<Models.MarketingConsentsSubscription>;
     /**
      * One subscription by id.
      *
      * @param {string} id - The subscription.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Subscription>}
+     * @returns {Promise<Models.MarketingConsentsSubscription>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsGet(id: string): Promise<Models.Subscription>;
+    marketingConsentsSubscriptionsGet(id: string): Promise<Models.MarketingConsentsSubscription>;
     marketingConsentsSubscriptionsGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.Subscription> {
+    ): Promise<Models.MarketingConsentsSubscription> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1104,71 +1087,47 @@ export class MarketingConsentsSubscriptions {
      * Ends the subscription at once, writes the `withdrawn` proof (source admin) and pushes the address into the sequencer's suppression for the type. Withdrawing twice changes nothing.
      *
      * @param {string} params.id - The subscription.
-     * @param {string} params.purchaseRequestId - 
-     * @param {object[]} params.allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
-     * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
-     * @param {string} params.note - 
+     * @param {string} params.reason - Why, in the operator's words — kept as the proof's source reference.
      * @throws {RevenexxException}
      * @returns {Promise<Models.WithdrawResponse>}
      */
-    marketingConsentsSubscriptionsWithdraw(params: { id: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string }): Promise<Models.WithdrawResponse>;
+    marketingConsentsSubscriptionsWithdraw(params: { id: string, reason?: string }): Promise<Models.WithdrawResponse>;
     /**
      * Ends the subscription at once, writes the `withdrawn` proof (source admin) and pushes the address into the sequencer's suppression for the type. Withdrawing twice changes nothing.
      *
      * @param {string} id - The subscription.
-     * @param {string} purchaseRequestId - 
-     * @param {object[]} allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
-     * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
-     * @param {string} note - 
+     * @param {string} reason - Why, in the operator's words — kept as the proof's source reference.
      * @throws {RevenexxException}
      * @returns {Promise<Models.WithdrawResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsWithdraw(id: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string): Promise<Models.WithdrawResponse>;
+    marketingConsentsSubscriptionsWithdraw(id: string, reason?: string): Promise<Models.WithdrawResponse>;
     marketingConsentsSubscriptionsWithdraw(
-        paramsOrFirst: { id: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string } | string,
-        ...rest: [(string)?, (object[])?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, reason?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.WithdrawResponse> {
-        let params: { id: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string };
+        let params: { id: string, reason?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, purchaseRequestId: string, allocations?: object[], currency?: string, note?: string };
+            params = (paramsOrFirst || {}) as { id: string, reason?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                purchaseRequestId: rest[0] as string,
-                allocations: rest[1] as object[],
-                currency: rest[2] as string,
-                note: rest[3] as string            
+                reason: rest[0] as string            
             };
         }
         
         const id = params.id;
-        const purchaseRequestId = params.purchaseRequestId;
-        const allocations = params.allocations;
-        const currency = params.currency;
-        const note = params.note;
+        const reason = params.reason;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
-        if (typeof purchaseRequestId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "purchaseRequestId"');
-        }
 
         const apiPath = '/v1/marketing-consents/subscriptions/{id}/withdraw'.replace('{id}', String(id));
         const apiPayload: Payload = {};
-        if (typeof allocations !== 'undefined') {
-            apiPayload['allocations'] = Client.toWireKeys(allocations, {"costCenterId":{"wire":"cost_center_id","children":null}});
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof note !== 'undefined') {
-            apiPayload['note'] = note;
-        }
-        if (typeof purchaseRequestId !== 'undefined') {
-            apiPayload['purchase_request_id'] = purchaseRequestId;
+        if (typeof reason !== 'undefined') {
+            apiPayload['reason'] = reason;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1191,9 +1150,9 @@ export class MarketingConsentsSubscriptions {
      * @param {string} params.from - Start of the start page's window; not used.
      * @param {string} params.to - End of the start page's window; not used.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ConsentSummary>}
+     * @returns {Promise<Models.MarketingConsentsConsentSummary>}
      */
-    marketingConsentsSetupSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.ConsentSummary>;
+    marketingConsentsSetupSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.MarketingConsentsConsentSummary>;
     /**
      * For the Cockpit's marketing start page „Was steht an?“: who may receive advertising by email as a KPI, and confirmed consents that belong to no contact as something that needs attention (audiences cannot count them). Plain strings in the language of `lang` or Accept-Language (de unless en). The `from`/`to` window the start page sends is accepted and has no effect: nothing here is dated.
      *
@@ -1201,14 +1160,14 @@ export class MarketingConsentsSubscriptions {
      * @param {string} from - Start of the start page's window; not used.
      * @param {string} to - End of the start page's window; not used.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ConsentSummary>}
+     * @returns {Promise<Models.MarketingConsentsConsentSummary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSetupSummary(lang?: Lang, from?: string, to?: string): Promise<Models.ConsentSummary>;
+    marketingConsentsSetupSummary(lang?: Lang, from?: string, to?: string): Promise<Models.MarketingConsentsConsentSummary>;
     marketingConsentsSetupSummary(
         paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
         ...rest: [(string)?, (string)?]    
-    ): Promise<Models.ConsentSummary> {
+    ): Promise<Models.MarketingConsentsConsentSummary> {
         let params: { lang?: Lang, from?: string, to?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {

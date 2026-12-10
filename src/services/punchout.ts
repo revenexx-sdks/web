@@ -388,20 +388,20 @@ export class Punchout {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<Models.PunchoutAccount>}
+     * @returns {Promise<Models.PunchoutPunchoutAccount>}
      */
-    punchoutAccountsGet(params: { id: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsGet(params: { id: string }): Promise<Models.PunchoutPunchoutAccount>;
     /**
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<Models.PunchoutAccount>}
+     * @returns {Promise<Models.PunchoutPunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsGet(id: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsGet(id: string): Promise<Models.PunchoutPunchoutAccount>;
     punchoutAccountsGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.PunchoutAccount> {
+    ): Promise<Models.PunchoutPunchoutAccount> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

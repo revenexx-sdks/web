@@ -10,6 +10,7 @@ import { ProductsStatus } from '../enums/products-status';
 import { ProductsProductClassificationsListSource } from '../enums/products-product-classifications-list-source';
 import { CheckState } from '../enums/check-state';
 import { ProductClassificationsSource } from '../enums/product-classifications-source';
+import { ApplyState } from '../enums/apply-state';
 import { ProductsChannelsAssignMode } from '../enums/products-channels-assign-mode';
 import { ProductsCopyParts } from '../enums/products-copy-parts';
 
@@ -396,9 +397,9 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {string} params.taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Products>}
+     * @returns {Promise<Models.ProductsProducts>}
      */
-    productsCreate(params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
+    productsCreate(params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.ProductsProducts>;
     /**
      * Creates one product and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -456,14 +457,14 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {string} taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Products>}
+     * @returns {Promise<Models.ProductsProducts>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCreate(sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
+    productsCreate(sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.ProductsProducts>;
     productsCreate(
         paramsOrFirst: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
         ...rest: [(object)?, (object)?, (string)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (object)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
-    ): Promise<Models.Products> {
+    ): Promise<Models.ProductsProducts> {
         let params: { sku: string, attributeValues?: object, baseValues?: object, categoryId?: string, channelRelease?: object, channels?: string[], copyFrom?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, name?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -717,6 +718,65 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
+     * One read for the classifications app's overview page. Coverage: products in total, with a classification, without one, and with a class the standard does not know (`check_state: missing`); per standard the products and the check states; the completeness average over every measured classification and how many fall below `below`; the `top` classes by products with their completeness. The work list: every value kept marked — free text in a choice (`unresolved`, with its most frequent texts), the wrong kind (`invalid` with its reason), a code outside the class (`outside_class`), not verified (`unverified`) — per attribute, with how many values and products and up to five product ids. Filter suggestions: for the five classes with the most products, the classification attributes of that standard whose value type can be filtered on (select, number, range, boolean) that at least half of the class's products hold with at least two distinct values (an `invalid` value does not count), up to eight per class, best share first, with `is_filterable` as it stands. Nothing is switched here: making an attribute filterable is `PUT /products/attributes/{id}` with `{"is_filterable": true}`, on a person's click (E37). Products in the trash do not count. The coverage and the completeness are counted by the data store over every classification (a completeness without a numeric ratio is not measured); the work list and the filter suggestions are drawn from the values of up to 200 live products of each of the five most-used classes, and `scanned.truncated` is true when that sample is smaller than the classified products.
+     *
+     * @param {number} params.below - The completeness share a classification counts as below. Default 0.8.
+     * @param {number} params.top - How many classes the breakdown lists. Default 10.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassificationSummary>}
+     */
+    productsClassificationSummary(params?: { below?: number, top?: number }): Promise<Models.ProductClassificationSummary>;
+    /**
+     * One read for the classifications app's overview page. Coverage: products in total, with a classification, without one, and with a class the standard does not know (`check_state: missing`); per standard the products and the check states; the completeness average over every measured classification and how many fall below `below`; the `top` classes by products with their completeness. The work list: every value kept marked — free text in a choice (`unresolved`, with its most frequent texts), the wrong kind (`invalid` with its reason), a code outside the class (`outside_class`), not verified (`unverified`) — per attribute, with how many values and products and up to five product ids. Filter suggestions: for the five classes with the most products, the classification attributes of that standard whose value type can be filtered on (select, number, range, boolean) that at least half of the class's products hold with at least two distinct values (an `invalid` value does not count), up to eight per class, best share first, with `is_filterable` as it stands. Nothing is switched here: making an attribute filterable is `PUT /products/attributes/{id}` with `{"is_filterable": true}`, on a person's click (E37). Products in the trash do not count. The coverage and the completeness are counted by the data store over every classification (a completeness without a numeric ratio is not measured); the work list and the filter suggestions are drawn from the values of up to 200 live products of each of the five most-used classes, and `scanned.truncated` is true when that sample is smaller than the classified products.
+     *
+     * @param {number} below - The completeness share a classification counts as below. Default 0.8.
+     * @param {number} top - How many classes the breakdown lists. Default 10.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassificationSummary>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationSummary(below?: number, top?: number): Promise<Models.ProductClassificationSummary>;
+    productsClassificationSummary(
+        paramsOrFirst?: { below?: number, top?: number } | number,
+        ...rest: [(number)?]    
+    ): Promise<Models.ProductClassificationSummary> {
+        let params: { below?: number, top?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { below?: number, top?: number };
+        } else {
+            params = {
+                below: paramsOrFirst as number,
+                top: rest[0] as number            
+            };
+        }
+        
+        const below = params.below;
+        const top = params.top;
+
+
+        const apiPath = '/v1/products/classification-summary';
+        const apiPayload: Payload = {};
+        if (typeof below !== 'undefined') {
+            apiPayload['below'] = below;
+        }
+        if (typeof top !== 'undefined') {
+            apiPayload['top'] = top;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * The one resolution path a product write takes, for up to 200 products at once and WITHOUT writing a product — what a bulk import (baseline-io) calls before it writes through its own channel. Each item names its classifications and its values, by attribute code (`attributes`) or by the feature as the import knows it (`features`: `{system, feature, value | values, unit}`; ETIM's BMEcat id `EF000008EU570448` carries the unit). Answered per item: the values to store under the attribute codes, whether the product waits for the standards, each classification checked with its release and completeness, and the report. An attribute missing for a feature is created (unless `create_attributes` is false), and a feature the class does not foresee is added to it as the merchant's own (unless `create_own_features` is false). Nothing is refused for a value.
      *
      * @param {Models.ClassificationValuesItem[]} params.items - The products to resolve, at most 200.
@@ -951,6 +1011,91 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
 
         return this.client.call(
             'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Sets the own highlight list (`highlight_attributes`) of up to 200 products per call, from their SKUs and the labels of the features a product page shows first — what a supplier's file names. A file is sent in batches. Each label maps to a product attribute whose German label equals it, case and whitespace aside, and that the product holds a value for; `codes` name attributes directly. The list keeps the row's order, each attribute once, at most 20. A row whose labels and codes none map leaves the product's list as it is and is counted skipped; a row naming no highlight is skipped too, unless `clear_empty` is true: then the list is stored as null, so the family's highlights apply. A product whose list is already so is not written, so a repeat changes nothing. A write the store refuses is counted with its SKU; the other writes and the report go on.
+     * 
+     * When several attributes match a label, the first step that decides wins: 1 `class_feature`, a feature of the product's class (with the classifications app and a classified product); 2 `family_order`, the attribute the product's family lists, the one higher in its order; 3 `classification_first`, a classification attribute before an own one; 4 `majority`, the attribute `prefer` names for the label, else the one chosen most often for it in the rest of the call; 5 `alphabetical`, the first code. A label without an attribute or without a value is left out and reported; nothing aborts the call. When the classifications app cannot be read, step 1 is skipped and `class_features` says `unavailable`.
+     * 
+     * `dry_run: true` answers the same report and writes nothing. Its `tally` counts, per label, the attributes chosen without steps 4 and 5: summed over a file's dry-run batches, the most chosen code per label is what `prefer` sends with the writing calls, so the whole file's majority decides. The field is no source-led one: a product an import leads is written too.
+     *
+     * @param {object[]} params.rows - One row per product. A SKU named twice: the later row wins.
+     * @param {boolean} params.clearEmpty - True: a row naming no highlight clears the product's own list (stored as null). Default: such a row is skipped. A row whose highlights none map is always skipped.
+     * @param {boolean} params.dryRun - True: map and report, write nothing.
+     * @param {object} params.prefer - Per label, the attribute step 4 takes when it is among the candidates: a file-wide majority from the dry runs' `tally`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.HighlightsAssignReport>}
+     */
+    productsHighlightsAssign(params: { rows: object[], clearEmpty?: boolean, dryRun?: boolean, prefer?: object }): Promise<Models.HighlightsAssignReport>;
+    /**
+     * Sets the own highlight list (`highlight_attributes`) of up to 200 products per call, from their SKUs and the labels of the features a product page shows first — what a supplier's file names. A file is sent in batches. Each label maps to a product attribute whose German label equals it, case and whitespace aside, and that the product holds a value for; `codes` name attributes directly. The list keeps the row's order, each attribute once, at most 20. A row whose labels and codes none map leaves the product's list as it is and is counted skipped; a row naming no highlight is skipped too, unless `clear_empty` is true: then the list is stored as null, so the family's highlights apply. A product whose list is already so is not written, so a repeat changes nothing. A write the store refuses is counted with its SKU; the other writes and the report go on.
+     * 
+     * When several attributes match a label, the first step that decides wins: 1 `class_feature`, a feature of the product's class (with the classifications app and a classified product); 2 `family_order`, the attribute the product's family lists, the one higher in its order; 3 `classification_first`, a classification attribute before an own one; 4 `majority`, the attribute `prefer` names for the label, else the one chosen most often for it in the rest of the call; 5 `alphabetical`, the first code. A label without an attribute or without a value is left out and reported; nothing aborts the call. When the classifications app cannot be read, step 1 is skipped and `class_features` says `unavailable`.
+     * 
+     * `dry_run: true` answers the same report and writes nothing. Its `tally` counts, per label, the attributes chosen without steps 4 and 5: summed over a file's dry-run batches, the most chosen code per label is what `prefer` sends with the writing calls, so the whole file's majority decides. The field is no source-led one: a product an import leads is written too.
+     *
+     * @param {object[]} rows - One row per product. A SKU named twice: the later row wins.
+     * @param {boolean} clearEmpty - True: a row naming no highlight clears the product's own list (stored as null). Default: such a row is skipped. A row whose highlights none map is always skipped.
+     * @param {boolean} dryRun - True: map and report, write nothing.
+     * @param {object} prefer - Per label, the attribute step 4 takes when it is among the candidates: a file-wide majority from the dry runs' `tally`.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.HighlightsAssignReport>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsHighlightsAssign(rows: object[], clearEmpty?: boolean, dryRun?: boolean, prefer?: object): Promise<Models.HighlightsAssignReport>;
+    productsHighlightsAssign(
+        paramsOrFirst: { rows: object[], clearEmpty?: boolean, dryRun?: boolean, prefer?: object } | object[],
+        ...rest: [(boolean)?, (boolean)?, (object)?]    
+    ): Promise<Models.HighlightsAssignReport> {
+        let params: { rows: object[], clearEmpty?: boolean, dryRun?: boolean, prefer?: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('rows' in paramsOrFirst || 'clearEmpty' in paramsOrFirst || 'dryRun' in paramsOrFirst || 'prefer' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { rows: object[], clearEmpty?: boolean, dryRun?: boolean, prefer?: object };
+        } else {
+            params = {
+                rows: paramsOrFirst as object[],
+                clearEmpty: rest[0] as boolean,
+                dryRun: rest[1] as boolean,
+                prefer: rest[2] as object            
+            };
+        }
+        
+        const rows = params.rows;
+        const clearEmpty = params.clearEmpty;
+        const dryRun = params.dryRun;
+        const prefer = params.prefer;
+
+        if (typeof rows === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "rows"');
+        }
+
+        const apiPath = '/v1/products/highlights/assign';
+        const apiPayload: Payload = {};
+        if (typeof clearEmpty !== 'undefined') {
+            apiPayload['clear_empty'] = clearEmpty;
+        }
+        if (typeof dryRun !== 'undefined') {
+            apiPayload['dry_run'] = dryRun;
+        }
+        if (typeof prefer !== 'undefined') {
+            apiPayload['prefer'] = prefer;
+        }
+        if (typeof rows !== 'undefined') {
+            apiPayload['rows'] = rows;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
             uri,
             apiHeaders,
             apiPayload
@@ -2212,6 +2357,571 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * Every column of `text_mappings` is an exact-match query parameter, `order` sorts by one column, and `limit`/`offset` page through `page.total`. A query key that is NOT a column is dropped rather than refused, and the `filter` object echoes the ones that were understood — that echo is the only way to tell an unfiltered answer from an empty one. It reads rows exactly as they are stored: no join is resolved, no jsonb value is unpacked.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
+     * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
+     * @param {string} params.id - Exact match on `id`. The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+     * @param {string} params.system - Exact match on `system`. The standard of the feature, by its code in capitals.
+     * @param {string} params.feature - Exact match on `feature`. The feature the text is a value of — in every class of the standard.
+     * @param {string} params.attributeCode - Exact match on `attribute_code`. The code of the attribute that stands for the feature, derived from the standard and the feature. Kept by this app; a value sent in a write is dropped.
+     * @param {string} params.locale - Exact match on `locale`. The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+     * @param {string} params.text - Exact match on `text`. The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+     * @param {string} params.textKey - Exact match on `text_key`. The text as it is compared: Unicode-normalised, blanks collapsed, lower case. Kept by this app.
+     * @param {string} params.valueCode - Exact match on `value_code`. The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+     * @param {string} params.featureLabel - Exact match on `feature_label`. The name the standard gives the feature, per language, read when the mapping is written; null until the apply-text-mappings schedule names one written while the standards could not be read. Kept by this app. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} params.valueLabel - Exact match on `value_label`. The name the standard gives the value, per language, read with `feature_label`. Kept by this app. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {ApplyState} params.applyState - Exact match on `apply_state`. How far rewriting the products that held the text has come: 'pending', 'running' (a pass stopped and goes on under the schedule or `POST /products/text_mappings/{id}/apply`) or 'done'. Kept by this app. `GET /products/vocabularies/text-mapping-states` serves the words.
+     * @param {string} params.applyCursor - Exact match on `apply_cursor`. Where the last pass stopped: the id of the last product it read. Kept by this app.
+     * @param {number} params.appliedProducts - Exact match on `applied_products`. How many products the passes rewrote. Applying the mapping again goes on counting: a product rewritten before holds the value and is not counted twice. A new `value_code` counts from 0. Kept by this app.
+     * @param {string} params.appliedAt - Exact match on `applied_at`. When the last pass finished. Kept by this app.
+     * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
+     * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsTextMappingsList(params?: { limit?: number, offset?: number, order?: string, id?: string, system?: string, feature?: string, attributeCode?: string, locale?: string, text?: string, textKey?: string, valueCode?: string, featureLabel?: string, valueLabel?: string, applyState?: ApplyState, applyCursor?: string, appliedProducts?: number, appliedAt?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    /**
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * Every column of `text_mappings` is an exact-match query parameter, `order` sorts by one column, and `limit`/`offset` page through `page.total`. A query key that is NOT a column is dropped rather than refused, and the `filter` object echoes the ones that were understood — that echo is the only way to tell an unfiltered answer from an empty one. It reads rows exactly as they are stored: no join is resolved, no jsonb value is unpacked.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
+     * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
+     * @param {string} id - Exact match on `id`. The row's own id, generated by the database. A client never sends one; it reads one back and uses it in the path of every later call.
+     * @param {string} system - Exact match on `system`. The standard of the feature, by its code in capitals.
+     * @param {string} feature - Exact match on `feature`. The feature the text is a value of — in every class of the standard.
+     * @param {string} attributeCode - Exact match on `attribute_code`. The code of the attribute that stands for the feature, derived from the standard and the feature. Kept by this app; a value sent in a write is dropped.
+     * @param {string} locale - Exact match on `locale`. The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+     * @param {string} text - Exact match on `text`. The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+     * @param {string} textKey - Exact match on `text_key`. The text as it is compared: Unicode-normalised, blanks collapsed, lower case. Kept by this app.
+     * @param {string} valueCode - Exact match on `value_code`. The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+     * @param {string} featureLabel - Exact match on `feature_label`. The name the standard gives the feature, per language, read when the mapping is written; null until the apply-text-mappings schedule names one written while the standards could not be read. Kept by this app. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {string} valueLabel - Exact match on `value_label`. The name the standard gives the value, per language, read with `feature_label`. Kept by this app. The whole jsonb document is compared, serialized as JSON — this is equality, not a path or containment query, and `null` cannot be matched this way. A value that does not parse as JSON is refused with 400 `invalid_value`, naming this filter, before the request reaches the data plane.
+     * @param {ApplyState} applyState - Exact match on `apply_state`. How far rewriting the products that held the text has come: 'pending', 'running' (a pass stopped and goes on under the schedule or `POST /products/text_mappings/{id}/apply`) or 'done'. Kept by this app. `GET /products/vocabularies/text-mapping-states` serves the words.
+     * @param {string} applyCursor - Exact match on `apply_cursor`. Where the last pass stopped: the id of the last product it read. Kept by this app.
+     * @param {number} appliedProducts - Exact match on `applied_products`. How many products the passes rewrote. Applying the mapping again goes on counting: a product rewritten before holds the value and is not counted twice. A new `value_code` counts from 0. Kept by this app.
+     * @param {string} appliedAt - Exact match on `applied_at`. When the last pass finished. Kept by this app.
+     * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
+     * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsTextMappingsList(limit?: number, offset?: number, order?: string, id?: string, system?: string, feature?: string, attributeCode?: string, locale?: string, text?: string, textKey?: string, valueCode?: string, featureLabel?: string, valueLabel?: string, applyState?: ApplyState, applyCursor?: string, appliedProducts?: number, appliedAt?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsTextMappingsList(
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, system?: string, feature?: string, attributeCode?: string, locale?: string, text?: string, textKey?: string, valueCode?: string, featureLabel?: string, valueLabel?: string, applyState?: ApplyState, applyCursor?: string, appliedProducts?: number, appliedAt?: string, createdAt?: string, updatedAt?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (ApplyState)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
+    ): Promise<{}> {
+        let params: { limit?: number, offset?: number, order?: string, id?: string, system?: string, feature?: string, attributeCode?: string, locale?: string, text?: string, textKey?: string, valueCode?: string, featureLabel?: string, valueLabel?: string, applyState?: ApplyState, applyCursor?: string, appliedProducts?: number, appliedAt?: string, createdAt?: string, updatedAt?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, system?: string, feature?: string, attributeCode?: string, locale?: string, text?: string, textKey?: string, valueCode?: string, featureLabel?: string, valueLabel?: string, applyState?: ApplyState, applyCursor?: string, appliedProducts?: number, appliedAt?: string, createdAt?: string, updatedAt?: string };
+        } else {
+            params = {
+                limit: paramsOrFirst as number,
+                offset: rest[0] as number,
+                order: rest[1] as string,
+                id: rest[2] as string,
+                system: rest[3] as string,
+                feature: rest[4] as string,
+                attributeCode: rest[5] as string,
+                locale: rest[6] as string,
+                text: rest[7] as string,
+                textKey: rest[8] as string,
+                valueCode: rest[9] as string,
+                featureLabel: rest[10] as string,
+                valueLabel: rest[11] as string,
+                applyState: rest[12] as ApplyState,
+                applyCursor: rest[13] as string,
+                appliedProducts: rest[14] as number,
+                appliedAt: rest[15] as string,
+                createdAt: rest[16] as string,
+                updatedAt: rest[17] as string            
+            };
+        }
+        
+        const limit = params.limit;
+        const offset = params.offset;
+        const order = params.order;
+        const id = params.id;
+        const system = params.system;
+        const feature = params.feature;
+        const attributeCode = params.attributeCode;
+        const locale = params.locale;
+        const text = params.text;
+        const textKey = params.textKey;
+        const valueCode = params.valueCode;
+        const featureLabel = params.featureLabel;
+        const valueLabel = params.valueLabel;
+        const applyState = params.applyState;
+        const applyCursor = params.applyCursor;
+        const appliedProducts = params.appliedProducts;
+        const appliedAt = params.appliedAt;
+        const createdAt = params.createdAt;
+        const updatedAt = params.updatedAt;
+
+
+        const apiPath = '/v1/products/text_mappings';
+        const apiPayload: Payload = {};
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        if (typeof offset !== 'undefined') {
+            apiPayload['offset'] = offset;
+        }
+        if (typeof order !== 'undefined') {
+            apiPayload['order'] = order;
+        }
+        if (typeof id !== 'undefined') {
+            apiPayload['id'] = id;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof feature !== 'undefined') {
+            apiPayload['feature'] = feature;
+        }
+        if (typeof attributeCode !== 'undefined') {
+            apiPayload['attribute_code'] = attributeCode;
+        }
+        if (typeof locale !== 'undefined') {
+            apiPayload['locale'] = locale;
+        }
+        if (typeof text !== 'undefined') {
+            apiPayload['text'] = text;
+        }
+        if (typeof textKey !== 'undefined') {
+            apiPayload['text_key'] = textKey;
+        }
+        if (typeof valueCode !== 'undefined') {
+            apiPayload['value_code'] = valueCode;
+        }
+        if (typeof featureLabel !== 'undefined') {
+            apiPayload['feature_label'] = featureLabel;
+        }
+        if (typeof valueLabel !== 'undefined') {
+            apiPayload['value_label'] = valueLabel;
+        }
+        if (typeof applyState !== 'undefined') {
+            apiPayload['apply_state'] = applyState;
+        }
+        if (typeof applyCursor !== 'undefined') {
+            apiPayload['apply_cursor'] = applyCursor;
+        }
+        if (typeof appliedProducts !== 'undefined') {
+            apiPayload['applied_products'] = appliedProducts;
+        }
+        if (typeof appliedAt !== 'undefined') {
+            apiPayload['applied_at'] = appliedAt;
+        }
+        if (typeof createdAt !== 'undefined') {
+            apiPayload['created_at'] = createdAt;
+        }
+        if (typeof updatedAt !== 'undefined') {
+            apiPayload['updated_at'] = updatedAt;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Creates one text mapping and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
+     * 
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * `system`, `feature`, `text`, `value_code` are the only columns the database refuses the row without; everything else has a default or is nullable. A second row with the same `system`, `feature`, `locale`, `text_key` answers 409.
+     *
+     * @param {string} params.feature - The feature the text is a value of — in every class of the standard.
+     * @param {string} params.system - The standard of the feature, by its code in capitals.
+     * @param {string} params.text - The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+     * @param {string} params.valueCode - The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+     * @param {string} params.locale - The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappings>}
+     */
+    productsTextMappingsCreate(params: { feature: string, system: string, text: string, valueCode: string, locale?: string }): Promise<Models.TextMappings>;
+    /**
+     * Creates one text mapping and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
+     * 
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * `system`, `feature`, `text`, `value_code` are the only columns the database refuses the row without; everything else has a default or is nullable. A second row with the same `system`, `feature`, `locale`, `text_key` answers 409.
+     *
+     * @param {string} feature - The feature the text is a value of — in every class of the standard.
+     * @param {string} system - The standard of the feature, by its code in capitals.
+     * @param {string} text - The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+     * @param {string} valueCode - The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+     * @param {string} locale - The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappings>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsTextMappingsCreate(feature: string, system: string, text: string, valueCode: string, locale?: string): Promise<Models.TextMappings>;
+    productsTextMappingsCreate(
+        paramsOrFirst: { feature: string, system: string, text: string, valueCode: string, locale?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?]    
+    ): Promise<Models.TextMappings> {
+        let params: { feature: string, system: string, text: string, valueCode: string, locale?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { feature: string, system: string, text: string, valueCode: string, locale?: string };
+        } else {
+            params = {
+                feature: paramsOrFirst as string,
+                system: rest[0] as string,
+                text: rest[1] as string,
+                valueCode: rest[2] as string,
+                locale: rest[3] as string            
+            };
+        }
+        
+        const feature = params.feature;
+        const system = params.system;
+        const text = params.text;
+        const valueCode = params.valueCode;
+        const locale = params.locale;
+
+        if (typeof feature === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "feature"');
+        }
+        if (typeof system === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "system"');
+        }
+        if (typeof text === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "text"');
+        }
+        if (typeof valueCode === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "valueCode"');
+        }
+
+        const apiPath = '/v1/products/text_mappings';
+        const apiPayload: Payload = {};
+        if (typeof feature !== 'undefined') {
+            apiPayload['feature'] = feature;
+        }
+        if (typeof locale !== 'undefined') {
+            apiPayload['locale'] = locale;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof text !== 'undefined') {
+            apiPayload['text'] = text;
+        }
+        if (typeof valueCode !== 'undefined') {
+            apiPayload['value_code'] = valueCode;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Deletes one text mapping by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
+     * 
+     * Nothing in this schema references it, so nothing else changes.
+     * 
+     * An id no text mapping of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
+     *
+     * @param {string} params.id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    productsTextMappingsDelete(params: { id: string }): Promise<{}>;
+    /**
+     * Deletes one text mapping by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
+     * 
+     * Nothing in this schema references it, so nothing else changes.
+     * 
+     * An id no text mapping of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
+     *
+     * @param {string} id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsTextMappingsDelete(id: string): Promise<{}>;
+    productsTextMappingsDelete(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/text_mappings/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Reads one text mapping by its id — the whole row, every column, as it is stored.
+     * 
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * An id no text mapping of this tenant carries answers 404, and so does one belonging to another tenant: row-level security makes that row invisible rather than forbidden. A malformed id answers 400 before the route is reached.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {string} params.id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappings>}
+     */
+    productsTextMappingsGet(params: { id: string }): Promise<Models.TextMappings>;
+    /**
+     * Reads one text mapping by its id — the whole row, every column, as it is stored.
+     * 
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * An id no text mapping of this tenant carries answers 404, and so does one belonging to another tenant: row-level security makes that row invisible rather than forbidden. A malformed id answers 400 before the route is reached.
+     * 
+     * Answered from the gateway's tenant cache for up to 30 minutes and dropped the moment this entity is written, because the data model changes weekly at most and every product page asks the same question.
+     *
+     * @param {string} id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappings>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsTextMappingsGet(id: string): Promise<Models.TextMappings>;
+    productsTextMappingsGet(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.TextMappings> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/text_mappings/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Updates one text mapping by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
+     * 
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * A body that names nothing writable is refused with 400 rather than answered as a no-op, an id nobody carries answers 404, and a value that collides on `system`, `feature`, `locale`, `text_key` answers 409.
+     *
+     * @param {string} params.id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.feature - The feature the text is a value of — in every class of the standard.
+     * @param {string} params.locale - The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+     * @param {string} params.system - The standard of the feature, by its code in capitals.
+     * @param {string} params.text - The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+     * @param {string} params.valueCode - The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappings>}
+     */
+    productsTextMappingsUpdate(params: { id: string, feature?: string, locale?: string, system?: string, text?: string, valueCode?: string }): Promise<Models.TextMappings>;
+    /**
+     * Updates one text mapping by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
+     * 
+     * A free text mapped to a value of a classification standard, once, for every product (E46): an import kept "Anthrazit" as free text in the colour feature, and this says it means the standard's value for anthracite — in every class, per language or for every language. Every write resolves the text through it from then on, and creating one rewrites the products that already hold the text at once (`apply_state`; what a request's budget does not finish, the `apply-text-mappings` schedule does). A value it placed keeps the original text beside its code (`mapped_from`). Deleting one stops it resolving and gives the text back to every value that still holds the code with that text — at once while the request's budget lasts, the same schedule finishes the rest; a value changed since keeps what it holds.
+     * 
+     * A body that names nothing writable is refused with 400 rather than answered as a no-op, an id nobody carries answers 404, and a value that collides on `system`, `feature`, `locale`, `text_key` answers 409.
+     *
+     * @param {string} id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} feature - The feature the text is a value of — in every class of the standard.
+     * @param {string} locale - The language the text is in, as a language key; empty for every language. In a language's values the mapping of that language wins over the one for every language.
+     * @param {string} system - The standard of the feature, by its code in capitals.
+     * @param {string} text - The free text as it was entered. Compared normalised: blanks collapsed, case ignored. Does not change.
+     * @param {string} valueCode - The value of the standard the text means. Checked against the standard on every write; a new code is applied again.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappings>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsTextMappingsUpdate(id: string, feature?: string, locale?: string, system?: string, text?: string, valueCode?: string): Promise<Models.TextMappings>;
+    productsTextMappingsUpdate(
+        paramsOrFirst: { id: string, feature?: string, locale?: string, system?: string, text?: string, valueCode?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?]    
+    ): Promise<Models.TextMappings> {
+        let params: { id: string, feature?: string, locale?: string, system?: string, text?: string, valueCode?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, feature?: string, locale?: string, system?: string, text?: string, valueCode?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                feature: rest[0] as string,
+                locale: rest[1] as string,
+                system: rest[2] as string,
+                text: rest[3] as string,
+                valueCode: rest[4] as string            
+            };
+        }
+        
+        const id = params.id;
+        const feature = params.feature;
+        const locale = params.locale;
+        const system = params.system;
+        const text = params.text;
+        const valueCode = params.valueCode;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/text_mappings/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof feature !== 'undefined') {
+            apiPayload['feature'] = feature;
+        }
+        if (typeof locale !== 'undefined') {
+            apiPayload['locale'] = locale;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof text !== 'undefined') {
+            apiPayload['text'] = text;
+        }
+        if (typeof valueCode !== 'undefined') {
+            apiPayload['value_code'] = valueCode;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Rewrites, page by page in id order, the products that hold a mapping's free text in the mapping's feature, so the text becomes the mapped code the way any write places it (E46). Goes on from where the last pass stopped, or from the start with `restart: true` (also when the mapping is done). Runs while the request's budget lasts and answers the mapping: loop until `apply_state` is `done`. The `apply-text-mappings` schedule does the same every ten minutes for every mapping not done.
+     *
+     * @param {string} params.id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {boolean} params.restart - Start from the first product again.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappingApplyResult>}
+     */
+    productsTextMappingsApply(params: { id: string, restart?: boolean }): Promise<Models.TextMappingApplyResult>;
+    /**
+     * Rewrites, page by page in id order, the products that hold a mapping's free text in the mapping's feature, so the text becomes the mapped code the way any write places it (E46). Goes on from where the last pass stopped, or from the start with `restart: true` (also when the mapping is done). Runs while the request's budget lasts and answers the mapping: loop until `apply_state` is `done`. The `apply-text-mappings` schedule does the same every ten minutes for every mapping not done.
+     *
+     * @param {string} id - The `text_mappings` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/text_mappings`. An id no text mapping of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {boolean} restart - Start from the first product again.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TextMappingApplyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsTextMappingsApply(id: string, restart?: boolean): Promise<Models.TextMappingApplyResult>;
+    productsTextMappingsApply(
+        paramsOrFirst: { id: string, restart?: boolean } | string,
+        ...rest: [(boolean)?]    
+    ): Promise<Models.TextMappingApplyResult> {
+        let params: { id: string, restart?: boolean };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, restart?: boolean };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                restart: rest[0] as boolean            
+            };
+        }
+        
+        const id = params.id;
+        const restart = params.restart;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/text_mappings/{id}/apply'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof restart !== 'undefined') {
+            apiPayload['restart'] = restart;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Works out every product's thumbnail from its family's image attribute and stores it wherever the stored one differs: the fill for products from before the thumbnail was stored, and the way to finish what a write's own budget or the nightly walk left — a large family whose image attribute changed, an import, an asset created after the products that name it.
      * 
      * **Dry run by default.** Without `"dry_run": false` nothing is written and `would_change` counts what a real run would store among the products this call walked.
@@ -2450,9 +3160,9 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      *
      * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Products>}
+     * @returns {Promise<Models.ProductsProducts>}
      */
-    productsGet(params: { id: string }): Promise<Models.Products>;
+    productsGet(params: { id: string }): Promise<Models.ProductsProducts>;
     /**
      * Reads one product by its id — the whole row, every column, as it is stored.
      * 
@@ -2462,13 +3172,13 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      *
      * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Products>}
+     * @returns {Promise<Models.ProductsProducts>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsGet(id: string): Promise<Models.Products>;
+    productsGet(id: string): Promise<Models.ProductsProducts>;
     productsGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.Products> {
+    ): Promise<Models.ProductsProducts> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2555,9 +3265,9 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {string} params.taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Products>}
+     * @returns {Promise<Models.ProductsProducts>}
      */
-    productsUpdate(params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.Products>;
+    productsUpdate(params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string }): Promise<Models.ProductsProducts>;
     /**
      * Updates one product by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -2613,14 +3323,14 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
      * @param {string} taxClass - The tax class CODE the prices app resolves a VAT rate from — a class of the markets app, which owns the classes and their rates; `POST /products/batch` exists to hand exactly this column to it in bulk. An update that changes it must name an active class of the request's market (of any of the tenant's markets when the request names none), else 400 `unknown_tax_class`; a blank value clears it to null, and the value the product already holds is always accepted. A create stores it as sent.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Products>}
+     * @returns {Promise<Models.ProductsProducts>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsUpdate(id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.Products>;
+    productsUpdate(id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string): Promise<Models.ProductsProducts>;
     productsUpdate(
         paramsOrFirst: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string } | string,
         ...rest: [(object)?, (object)?, (object)?, (string[])?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (object)?, (ProductsKind)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (ProductsStatus)?, (string)?, (string)?]    
-    ): Promise<Models.Products> {
+    ): Promise<Models.ProductsProducts> {
         let params: { id: string, attributeValues?: object, baseValues?: object, channelRelease?: object, channels?: string[], deletedAt?: string, deletedBy?: string, deletedById?: string, enabled?: boolean, externalId?: string, externalRefs?: object, familyId?: string, familyVariantId?: string, highlightAttributes?: object, kind?: ProductsKind, manufacturerId?: string, parentId?: string, purgeAt?: string, purgeBlockedReason?: string, quantifiedAssociations?: object, sku?: string, sourceData?: object, sourceSyncedAt?: string, status?: ProductsStatus, taxClass?: string, trashBatch?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2929,6 +3639,322 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
+     * Gives one product a class in one standard, or changes the class it has there — what the classification editor's class picker and the bulk „Klasse wechseln“ call once per product (decision E47). The values of that standard are placed again against the new class: a value of a feature the new class does not list is kept and marked `outside_class` (a plain yes-or-no or text value, which has nowhere to carry the mark, is reported as outside the class), and no such feature is added to the class. Nothing is deleted, so changing back to the earlier class places every value as it was. The release is the one in use unless `release` names one. A class the release does not hold is kept and marked missing, as any classification is. Changing to the class the product holds answers `changed: false`.
+     *
+     * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.classCode - The class to give the product.
+     * @param {string} params.system - The standard.
+     * @param {string} params.release - The release; empty or absent for the one in use.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassificationChangeResult>}
+     */
+    productsClassificationChange(params: { id: string, classCode: string, system: string, release?: string }): Promise<Models.ProductClassificationChangeResult>;
+    /**
+     * Gives one product a class in one standard, or changes the class it has there — what the classification editor's class picker and the bulk „Klasse wechseln“ call once per product (decision E47). The values of that standard are placed again against the new class: a value of a feature the new class does not list is kept and marked `outside_class` (a plain yes-or-no or text value, which has nowhere to carry the mark, is reported as outside the class), and no such feature is added to the class. Nothing is deleted, so changing back to the earlier class places every value as it was. The release is the one in use unless `release` names one. A class the release does not hold is kept and marked missing, as any classification is. Changing to the class the product holds answers `changed: false`.
+     *
+     * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} classCode - The class to give the product.
+     * @param {string} system - The standard.
+     * @param {string} release - The release; empty or absent for the one in use.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ProductClassificationChangeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationChange(id: string, classCode: string, system: string, release?: string): Promise<Models.ProductClassificationChangeResult>;
+    productsClassificationChange(
+        paramsOrFirst: { id: string, classCode: string, system: string, release?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
+    ): Promise<Models.ProductClassificationChangeResult> {
+        let params: { id: string, classCode: string, system: string, release?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, classCode: string, system: string, release?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                classCode: rest[0] as string,
+                system: rest[1] as string,
+                release: rest[2] as string            
+            };
+        }
+        
+        const id = params.id;
+        const classCode = params.classCode;
+        const system = params.system;
+        const release = params.release;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof classCode === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "classCode"');
+        }
+        if (typeof system === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "system"');
+        }
+
+        const apiPath = '/v1/products/{id}/classification'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof classCode !== 'undefined') {
+            apiPayload['class_code'] = classCode;
+        }
+        if (typeof release !== 'undefined') {
+            apiPayload['release'] = release;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The product's class in one standard with every feature of the class as a form field (decision E45): data type, unit and symbol, the values a select offers (the tenant's adaptations laid over), the attribute that stands for the feature (or null while none does), the product's value in the common scope and its marks, and values stored per language or channel beside it. Values of that standard the product holds for features its class does not list are answered apart (`outside_class`), so a value kept after a class change stays visible. A product without a class in the standard answers no classification and no features.
+     *
+     * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.system - The standard: ETIM, ECLASS, UNSPSC, GS1_GPC or one of the tenant's own.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ClassificationForm>}
+     */
+    productsClassificationForm(params: { id: string, system: string }): Promise<Models.ClassificationForm>;
+    /**
+     * The product's class in one standard with every feature of the class as a form field (decision E45): data type, unit and symbol, the values a select offers (the tenant's adaptations laid over), the attribute that stands for the feature (or null while none does), the product's value in the common scope and its marks, and values stored per language or channel beside it. Values of that standard the product holds for features its class does not list are answered apart (`outside_class`), so a value kept after a class change stays visible. A product without a class in the standard answers no classification and no features.
+     *
+     * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} system - The standard: ETIM, ECLASS, UNSPSC, GS1_GPC or one of the tenant's own.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ClassificationForm>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationForm(id: string, system: string): Promise<Models.ClassificationForm>;
+    productsClassificationForm(
+        paramsOrFirst: { id: string, system: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.ClassificationForm> {
+        let params: { id: string, system: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, system: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                system: rest[0] as string            
+            };
+        }
+        
+        const id = params.id;
+        const system = params.system;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof system === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "system"');
+        }
+
+        const apiPath = '/v1/products/{id}/classification-form'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Up to five classes of one standard for one product, each with its reasons (decision E45). First the classes most frequent among the product's neighbours — the products filed in the same shop categories and of the same family, not in the trash — counted by product, with the category or family and how many of its products hold the class; a class the standard does not know is not suggested. Then the standard's weighted class search over the words of the product's name (three letters or more, no numbers or dimensions, the four longest), ranked by how many words found a class and how high, with the words as the reason. The class the product holds already is not suggested. No model is asked. Up to a thousand neighbours are read per category (four thousand over all the categories); the family is counted whole, and a neighbour in a category and in the family counts once for the rank.
+     *
+     * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.system - The standard: ETIM, ECLASS, UNSPSC, GS1_GPC or one of the tenant's own.
+     * @param {number} params.limit - How many suggestions at most. Default 5.
+     * @param {string} params.lang - The languages the class search reads labels in, comma-separated.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ClassificationSuggestions>}
+     */
+    productsClassificationSuggestions(params: { id: string, system: string, limit?: number, lang?: string }): Promise<Models.ClassificationSuggestions>;
+    /**
+     * Up to five classes of one standard for one product, each with its reasons (decision E45). First the classes most frequent among the product's neighbours — the products filed in the same shop categories and of the same family, not in the trash — counted by product, with the category or family and how many of its products hold the class; a class the standard does not know is not suggested. Then the standard's weighted class search over the words of the product's name (three letters or more, no numbers or dimensions, the four longest), ranked by how many words found a class and how high, with the words as the reason. The class the product holds already is not suggested. No model is asked. Up to a thousand neighbours are read per category (four thousand over all the categories); the family is counted whole, and a neighbour in a category and in the family counts once for the rank.
+     *
+     * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} system - The standard: ETIM, ECLASS, UNSPSC, GS1_GPC or one of the tenant's own.
+     * @param {number} limit - How many suggestions at most. Default 5.
+     * @param {string} lang - The languages the class search reads labels in, comma-separated.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ClassificationSuggestions>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationSuggestions(id: string, system: string, limit?: number, lang?: string): Promise<Models.ClassificationSuggestions>;
+    productsClassificationSuggestions(
+        paramsOrFirst: { id: string, system: string, limit?: number, lang?: string } | string,
+        ...rest: [(string)?, (number)?, (string)?]    
+    ): Promise<Models.ClassificationSuggestions> {
+        let params: { id: string, system: string, limit?: number, lang?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, system: string, limit?: number, lang?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                system: rest[0] as string,
+                limit: rest[1] as number,
+                lang: rest[2] as string            
+            };
+        }
+        
+        const id = params.id;
+        const system = params.system;
+        const limit = params.limit;
+        const lang = params.lang;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof system === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "system"');
+        }
+
+        const apiPath = '/v1/products/{id}/classification-suggestions'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof limit !== 'undefined') {
+            apiPayload['limit'] = limit;
+        }
+        if (typeof lang !== 'undefined') {
+            apiPayload['lang'] = lang;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Writes values of one standard's features to one product, keyed by feature code — what the classification editor saves. Each value goes into the common scope under the feature's attribute and takes the one resolution path every write takes: an option's text becomes its code, a unit its code, and what does not fit is kept and marked, never refused. A feature without its attribute gets one, checked against the standard as an import's would be (`attributes_created`); a feature the standard does not know gets none and its value is not stored (`attributes_failed`). `null` clears a value. Answers the report and the form as it stands now.
+     *
+     * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.system - The standard.
+     * @param {string} params.classCode - Ignored: a bulk dialog sends the class it narrowed its pickers to.
+     * @param {string} params.feature - Instead of `values`, one feature — the shape a bulk dialog sends.
+     * @param {any} params.value - With `feature`: the value as typed. Empty or null clears.
+     * @param {string} params.valueCode - With `feature`: a value picked from the standard. Wins over `value`.
+     * @param {object} params.values - Feature code to value, at most 200. A value as any write takes it (a code, an option text, `"35 mm"`, `[10, 40]`, `true`); null clears.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ClassificationValuesWriteResult>}
+     */
+    productsClassificationValuesWrite(params: { id: string, system: string, classCode?: string, feature?: string, value?: any, valueCode?: string, values?: object }): Promise<Models.ClassificationValuesWriteResult>;
+    /**
+     * Writes values of one standard's features to one product, keyed by feature code — what the classification editor saves. Each value goes into the common scope under the feature's attribute and takes the one resolution path every write takes: an option's text becomes its code, a unit its code, and what does not fit is kept and marked, never refused. A feature without its attribute gets one, checked against the standard as an import's would be (`attributes_created`); a feature the standard does not know gets none and its value is not stored (`attributes_failed`). `null` clears a value. Answers the report and the form as it stands now.
+     *
+     * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} system - The standard.
+     * @param {string} classCode - Ignored: a bulk dialog sends the class it narrowed its pickers to.
+     * @param {string} feature - Instead of `values`, one feature — the shape a bulk dialog sends.
+     * @param {any} value - With `feature`: the value as typed. Empty or null clears.
+     * @param {string} valueCode - With `feature`: a value picked from the standard. Wins over `value`.
+     * @param {object} values - Feature code to value, at most 200. A value as any write takes it (a code, an option text, `"35 mm"`, `[10, 40]`, `true`); null clears.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ClassificationValuesWriteResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsClassificationValuesWrite(id: string, system: string, classCode?: string, feature?: string, value?: any, valueCode?: string, values?: object): Promise<Models.ClassificationValuesWriteResult>;
+    productsClassificationValuesWrite(
+        paramsOrFirst: { id: string, system: string, classCode?: string, feature?: string, value?: any, valueCode?: string, values?: object } | string,
+        ...rest: [(string)?, (string)?, (string)?, (any)?, (string)?, (object)?]    
+    ): Promise<Models.ClassificationValuesWriteResult> {
+        let params: { id: string, system: string, classCode?: string, feature?: string, value?: any, valueCode?: string, values?: object };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, system: string, classCode?: string, feature?: string, value?: any, valueCode?: string, values?: object };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                system: rest[0] as string,
+                classCode: rest[1] as string,
+                feature: rest[2] as string,
+                value: rest[3] as any,
+                valueCode: rest[4] as string,
+                values: rest[5] as object            
+            };
+        }
+        
+        const id = params.id;
+        const system = params.system;
+        const classCode = params.classCode;
+        const feature = params.feature;
+        const value = params.value;
+        const valueCode = params.valueCode;
+        const values = params.values;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof system === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "system"');
+        }
+
+        const apiPath = '/v1/products/{id}/classification-values'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof classCode !== 'undefined') {
+            apiPayload['class_code'] = classCode;
+        }
+        if (typeof feature !== 'undefined') {
+            apiPayload['feature'] = feature;
+        }
+        if (typeof system !== 'undefined') {
+            apiPayload['system'] = system;
+        }
+        if (typeof value !== 'undefined') {
+            apiPayload['value'] = value;
+        }
+        if (typeof valueCode !== 'undefined') {
+            apiPayload['value_code'] = valueCode;
+        }
+        if (typeof values !== 'undefined') {
+            apiPayload['values'] = values;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * How much of what its family REQUIRES does this product actually carry — the number a merchandiser works down. products.completeness is jsonb that nothing had ever written. This computes it from family_attributes (is_required) against the product's own scoped attribute_values and stores the result. A product with no family answers 400 rather than an invented 0 % — it has nothing to be measured against.
      *
      * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
@@ -3122,6 +4148,57 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The classification features of the product's family, in the family's order, then the classification features the product holds a value for besides, then what its stored highlight list names besides — the picker of a product's own highlights. Writes nothing; the list itself is `highlight_attributes` on the product.
+     *
+     * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.HighlightOptions>}
+     */
+    productsHighlightOptions(params: { id: string }): Promise<Models.HighlightOptions>;
+    /**
+     * The classification features of the product's family, in the family's order, then the classification features the product holds a value for besides, then what its stored highlight list names besides — the picker of a product's own highlights. Writes nothing; the list itself is `highlight_attributes` on the product.
+     *
+     * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.HighlightOptions>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsHighlightOptions(id: string): Promise<Models.HighlightOptions>;
+    productsHighlightOptions(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<Models.HighlightOptions> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/products/{id}/highlight-options'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

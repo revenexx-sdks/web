@@ -2333,9 +2333,9 @@ export class CustomersValueLists {
      * Discovery for the vocabulary routes: every enum this app publishes, each as a name, a title and a description. The VALUES are deliberately left out — this is the call that says which vocabularies exist, and the detail route is the one that answers what is in them. Names: address-types, contact-event-kinds, contact-lifecycle-stages, contact-point-kinds, contact-statuses, credit-limit-modes, lead-sources, lifecycle-stages, locales, order-approval-modes, organization-statuses, payment-terms, permissions, registration-statuses, roles, rule-matches, segment-member-types, segment-sources, shipping-advice, shop-access. Fetch one with GET /customers/vocabularies/{name}; a client holding the qualified pair 'customers.<name>' builds that URL from the pair alone.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyIndex>}
+     * @returns {Promise<Models.CustomersVocabularyIndex>}
      */
-    customersVocabulariesList(): Promise<Models.VocabularyIndex> {
+    customersVocabulariesList(): Promise<Models.CustomersVocabularyIndex> {
 
         const apiPath = '/v1/customers/vocabularies';
         const apiPayload: Payload = {};
@@ -2357,21 +2357,21 @@ export class CustomersValueLists {
      *
      * @param {CustomersVocabulariesGetName} params.name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.CustomersVocabulary>}
      */
-    customersVocabulariesGet(params: { name: CustomersVocabulariesGetName }): Promise<Models.Vocabulary>;
+    customersVocabulariesGet(params: { name: CustomersVocabulariesGetName }): Promise<Models.CustomersVocabulary>;
     /**
      * One vocabulary in full: every permitted value, each with its title, its description and the badge tone a client renders it with — enough to build a select without a second call. Two kinds of set, and 'source' says which one answered. 'schema' — the values are read out of the column's CHECK constraint, so the served set IS the enforced set and the two cannot drift; a value added to the constraint appears here even before anyone labels it, titled from its own key. 'table' — the values are the TENANT's own rows (payment terms, address types, lifecycle stages, activity types, roles), so they carry labels/descriptions per locale, is_system, is_default and active, and a merchant may add to them without a release of this app. A value the merchant retired (active: false) is not in 'values', which is what a picker offers; it is in 'inactive', in the same shape, so a screen still renders the title of a record that carries one from this one answer. 'tenant'/'defaults' are the two answers for a set the merchant configures but may not extend. Either way 'closed' is true: the set is exhaustive at this moment, so a value in neither 'values' nor 'inactive' is stale data rather than a missing label. Values come back in the order a select should offer them — lifecycle order for a status, the merchant's own position for a table. Names: address-types, contact-event-kinds, contact-lifecycle-stages, contact-point-kinds, contact-statuses, credit-limit-modes, lead-sources, lifecycle-stages, locales, order-approval-modes, organization-statuses, payment-terms, permissions, registration-statuses, roles, rule-matches, segment-member-types, segment-sources, shipping-advice, shop-access.
      *
      * @param {CustomersVocabulariesGetName} name - The vocabulary name — the part after the dot in the qualified id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
+     * @returns {Promise<Models.CustomersVocabulary>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    customersVocabulariesGet(name: CustomersVocabulariesGetName): Promise<Models.Vocabulary>;
+    customersVocabulariesGet(name: CustomersVocabulariesGetName): Promise<Models.CustomersVocabulary>;
     customersVocabulariesGet(
         paramsOrFirst: { name: CustomersVocabulariesGetName } | CustomersVocabulariesGetName    
-    ): Promise<Models.Vocabulary> {
+    ): Promise<Models.CustomersVocabulary> {
         let params: { name: CustomersVocabulariesGetName };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('name' in paramsOrFirst))) {

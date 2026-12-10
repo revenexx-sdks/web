@@ -192,6 +192,29 @@ const result = await products.productsBatch({
 console.log(result);
 ```
 
+## products-classification-summary
+
+How classified the assortment is
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationSummary({
+    below: 1, // optional
+    top: 1 // optional
+});
+
+console.log(result);
+```
+
 ## products-classification-values-resolve
 
 Resolve classification values for an import
@@ -264,6 +287,33 @@ const result = await products.productsGrid({
     kind: ProductsListKind.Simple, // optional
     enabled: true, // optional
     familyId: '' // optional
+});
+
+console.log(result);
+```
+
+## products-highlights-assign
+
+Set the highlights of many products from feature labels
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsHighlightsAssign({
+    rows: [],
+    clearEmpty: true, // optional
+    dryRun: true, // optional
+    prefer: {
+        "farbe": "etim_ef000007"
+    } // optional
 });
 
 console.log(result);
@@ -665,6 +715,166 @@ const result = await products.productsTaxClassesUsage({
 console.log(result);
 ```
 
+## products-text-mappings-list
+
+List text mappings
+
+```javascript
+import { Client, Products, ApplyState } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsTextMappingsList({
+    limit: 1, // optional
+    offset: 1, // optional
+    order: 'created_at.desc', // optional
+    id: '', // optional
+    system: 'ETIM', // optional
+    feature: 'EF000007', // optional
+    attributeCode: 'etim_ef000007', // optional
+    locale: 'de', // optional
+    text: 'Anthrazit', // optional
+    textKey: 'anthrazit', // optional
+    valueCode: 'EV000154', // optional
+    featureLabel: '{}', // optional
+    valueLabel: '{}', // optional
+    applyState: ApplyState.Pending, // optional
+    applyCursor: '', // optional
+    appliedProducts: 1, // optional
+    appliedAt: '2026-01-01T12:00:00Z', // optional
+    createdAt: '2026-01-01T12:00:00Z', // optional
+    updatedAt: '2026-01-01T12:00:00Z' // optional
+});
+
+console.log(result);
+```
+
+## products-text-mappings-create
+
+Create text mapping
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsTextMappingsCreate({
+    feature: 'EF000007',
+    system: 'ETIM',
+    text: 'Anthrazit',
+    valueCode: 'EV000154',
+    locale: 'de' // optional
+});
+
+console.log(result);
+```
+
+## products-text-mappings-delete
+
+Delete text mapping
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsTextMappingsDelete({
+    id: ''
+});
+
+console.log(result);
+```
+
+## products-text-mappings-get
+
+Get text mapping
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsTextMappingsGet({
+    id: ''
+});
+
+console.log(result);
+```
+
+## products-text-mappings-update
+
+Update text mapping
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsTextMappingsUpdate({
+    id: '',
+    feature: 'EF000007', // optional
+    locale: 'de', // optional
+    system: 'ETIM', // optional
+    text: 'Anthrazit', // optional
+    valueCode: 'EV000154' // optional
+});
+
+console.log(result);
+```
+
+## products-text-mappings-apply
+
+Go on applying a text mapping
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsTextMappingsApply({
+    id: '',
+    restart: false // optional
+});
+
+console.log(result);
+```
+
 ## products-thumbnails-refresh
 
 Store the thumbnail of every product again
@@ -949,6 +1159,110 @@ const result = await products.productsChannelsAssign({
 console.log(result);
 ```
 
+## products-classification-change
+
+Change a product's class
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationChange({
+    id: '',
+    classCode: 'EC000062',
+    system: 'ETIM',
+    release: '10.0' // optional
+});
+
+console.log(result);
+```
+
+## products-classification-form
+
+A product's class as a form
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationForm({
+    id: '',
+    system: 'ETIM'
+});
+
+console.log(result);
+```
+
+## products-classification-suggestions
+
+Suggest classes for a product
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationSuggestions({
+    id: '',
+    system: 'ETIM',
+    limit: 1, // optional
+    lang: 'de,en' // optional
+});
+
+console.log(result);
+```
+
+## products-classification-values-write
+
+Save feature values of a product
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsClassificationValuesWrite({
+    id: '',
+    system: 'ETIM',
+    classCode: 'EC000062', // optional
+    feature: 'EF000007', // optional
+    value: '35 mm', // optional
+    valueCode: 'EV000080', // optional
+    values: {
+        "EF000007": "rot",
+        "EF000008": "35 mm"
+    } // optional
+});
+
+console.log(result);
+```
+
 ## products-completeness
 
 Compute product completeness
@@ -1015,6 +1329,28 @@ const result = await products.productsFamilyAssign({
     id: '',
     familyCode: '', // optional
     familyId: '' // optional
+});
+
+console.log(result);
+```
+
+## products-highlight-options
+
+What a product's own highlights can be picked from
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsHighlightOptions({
+    id: ''
 });
 
 console.log(result);

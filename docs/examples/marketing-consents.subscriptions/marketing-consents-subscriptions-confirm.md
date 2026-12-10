@@ -11,11 +11,9 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptionsConfirm({
     token: '',
-    purchaseRequestId: '',
-    allocations: [], // optional
-    currency: '', // optional
-    note: '', // optional
-    orderId: '' // optional
+    ip: '203.0.113.7', // optional
+    pageUrl: '', // optional
+    userAgent: '' // optional
 });
 
 console.log(result);

@@ -31,6 +31,7 @@ const result = await productsCategories.productsCategoriesList({
     ruleMatch: RuleMatch.All, // optional
     rulesComputedAt: '2026-01-01T12:00:00Z', // optional
     pathLabel: 'Werkzeug › Elektrowerkzeug › Akku-Bohrschrauber', // optional
+    earlierCodes: '{}', // optional
     membersDirect: 1, // optional
     membersTotal: 1, // optional
     countsComputedAt: '2026-01-01T12:00:00Z', // optional
@@ -121,6 +122,9 @@ const result = await productsCategories.productsCategoriesCreate({
     trashBatch: '', // optional
     values: {
         "image": "categories\/cordless-drills.jpg",
+        "intro": {
+            "de": "Akku-Bohrschrauber f\u00fcr Werkstatt und Baustelle."
+        },
         "seo_title": "Cordless drills"
     } // optional
 });
@@ -355,6 +359,9 @@ const result = await productsCategories.productsCategoriesUpdate({
     trashBatch: '', // optional
     values: {
         "image": "categories\/cordless-drills.jpg",
+        "intro": {
+            "de": "Akku-Bohrschrauber f\u00fcr Werkstatt und Baustelle."
+        },
         "seo_title": "Cordless drills"
     } // optional
 });

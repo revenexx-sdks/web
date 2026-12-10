@@ -621,9 +621,9 @@ export class ShippingValueLists {
      * @param {number} params.position - Sort order in a select — the collection is returned in it.
      * @param {Tone} params.tone - Semantic badge colour for a UI listing the set. The client owns what each tone looks like.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      */
-    shippingWeightUnitsCreate(params: { code: string, factor: number, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: Tone }): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsCreate(params: { code: string, factor: number, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: Tone }): Promise<Models.ShippingShippingWeightUnitRow>;
     /**
      * Reach for this when a merchant weighs goods in something this app was not shipped with — a tonne for pallet freight, a carat for jewellery — and wants a rate matrix keyed in it. `factor` is required and must be greater than 0: zero does not convert a weight, it divides by it, and a negative factor turns a parcel into a credit. The new unit is never the base — which unit anchors the others is decided at install, and moving it would silently reprice every weight matrix in the shop.
      *
@@ -638,14 +638,14 @@ export class ShippingValueLists {
      * @param {number} position - Sort order in a select — the collection is returned in it.
      * @param {Tone} tone - Semantic badge colour for a UI listing the set. The client owns what each tone looks like.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    shippingWeightUnitsCreate(code: string, factor: number, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: Tone): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsCreate(code: string, factor: number, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: Tone): Promise<Models.ShippingShippingWeightUnitRow>;
     shippingWeightUnitsCreate(
         paramsOrFirst: { code: string, factor: number, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: Tone } | string,
         ...rest: [(number)?, (string)?, (boolean)?, (string)?, (object)?, (boolean)?, (object)?, (number)?, (Tone)?]    
-    ): Promise<Models.ShippingWeightUnitRow> {
+    ): Promise<Models.ShippingShippingWeightUnitRow> {
         let params: { code: string, factor: number, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: Tone };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -788,21 +788,21 @@ export class ShippingValueLists {
      *
      * @param {string} params.id - The row id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      */
-    shippingWeightUnitsGet(params: { id: string }): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsGet(params: { id: string }): Promise<Models.ShippingShippingWeightUnitRow>;
     /**
      * A weight unit is a code PLUS a factor — how many kilograms one of this unit weighs — and the factor is what prices parcels: a rate request expressed in one unit is converted through the two factors into the unit the market's tiers are keyed in. Exactly one row is the base (kg, factor 1), fixed at install. This reads one of them by ROW ID, which is what an editor holds after listing the set; a caller holding the CODE (a market's `weight_unit` setting, a rate request's `weight_unit`) has no filter for it here and should read GET /shipping/vocabularies/weight-units instead. Reading the factor back is NOT how a past quote is checked: a rate answer echoes the factors it applied in `basis.weight_unit_factor` and `basis.request_weight_unit_factor` precisely so it stays re-derivable after this row has been edited.
      *
      * @param {string} id - The row id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    shippingWeightUnitsGet(id: string): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsGet(id: string): Promise<Models.ShippingShippingWeightUnitRow>;
     shippingWeightUnitsGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.ShippingWeightUnitRow> {
+    ): Promise<Models.ShippingShippingWeightUnitRow> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -848,9 +848,9 @@ export class ShippingValueLists {
      * @param {string} params.title - What an operator reads in a select. The name a merchant renames; the code underneath never moves.
      * @param {Tone} params.tone - Semantic badge colour for a UI listing the set. The client owns what each tone looks like.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      */
-    shippingWeightUnitsUpdate(params: { id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone }): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsUpdate(params: { id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone }): Promise<Models.ShippingShippingWeightUnitRow>;
     /**
      * Everything but the code and the base flag. A CHANGED factor for the BASE unit is refused rather than silently ignored: it reads as 1 because every other factor is relative to it, so changing it would rescale the whole table without touching another row. The base unit's factor sent back as it reads (1) is no change and is accepted, so the record read and sent back whole is saved.
      *
@@ -865,14 +865,14 @@ export class ShippingValueLists {
      * @param {string} title - What an operator reads in a select. The name a merchant renames; the code underneath never moves.
      * @param {Tone} tone - Semantic badge colour for a UI listing the set. The client owns what each tone looks like.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    shippingWeightUnitsUpdate(id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsUpdate(id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone): Promise<Models.ShippingShippingWeightUnitRow>;
     shippingWeightUnitsUpdate(
         paramsOrFirst: { id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone } | string,
         ...rest: [(boolean)?, (string)?, (object)?, (number)?, (boolean)?, (object)?, (number)?, (string)?, (Tone)?]    
-    ): Promise<Models.ShippingWeightUnitRow> {
+    ): Promise<Models.ShippingShippingWeightUnitRow> {
         let params: { id: string, active?: boolean, description?: string, descriptions?: object, factor?: number, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: Tone };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1019,23 +1019,23 @@ export class ShippingValueLists {
      * @param {string} params.id - The row id.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      */
-    shippingWeightUnitsMakeDefault(params: { id: string, data: object }): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsMakeDefault(params: { id: string, data: object }): Promise<Models.ShippingShippingWeightUnitRow>;
     /**
      * The flag is a single answer, not a per-row opinion: it is what every fallback lands on, so two defaults leave the result to row order and none leaves it to the seeded value. This row takes it and whoever was holding it is demoted in the same call — there is no separate write to clear the old one, and no window in which both carry it. Only the rows whose flag is wrong are written, so repeating the call is free.
      *
      * @param {string} id - The row id.
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<Models.ShippingWeightUnitRow>}
+     * @returns {Promise<Models.ShippingShippingWeightUnitRow>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    shippingWeightUnitsMakeDefault(id: string, data: object): Promise<Models.ShippingWeightUnitRow>;
+    shippingWeightUnitsMakeDefault(id: string, data: object): Promise<Models.ShippingShippingWeightUnitRow>;
     shippingWeightUnitsMakeDefault(
         paramsOrFirst: { id: string, data: object } | string,
         ...rest: [(object)?]    
-    ): Promise<Models.ShippingWeightUnitRow> {
+    ): Promise<Models.ShippingShippingWeightUnitRow> {
         let params: { id: string, data: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

@@ -2,6 +2,7 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
+import { RepSignInDecision } from '../enums/rep-sign-in-decision';
 import { RepMfaFactor } from '../enums/rep-mfa-factor';
 
 export class SalesRepsSignIn {
@@ -9,6 +10,161 @@ export class SalesRepsSignIn {
 
     constructor(client: Client) {
         this.client = client;
+    }
+
+    /**
+     * The authenticator app reads the rep's open requests, newest first: when a push arrives, and when it is opened. Called with the rep's person token of the client `authenticator`.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepSignInRequests>}
+     */
+    salesRepsAuthApprovalsRead(): Promise<Models.RepSignInRequests> {
+
+        const apiPath = '/v1/sales-reps/auth/approvals';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The authenticator app answers one request. `approve` takes the number the rep tapped and the authenticator's current code: the right number and a valid code approve the sign-in; a wrong number ends the request. `deny` ends it, mails the rep, and records the attempt (the event `approval.denied`).
+     *
+     * @param {string} params.id - The request.
+     * @param {RepSignInDecision} params.decision - What the rep decided.
+     * @param {string} params.code - With `approve`: the authenticator's current code.
+     * @param {number} params.number - With `approve`: the number the rep tapped.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    salesRepsAuthApprovalsAnswer(params: { id: string, decision: RepSignInDecision, code?: string, number?: number }): Promise<{}>;
+    /**
+     * The authenticator app answers one request. `approve` takes the number the rep tapped and the authenticator's current code: the right number and a valid code approve the sign-in; a wrong number ends the request. `deny` ends it, mails the rep, and records the attempt (the event `approval.denied`).
+     *
+     * @param {string} id - The request.
+     * @param {RepSignInDecision} decision - What the rep decided.
+     * @param {string} code - With `approve`: the authenticator's current code.
+     * @param {number} number - With `approve`: the number the rep tapped.
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthApprovalsAnswer(id: string, decision: RepSignInDecision, code?: string, number?: number): Promise<{}>;
+    salesRepsAuthApprovalsAnswer(
+        paramsOrFirst: { id: string, decision: RepSignInDecision, code?: string, number?: number } | string,
+        ...rest: [(RepSignInDecision)?, (string)?, (number)?]    
+    ): Promise<{}> {
+        let params: { id: string, decision: RepSignInDecision, code?: string, number?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, decision: RepSignInDecision, code?: string, number?: number };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                decision: rest[0] as RepSignInDecision,
+                code: rest[1] as string,
+                number: rest[2] as number            
+            };
+        }
+        
+        const id = params.id;
+        const decision = params.decision;
+        const code = params.code;
+        const number = params.number;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof decision === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "decision"');
+        }
+
+        const apiPath = '/v1/sales-reps/auth/approvals/{id}'.replace('{id}', String(id));
+        const apiPayload: Payload = {};
+        if (typeof code !== 'undefined') {
+            apiPayload['code'] = code;
+        }
+        if (typeof decision !== 'undefined') {
+            apiPayload['decision'] = decision;
+        }
+        if (typeof number !== 'undefined') {
+            apiPayload['number'] = number;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A sign-in route for the client `authenticator` only (the gateway refuses it to every other client): the phone that scanned the setup QR code redeems `rx_enrol` and is signed in as the rep, for the approval routes and its push device. Valid ten minutes, once. The session it opens has no maximum age here (the gateway ends it after 90 days without use) and ends when the authenticator is removed.
+     *
+     * @param {string} params.enrolment - `rx_enrol` from the QR code. Single use.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepSignedIn>}
+     */
+    salesRepsAuthEnrol(params: { enrolment: string }): Promise<Models.RepSignedIn>;
+    /**
+     * A sign-in route for the client `authenticator` only (the gateway refuses it to every other client): the phone that scanned the setup QR code redeems `rx_enrol` and is signed in as the rep, for the approval routes and its push device. Valid ten minutes, once. The session it opens has no maximum age here (the gateway ends it after 90 days without use) and ends when the authenticator is removed.
+     *
+     * @param {string} enrolment - `rx_enrol` from the QR code. Single use.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepSignedIn>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthEnrol(enrolment: string): Promise<Models.RepSignedIn>;
+    salesRepsAuthEnrol(
+        paramsOrFirst: { enrolment: string } | string    
+    ): Promise<Models.RepSignedIn> {
+        let params: { enrolment: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { enrolment: string };
+        } else {
+            params = {
+                enrolment: paramsOrFirst as string            
+            };
+        }
+        
+        const enrolment = params.enrolment;
+
+        if (typeof enrolment === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "enrolment"');
+        }
+
+        const apiPath = '/v1/sales-reps/auth/enrol';
+        const apiPayload: Payload = {};
+        if (typeof enrolment !== 'undefined') {
+            apiPayload['enrolment'] = enrolment;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
     }
 
     /**
@@ -405,6 +561,332 @@ export class SalesRepsSignIn {
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. For a password sign-in that owes a second factor, by a rep whose authenticator app is signed in (`methods` holds `approve`): creates a request valid 90 seconds with three numbers, pushes it to the rep's phone, and answers the number the surface shows. Poll with PUT. The waiting session's secret is not stored.
+     *
+     * @param {string} params.sessionSecret - `session.secret` from the password sign-in's answer, the proof of the half-finished sign-in. A public client sends `mfa_token` instead, and the gateway puts the secret in.
+     * @param {string} params.ip - The visitor's address, for the phone and the mail. Read only from the rep portal's server (an API key caller); for any other caller the address is the gateway's `X-Revenexx-Client-Ip`.
+     * @param {string} params.userAgent - The visitor's user agent, for the phone to show what is signing in. Read only from the rep portal's server (an API key caller); ignored from any other caller.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepMfaApproval>}
+     */
+    salesRepsAuthMfaApprovalRequest(params: { sessionSecret: string, ip?: string, userAgent?: string }): Promise<Models.RepMfaApproval>;
+    /**
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. For a password sign-in that owes a second factor, by a rep whose authenticator app is signed in (`methods` holds `approve`): creates a request valid 90 seconds with three numbers, pushes it to the rep's phone, and answers the number the surface shows. Poll with PUT. The waiting session's secret is not stored.
+     *
+     * @param {string} sessionSecret - `session.secret` from the password sign-in's answer, the proof of the half-finished sign-in. A public client sends `mfa_token` instead, and the gateway puts the secret in.
+     * @param {string} ip - The visitor's address, for the phone and the mail. Read only from the rep portal's server (an API key caller); for any other caller the address is the gateway's `X-Revenexx-Client-Ip`.
+     * @param {string} userAgent - The visitor's user agent, for the phone to show what is signing in. Read only from the rep portal's server (an API key caller); ignored from any other caller.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepMfaApproval>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthMfaApprovalRequest(sessionSecret: string, ip?: string, userAgent?: string): Promise<Models.RepMfaApproval>;
+    salesRepsAuthMfaApprovalRequest(
+        paramsOrFirst: { sessionSecret: string, ip?: string, userAgent?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.RepMfaApproval> {
+        let params: { sessionSecret: string, ip?: string, userAgent?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { sessionSecret: string, ip?: string, userAgent?: string };
+        } else {
+            params = {
+                sessionSecret: paramsOrFirst as string,
+                ip: rest[0] as string,
+                userAgent: rest[1] as string            
+            };
+        }
+        
+        const sessionSecret = params.sessionSecret;
+        const ip = params.ip;
+        const userAgent = params.userAgent;
+
+        if (typeof sessionSecret === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "sessionSecret"');
+        }
+
+        const apiPath = '/v1/sales-reps/auth/mfa/approval';
+        const apiPayload: Payload = {};
+        if (typeof ip !== 'undefined') {
+            apiPayload['ip'] = ip;
+        }
+        if (typeof sessionSecret !== 'undefined') {
+            apiPayload['session_secret'] = sessionSecret;
+        }
+        if (typeof userAgent !== 'undefined') {
+            apiPayload['user_agent'] = userAgent;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The surface polls this every few seconds. `approved` completes the sign-in as a confirmed code does: the answer carries the rep and the session, without its secret, and `me` accepts the session from now on. `denied` shows "Sign-in rejected"; `wrong_number` and `expired` end the request, and the rep can ask again or type a code.
+     *
+     * @param {string} params.requestId - From POST.
+     * @param {string} params.sessionSecret - `session.secret` from the password sign-in's answer, the proof of the half-finished sign-in. A public client sends `mfa_token` instead, and the gateway puts the secret in.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepMfaApprovalState>}
+     */
+    salesRepsAuthMfaApprovalConfirm(params: { requestId: string, sessionSecret: string }): Promise<Models.RepMfaApprovalState>;
+    /**
+     * The rep portal's server calls this with the tenant API key; a rep is a platform user of this tenant, and every sign-in asks for an ACTIVE rep linked to the login. The surface polls this every few seconds. `approved` completes the sign-in as a confirmed code does: the answer carries the rep and the session, without its secret, and `me` accepts the session from now on. `denied` shows "Sign-in rejected"; `wrong_number` and `expired` end the request, and the rep can ask again or type a code.
+     *
+     * @param {string} requestId - From POST.
+     * @param {string} sessionSecret - `session.secret` from the password sign-in's answer, the proof of the half-finished sign-in. A public client sends `mfa_token` instead, and the gateway puts the secret in.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepMfaApprovalState>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthMfaApprovalConfirm(requestId: string, sessionSecret: string): Promise<Models.RepMfaApprovalState>;
+    salesRepsAuthMfaApprovalConfirm(
+        paramsOrFirst: { requestId: string, sessionSecret: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.RepMfaApprovalState> {
+        let params: { requestId: string, sessionSecret: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { requestId: string, sessionSecret: string };
+        } else {
+            params = {
+                requestId: paramsOrFirst as string,
+                sessionSecret: rest[0] as string            
+            };
+        }
+        
+        const requestId = params.requestId;
+        const sessionSecret = params.sessionSecret;
+
+        if (typeof requestId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "requestId"');
+        }
+        if (typeof sessionSecret === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "sessionSecret"');
+        }
+
+        const apiPath = '/v1/sales-reps/auth/mfa/approval';
+        const apiPayload: Payload = {};
+        if (typeof requestId !== 'undefined') {
+            apiPayload['request_id'] = requestId;
+        }
+        if (typeof sessionSecret !== 'undefined') {
+            apiPayload['session_secret'] = sessionSecret;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A signed-in rep sets up their own authenticator: the rep portal's server asserts the rep, or the Sales Companion calls with the rep's person token. The authenticator is the identity service's TOTP factor of the rep's login. A confirmed authenticator goes only with fresh proof (`code`, see 202), and the rep is mailed. Removes the authenticator from the rep's login, ends every phone that signed in with its QR code — their next refresh is refused, and their push device goes with the sign-in — and ends any request still waiting for the phone. Removing none is not an error.
+     *
+     * @param {string} params.challengeId - The challenge of the mailed code, from the 202 answer.
+     * @param {string} params.code - Fresh proof, for a confirmed authenticator: the code it shows now, or, with `challenge_id`, the code just mailed. Without it a code is mailed and the answer is 202.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepAuthenticatorRemoved>}
+     */
+    salesRepsAuthMfaAuthenticatorDelete(params?: { challengeId?: string, code?: string }): Promise<Models.RepAuthenticatorRemoved>;
+    /**
+     * A signed-in rep sets up their own authenticator: the rep portal's server asserts the rep, or the Sales Companion calls with the rep's person token. The authenticator is the identity service's TOTP factor of the rep's login. A confirmed authenticator goes only with fresh proof (`code`, see 202), and the rep is mailed. Removes the authenticator from the rep's login, ends every phone that signed in with its QR code — their next refresh is refused, and their push device goes with the sign-in — and ends any request still waiting for the phone. Removing none is not an error.
+     *
+     * @param {string} challengeId - The challenge of the mailed code, from the 202 answer.
+     * @param {string} code - Fresh proof, for a confirmed authenticator: the code it shows now, or, with `challenge_id`, the code just mailed. Without it a code is mailed and the answer is 202.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepAuthenticatorRemoved>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthMfaAuthenticatorDelete(challengeId?: string, code?: string): Promise<Models.RepAuthenticatorRemoved>;
+    salesRepsAuthMfaAuthenticatorDelete(
+        paramsOrFirst?: { challengeId?: string, code?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.RepAuthenticatorRemoved> {
+        let params: { challengeId?: string, code?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { challengeId?: string, code?: string };
+        } else {
+            params = {
+                challengeId: paramsOrFirst as string,
+                code: rest[0] as string            
+            };
+        }
+        
+        const challengeId = params.challengeId;
+        const code = params.code;
+
+
+        const apiPath = '/v1/sales-reps/auth/mfa/authenticator';
+        const apiPayload: Payload = {};
+        if (typeof challengeId !== 'undefined') {
+            apiPayload['challenge_id'] = challengeId;
+        }
+        if (typeof code !== 'undefined') {
+            apiPayload['code'] = code;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A signed-in rep sets up their own authenticator: the rep portal's server asserts the rep, or the Sales Companion calls with the rep's person token. The authenticator is the identity service's TOTP factor of the rep's login. A rep who already has a confirmed authenticator replaces it only with fresh proof (`code`, see 202); the old one is removed, its phone signed out, and the rep mailed. Answers the `otpauth://` link the surface shows as a QR code: the standard parameters under the tenant's name, plus `rx_kind=gateway`, `rx_push` (the gateway's base URL), `rx_enrol` (a one-time enrolment token, ten minutes), `rx_tenant` (the tenant) and `rx_tenant_name`. The rep portal's server may instead send `session_secret` without asserting a rep: that is the way for a sign-in that opens only the setup. Any authenticator app reads the code; the revenexx Authenticator also signs in with `rx_enrol` (POST /sales-reps/auth/enrol) to receive sign-in requests. The authenticator counts only once it is confirmed with a code (PUT). A new setup replaces one never confirmed, and signs out a phone that enrolled with it. ⚠ The link carries the secret: show it, never log it.
+     *
+     * @param {string} params.challengeId - The challenge of the mailed code, from the 202 answer.
+     * @param {string} params.code - Fresh proof, for a confirmed authenticator: the code it shows now, or, with `challenge_id`, the code just mailed. Without it a code is mailed and the answer is 202.
+     * @param {string} params.sessionSecret - Instead of asserting the rep: `session.secret` of a sign-in the rep portal's server holds. The rep is the session's, and the session has to stand as `me` asks it, full or for the setup only. This is how a sign-in marked `authenticator_setup_required` (the tenant allows only the authenticator, the rep has none) reaches the setup, the one thing it opens. Ignored when the gateway names a rep.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepAuthenticatorSetup>}
+     */
+    salesRepsAuthMfaAuthenticatorCreate(params?: { challengeId?: string, code?: string, sessionSecret?: string }): Promise<Models.RepAuthenticatorSetup>;
+    /**
+     * A signed-in rep sets up their own authenticator: the rep portal's server asserts the rep, or the Sales Companion calls with the rep's person token. The authenticator is the identity service's TOTP factor of the rep's login. A rep who already has a confirmed authenticator replaces it only with fresh proof (`code`, see 202); the old one is removed, its phone signed out, and the rep mailed. Answers the `otpauth://` link the surface shows as a QR code: the standard parameters under the tenant's name, plus `rx_kind=gateway`, `rx_push` (the gateway's base URL), `rx_enrol` (a one-time enrolment token, ten minutes), `rx_tenant` (the tenant) and `rx_tenant_name`. The rep portal's server may instead send `session_secret` without asserting a rep: that is the way for a sign-in that opens only the setup. Any authenticator app reads the code; the revenexx Authenticator also signs in with `rx_enrol` (POST /sales-reps/auth/enrol) to receive sign-in requests. The authenticator counts only once it is confirmed with a code (PUT). A new setup replaces one never confirmed, and signs out a phone that enrolled with it. ⚠ The link carries the secret: show it, never log it.
+     *
+     * @param {string} challengeId - The challenge of the mailed code, from the 202 answer.
+     * @param {string} code - Fresh proof, for a confirmed authenticator: the code it shows now, or, with `challenge_id`, the code just mailed. Without it a code is mailed and the answer is 202.
+     * @param {string} sessionSecret - Instead of asserting the rep: `session.secret` of a sign-in the rep portal's server holds. The rep is the session's, and the session has to stand as `me` asks it, full or for the setup only. This is how a sign-in marked `authenticator_setup_required` (the tenant allows only the authenticator, the rep has none) reaches the setup, the one thing it opens. Ignored when the gateway names a rep.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepAuthenticatorSetup>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthMfaAuthenticatorCreate(challengeId?: string, code?: string, sessionSecret?: string): Promise<Models.RepAuthenticatorSetup>;
+    salesRepsAuthMfaAuthenticatorCreate(
+        paramsOrFirst?: { challengeId?: string, code?: string, sessionSecret?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.RepAuthenticatorSetup> {
+        let params: { challengeId?: string, code?: string, sessionSecret?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { challengeId?: string, code?: string, sessionSecret?: string };
+        } else {
+            params = {
+                challengeId: paramsOrFirst as string,
+                code: rest[0] as string,
+                sessionSecret: rest[1] as string            
+            };
+        }
+        
+        const challengeId = params.challengeId;
+        const code = params.code;
+        const sessionSecret = params.sessionSecret;
+
+
+        const apiPath = '/v1/sales-reps/auth/mfa/authenticator';
+        const apiPayload: Payload = {};
+        if (typeof challengeId !== 'undefined') {
+            apiPayload['challenge_id'] = challengeId;
+        }
+        if (typeof code !== 'undefined') {
+            apiPayload['code'] = code;
+        }
+        if (typeof sessionSecret !== 'undefined') {
+            apiPayload['session_secret'] = sessionSecret;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * A signed-in rep sets up their own authenticator: the rep portal's server asserts the rep, or the Sales Companion calls with the rep's person token. The authenticator is the identity service's TOTP factor of the rep's login. Confirms the authenticator set up by POST with a code it shows; from here it is a second factor the rep may give, and the rep is mailed that it was added. Wrong codes count toward the limit. The rep portal's server may instead send `session_secret` without asserting a rep: that is the way for a sign-in that opens only the setup. Confirming does not make such a sign-in whole: where only the authenticator is allowed it then owes the authenticator's code like any sign-in of a rep who has one (`mfa_required: true` in the answer; POST and PUT /sales-reps/auth/mfa/challenge with `factor: totp`).
+     *
+     * @param {string} params.code - The code the authenticator shows now. Spaces do not matter.
+     * @param {string} params.sessionSecret - Instead of asserting the rep: `session.secret` of a sign-in the rep portal's server holds. The rep is the session's, and the session has to stand as `me` asks it, full or for the setup only. This is how a sign-in marked `authenticator_setup_required` (the tenant allows only the authenticator, the rep has none) reaches the setup, the one thing it opens. Ignored when the gateway names a rep.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepAuthenticatorConfirmed>}
+     */
+    salesRepsAuthMfaAuthenticatorConfirm(params: { code: string, sessionSecret?: string }): Promise<Models.RepAuthenticatorConfirmed>;
+    /**
+     * A signed-in rep sets up their own authenticator: the rep portal's server asserts the rep, or the Sales Companion calls with the rep's person token. The authenticator is the identity service's TOTP factor of the rep's login. Confirms the authenticator set up by POST with a code it shows; from here it is a second factor the rep may give, and the rep is mailed that it was added. Wrong codes count toward the limit. The rep portal's server may instead send `session_secret` without asserting a rep: that is the way for a sign-in that opens only the setup. Confirming does not make such a sign-in whole: where only the authenticator is allowed it then owes the authenticator's code like any sign-in of a rep who has one (`mfa_required: true` in the answer; POST and PUT /sales-reps/auth/mfa/challenge with `factor: totp`).
+     *
+     * @param {string} code - The code the authenticator shows now. Spaces do not matter.
+     * @param {string} sessionSecret - Instead of asserting the rep: `session.secret` of a sign-in the rep portal's server holds. The rep is the session's, and the session has to stand as `me` asks it, full or for the setup only. This is how a sign-in marked `authenticator_setup_required` (the tenant allows only the authenticator, the rep has none) reaches the setup, the one thing it opens. Ignored when the gateway names a rep.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepAuthenticatorConfirmed>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsAuthMfaAuthenticatorConfirm(code: string, sessionSecret?: string): Promise<Models.RepAuthenticatorConfirmed>;
+    salesRepsAuthMfaAuthenticatorConfirm(
+        paramsOrFirst: { code: string, sessionSecret?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.RepAuthenticatorConfirmed> {
+        let params: { code: string, sessionSecret?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { code: string, sessionSecret?: string };
+        } else {
+            params = {
+                code: paramsOrFirst as string,
+                sessionSecret: rest[0] as string            
+            };
+        }
+        
+        const code = params.code;
+        const sessionSecret = params.sessionSecret;
+
+        if (typeof code === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "code"');
+        }
+
+        const apiPath = '/v1/sales-reps/auth/mfa/authenticator';
+        const apiPayload: Payload = {};
+        if (typeof code !== 'undefined') {
+            apiPayload['code'] = code;
+        }
+        if (typeof sessionSecret !== 'undefined') {
+            apiPayload['session_secret'] = sessionSecret;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            'content-type': 'application/json',
+        }
+
+        return this.client.call(
+            'put',
             uri,
             apiHeaders,
             apiPayload
