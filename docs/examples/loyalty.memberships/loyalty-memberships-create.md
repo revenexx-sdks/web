@@ -19,7 +19,8 @@ const result = await loyaltyMemberships.loyaltyMembershipsCreate({
     organizationId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    status: LoyaltyMembershipsCreateStatus.Active // optional
+    status: LoyaltyMembershipsCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

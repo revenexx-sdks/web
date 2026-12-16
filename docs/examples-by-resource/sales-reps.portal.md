@@ -16,7 +16,8 @@ const client = new Client()
 const salesRepsPortal = new SalesRepsPortal(client);
 
 const result = await salesRepsPortal.salesRepsActingEnd({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -37,7 +38,9 @@ const client = new Client()
 
 const salesRepsPortal = new SalesRepsPortal(client);
 
-const result = await salesRepsPortal.salesRepsMyActingLeave();
+const result = await salesRepsPortal.salesRepsMyActingLeave({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -107,7 +110,8 @@ const salesRepsPortal = new SalesRepsPortal(client);
 const result = await salesRepsPortal.salesRepsMyCustomersContactsAct({
     organizationId: '',
     contactId: '',
-    reason: 'placed a telephone order' // optional
+    reason: 'placed a telephone order', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -130,7 +134,8 @@ const salesRepsPortal = new SalesRepsPortal(client);
 
 const result = await salesRepsPortal.salesRepsMyProfileUpdate({
     showsEmail: false, // optional
-    showsPhone: false // optional
+    showsPhone: false, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -172,7 +177,8 @@ const client = new Client()
 const salesRepsPortal = new SalesRepsPortal(client);
 
 const result = await salesRepsPortal.salesRepsPrincipalResolve({
-    repCode: 'VK-04711'
+    repCode: 'VK-04711',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

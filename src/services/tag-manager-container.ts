@@ -24,9 +24,9 @@ export class TagManagerContainer {
      * @param {boolean} params.ok - Only rows whose `ok` equals this value.
      * @param {string} params.checkedAt - Only rows whose `checked_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerContainerCheck[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    tagManagerContainerChecksList(params?: { limit?: number, offset?: number, order?: string, id?: string, containerVersionId?: string, containerVersionNumber?: number, policyVersionNumber?: number, reason?: string, ok?: boolean, checkedAt?: string }): Promise<{}>;
+    tagManagerContainerChecksList(params?: { limit?: number, offset?: number, order?: string, id?: string, containerVersionId?: string, containerVersionNumber?: number, policyVersionNumber?: number, reason?: string, ok?: boolean, checkedAt?: string }): Promise<{ filter?: object; items?: Models.TagManagerContainerCheck[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every container check of this tenant visible in the requested market, paged. Equality filters on plain columns; jsonb columns are answered but not filterable.
      *
@@ -41,14 +41,14 @@ export class TagManagerContainer {
      * @param {boolean} ok - Only rows whose `ok` equals this value.
      * @param {string} checkedAt - Only rows whose `checked_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerContainerCheck[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerContainerChecksList(limit?: number, offset?: number, order?: string, id?: string, containerVersionId?: string, containerVersionNumber?: number, policyVersionNumber?: number, reason?: string, ok?: boolean, checkedAt?: string): Promise<{}>;
+    tagManagerContainerChecksList(limit?: number, offset?: number, order?: string, id?: string, containerVersionId?: string, containerVersionNumber?: number, policyVersionNumber?: number, reason?: string, ok?: boolean, checkedAt?: string): Promise<{ filter?: object; items?: Models.TagManagerContainerCheck[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     tagManagerContainerChecksList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, containerVersionId?: string, containerVersionNumber?: number, policyVersionNumber?: number, reason?: string, ok?: boolean, checkedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (boolean)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: object; items?: Models.TagManagerContainerCheck[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, containerVersionId?: string, containerVersionNumber?: number, policyVersionNumber?: number, reason?: string, ok?: boolean, checkedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -82,39 +82,20 @@ export class TagManagerContainer {
 
         const apiPath = '/v1/tag-manager/container-checks';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof containerVersionId !== 'undefined') {
-            apiPayload['container_version_id'] = containerVersionId;
-        }
-        if (typeof containerVersionNumber !== 'undefined') {
-            apiPayload['container_version_number'] = containerVersionNumber;
-        }
-        if (typeof policyVersionNumber !== 'undefined') {
-            apiPayload['policy_version_number'] = policyVersionNumber;
-        }
-        if (typeof reason !== 'undefined') {
-            apiPayload['reason'] = reason;
-        }
-        if (typeof ok !== 'undefined') {
-            apiPayload['ok'] = ok;
-        }
-        if (typeof checkedAt !== 'undefined') {
-            apiPayload['checked_at'] = checkedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "container_version_id", containerVersionId);
+        Client.appendQuery(uri, "container_version_number", containerVersionNumber);
+        Client.appendQuery(uri, "policy_version_number", policyVersionNumber);
+        Client.appendQuery(uri, "reason", reason);
+        Client.appendQuery(uri, "ok", ok);
+        Client.appendQuery(uri, "checked_at", checkedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -161,11 +142,12 @@ export class TagManagerContainer {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/container-checks/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/container-checks/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -193,9 +175,9 @@ export class TagManagerContainer {
      * @param {string} params.publishedBy - Only rows whose `published_by` equals this value.
      * @param {string} params.publishedAt - Only rows whose `published_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerContainerVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    tagManagerContainerVersionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, number?: number, market?: string, sha256?: string, policyVersionNumber?: number, policySha256?: string, rolledBackFrom?: number, note?: string, publishedBy?: string, publishedAt?: string }): Promise<{}>;
+    tagManagerContainerVersionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, number?: number, market?: string, sha256?: string, policyVersionNumber?: number, policySha256?: string, rolledBackFrom?: number, note?: string, publishedBy?: string, publishedAt?: string }): Promise<{ filter?: object; items?: Models.TagManagerContainerVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every container version of this tenant visible in the requested market, paged. Equality filters on plain columns; jsonb columns are answered but not filterable.
      *
@@ -213,14 +195,14 @@ export class TagManagerContainer {
      * @param {string} publishedBy - Only rows whose `published_by` equals this value.
      * @param {string} publishedAt - Only rows whose `published_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerContainerVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerContainerVersionsList(limit?: number, offset?: number, order?: string, id?: string, number?: number, market?: string, sha256?: string, policyVersionNumber?: number, policySha256?: string, rolledBackFrom?: number, note?: string, publishedBy?: string, publishedAt?: string): Promise<{}>;
+    tagManagerContainerVersionsList(limit?: number, offset?: number, order?: string, id?: string, number?: number, market?: string, sha256?: string, policyVersionNumber?: number, policySha256?: string, rolledBackFrom?: number, note?: string, publishedBy?: string, publishedAt?: string): Promise<{ filter?: object; items?: Models.TagManagerContainerVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     tagManagerContainerVersionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, number?: number, market?: string, sha256?: string, policyVersionNumber?: number, policySha256?: string, rolledBackFrom?: number, note?: string, publishedBy?: string, publishedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (number)?, (string)?, (string)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: object; items?: Models.TagManagerContainerVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, number?: number, market?: string, sha256?: string, policyVersionNumber?: number, policySha256?: string, rolledBackFrom?: number, note?: string, publishedBy?: string, publishedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -260,48 +242,23 @@ export class TagManagerContainer {
 
         const apiPath = '/v1/tag-manager/container-versions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof number !== 'undefined') {
-            apiPayload['number'] = number;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof sha256 !== 'undefined') {
-            apiPayload['sha256'] = sha256;
-        }
-        if (typeof policyVersionNumber !== 'undefined') {
-            apiPayload['policy_version_number'] = policyVersionNumber;
-        }
-        if (typeof policySha256 !== 'undefined') {
-            apiPayload['policy_sha256'] = policySha256;
-        }
-        if (typeof rolledBackFrom !== 'undefined') {
-            apiPayload['rolled_back_from'] = rolledBackFrom;
-        }
-        if (typeof note !== 'undefined') {
-            apiPayload['note'] = note;
-        }
-        if (typeof publishedBy !== 'undefined') {
-            apiPayload['published_by'] = publishedBy;
-        }
-        if (typeof publishedAt !== 'undefined') {
-            apiPayload['published_at'] = publishedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "number", number);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "sha256", sha256);
+        Client.appendQuery(uri, "policy_version_number", policyVersionNumber);
+        Client.appendQuery(uri, "policy_sha256", policySha256);
+        Client.appendQuery(uri, "rolled_back_from", rolledBackFrom);
+        Client.appendQuery(uri, "note", note);
+        Client.appendQuery(uri, "published_by", publishedBy);
+        Client.appendQuery(uri, "published_at", publishedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -348,11 +305,12 @@ export class TagManagerContainer {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/container-versions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/container-versions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -367,33 +325,46 @@ export class TagManagerContainer {
      * Freeze the active marketing tags, triggers and variables for the requested market into a new container version, after checking them against the consent manager's published policy. Every violation is answered at once.
      *
      * @param {string} params.note - A note kept with the version.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerContainerVersion>}
      */
-    tagManagerContainerPublish(params?: { note?: string }): Promise<Models.TagManagerContainerVersion>;
+    tagManagerContainerPublish(params?: { note?: string, idempotencyKey?: string }): Promise<Models.TagManagerContainerVersion>;
     /**
      * Freeze the active marketing tags, triggers and variables for the requested market into a new container version, after checking them against the consent manager's published policy. Every violation is answered at once.
      *
      * @param {string} note - A note kept with the version.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerContainerVersion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerContainerPublish(note?: string): Promise<Models.TagManagerContainerVersion>;
+    tagManagerContainerPublish(note?: string, idempotencyKey?: string): Promise<Models.TagManagerContainerVersion>;
     tagManagerContainerPublish(
-        paramsOrFirst?: { note?: string } | string    
+        paramsOrFirst?: { note?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TagManagerContainerVersion> {
-        let params: { note?: string };
+        let params: { note?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { note?: string };
+            params = (paramsOrFirst || {}) as { note?: string, idempotencyKey?: string };
         } else {
             params = {
-                note: paramsOrFirst as string            
+                note: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const note = params.note;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/tag-manager/container/publish';
@@ -404,7 +375,11 @@ export class TagManagerContainer {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -419,33 +394,46 @@ export class TagManagerContainer {
      * Check every live container against the consent policy published now and record the result. Also runs on the consent manager's policy_version.published event. Changes no tag.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ results?: ({ market?: string | null; ok?: boolean; policy_version_number?: number | null; version?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] })[] }>}
      */
-    tagManagerContainerRecheck(params: { data: object }): Promise<{}>;
+    tagManagerContainerRecheck(params: { data: object, idempotencyKey?: string }): Promise<{ results?: ({ market?: string | null; ok?: boolean; policy_version_number?: number | null; version?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] })[] }>;
     /**
      * Check every live container against the consent policy published now and record the result. Also runs on the consent manager's policy_version.published event. Changes no tag.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ results?: ({ market?: string | null; ok?: boolean; policy_version_number?: number | null; version?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] })[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerContainerRecheck(data: object): Promise<{}>;
+    tagManagerContainerRecheck(data: object, idempotencyKey?: string): Promise<{ results?: ({ market?: string | null; ok?: boolean; policy_version_number?: number | null; version?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] })[] }>;
     tagManagerContainerRecheck(
-        paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
-        let params: { data: object };
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
+    ): Promise<{ results?: ({ market?: string | null; ok?: boolean; policy_version_number?: number | null; version?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] })[] }> {
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -459,7 +447,11 @@ export class TagManagerContainer {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -474,33 +466,46 @@ export class TagManagerContainer {
      * Publish the snapshot of an earlier version as a NEW version, after the same checks against the policy published now. The old version is not touched.
      *
      * @param {number} params.version - The number of the version to publish again.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerContainerVersion>}
      */
-    tagManagerContainerRollback(params: { version: number }): Promise<Models.TagManagerContainerVersion>;
+    tagManagerContainerRollback(params: { version: number, idempotencyKey?: string }): Promise<Models.TagManagerContainerVersion>;
     /**
      * Publish the snapshot of an earlier version as a NEW version, after the same checks against the policy published now. The old version is not touched.
      *
      * @param {number} version - The number of the version to publish again.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerContainerVersion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerContainerRollback(version: number): Promise<Models.TagManagerContainerVersion>;
+    tagManagerContainerRollback(version: number, idempotencyKey?: string): Promise<Models.TagManagerContainerVersion>;
     tagManagerContainerRollback(
-        paramsOrFirst: { version: number } | number    
+        paramsOrFirst: { version: number, idempotencyKey?: string } | number,
+        ...rest: [(string)?]    
     ): Promise<Models.TagManagerContainerVersion> {
-        let params: { version: number };
+        let params: { version: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { version: number };
+            params = (paramsOrFirst || {}) as { version: number, idempotencyKey?: string };
         } else {
             params = {
-                version: paramsOrFirst as number            
+                version: paramsOrFirst as number,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const version = params.version;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof version === 'undefined') {
             throw new RevenexxException('Missing required parameter: "version"');
@@ -514,7 +519,11 @@ export class TagManagerContainer {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -529,15 +538,16 @@ export class TagManagerContainer {
      * Per market: the live version, its hash and policy version, and the latest check with its violations — what the Studio shows as a notice when a new policy no longer discloses a live vendor.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: object[] }>}
      */
-    tagManagerContainerStatus(): Promise<{}> {
+    tagManagerContainerStatus(): Promise<{ items?: object[] }> {
 
         const apiPath = '/v1/tag-manager/container/status';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -552,33 +562,46 @@ export class TagManagerContainer {
      * A dry run of the publish: builds the draft for the requested market, reads the consent manager's published policy for it and answers every violation. Writes nothing.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ market?: string | null; ok?: boolean; policy_version_number?: number | null; sha256?: string; tags?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] }>}
      */
-    tagManagerContainerValidate(params: { data: object }): Promise<{}>;
+    tagManagerContainerValidate(params: { data: object, idempotencyKey?: string }): Promise<{ market?: string | null; ok?: boolean; policy_version_number?: number | null; sha256?: string; tags?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] }>;
     /**
      * A dry run of the publish: builds the draft for the requested market, reads the consent manager's published policy for it and answers every violation. Writes nothing.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ market?: string | null; ok?: boolean; policy_version_number?: number | null; sha256?: string; tags?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerContainerValidate(data: object): Promise<{}>;
+    tagManagerContainerValidate(data: object, idempotencyKey?: string): Promise<{ market?: string | null; ok?: boolean; policy_version_number?: number | null; sha256?: string; tags?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] }>;
     tagManagerContainerValidate(
-        paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
-        let params: { data: object };
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
+    ): Promise<{ market?: string | null; ok?: boolean; policy_version_number?: number | null; sha256?: string; tags?: number; violations?: ({ code: 'policy_missing' | 'undisclosed_vendor' | 'undisclosed_chained_vendor' | 'purpose_not_served' | 'unknown_purpose' | 'unsupported_registry_key' | 'invalid_config' | 'duplicate_registry_key' | 'script_not_https' | 'invalid_kind' | 'unknown_variable' | 'unknown_event'; field?: string; message: string; purpose?: string; tag?: string; trigger?: string; variable?: string; vendor?: string })[] }> {
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -592,7 +615,11 @@ export class TagManagerContainer {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -607,33 +634,46 @@ export class TagManagerContainer {
      * Mint a token that lets a storefront load the unpublished draft (`?rvx_tm_preview=<token>`). The token is answered once and stored only as its hash.
      *
      * @param {number} params.ttlMinutes - Lifetime in minutes, default 60, at most 7 days.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ expires_at?: string; param?: string; token?: string }>}
      */
-    tagManagerPreviewCreate(params?: { ttlMinutes?: number }): Promise<{}>;
+    tagManagerPreviewCreate(params?: { ttlMinutes?: number, idempotencyKey?: string }): Promise<{ expires_at?: string; param?: string; token?: string }>;
     /**
      * Mint a token that lets a storefront load the unpublished draft (`?rvx_tm_preview=<token>`). The token is answered once and stored only as its hash.
      *
      * @param {number} ttlMinutes - Lifetime in minutes, default 60, at most 7 days.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ expires_at?: string; param?: string; token?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerPreviewCreate(ttlMinutes?: number): Promise<{}>;
+    tagManagerPreviewCreate(ttlMinutes?: number, idempotencyKey?: string): Promise<{ expires_at?: string; param?: string; token?: string }>;
     tagManagerPreviewCreate(
-        paramsOrFirst?: { ttlMinutes?: number } | number    
-    ): Promise<{}> {
-        let params: { ttlMinutes?: number };
+        paramsOrFirst?: { ttlMinutes?: number, idempotencyKey?: string } | number,
+        ...rest: [(string)?]    
+    ): Promise<{ expires_at?: string; param?: string; token?: string }> {
+        let params: { ttlMinutes?: number, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { ttlMinutes?: number };
+            params = (paramsOrFirst || {}) as { ttlMinutes?: number, idempotencyKey?: string };
         } else {
             params = {
-                ttlMinutes: paramsOrFirst as number            
+                ttlMinutes: paramsOrFirst as number,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const ttlMinutes = params.ttlMinutes;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/tag-manager/preview';
@@ -644,7 +684,11 @@ export class TagManagerContainer {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

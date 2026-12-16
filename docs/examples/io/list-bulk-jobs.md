@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Io } from "@revenexx/sdk";
+import { Client, Io, ListBulkJobsType, ListBulkJobsStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,8 +10,8 @@ const client = new Client()
 const io = new Io(client);
 
 const result = await io.listBulkJobs({
-    type: null, // optional
-    status: null, // optional
+    type: ListBulkJobsType.Import, // optional
+    status: ListBulkJobsStatus.Pending, // optional
     vendor: '', // optional
     app: '', // optional
     entity: '', // optional

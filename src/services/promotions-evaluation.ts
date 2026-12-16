@@ -26,10 +26,15 @@ export class PromotionsEvaluation {
      * @param {number} params.shipping - The freight cost, so an effect can reduce it.
      * @param {number} params.subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} params.taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionAvailability>}
      */
-    promotionsEvaluationAvailable(params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean }): Promise<Models.PromotionAvailability>;
+    promotionsEvaluationAvailable(params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string }): Promise<Models.PromotionAvailability>;
     /**
      * A different question from what a cart is owed: a shop that can only answer the second can only tell a buyer about a discount after they have earned it. With a cart, each promotion states how far away it is — "12 euro more" is the sentence that raises an order value. A promotion needing a code is listed as needing one, and no code appears in the answer.
      *
@@ -46,19 +51,24 @@ export class PromotionsEvaluation {
      * @param {number} shipping - The freight cost, so an effect can reduce it.
      * @param {number} subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionAvailability>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationAvailable(currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean): Promise<Models.PromotionAvailability>;
+    promotionsEvaluationAvailable(currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string): Promise<Models.PromotionAvailability>;
     promotionsEvaluationAvailable(
-        paramsOrFirst: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean } | string,
-        ...rest: [(string)?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string)?, (number)?, (number)?, (boolean)?]    
+        paramsOrFirst: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string)?, (number)?, (number)?, (boolean)?, (string)?]    
     ): Promise<Models.PromotionAvailability> {
-        let params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean };
+        let params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean };
+            params = (paramsOrFirst || {}) as { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 currency: paramsOrFirst as string,
@@ -73,7 +83,8 @@ export class PromotionsEvaluation {
                 rounding: rest[8] as string,
                 shipping: rest[9] as number,
                 subtotal: rest[10] as number,
-                taxIncluded: rest[11] as boolean            
+                taxIncluded: rest[11] as boolean,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -90,6 +101,7 @@ export class PromotionsEvaluation {
         const shipping = params.shipping;
         const subtotal = params.subtotal;
         const taxIncluded = params.taxIncluded;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof currency === 'undefined') {
             throw new RevenexxException('Missing required parameter: "currency"');
@@ -139,7 +151,11 @@ export class PromotionsEvaluation {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -155,37 +171,49 @@ export class PromotionsEvaluation {
      *
      * @param {string} params.code - The code to check.
      * @param {string} params.contactId - Who is asking, so a code held for them is reported as usable.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCodeCheck>}
      */
-    promotionsEvaluationCheckCode(params: { code: string, contactId?: string }): Promise<Models.PromotionCodeCheck>;
+    promotionsEvaluationCheckCode(params: { code: string, contactId?: string, idempotencyKey?: string }): Promise<Models.PromotionCodeCheck>;
     /**
      * A landing page shows an offer before a buyer has added anything, and should not have to invent a cart to find out whether it is still live. The answer never says WHO a code belongs to — the address is reachable by anyone who can guess a code, and one that answered with a customer name would be a data leak with a search box.
      *
      * @param {string} code - The code to check.
      * @param {string} contactId - Who is asking, so a code held for them is reported as usable.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCodeCheck>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationCheckCode(code: string, contactId?: string): Promise<Models.PromotionCodeCheck>;
+    promotionsEvaluationCheckCode(code: string, contactId?: string, idempotencyKey?: string): Promise<Models.PromotionCodeCheck>;
     promotionsEvaluationCheckCode(
-        paramsOrFirst: { code: string, contactId?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { code: string, contactId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.PromotionCodeCheck> {
-        let params: { code: string, contactId?: string };
+        let params: { code: string, contactId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, contactId?: string };
+            params = (paramsOrFirst || {}) as { code: string, contactId?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
-                contactId: rest[0] as string            
+                contactId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const code = params.code;
         const contactId = params.contactId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -202,7 +230,11 @@ export class PromotionsEvaluation {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -231,10 +263,15 @@ export class PromotionsEvaluation {
      * @param {number} params.shipping - The freight cost, so an effect can reduce it.
      * @param {number} params.subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} params.taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEvaluation>}
      */
-    promotionsEvaluationEvaluate(params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean }): Promise<Models.PromotionEvaluation>;
+    promotionsEvaluationEvaluate(params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string }): Promise<Models.PromotionEvaluation>;
     /**
      * THE promotion call, and the designated override point. A priced cart goes in; a list of attributed effects comes out, each naming the promotion behind it and the amount it takes off. It writes nothing, so a storefront may call it on every keystroke, and it prices nothing, so a line with no resolved unit price is refused rather than guessed at. Promotions that matched and lost are named with the reason, unless the tenant switched disclosure off. The answer carries the policy it was computed under, so a discount can be re-derived from its own payload.
      *
@@ -253,19 +290,24 @@ export class PromotionsEvaluation {
      * @param {number} shipping - The freight cost, so an effect can reduce it.
      * @param {number} subtotal - The goods value before any promotion. Derived from the lines when absent.
      * @param {boolean} taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEvaluation>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEvaluationEvaluate(currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean): Promise<Models.PromotionEvaluation>;
+    promotionsEvaluationEvaluate(currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string): Promise<Models.PromotionEvaluation>;
     promotionsEvaluationEvaluate(
-        paramsOrFirst: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean } | string,
-        ...rest: [(string)?, (string[])?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string[])?, (string)?, (number)?, (number)?, (boolean)?]    
+        paramsOrFirst: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string[])?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string[])?, (string)?, (number)?, (number)?, (boolean)?, (string)?]    
     ): Promise<Models.PromotionEvaluation> {
-        let params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean };
+        let params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean };
+            params = (paramsOrFirst || {}) as { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 currency: paramsOrFirst as string,
@@ -282,7 +324,8 @@ export class PromotionsEvaluation {
                 rounding: rest[10] as string,
                 shipping: rest[11] as number,
                 subtotal: rest[12] as number,
-                taxIncluded: rest[13] as boolean            
+                taxIncluded: rest[13] as boolean,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -301,6 +344,7 @@ export class PromotionsEvaluation {
         const shipping = params.shipping;
         const subtotal = params.subtotal;
         const taxIncluded = params.taxIncluded;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof currency === 'undefined') {
             throw new RevenexxException('Missing required parameter: "currency"');
@@ -356,7 +400,11 @@ export class PromotionsEvaluation {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -407,15 +455,12 @@ export class PromotionsEvaluation {
 
         const apiPath = '/v1/promotions/products';
         const apiPayload: Payload = {};
-        if (typeof skus !== 'undefined') {
-            apiPayload['skus'] = skus;
-        }
-        if (typeof productIds !== 'undefined') {
-            apiPayload['product_ids'] = productIds;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "skus", skus);
+        Client.appendQuery(uri, "product_ids", productIds);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -439,6 +484,7 @@ export class PromotionsEvaluation {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -483,11 +529,12 @@ export class PromotionsEvaluation {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/promotions/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/promotions/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

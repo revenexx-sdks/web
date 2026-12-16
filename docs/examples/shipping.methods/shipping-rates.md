@@ -22,7 +22,8 @@ const result = await shippingMethods.shippingRates({
     orderValueNet: 109.16, // optional
     quantity: 3, // optional
     weight: 12.5, // optional
-    weightUnit: 'kg' // optional
+    weightUnit: 'kg', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

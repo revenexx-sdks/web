@@ -11,7 +11,8 @@ const adsSyncs = new AdsSyncs(client);
 
 const result = await adsSyncs.adsSyncsRequest({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

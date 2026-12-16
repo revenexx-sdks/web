@@ -15,7 +15,8 @@ const result = await promotionsPromotions.promotionsBundlesCreate({
     allocation: Allocation.BestForBuyer, // optional
     maxPerCart: 1, // optional
     selectors: null, // optional
-    unitsRequired: 1 // optional
+    unitsRequired: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

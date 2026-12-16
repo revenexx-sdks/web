@@ -25,7 +25,8 @@ const result = await shippingValueLists.shippingWeightUnitsCreate({
         "en": "Tonne"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

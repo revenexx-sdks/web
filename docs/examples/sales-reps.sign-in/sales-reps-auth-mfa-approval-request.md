@@ -12,7 +12,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 const result = await salesRepsSignIn.salesRepsAuthMfaApprovalRequest({
     sessionSecret: '',
     ip: '', // optional
-    userAgent: '' // optional
+    userAgent: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

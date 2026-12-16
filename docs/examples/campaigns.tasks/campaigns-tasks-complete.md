@@ -10,7 +10,8 @@ const client = new Client()
 const campaignsTasks = new CampaignsTasks(client);
 
 const result = await campaignsTasks.campaignsTasksComplete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

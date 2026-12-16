@@ -11,7 +11,8 @@ const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationReject({
     id: '',
-    reason: ''
+    reason: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -52,7 +52,8 @@ const result = await customersValueLists.customersAddressTypesCreate({
         "en": "Shipping address"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -74,7 +75,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersAddressTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -132,7 +134,8 @@ const result = await customersValueLists.customersAddressTypesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Shipping address', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -190,7 +193,8 @@ const result = await customersValueLists.customersContactEventKindsCreate({
         "en": "Phone call"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -212,7 +216,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersContactEventKindsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -270,7 +275,8 @@ const result = await customersValueLists.customersContactEventKindsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Phone call', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -328,7 +334,8 @@ const result = await customersValueLists.customersContactLifecycleStagesCreate({
         "en": "Lead"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -350,7 +357,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersContactLifecycleStagesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -408,7 +416,8 @@ const result = await customersValueLists.customersContactLifecycleStagesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Lead', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -466,7 +475,8 @@ const result = await customersValueLists.customersContactPointKindsCreate({
         "en": "Invoice"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -488,7 +498,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersContactPointKindsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -546,7 +557,149 @@ const result = await customersValueLists.customersContactPointKindsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Invoice', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-customer-groups-list
+
+The customer groups this tenant keeps
+
+```javascript
+import { Client, CustomersValueLists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersCustomerGroupsList({
+    active: true // optional
+});
+
+console.log(result);
+```
+
+## customers-customer-groups-create
+
+Add a customer group
+
+```javascript
+import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersCustomerGroupsCreate({
+    code: '',
+    title: 'Electrical installer',
+    active: true, // optional
+    description: 'Installs electrical systems for third parties.', // optional
+    descriptions: {
+        "de": "Errichtet elektrische Anlagen f\u00fcr Dritte.",
+        "en": "Installs electrical systems for third parties."
+    }, // optional
+    isDefault: true, // optional
+    labels: {
+        "de": "Elektroinstallationsbetrieb",
+        "en": "Electrical installer"
+    }, // optional
+    position: 1, // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-customer-groups-delete
+
+Remove a customer group nothing uses
+
+```javascript
+import { Client, CustomersValueLists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersCustomerGroupsDelete({
+    id: '',
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-customer-groups-get
+
+Read one customer group
+
+```javascript
+import { Client, CustomersValueLists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersCustomerGroupsGet({
+    id: ''
+});
+
+console.log(result);
+```
+
+## customers-customer-groups-update
+
+Rename a customer group or move it in the order
+
+```javascript
+import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersCustomerGroupsUpdate({
+    id: '',
+    active: true, // optional
+    description: 'Installs electrical systems for third parties.', // optional
+    descriptions: {
+        "de": "Errichtet elektrische Anlagen f\u00fcr Dritte.",
+        "en": "Installs electrical systems for third parties."
+    }, // optional
+    isDefault: true, // optional
+    labels: {
+        "de": "Elektroinstallationsbetrieb",
+        "en": "Electrical installer"
+    }, // optional
+    position: 1, // optional
+    title: 'Electrical installer', // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -568,7 +721,149 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-legal-forms-list
+
+The legal forms this tenant keeps
+
+```javascript
+import { Client, CustomersValueLists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersLegalFormsList({
+    active: true // optional
+});
+
+console.log(result);
+```
+
+## customers-legal-forms-create
+
+Add a legal form
+
+```javascript
+import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersLegalFormsCreate({
+    code: '',
+    title: 'GmbH',
+    active: true, // optional
+    description: 'Gesellschaft mit beschränkter Haftung.', // optional
+    descriptions: {
+        "de": "Gesellschaft mit beschr\u00e4nkter Haftung.",
+        "en": "Private limited company."
+    }, // optional
+    isDefault: true, // optional
+    labels: {
+        "de": "GmbH",
+        "en": "GmbH"
+    }, // optional
+    position: 1, // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-legal-forms-delete
+
+Remove a legal form nothing uses
+
+```javascript
+import { Client, CustomersValueLists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersLegalFormsDelete({
+    id: '',
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-legal-forms-get
+
+Read one legal form
+
+```javascript
+import { Client, CustomersValueLists } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersLegalFormsGet({
+    id: ''
+});
+
+console.log(result);
+```
+
+## customers-legal-forms-update
+
+Rename a legal form or move it in the order
+
+```javascript
+import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersValueLists = new CustomersValueLists(client);
+
+const result = await customersValueLists.customersLegalFormsUpdate({
+    id: '',
+    active: true, // optional
+    description: 'Gesellschaft mit beschränkter Haftung.', // optional
+    descriptions: {
+        "de": "Gesellschaft mit beschr\u00e4nkter Haftung.",
+        "en": "Private limited company."
+    }, // optional
+    isDefault: true, // optional
+    labels: {
+        "de": "GmbH",
+        "en": "GmbH"
+    }, // optional
+    position: 1, // optional
+    title: 'GmbH', // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -626,7 +921,8 @@ const result = await customersValueLists.customersLifecycleStagesCreate({
         "en": "Customer"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -648,7 +944,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersLifecycleStagesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -706,7 +1003,8 @@ const result = await customersValueLists.customersLifecycleStagesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Customer', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -764,7 +1062,8 @@ const result = await customersValueLists.customersPaymentTermsCreate({
         "en": "Net 30 days"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -786,7 +1085,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersPaymentTermsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -844,7 +1144,8 @@ const result = await customersValueLists.customersPaymentTermsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Net 30 days', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

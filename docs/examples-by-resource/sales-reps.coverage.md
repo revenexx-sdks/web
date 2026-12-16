@@ -66,7 +66,8 @@ const result = await salesRepsCoverage.salesRepsAssignmentRolesCreate({
         "en": "Field sales"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -88,7 +89,8 @@ const client = new Client()
 const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentRolesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -110,7 +112,8 @@ const client = new Client()
 const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentRolesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -170,7 +173,8 @@ const result = await salesRepsCoverage.salesRepsAssignmentRolesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Field sales', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -224,7 +228,8 @@ const salesRepsCoverage = new SalesRepsCoverage(client);
 const result = await salesRepsCoverage.salesRepsAssignmentsCreate({
     organizationId: '',
     repCode: 'VK-04711',
-    role: 'field_sales' // optional
+    role: 'field_sales', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -246,7 +251,8 @@ const client = new Client()
 const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -291,7 +297,8 @@ const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentsUpdate({
     id: '',
-    role: 'field_sales' // optional
+    role: 'field_sales', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -314,7 +321,8 @@ const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentsMakePrimary({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

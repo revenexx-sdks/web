@@ -10,7 +10,8 @@ const client = new Client()
 const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingServiceLevelsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

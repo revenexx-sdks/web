@@ -58,21 +58,14 @@ export class QuotesRanges {
 
         const apiPath = '/v1/quotes/number-ranges';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "active", active);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -99,10 +92,15 @@ export class QuotesRanges {
      * @param {string} params.suffix - Put after the counter. Empty on the standard range.
      * @param {string} params.title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} params.updatedAt - When the row last changed, stamped by the app on every write.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuotesNumberRange>}
      */
-    quotesRangesCreate(params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string }): Promise<Models.QuotesNumberRange>;
+    quotesRangesCreate(params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string }): Promise<Models.QuotesNumberRange>;
     /**
      * Adds a counter, so one market can number its quotes differently from another. The code is unique per tenant.
      *
@@ -119,19 +117,24 @@ export class QuotesRanges {
      * @param {string} suffix - Put after the counter. Empty on the standard range.
      * @param {string} title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} updatedAt - When the row last changed, stamped by the app on every write.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuotesNumberRange>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesCreate(code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string): Promise<Models.QuotesNumberRange>;
+    quotesRangesCreate(code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string): Promise<Models.QuotesNumberRange>;
     quotesRangesCreate(
-        paramsOrFirst: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string } | string,
-        ...rest: [(boolean)?, (number)?, (string)?, (object)?, (string)?, (number)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (number)?, (string)?, (object)?, (string)?, (number)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.QuotesNumberRange> {
-        let params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string };
+        let params: { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string };
+            params = (paramsOrFirst || {}) as { code: string, active?: boolean, counter?: number, createdAt?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -146,7 +149,8 @@ export class QuotesRanges {
                 step: rest[8] as number,
                 suffix: rest[9] as string,
                 title: rest[10] as string,
-                updatedAt: rest[11] as string            
+                updatedAt: rest[11] as string,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -163,6 +167,7 @@ export class QuotesRanges {
         const suffix = params.suffix;
         const title = params.title;
         const updatedAt = params.updatedAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -212,7 +217,11 @@ export class QuotesRanges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -227,33 +236,46 @@ export class QuotesRanges {
      * Creates the `quote` range if it is missing. Idempotent, and what an integration calls first — the install event does not reliably fire on a marketplace install. A range that exists is left as it is, so one a merchant switched off stays off.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuotesSeedResult>}
      */
-    quotesRangesDefaults(params: { data: object }): Promise<Models.QuotesSeedResult>;
+    quotesRangesDefaults(params: { data: object, idempotencyKey?: string }): Promise<Models.QuotesSeedResult>;
     /**
      * Creates the `quote` range if it is missing. Idempotent, and what an integration calls first — the install event does not reliably fire on a marketplace install. A range that exists is left as it is, so one a merchant switched off stays off.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuotesSeedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesDefaults(data: object): Promise<Models.QuotesSeedResult>;
+    quotesRangesDefaults(data: object, idempotencyKey?: string): Promise<Models.QuotesSeedResult>;
     quotesRangesDefaults(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.QuotesSeedResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -267,7 +289,11 @@ export class QuotesRanges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -282,43 +308,60 @@ export class QuotesRanges {
      * Removes a counter that has drawn no number yet. One that has is refused with 409 `range_in_use`: a range that is gone comes back on the next draw at 0, and every number it then drew would already exist. Switch such a range off (`active: false`) instead.
      *
      * @param {string} params.id - The number range.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deleted>}
      */
-    quotesRangesDelete(params: { id: string }): Promise<Models.Deleted>;
+    quotesRangesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.Deleted>;
     /**
      * Removes a counter that has drawn no number yet. One that has is refused with 409 `range_in_use`: a range that is gone comes back on the next draw at 0, and every number it then drew would already exist. Switch such a range off (`active: false`) instead.
      *
      * @param {string} id - The number range.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Deleted>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesDelete(id: string): Promise<Models.Deleted>;
+    quotesRangesDelete(id: string, idempotencyKey?: string): Promise<Models.Deleted>;
     quotesRangesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.Deleted> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/number-ranges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/number-ranges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -365,11 +408,12 @@ export class QuotesRanges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/number-ranges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/number-ranges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -398,10 +442,15 @@ export class QuotesRanges {
      * @param {string} params.suffix - Put after the counter. Empty on the standard range.
      * @param {string} params.title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} params.updatedAt - When the row last changed, stamped by the app on every write.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuotesNumberRange>}
      */
-    quotesRangesUpdate(params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string }): Promise<Models.QuotesNumberRange>;
+    quotesRangesUpdate(params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string }): Promise<Models.QuotesNumberRange>;
     /**
      * Changes a counter — its prefix, its padding, or the counter itself. A range that has drawn a number keeps its `code` (409 `range_in_use`). The counter only moves forward: a lower one would hand out numbers quotes already carry, so it is refused with 422 `counter_rewind`. A counter sent back as it stands is no change.
      *
@@ -420,19 +469,24 @@ export class QuotesRanges {
      * @param {string} suffix - Put after the counter. Empty on the standard range.
      * @param {string} title - The range's name, what a list and a breadcrumb show: the fallback for every locale `labels` does not carry. The standard `quote` range is named `Quote numbers`; a range of the merchant's own has none until they give it one, and a screen shows the code instead.
      * @param {string} updatedAt - When the row last changed, stamped by the app on every write.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuotesNumberRange>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesUpdate(id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string): Promise<Models.QuotesNumberRange>;
+    quotesRangesUpdate(id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string): Promise<Models.QuotesNumberRange>;
     quotesRangesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string } | string,
-        ...rest: [(boolean)?, (string)?, (number)?, (string)?, (string)?, (object)?, (string)?, (number)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (number)?, (string)?, (string)?, (object)?, (string)?, (number)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.QuotesNumberRange> {
-        let params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string };
+        let params: { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, counter?: number, createdAt?: string, idBody?: string, labels?: object, nextNumber?: string, padding?: number, positionStep?: number, prefix?: string, step?: number, suffix?: string, title?: string, updatedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -449,7 +503,8 @@ export class QuotesRanges {
                 step: rest[10] as number,
                 suffix: rest[11] as string,
                 title: rest[12] as string,
-                updatedAt: rest[13] as string            
+                updatedAt: rest[13] as string,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -468,12 +523,13 @@ export class QuotesRanges {
         const suffix = params.suffix;
         const title = params.title;
         const updatedAt = params.updatedAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/number-ranges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/number-ranges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -520,7 +576,11 @@ export class QuotesRanges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

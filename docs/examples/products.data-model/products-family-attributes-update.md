@@ -19,7 +19,8 @@ const result = await productsDataModel.productsFamilyAttributesUpdate({
     requiredChannels: [
         "shop",
         "b2b"
-    ] // optional
+    ], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

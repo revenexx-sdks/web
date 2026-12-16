@@ -10,7 +10,8 @@ const client = new Client()
 const productsAssets = new ProductsAssets(client);
 
 const result = await productsAssets.productsAssetsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

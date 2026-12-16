@@ -24,7 +24,8 @@ const result = await customersValueLists.customersContactPointKindsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Invoice', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

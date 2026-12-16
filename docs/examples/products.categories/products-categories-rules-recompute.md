@@ -11,7 +11,8 @@ const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsCategoriesRulesRecompute({
     categoryId: '',
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

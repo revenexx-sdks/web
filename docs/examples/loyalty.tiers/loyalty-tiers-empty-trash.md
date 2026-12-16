@@ -9,7 +9,9 @@ const client = new Client()
 
 const loyaltyTiers = new LoyaltyTiers(client);
 
-const result = await loyaltyTiers.loyaltyTiersEmptyTrash();
+const result = await loyaltyTiers.loyaltyTiersEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

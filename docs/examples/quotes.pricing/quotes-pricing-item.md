@@ -18,7 +18,8 @@ const result = await quotesPricing.quotesPricingItem({
     priceReason: PriceReason.Volume, // optional
     quantity: 12, // optional
     quotedPrice: 980, // optional
-    unitPrice: 980 // optional
+    unitPrice: 980, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

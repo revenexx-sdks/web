@@ -76,7 +76,8 @@ const client = new Client()
 const campaignsAttribution = new CampaignsAttribution(client);
 
 const result = await campaignsAttribution.campaignsAttributionSweep({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

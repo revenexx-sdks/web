@@ -9,7 +9,9 @@ const client = new Client()
 
 const channels = new Channels(client);
 
-const result = await channels.channelsDefaults();
+const result = await channels.channelsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

@@ -10,7 +10,8 @@ const client = new Client()
 const tagManagerContainer = new TagManagerContainer(client);
 
 const result = await tagManagerContainer.tagManagerPreviewCreate({
-    ttlMinutes: 1 // optional
+    ttlMinutes: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

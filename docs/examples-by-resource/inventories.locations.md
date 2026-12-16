@@ -33,7 +33,11 @@ const result = await inventoriesLocations.inventoriesLocationsList({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     sourceData: '{}', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
-    updatedAt: '2026-01-01T12:00:00Z' // optional
+    updatedAt: '2026-01-01T12:00:00Z', // optional
+    public: true, // optional
+    openingHours: '{}', // optional
+    phone: '+49 421 5550100', // optional
+    email: 'bremen@example.com' // optional
 });
 
 console.log(result);
@@ -76,7 +80,40 @@ const result = await inventoriesLocations.inventoriesLocationsCreate({
         "erp_site": "1000"
     }, // optional
     priority: 0, // optional
-    type: LocationType.Warehouse // optional
+    type: LocationType.Warehouse, // optional
+    email: 'bremen@example.com', // optional
+    openingHours: {
+        "exceptions": [
+            {
+                "closed": true,
+                "date": "2026-12-24",
+                "note": "Christmas Eve"
+            }
+        ],
+        "weekly": [
+            {
+                "closes": "17:00",
+                "days": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday"
+                ],
+                "opens": "07:00"
+            },
+            {
+                "closes": "12:00",
+                "days": [
+                    "saturday"
+                ],
+                "opens": "08:00"
+            }
+        ]
+    }, // optional
+    phone: '+49 421 5550100', // optional
+    public: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -97,7 +134,9 @@ const client = new Client()
 
 const inventoriesLocations = new InventoriesLocations(client);
 
-const result = await inventoriesLocations.inventoriesLocationsDefaults();
+const result = await inventoriesLocations.inventoriesLocationsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -118,7 +157,8 @@ const client = new Client()
 const inventoriesLocations = new InventoriesLocations(client);
 
 const result = await inventoriesLocations.inventoriesLocationsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -184,7 +224,63 @@ const result = await inventoriesLocations.inventoriesLocationsUpdate({
     }, // optional
     name: 'Main warehouse', // optional
     priority: 0, // optional
-    type: LocationType.Warehouse // optional
+    type: LocationType.Warehouse, // optional
+    email: 'bremen@example.com', // optional
+    openingHours: {
+        "exceptions": [
+            {
+                "closed": true,
+                "date": "2026-12-24",
+                "note": "Christmas Eve"
+            }
+        ],
+        "weekly": [
+            {
+                "closes": "17:00",
+                "days": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday"
+                ],
+                "opens": "07:00"
+            },
+            {
+                "closes": "12:00",
+                "days": [
+                    "saturday"
+                ],
+                "opens": "08:00"
+            }
+        ]
+    }, // optional
+    phone: '+49 421 5550100', // optional
+    public: true, // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## inventories-stores-list
+
+List the public stores
+
+```javascript
+import { Client, InventoriesLocations } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const inventoriesLocations = new InventoriesLocations(client);
+
+const result = await inventoriesLocations.inventoriesStoresList({
+    limit: 50, // optional
+    offset: 0 // optional
 });
 
 console.log(result);

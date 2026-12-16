@@ -19,15 +19,16 @@ export class TagManagerTags {
      * Every registry key a marketing tag may name, with its label, category, the consent catalogue vendor code it usually discloses as (`vendor`, repeated as `vendor_key` for looking up the catalogue logo), its hosts, the JSON Schema of its configuration and its default event map. Every configuration property carries `title` and `description` as English strings and `x-title` / `x-description` as { de, en } for the tag form.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: ({ category?: string; config_schema?: object; default_event_map?: object; hosts?: string[]; key?: string; label?: string; source?: 'nuxt-scripts' | 'revenexx'; vendor?: string; vendor_key?: string })[] }>}
      */
-    tagManagerRegistryList(): Promise<{}> {
+    tagManagerRegistryList(): Promise<{ items?: ({ category?: string; config_schema?: object; default_event_map?: object; hosts?: string[]; key?: string; label?: string; source?: 'nuxt-scripts' | 'revenexx'; vendor?: string; vendor_key?: string })[] }> {
 
         const apiPath = '/v1/tag-manager/registry';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -58,9 +59,9 @@ export class TagManagerTags {
      * @param {string} params.createdAt - Only rows whose `created_at` equals this value.
      * @param {string} params.updatedAt - Only rows whose `updated_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerMarketingTag[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    tagManagerTagsList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, description?: string, kind?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, purposeCode?: string, load?: string, isActive?: boolean, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    tagManagerTagsList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, description?: string, kind?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, purposeCode?: string, load?: string, isActive?: boolean, createdAt?: string, updatedAt?: string }): Promise<{ filter?: object; items?: Models.TagManagerMarketingTag[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every marketing tag of this tenant visible in the requested market, paged. Equality filters on plain columns; jsonb columns are answered but not filterable.
      *
@@ -81,14 +82,14 @@ export class TagManagerTags {
      * @param {string} createdAt - Only rows whose `created_at` equals this value.
      * @param {string} updatedAt - Only rows whose `updated_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerMarketingTag[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, description?: string, kind?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, purposeCode?: string, load?: string, isActive?: boolean, createdAt?: string, updatedAt?: string): Promise<{}>;
+    tagManagerTagsList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, description?: string, kind?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, purposeCode?: string, load?: string, isActive?: boolean, createdAt?: string, updatedAt?: string): Promise<{ filter?: object; items?: Models.TagManagerMarketingTag[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     tagManagerTagsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, description?: string, kind?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, purposeCode?: string, load?: string, isActive?: boolean, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: object; items?: Models.TagManagerMarketingTag[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, description?: string, kind?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, purposeCode?: string, load?: string, isActive?: boolean, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -134,57 +135,26 @@ export class TagManagerTags {
 
         const apiPath = '/v1/tag-manager/tags';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof registryKey !== 'undefined') {
-            apiPayload['registry_key'] = registryKey;
-        }
-        if (typeof scriptUrl !== 'undefined') {
-            apiPayload['script_url'] = scriptUrl;
-        }
-        if (typeof vendorCode !== 'undefined') {
-            apiPayload['vendor_code'] = vendorCode;
-        }
-        if (typeof purposeCode !== 'undefined') {
-            apiPayload['purpose_code'] = purposeCode;
-        }
-        if (typeof load !== 'undefined') {
-            apiPayload['load'] = load;
-        }
-        if (typeof isActive !== 'undefined') {
-            apiPayload['is_active'] = isActive;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "registry_key", registryKey);
+        Client.appendQuery(uri, "script_url", scriptUrl);
+        Client.appendQuery(uri, "vendor_code", vendorCode);
+        Client.appendQuery(uri, "purpose_code", purposeCode);
+        Client.appendQuery(uri, "load", load);
+        Client.appendQuery(uri, "is_active", isActive);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -202,7 +172,7 @@ export class TagManagerTags {
      * @param {string} params.code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
      * @param {object} params.config - For a registry tag: the options passed to that registry entry, checked against its `config_schema` on every write. A value may be a `{{variable}}` placeholder, checked again once resolved at publish. Consent Mode defaults and personal data are never options.
      * @param {string} params.description - Free text for the merchant: why this tag exists.
-     * @param {object} params.eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
+     * @param {Record<string, (string | { name: string; params?: object }) | null>} params.eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
      * @param {boolean} params.isActive - Whether the tag is part of the next published container. An inactive tag is kept but never published.
      * @param {TagManagerTagsCreateKind} params.kind - `registry` (an entry of GET /tag-manager/registry) or `script` (an https address). There is no custom HTML kind, and anything else is refused with 422.
      * @param {Load} params.load - When the storefront starts loading the tag once allowed: `immediate`, `idle` or `interaction`. A new tag without one takes the market's `default_load` setting.
@@ -211,10 +181,15 @@ export class TagManagerTags {
      * @param {string} params.registryKey - For a registry tag: the @nuxt/scripts registry key (`googleAnalytics`, `etracker`, …). Empty for a script tag.
      * @param {string} params.scriptUrl - For a script tag: the absolute https:// address it loads. Empty for a registry tag.
      * @param {string} params.vendorCode - The vendor this tag loads, as the consent manager's published policy discloses it (`google-analytics`, `etracker`). Required.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerMarketingTag>}
      */
-    tagManagerTagsCreate(params?: { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string }): Promise<Models.TagManagerMarketingTag>;
+    tagManagerTagsCreate(params?: { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string }): Promise<Models.TagManagerMarketingTag>;
     /**
      * Create one marketing tag. Every rule is checked and every broken one is named in the 422.
      *
@@ -222,7 +197,7 @@ export class TagManagerTags {
      * @param {string} code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
      * @param {object} config - For a registry tag: the options passed to that registry entry, checked against its `config_schema` on every write. A value may be a `{{variable}}` placeholder, checked again once resolved at publish. Consent Mode defaults and personal data are never options.
      * @param {string} description - Free text for the merchant: why this tag exists.
-     * @param {object} eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
+     * @param {Record<string, (string | { name: string; params?: object }) | null>} eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
      * @param {boolean} isActive - Whether the tag is part of the next published container. An inactive tag is kept but never published.
      * @param {TagManagerTagsCreateKind} kind - `registry` (an entry of GET /tag-manager/registry) or `script` (an https address). There is no custom HTML kind, and anything else is refused with 422.
      * @param {Load} load - When the storefront starts loading the tag once allowed: `immediate`, `idle` or `interaction`. A new tag without one takes the market's `default_load` setting.
@@ -231,26 +206,31 @@ export class TagManagerTags {
      * @param {string} registryKey - For a registry tag: the @nuxt/scripts registry key (`googleAnalytics`, `etracker`, …). Empty for a script tag.
      * @param {string} scriptUrl - For a script tag: the absolute https:// address it loads. Empty for a registry tag.
      * @param {string} vendorCode - The vendor this tag loads, as the consent manager's published policy discloses it (`google-analytics`, `etracker`). Required.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerMarketingTag>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsCreate(chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string): Promise<Models.TagManagerMarketingTag>;
+    tagManagerTagsCreate(chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string): Promise<Models.TagManagerMarketingTag>;
     tagManagerTagsCreate(
-        paramsOrFirst?: { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string } | string[],
-        ...rest: [(string)?, (object)?, (string)?, (object)?, (boolean)?, (TagManagerTagsCreateKind)?, (Load)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst?: { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string } | string[],
+        ...rest: [(string)?, (object)?, (string)?, (Record<string, (string | { name: string; params?: object }) | null>)?, (boolean)?, (TagManagerTagsCreateKind)?, (Load)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.TagManagerMarketingTag> {
-        let params: { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string };
+        let params: { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string };
+            params = (paramsOrFirst || {}) as { chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string };
         } else {
             params = {
                 chainedVendorCodes: paramsOrFirst as string[],
                 code: rest[0] as string,
                 config: rest[1] as object,
                 description: rest[2] as string,
-                eventMap: rest[3] as object,
+                eventMap: rest[3] as Record<string, (string | { name: string; params?: object }) | null>,
                 isActive: rest[4] as boolean,
                 kind: rest[5] as TagManagerTagsCreateKind,
                 load: rest[6] as Load,
@@ -258,7 +238,8 @@ export class TagManagerTags {
                 purposeCode: rest[8] as string,
                 registryKey: rest[9] as string,
                 scriptUrl: rest[10] as string,
-                vendorCode: rest[11] as string            
+                vendorCode: rest[11] as string,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -275,6 +256,7 @@ export class TagManagerTags {
         const registryKey = params.registryKey;
         const scriptUrl = params.scriptUrl;
         const vendorCode = params.vendorCode;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/tag-manager/tags';
@@ -321,7 +303,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -336,43 +322,60 @@ export class TagManagerTags {
      * Delete one marketing tag.
      *
      * @param {string} params.id - The id of the marketing tag.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    tagManagerTagsDelete(params: { id: string }): Promise<{}>;
+    tagManagerTagsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Delete one marketing tag.
      *
      * @param {string} id - The id of the marketing tag.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsDelete(id: string): Promise<{}>;
+    tagManagerTagsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     tagManagerTagsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -419,11 +422,12 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -442,7 +446,7 @@ export class TagManagerTags {
      * @param {string} params.code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
      * @param {object} params.config - For a registry tag: the options passed to that registry entry, checked against its `config_schema` on every write. A value may be a `{{variable}}` placeholder, checked again once resolved at publish. Consent Mode defaults and personal data are never options.
      * @param {string} params.description - Free text for the merchant: why this tag exists.
-     * @param {object} params.eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
+     * @param {Record<string, (string | { name: string; params?: object }) | null>} params.eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
      * @param {boolean} params.isActive - Whether the tag is part of the next published container. An inactive tag is kept but never published.
      * @param {TagManagerTagsCreateKind} params.kind - `registry` (an entry of GET /tag-manager/registry) or `script` (an https address). There is no custom HTML kind, and anything else is refused with 422.
      * @param {Load} params.load - When the storefront starts loading the tag once allowed: `immediate`, `idle` or `interaction`. A new tag without one takes the market's `default_load` setting.
@@ -451,10 +455,15 @@ export class TagManagerTags {
      * @param {string} params.registryKey - For a registry tag: the @nuxt/scripts registry key (`googleAnalytics`, `etracker`, …). Empty for a script tag.
      * @param {string} params.scriptUrl - For a script tag: the absolute https:// address it loads. Empty for a registry tag.
      * @param {string} params.vendorCode - The vendor this tag loads, as the consent manager's published policy discloses it (`google-analytics`, `etracker`). Required.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerMarketingTag>}
      */
-    tagManagerTagsUpdate(params: { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string }): Promise<Models.TagManagerMarketingTag>;
+    tagManagerTagsUpdate(params: { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string }): Promise<Models.TagManagerMarketingTag>;
     /**
      * Edit one marketing tag. The row it would leave is checked whole.
      *
@@ -463,7 +472,7 @@ export class TagManagerTags {
      * @param {string} code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
      * @param {object} config - For a registry tag: the options passed to that registry entry, checked against its `config_schema` on every write. A value may be a `{{variable}}` placeholder, checked again once resolved at publish. Consent Mode defaults and personal data are never options.
      * @param {string} description - Free text for the merchant: why this tag exists.
-     * @param {object} eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
+     * @param {Record<string, (string | { name: string; params?: object }) | null>} eventMap - Theme event → the vendor's own call, `{ name, params? }` or a name. Overrides the registry's default map per event; `null` removes a default. Keys must be events of theme-events/1.
      * @param {boolean} isActive - Whether the tag is part of the next published container. An inactive tag is kept but never published.
      * @param {TagManagerTagsCreateKind} kind - `registry` (an entry of GET /tag-manager/registry) or `script` (an https address). There is no custom HTML kind, and anything else is refused with 422.
      * @param {Load} load - When the storefront starts loading the tag once allowed: `immediate`, `idle` or `interaction`. A new tag without one takes the market's `default_load` setting.
@@ -472,19 +481,24 @@ export class TagManagerTags {
      * @param {string} registryKey - For a registry tag: the @nuxt/scripts registry key (`googleAnalytics`, `etracker`, …). Empty for a script tag.
      * @param {string} scriptUrl - For a script tag: the absolute https:// address it loads. Empty for a registry tag.
      * @param {string} vendorCode - The vendor this tag loads, as the consent manager's published policy discloses it (`google-analytics`, `etracker`). Required.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerMarketingTag>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsUpdate(id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string): Promise<Models.TagManagerMarketingTag>;
+    tagManagerTagsUpdate(id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string): Promise<Models.TagManagerMarketingTag>;
     tagManagerTagsUpdate(
-        paramsOrFirst: { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string } | string,
-        ...rest: [(string[])?, (string)?, (object)?, (string)?, (object)?, (boolean)?, (TagManagerTagsCreateKind)?, (Load)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (string)?, (object)?, (string)?, (Record<string, (string | { name: string; params?: object }) | null>)?, (boolean)?, (TagManagerTagsCreateKind)?, (Load)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.TagManagerMarketingTag> {
-        let params: { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string };
+        let params: { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: object, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string };
+            params = (paramsOrFirst || {}) as { id: string, chainedVendorCodes?: string[], code?: string, config?: object, description?: string, eventMap?: Record<string, (string | { name: string; params?: object }) | null>, isActive?: boolean, kind?: TagManagerTagsCreateKind, load?: Load, name?: string, purposeCode?: string, registryKey?: string, scriptUrl?: string, vendorCode?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -492,7 +506,7 @@ export class TagManagerTags {
                 code: rest[1] as string,
                 config: rest[2] as object,
                 description: rest[3] as string,
-                eventMap: rest[4] as object,
+                eventMap: rest[4] as Record<string, (string | { name: string; params?: object }) | null>,
                 isActive: rest[5] as boolean,
                 kind: rest[6] as TagManagerTagsCreateKind,
                 load: rest[7] as Load,
@@ -500,7 +514,8 @@ export class TagManagerTags {
                 purposeCode: rest[9] as string,
                 registryKey: rest[10] as string,
                 scriptUrl: rest[11] as string,
-                vendorCode: rest[12] as string            
+                vendorCode: rest[12] as string,
+                idempotencyKey: rest[13] as string            
             };
         }
         
@@ -518,12 +533,13 @@ export class TagManagerTags {
         const registryKey = params.registryKey;
         const scriptUrl = params.scriptUrl;
         const vendorCode = params.vendorCode;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/tags/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof chainedVendorCodes !== 'undefined') {
             apiPayload['chained_vendor_codes'] = chainedVendorCodes;
@@ -567,7 +583,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -583,21 +603,21 @@ export class TagManagerTags {
      *
      * @param {string} params.id - The id of the marketing tag.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: { link_id?: string; trigger?: Models.TagManagerTrigger }[] }>}
      */
-    tagManagerTagsTriggersList(params: { id: string }): Promise<{}>;
+    tagManagerTagsTriggersList(params: { id: string }): Promise<{ items?: { link_id?: string; trigger?: Models.TagManagerTrigger }[] }>;
     /**
      * The triggers attached to one marketing tag. A tag with none loads on every page.
      *
      * @param {string} id - The id of the marketing tag.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: { link_id?: string; trigger?: Models.TagManagerTrigger }[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsTriggersList(id: string): Promise<{}>;
+    tagManagerTagsTriggersList(id: string): Promise<{ items?: { link_id?: string; trigger?: Models.TagManagerTrigger }[] }>;
     tagManagerTagsTriggersList(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ items?: { link_id?: string; trigger?: Models.TagManagerTrigger }[] }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -614,11 +634,12 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -634,37 +655,49 @@ export class TagManagerTags {
      *
      * @param {string} params.id - The id of the marketing tag.
      * @param {string} params.triggerId - The trigger to attach.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ link_id?: string; trigger?: object }>}
      */
-    tagManagerTagsTriggersAttach(params: { id: string, triggerId: string }): Promise<{}>;
+    tagManagerTagsTriggersAttach(params: { id: string, triggerId: string, idempotencyKey?: string }): Promise<{ link_id?: string; trigger?: object }>;
     /**
      * Attach one trigger to one marketing tag. A pair is attached once.
      *
      * @param {string} id - The id of the marketing tag.
      * @param {string} triggerId - The trigger to attach.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ link_id?: string; trigger?: object }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsTriggersAttach(id: string, triggerId: string): Promise<{}>;
+    tagManagerTagsTriggersAttach(id: string, triggerId: string, idempotencyKey?: string): Promise<{ link_id?: string; trigger?: object }>;
     tagManagerTagsTriggersAttach(
-        paramsOrFirst: { id: string, triggerId: string } | string,
-        ...rest: [(string)?]    
-    ): Promise<{}> {
-        let params: { id: string, triggerId: string };
+        paramsOrFirst: { id: string, triggerId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<{ link_id?: string; trigger?: object }> {
+        let params: { id: string, triggerId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, triggerId: string };
+            params = (paramsOrFirst || {}) as { id: string, triggerId: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                triggerId: rest[0] as string            
+                triggerId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const triggerId = params.triggerId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -673,7 +706,7 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "triggerId"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/tags/{id}/triggers'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof triggerId !== 'undefined') {
             apiPayload['trigger_id'] = triggerId;
@@ -681,7 +714,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -697,37 +734,49 @@ export class TagManagerTags {
      *
      * @param {string} params.id - The id of the marketing tag.
      * @param {string} params.triggerId - The id of the trigger.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean }>}
      */
-    tagManagerTagsTriggersDetach(params: { id: string, triggerId: string }): Promise<{}>;
+    tagManagerTagsTriggersDetach(params: { id: string, triggerId: string, idempotencyKey?: string }): Promise<{ deleted?: boolean }>;
     /**
      * Remove one trigger from one marketing tag.
      *
      * @param {string} id - The id of the marketing tag.
      * @param {string} triggerId - The id of the trigger.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTagsTriggersDetach(id: string, triggerId: string): Promise<{}>;
+    tagManagerTagsTriggersDetach(id: string, triggerId: string, idempotencyKey?: string): Promise<{ deleted?: boolean }>;
     tagManagerTagsTriggersDetach(
-        paramsOrFirst: { id: string, triggerId: string } | string,
-        ...rest: [(string)?]    
-    ): Promise<{}> {
-        let params: { id: string, triggerId: string };
+        paramsOrFirst: { id: string, triggerId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<{ deleted?: boolean }> {
+        let params: { id: string, triggerId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, triggerId: string };
+            params = (paramsOrFirst || {}) as { id: string, triggerId: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                triggerId: rest[0] as string            
+                triggerId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const triggerId = params.triggerId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -736,11 +785,15 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "triggerId"');
         }
 
-        const apiPath = '/v1/tag-manager/tags/{id}/triggers/{trigger_id}'.replace('{id}', String(id)).replace('{trigger_id}', String(triggerId));
+        const apiPath = '/v1/tag-manager/tags/{id}/triggers/{trigger_id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id))).replace('{trigger_id}', encodeURIComponent(Client.simpleValue(triggerId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -764,6 +817,7 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -788,9 +842,9 @@ export class TagManagerTags {
      * @param {string} params.createdAt - Only rows whose `created_at` equals this value.
      * @param {string} params.updatedAt - Only rows whose `updated_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerTrigger[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    tagManagerTriggersList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, eventName?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    tagManagerTriggersList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, eventName?: string, createdAt?: string, updatedAt?: string }): Promise<{ filter?: object; items?: Models.TagManagerTrigger[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every trigger of this tenant visible in the requested market, paged. Equality filters on plain columns; jsonb columns are answered but not filterable.
      *
@@ -805,14 +859,14 @@ export class TagManagerTags {
      * @param {string} createdAt - Only rows whose `created_at` equals this value.
      * @param {string} updatedAt - Only rows whose `updated_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerTrigger[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTriggersList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, eventName?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    tagManagerTriggersList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, eventName?: string, createdAt?: string, updatedAt?: string): Promise<{ filter?: object; items?: Models.TagManagerTrigger[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     tagManagerTriggersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, eventName?: string, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: object; items?: Models.TagManagerTrigger[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, eventName?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -846,39 +900,20 @@ export class TagManagerTags {
 
         const apiPath = '/v1/tag-manager/triggers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof eventName !== 'undefined') {
-            apiPayload['event_name'] = eventName;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "event_name", eventName);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -893,42 +928,53 @@ export class TagManagerTags {
      * Create one trigger. Every rule is checked and every broken one is named in the 422.
      *
      * @param {string} params.code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
-     * @param {object} params.conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
+     * @param {{ b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }} params.conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
      * @param {string} params.eventName - For a theme_event trigger: an event of theme-events/1. Empty for a page_view trigger.
      * @param {TagManagerTriggersCreateKind} params.kind - `page_view` (on page views matching the conditions) or `theme_event` (when the named event happens).
      * @param {string} params.name - What the row is called, as a person reads it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerTrigger>}
      */
-    tagManagerTriggersCreate(params?: { code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string }): Promise<Models.TagManagerTrigger>;
+    tagManagerTriggersCreate(params?: { code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string }): Promise<Models.TagManagerTrigger>;
     /**
      * Create one trigger. Every rule is checked and every broken one is named in the 422.
      *
      * @param {string} code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
-     * @param {object} conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
+     * @param {{ b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }} conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
      * @param {string} eventName - For a theme_event trigger: an event of theme-events/1. Empty for a page_view trigger.
      * @param {TagManagerTriggersCreateKind} kind - `page_view` (on page views matching the conditions) or `theme_event` (when the named event happens).
      * @param {string} name - What the row is called, as a person reads it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerTrigger>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTriggersCreate(code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string): Promise<Models.TagManagerTrigger>;
+    tagManagerTriggersCreate(code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string): Promise<Models.TagManagerTrigger>;
     tagManagerTriggersCreate(
-        paramsOrFirst?: { code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string } | string,
-        ...rest: [(object)?, (string)?, (TagManagerTriggersCreateKind)?, (string)?]    
+        paramsOrFirst?: { code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string } | string,
+        ...rest: [({ b2b?: boolean; page_types?: string[]; path_prefixes?: string[] })?, (string)?, (TagManagerTriggersCreateKind)?, (string)?, (string)?]    
     ): Promise<Models.TagManagerTrigger> {
-        let params: { code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string };
+        let params: { code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string };
+            params = (paramsOrFirst || {}) as { code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
-                conditions: rest[0] as object,
+                conditions: rest[0] as { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] },
                 eventName: rest[1] as string,
                 kind: rest[2] as TagManagerTriggersCreateKind,
-                name: rest[3] as string            
+                name: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -937,6 +983,7 @@ export class TagManagerTags {
         const eventName = params.eventName;
         const kind = params.kind;
         const name = params.name;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/tag-manager/triggers';
@@ -959,7 +1006,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -974,43 +1025,60 @@ export class TagManagerTags {
      * Delete one trigger.
      *
      * @param {string} params.id - The id of the trigger.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    tagManagerTriggersDelete(params: { id: string }): Promise<{}>;
+    tagManagerTriggersDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Delete one trigger.
      *
      * @param {string} id - The id of the trigger.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTriggersDelete(id: string): Promise<{}>;
+    tagManagerTriggersDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     tagManagerTriggersDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1057,11 +1125,12 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1077,44 +1146,55 @@ export class TagManagerTags {
      *
      * @param {string} params.id - The id of the trigger.
      * @param {string} params.code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
-     * @param {object} params.conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
+     * @param {{ b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }} params.conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
      * @param {string} params.eventName - For a theme_event trigger: an event of theme-events/1. Empty for a page_view trigger.
      * @param {TagManagerTriggersCreateKind} params.kind - `page_view` (on page views matching the conditions) or `theme_event` (when the named event happens).
      * @param {string} params.name - What the row is called, as a person reads it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerTrigger>}
      */
-    tagManagerTriggersUpdate(params: { id: string, code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string }): Promise<Models.TagManagerTrigger>;
+    tagManagerTriggersUpdate(params: { id: string, code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string }): Promise<Models.TagManagerTrigger>;
     /**
      * Edit one trigger. The row it would leave is checked whole.
      *
      * @param {string} id - The id of the trigger.
      * @param {string} code - The row's stable handle, unique per tenant: lowercase letters, digits, '-' and '_'.
-     * @param {object} conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
+     * @param {{ b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }} conditions - Narrowing, every key optional and all set keys must match: `path_prefixes` (paths starting with /), `page_types` (the contract's page types), `b2b` (true/false).
      * @param {string} eventName - For a theme_event trigger: an event of theme-events/1. Empty for a page_view trigger.
      * @param {TagManagerTriggersCreateKind} kind - `page_view` (on page views matching the conditions) or `theme_event` (when the named event happens).
      * @param {string} name - What the row is called, as a person reads it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerTrigger>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerTriggersUpdate(id: string, code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string): Promise<Models.TagManagerTrigger>;
+    tagManagerTriggersUpdate(id: string, code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string): Promise<Models.TagManagerTrigger>;
     tagManagerTriggersUpdate(
-        paramsOrFirst: { id: string, code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string } | string,
-        ...rest: [(string)?, (object)?, (string)?, (TagManagerTriggersCreateKind)?, (string)?]    
+        paramsOrFirst: { id: string, code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, ({ b2b?: boolean; page_types?: string[]; path_prefixes?: string[] })?, (string)?, (TagManagerTriggersCreateKind)?, (string)?, (string)?]    
     ): Promise<Models.TagManagerTrigger> {
-        let params: { id: string, code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string };
+        let params: { id: string, code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, conditions?: object, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string };
+            params = (paramsOrFirst || {}) as { id: string, code?: string, conditions?: { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] }, eventName?: string, kind?: TagManagerTriggersCreateKind, name?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
-                conditions: rest[1] as object,
+                conditions: rest[1] as { b2b?: boolean; page_types?: string[]; path_prefixes?: string[] },
                 eventName: rest[2] as string,
                 kind: rest[3] as TagManagerTriggersCreateKind,
-                name: rest[4] as string            
+                name: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -1124,12 +1204,13 @@ export class TagManagerTags {
         const eventName = params.eventName;
         const kind = params.kind;
         const name = params.name;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/triggers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1149,7 +1230,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1174,9 +1259,9 @@ export class TagManagerTags {
      * @param {string} params.createdAt - Only rows whose `created_at` equals this value.
      * @param {string} params.updatedAt - Only rows whose `updated_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerVariable[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    tagManagerVariablesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, xpath?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    tagManagerVariablesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, xpath?: string, createdAt?: string, updatedAt?: string }): Promise<{ filter?: object; items?: Models.TagManagerVariable[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every variable of this tenant visible in the requested market, paged. Equality filters on plain columns; jsonb columns are answered but not filterable.
      *
@@ -1191,14 +1276,14 @@ export class TagManagerTags {
      * @param {string} createdAt - Only rows whose `created_at` equals this value.
      * @param {string} updatedAt - Only rows whose `updated_at` equals this value.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: object; items?: Models.TagManagerVariable[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerVariablesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, xpath?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    tagManagerVariablesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, xpath?: string, createdAt?: string, updatedAt?: string): Promise<{ filter?: object; items?: Models.TagManagerVariable[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     tagManagerVariablesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, xpath?: string, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: object; items?: Models.TagManagerVariable[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, kind?: string, xpath?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1232,39 +1317,20 @@ export class TagManagerTags {
 
         const apiPath = '/v1/tag-manager/variables';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof xpath !== 'undefined') {
-            apiPayload['path'] = xpath;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "path", xpath);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1283,10 +1349,15 @@ export class TagManagerTags {
      * @param {TagManagerVariablesCreateKind} params.kind - `constant` (a value kept here), `event_field` (a field of the theme event) or `page` (a field of the page).
      * @param {string} params.name - What the row is called, as a person reads it.
      * @param {string} params.xpath - For event_field and page variables: the dotted path, e.g. `ecommerce.value_net`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerVariable>}
      */
-    tagManagerVariablesCreate(params?: { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string }): Promise<Models.TagManagerVariable>;
+    tagManagerVariablesCreate(params?: { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string }): Promise<Models.TagManagerVariable>;
     /**
      * Create one variable. Every rule is checked and every broken one is named in the 422.
      *
@@ -1295,26 +1366,32 @@ export class TagManagerTags {
      * @param {TagManagerVariablesCreateKind} kind - `constant` (a value kept here), `event_field` (a field of the theme event) or `page` (a field of the page).
      * @param {string} name - What the row is called, as a person reads it.
      * @param {string} xpath - For event_field and page variables: the dotted path, e.g. `ecommerce.value_net`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerVariable>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerVariablesCreate(code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string): Promise<Models.TagManagerVariable>;
+    tagManagerVariablesCreate(code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string): Promise<Models.TagManagerVariable>;
     tagManagerVariablesCreate(
-        paramsOrFirst?: { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string } | string,
-        ...rest: [(any)?, (TagManagerVariablesCreateKind)?, (string)?, (string)?]    
+        paramsOrFirst?: { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string } | string,
+        ...rest: [(any)?, (TagManagerVariablesCreateKind)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.TagManagerVariable> {
-        let params: { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string };
+        let params: { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string };
+            params = (paramsOrFirst || {}) as { code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 constantValue: rest[0] as any,
                 kind: rest[1] as TagManagerVariablesCreateKind,
                 name: rest[2] as string,
-                xpath: rest[3] as string            
+                xpath: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -1323,6 +1400,7 @@ export class TagManagerTags {
         const kind = params.kind;
         const name = params.name;
         const xpath = params.xpath;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/tag-manager/variables';
@@ -1345,7 +1423,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1360,43 +1442,60 @@ export class TagManagerTags {
      * Delete one variable.
      *
      * @param {string} params.id - The id of the variable.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    tagManagerVariablesDelete(params: { id: string }): Promise<{}>;
+    tagManagerVariablesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Delete one variable.
      *
      * @param {string} id - The id of the variable.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerVariablesDelete(id: string): Promise<{}>;
+    tagManagerVariablesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     tagManagerVariablesDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1443,11 +1542,12 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1467,10 +1567,15 @@ export class TagManagerTags {
      * @param {TagManagerVariablesCreateKind} params.kind - `constant` (a value kept here), `event_field` (a field of the theme event) or `page` (a field of the page).
      * @param {string} params.name - What the row is called, as a person reads it.
      * @param {string} params.xpath - For event_field and page variables: the dotted path, e.g. `ecommerce.value_net`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerVariable>}
      */
-    tagManagerVariablesUpdate(params: { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string }): Promise<Models.TagManagerVariable>;
+    tagManagerVariablesUpdate(params: { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string }): Promise<Models.TagManagerVariable>;
     /**
      * Edit one variable. The row it would leave is checked whole.
      *
@@ -1480,19 +1585,24 @@ export class TagManagerTags {
      * @param {TagManagerVariablesCreateKind} kind - `constant` (a value kept here), `event_field` (a field of the theme event) or `page` (a field of the page).
      * @param {string} name - What the row is called, as a person reads it.
      * @param {string} xpath - For event_field and page variables: the dotted path, e.g. `ecommerce.value_net`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerVariable>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    tagManagerVariablesUpdate(id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string): Promise<Models.TagManagerVariable>;
+    tagManagerVariablesUpdate(id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string): Promise<Models.TagManagerVariable>;
     tagManagerVariablesUpdate(
-        paramsOrFirst: { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string } | string,
-        ...rest: [(string)?, (any)?, (TagManagerVariablesCreateKind)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (any)?, (TagManagerVariablesCreateKind)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.TagManagerVariable> {
-        let params: { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string };
+        let params: { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string };
+            params = (paramsOrFirst || {}) as { id: string, code?: string, constantValue?: any, kind?: TagManagerVariablesCreateKind, name?: string, xpath?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1500,7 +1610,8 @@ export class TagManagerTags {
                 constantValue: rest[1] as any,
                 kind: rest[2] as TagManagerVariablesCreateKind,
                 name: rest[3] as string,
-                xpath: rest[4] as string            
+                xpath: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -1510,12 +1621,13 @@ export class TagManagerTags {
         const kind = params.kind;
         const name = params.name;
         const xpath = params.xpath;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/tag-manager/variables/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1535,7 +1647,11 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1559,6 +1675,7 @@ export class TagManagerTags {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1605,11 +1722,12 @@ export class TagManagerTags {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/tag-manager/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/tag-manager/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

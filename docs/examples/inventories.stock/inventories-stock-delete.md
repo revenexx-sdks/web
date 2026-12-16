@@ -10,7 +10,8 @@ const client = new Client()
 const inventoriesStock = new InventoriesStock(client);
 
 const result = await inventoriesStock.inventoriesStockDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

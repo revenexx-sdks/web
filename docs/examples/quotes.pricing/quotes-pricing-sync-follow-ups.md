@@ -10,7 +10,8 @@ const client = new Client()
 const quotesPricing = new QuotesPricing(client);
 
 const result = await quotesPricing.quotesPricingSyncFollowUps({
-    limit: 1 // optional
+    limit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

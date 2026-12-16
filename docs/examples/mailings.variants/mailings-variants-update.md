@@ -16,7 +16,8 @@ const result = await mailingsVariants.mailingsVariantsUpdate({
     previewText: '', // optional
     share: 1, // optional
     subject: '', // optional
-    templateKey: '' // optional
+    templateKey: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

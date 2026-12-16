@@ -46,9 +46,9 @@ export class CampaignsCampaigns {
      * @param {string} params.purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
      * @param {string} params.audienceId - Keep only the campaigns that name this audience among their `audience_ids`. Echoed in `filter`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Campaign[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    campaignsCampaignsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string }): Promise<{}>;
+    campaignsCampaignsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string }): Promise<{ items?: Models.Campaign[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every campaign of this tenant. Filter `?effective_state=running` for what runs now, `?utm_campaign=` to resolve the campaign a tracked landing names, `?audience_id=` for the campaigns that speak to an audience (its „Wo verwendet“): every campaign naming it among its `audience_ids`, with the usual paging, total and other filters, and `audience_id` echoed in `filter`. A version without this filter refuses it with 400 `unknown_filter`.
      *
@@ -78,14 +78,14 @@ export class CampaignsCampaigns {
      * @param {string} purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
      * @param {string} audienceId - Keep only the campaigns that name this audience among their `audience_ids`. Echoed in `filter`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Campaign[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string): Promise<{}>;
+    campaignsCampaignsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string): Promise<{ items?: Models.Campaign[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     campaignsCampaignsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Campaign[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, name?: string, description?: string, status?: string, effectiveState?: string, startMissed?: string, ownerId?: string, firstAudienceId?: string, utmCampaign?: string, goalMetric?: string, currency?: string, attributionModel?: string, compareCampaignId?: string, ordersCount?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, audienceId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -149,84 +149,35 @@ export class CampaignsCampaigns {
 
         const apiPath = '/v1/campaigns/campaigns';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof effectiveState !== 'undefined') {
-            apiPayload['effective_state'] = effectiveState;
-        }
-        if (typeof startMissed !== 'undefined') {
-            apiPayload['start_missed'] = startMissed;
-        }
-        if (typeof ownerId !== 'undefined') {
-            apiPayload['owner_id'] = ownerId;
-        }
-        if (typeof firstAudienceId !== 'undefined') {
-            apiPayload['first_audience_id'] = firstAudienceId;
-        }
-        if (typeof utmCampaign !== 'undefined') {
-            apiPayload['utm_campaign'] = utmCampaign;
-        }
-        if (typeof goalMetric !== 'undefined') {
-            apiPayload['goal_metric'] = goalMetric;
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof attributionModel !== 'undefined') {
-            apiPayload['attribution_model'] = attributionModel;
-        }
-        if (typeof compareCampaignId !== 'undefined') {
-            apiPayload['compare_campaign_id'] = compareCampaignId;
-        }
-        if (typeof ordersCount !== 'undefined') {
-            apiPayload['orders_count'] = ordersCount;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "effective_state", effectiveState);
+        Client.appendQuery(uri, "start_missed", startMissed);
+        Client.appendQuery(uri, "owner_id", ownerId);
+        Client.appendQuery(uri, "first_audience_id", firstAudienceId);
+        Client.appendQuery(uri, "utm_campaign", utmCampaign);
+        Client.appendQuery(uri, "goal_metric", goalMetric);
+        Client.appendQuery(uri, "currency", currency);
+        Client.appendQuery(uri, "attribution_model", attributionModel);
+        Client.appendQuery(uri, "compare_campaign_id", compareCampaignId);
+        Client.appendQuery(uri, "orders_count", ordersCount);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
+        Client.appendQuery(uri, "audience_id", audienceId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -259,10 +210,15 @@ export class CampaignsCampaigns {
      * @param {CampaignsCampaignsCreateStatus} params.status - What the marketer set: `draft`, `active` (released), `completed` or `archived`. What the campaign is doing right now also depends on its window — read `effective_state`.
      * @param {any} params.tags - Free labels a marketer groups campaigns by, as a list of words.
      * @param {string} params.utmCampaign - The value a tracked link carries as utm_campaign, lower case. Unique per tenant; an order arriving with it is credited to this campaign. Filter `?utm_campaign=` to resolve a campaign from a landing.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Campaign>}
      */
-    campaignsCampaignsCreate(params: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string }): Promise<Models.Campaign>;
+    campaignsCampaignsCreate(params: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string }): Promise<Models.Campaign>;
     /**
      *
      * @param {string} name - What the campaign is called, e.g. Black Week 2026.
@@ -285,19 +241,24 @@ export class CampaignsCampaigns {
      * @param {CampaignsCampaignsCreateStatus} status - What the marketer set: `draft`, `active` (released), `completed` or `archived`. What the campaign is doing right now also depends on its window — read `effective_state`.
      * @param {any} tags - Free labels a marketer groups campaigns by, as a list of words.
      * @param {string} utmCampaign - The value a tracked link carries as utm_campaign, lower case. Unique per tenant; an order arriving with it is credited to this campaign. Filter `?utm_campaign=` to resolve a campaign from a landing.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Campaign>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsCreate(name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string): Promise<Models.Campaign>;
+    campaignsCampaignsCreate(name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string): Promise<Models.Campaign>;
     campaignsCampaignsCreate(
-        paramsOrFirst: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string } | string,
-        ...rest: [(AttributionModel)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?]    
+        paramsOrFirst: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string } | string,
+        ...rest: [(AttributionModel)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?, (string)?]    
     ): Promise<Models.Campaign> {
-        let params: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+        let params: { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+            params = (paramsOrFirst || {}) as { name: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -319,7 +280,8 @@ export class CampaignsCampaigns {
                 startsAt: rest[15] as string,
                 status: rest[16] as CampaignsCampaignsCreateStatus,
                 tags: rest[17] as any,
-                utmCampaign: rest[18] as string            
+                utmCampaign: rest[18] as string,
+                idempotencyKey: rest[19] as string            
             };
         }
         
@@ -343,6 +305,7 @@ export class CampaignsCampaigns {
         const status = params.status;
         const tags = params.tags;
         const utmCampaign = params.utmCampaign;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -413,7 +376,11 @@ export class CampaignsCampaigns {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -427,16 +394,53 @@ export class CampaignsCampaigns {
     /**
      * Every campaign in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    campaignsCampaignsEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    campaignsCampaignsEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every campaign in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    campaignsCampaignsEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    campaignsCampaignsEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/campaigns/campaigns/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -450,16 +454,53 @@ export class CampaignsCampaigns {
     /**
      * What the nightly purge does, callable by hand: every campaign in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    campaignsCampaignsPurge(): Promise<Models.TrashPurgeResult> {
+    campaignsCampaignsPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every campaign in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    campaignsCampaignsPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    campaignsCampaignsPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/campaigns/campaigns/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -474,43 +515,60 @@ export class CampaignsCampaigns {
      * The first DELETE moves the campaign into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A campaign with attribution facts or touches is refused (`trash_blocked`, blocker `campaign_in_use`) — archive it instead; one still holding assets is not deleted for good (`delete_blocked`, blocker `campaign_has_assets`). A DELETE on a campaign already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    campaignsCampaignsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    campaignsCampaignsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the campaign into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A campaign with attribution facts or touches is refused (`trash_blocked`, blocker `campaign_in_use`) — archive it instead; one still holding assets is not deleted for good (`delete_blocked`, blocker `campaign_has_assets`). A DELETE on a campaign already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsDelete(id: string): Promise<Models.TrashDeleteResult>;
+    campaignsCampaignsDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     campaignsCampaignsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -555,11 +613,12 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -593,10 +652,15 @@ export class CampaignsCampaigns {
      * @param {CampaignsCampaignsCreateStatus} params.status - What the marketer set: `draft`, `active` (released), `completed` or `archived`. What the campaign is doing right now also depends on its window — read `effective_state`.
      * @param {any} params.tags - Free labels a marketer groups campaigns by, as a list of words.
      * @param {string} params.utmCampaign - The value a tracked link carries as utm_campaign, lower case. Unique per tenant; an order arriving with it is credited to this campaign. Filter `?utm_campaign=` to resolve a campaign from a landing.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Campaign>}
      */
-    campaignsCampaignsUpdate(params: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string }): Promise<Models.Campaign>;
+    campaignsCampaignsUpdate(params: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string }): Promise<Models.Campaign>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -620,19 +684,24 @@ export class CampaignsCampaigns {
      * @param {CampaignsCampaignsCreateStatus} status - What the marketer set: `draft`, `active` (released), `completed` or `archived`. What the campaign is doing right now also depends on its window — read `effective_state`.
      * @param {any} tags - Free labels a marketer groups campaigns by, as a list of words.
      * @param {string} utmCampaign - The value a tracked link carries as utm_campaign, lower case. Unique per tenant; an order arriving with it is credited to this campaign. Filter `?utm_campaign=` to resolve a campaign from a landing.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Campaign>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsUpdate(id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string): Promise<Models.Campaign>;
+    campaignsCampaignsUpdate(id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string): Promise<Models.Campaign>;
     campaignsCampaignsUpdate(
-        paramsOrFirst: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string } | string,
-        ...rest: [(AttributionModel)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?]    
+        paramsOrFirst: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string } | string,
+        ...rest: [(AttributionModel)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (GoalMetric)?, (number)?, (any)?, (string)?, (string)?, (any)?, (string)?, (string)?, (CampaignsCampaignsCreateStatus)?, (any)?, (string)?, (string)?]    
     ): Promise<Models.Campaign> {
-        let params: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+        let params: { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string };
+            params = (paramsOrFirst || {}) as { id: string, attributionModel?: AttributionModel, audienceIds?: any, code?: string, compareCampaignId?: string, currency?: string, description?: string, endsAt?: string, externalId?: string, externalRefs?: any, goalMetric?: GoalMetric, goalValue?: number, metadata?: any, name?: string, ownerId?: string, sourceData?: any, sourceSyncedAt?: string, startsAt?: string, status?: CampaignsCampaignsCreateStatus, tags?: any, utmCampaign?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -655,7 +724,8 @@ export class CampaignsCampaigns {
                 startsAt: rest[16] as string,
                 status: rest[17] as CampaignsCampaignsCreateStatus,
                 tags: rest[18] as any,
-                utmCampaign: rest[19] as string            
+                utmCampaign: rest[19] as string,
+                idempotencyKey: rest[20] as string            
             };
         }
         
@@ -680,12 +750,13 @@ export class CampaignsCampaigns {
         const status = params.status;
         const tags = params.tags;
         const utmCampaign = params.utmCampaign;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof attributionModel !== 'undefined') {
             apiPayload['attribution_model'] = attributionModel;
@@ -750,7 +821,11 @@ export class CampaignsCampaigns {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -776,10 +851,15 @@ export class CampaignsCampaigns {
      * @param {string} params.mailingId - Shorthand for a marketing mail.
      * @param {string} params.pageId - Shorthand for a page.
      * @param {string} params.promotionId - Shorthand for a promotion.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignAsset>}
      */
-    campaignsCampaignsAttach(params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string }): Promise<Models.CampaignAsset>;
+    campaignsCampaignsAttach(params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string }): Promise<Models.CampaignAsset>;
     /**
      * Claims a promotion, mailing, journey or form by writing the campaign id into its own campaign_ref through the owning app, and records the asset here. Pages and ad campaigns are recorded here only. Attaching what is already attached to this campaign answers the existing row.
      *
@@ -795,19 +875,24 @@ export class CampaignsCampaigns {
      * @param {string} mailingId - Shorthand for a marketing mail.
      * @param {string} pageId - Shorthand for a page.
      * @param {string} promotionId - Shorthand for a promotion.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignAsset>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsAttach(id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string): Promise<Models.CampaignAsset>;
+    campaignsCampaignsAttach(id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string): Promise<Models.CampaignAsset>;
     campaignsCampaignsAttach(
-        paramsOrFirst: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string } | string,
-        ...rest: [(string)?, (AssetApp)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (AssetApp)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.CampaignAsset> {
-        let params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string };
+        let params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string };
+            params = (paramsOrFirst || {}) as { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -821,7 +906,8 @@ export class CampaignsCampaigns {
                 libraryItemId: rest[7] as string,
                 mailingId: rest[8] as string,
                 pageId: rest[9] as string,
-                promotionId: rest[10] as string            
+                promotionId: rest[10] as string,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -837,12 +923,13 @@ export class CampaignsCampaigns {
         const mailingId = params.mailingId;
         const pageId = params.pageId;
         const promotionId = params.promotionId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/attach'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/attach'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof adCampaignLinkId !== 'undefined') {
             apiPayload['ad_campaign_link_id'] = adCampaignLinkId;
@@ -880,7 +967,11 @@ export class CampaignsCampaigns {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -896,37 +987,49 @@ export class CampaignsCampaigns {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignCollectResult>}
      */
-    campaignsCampaignsCollect(params: { id: string, data: object }): Promise<Models.CampaignCollectResult>;
+    campaignsCampaignsCollect(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.CampaignCollectResult>;
     /**
      * Reads promotions, mailings, journeys and forms filtered by `campaign_ref` and makes the asset rows follow them: an asset that names this campaign gets a row (moved here from another campaign if needed), a row whose asset no longer names it is released. Pages and ad campaigns are untouched. Idempotent; the hourly `sweep-attribution` run does the same for every campaign that is not archived. An app that did not answer is `false` in `sources` and changes nothing.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignCollectResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsCollect(id: string, data: object): Promise<Models.CampaignCollectResult>;
+    campaignsCampaignsCollect(id: string, data: object, idempotencyKey?: string): Promise<Models.CampaignCollectResult>;
     campaignsCampaignsCollect(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.CampaignCollectResult> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -935,7 +1038,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/collect'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/collect'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -943,7 +1046,11 @@ export class CampaignsCampaigns {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -969,10 +1076,15 @@ export class CampaignsCampaigns {
      * @param {string} params.mailingId - Shorthand for a marketing mail.
      * @param {string} params.pageId - Shorthand for a page.
      * @param {string} params.promotionId - Shorthand for a promotion.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignAssetDetached>}
      */
-    campaignsCampaignsDetach(params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string }): Promise<Models.CampaignAssetDetached>;
+    campaignsCampaignsDetach(params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string }): Promise<Models.CampaignAssetDetached>;
     /**
      * Clears the campaign_ref on the asset, if it still names this campaign, and removes the asset row.
      *
@@ -988,19 +1100,24 @@ export class CampaignsCampaigns {
      * @param {string} mailingId - Shorthand for a marketing mail.
      * @param {string} pageId - Shorthand for a page.
      * @param {string} promotionId - Shorthand for a promotion.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignAssetDetached>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsDetach(id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string): Promise<Models.CampaignAssetDetached>;
+    campaignsCampaignsDetach(id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string): Promise<Models.CampaignAssetDetached>;
     campaignsCampaignsDetach(
-        paramsOrFirst: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string } | string,
-        ...rest: [(string)?, (AssetApp)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (AssetApp)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.CampaignAssetDetached> {
-        let params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string };
+        let params: { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string };
+            params = (paramsOrFirst || {}) as { id: string, adCampaignLinkId?: string, assetApp?: AssetApp, assetEntity?: string, assetId?: string, formId?: string, journeyId?: string, label?: string, libraryItemId?: string, mailingId?: string, pageId?: string, promotionId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1014,7 +1131,8 @@ export class CampaignsCampaigns {
                 libraryItemId: rest[7] as string,
                 mailingId: rest[8] as string,
                 pageId: rest[9] as string,
-                promotionId: rest[10] as string            
+                promotionId: rest[10] as string,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -1030,12 +1148,13 @@ export class CampaignsCampaigns {
         const mailingId = params.mailingId;
         const pageId = params.pageId;
         const promotionId = params.promotionId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/detach'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/detach'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof adCampaignLinkId !== 'undefined') {
             apiPayload['ad_campaign_link_id'] = adCampaignLinkId;
@@ -1073,7 +1192,11 @@ export class CampaignsCampaigns {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1093,10 +1216,15 @@ export class CampaignsCampaigns {
      * @param {string} params.content - Tells two links of one campaign apart.
      * @param {string} params.source - Overrides the default source.
      * @param {string} params.term - A paid search term.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignLink>}
      */
-    campaignsCampaignsLinks(params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string }): Promise<Models.CampaignLink>;
+    campaignsCampaignsLinks(params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string, idempotencyKey?: string }): Promise<Models.CampaignLink>;
     /**
      * Adds utm_source (default from the settings), utm_medium, utm_campaign and optionally utm_content and utm_term to a URL, replacing UTM values it already carried. A campaign without a UTM value gets its code slug the first time.
      *
@@ -1106,19 +1234,24 @@ export class CampaignsCampaigns {
      * @param {string} content - Tells two links of one campaign apart.
      * @param {string} source - Overrides the default source.
      * @param {string} term - A paid search term.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignLink>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsLinks(id: string, medium: string, url: string, content?: string, source?: string, term?: string): Promise<Models.CampaignLink>;
+    campaignsCampaignsLinks(id: string, medium: string, url: string, content?: string, source?: string, term?: string, idempotencyKey?: string): Promise<Models.CampaignLink>;
     campaignsCampaignsLinks(
-        paramsOrFirst: { id: string, medium: string, url: string, content?: string, source?: string, term?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, medium: string, url: string, content?: string, source?: string, term?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.CampaignLink> {
-        let params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string };
+        let params: { id: string, medium: string, url: string, content?: string, source?: string, term?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, medium: string, url: string, content?: string, source?: string, term?: string };
+            params = (paramsOrFirst || {}) as { id: string, medium: string, url: string, content?: string, source?: string, term?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1126,7 +1259,8 @@ export class CampaignsCampaigns {
                 url: rest[1] as string,
                 content: rest[2] as string,
                 source: rest[3] as string,
-                term: rest[4] as string            
+                term: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -1136,6 +1270,7 @@ export class CampaignsCampaigns {
         const content = params.content;
         const source = params.source;
         const term = params.term;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1147,7 +1282,7 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "url"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/links'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/links'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof content !== 'undefined') {
             apiPayload['content'] = content;
@@ -1167,7 +1302,11 @@ export class CampaignsCampaigns {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1219,14 +1358,13 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/performance'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/performance'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof model !== 'undefined') {
-            apiPayload['model'] = model;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "model", model);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1241,43 +1379,60 @@ export class CampaignsCampaigns {
      * Clears the trash marks on the campaign. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    campaignsCampaignsRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    campaignsCampaignsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the campaign. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsCampaignsRestore(id: string): Promise<Models.TrashRestoreResult>;
+    campaignsCampaignsRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     campaignsCampaignsRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1329,14 +1484,13 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/results'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/results'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof model !== 'undefined') {
-            apiPayload['model'] = model;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "model", model);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1383,11 +1537,12 @@ export class CampaignsCampaigns {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/campaigns/{id}/workspace'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/campaigns/{id}/workspace'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1446,21 +1601,14 @@ export class CampaignsCampaigns {
 
         const apiPath = '/v1/campaigns/summary';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
+        Client.appendQuery(uri, "market", market);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

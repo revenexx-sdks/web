@@ -25,9 +25,9 @@ export class SalesRepsActingFor {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsImpersonationsList(params?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsImpersonationsList(params?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * An impersonation entry records that a rep acted for a buyer — which rep, in which organization, as which contact, from when until when, and why. It is the only record anywhere that somebody else was behind a buyer's actions, and it is append-only. This list is the answer to three different questions, each one a filter: `?rep_code=` is what one rep has been doing, `?organization_id=` is what happened inside one customer — the question a buyer asks when an order appears that nobody there remembers placing — and `?contact_id=` is every occasion somebody acted as one person, which is what an erasure request is served by. Sort with `order=started_at.desc` for the most recent first. An entry with no `ended_at` is a session nobody closed, which is a fact rather than a missing value.
      *
@@ -43,14 +43,14 @@ export class SalesRepsActingFor {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsImpersonationsList(id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsImpersonationsList(id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsImpersonationsList(
         paramsOrFirst?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -86,42 +86,21 @@ export class SalesRepsActingFor {
 
         const apiPath = '/v1/sales-reps/impersonations';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof repCode !== 'undefined') {
-            apiPayload['rep_code'] = repCode;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof startedAt !== 'undefined') {
-            apiPayload['started_at'] = startedAt;
-        }
-        if (typeof endedAt !== 'undefined') {
-            apiPayload['ended_at'] = endedAt;
-        }
-        if (typeof reason !== 'undefined') {
-            apiPayload['reason'] = reason;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "rep_code", repCode);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "started_at", startedAt);
+        Client.appendQuery(uri, "ended_at", endedAt);
+        Client.appendQuery(uri, "reason", reason);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -141,10 +120,15 @@ export class SalesRepsActingFor {
      * @param {string} params.endedAt - When the rep stopped. Nullable, and a null is a FACT rather than a gap: a handover still open, or a session nobody closed — the tab was shut, the tablet went flat. It is the one value the log fills in after the write, and only once: when the rep leaves (POST /sales-reps/my/acting/leave), starts the next handover, or the shop ends the handed-over session (POST /sales-reps/acting/{id}/end). Nothing else edits an entry.
      * @param {string} params.reason - Why the rep acted for this buyer, in the words of whoever recorded it — "placed a telephone order", "checked a price the customer disputed". Optional and never validated: a log that refused an unfamiliar reason would be a log with a gap in it.
      * @param {string} params.startedAt - When the rep began acting for the buyer. Written when the entry is recorded, and it may be sent explicitly by whatever recorded it — a system that noticed afterwards must be able to say WHEN rather than when it got round to writing it down. Defaults to the moment of the write.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Impersonation>}
      */
-    salesRepsImpersonationsCreate(params: { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string }): Promise<Models.Impersonation>;
+    salesRepsImpersonationsCreate(params: { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string, idempotencyKey?: string }): Promise<Models.Impersonation>;
     /**
      * An impersonation entry records that a rep acted for a buyer — which rep, in which organization, as which contact, from when until when, and why. It is the only record anywhere that somebody else was behind a buyer's actions, and it is append-only. ⚠ Write this BEFORE the buyer session is minted, not after. The session such a handover creates is a BUYER session, so from the moment it exists every other app sees the contact and not the rep — and an entry written afterwards is an entry that a crash in between loses, leaving an order nobody can attribute. Three fields are owed. `started_at` defaults to the moment of the write and may be sent explicitly, because a system that noticed afterwards has to be able to say when it really began. `ended_at` and `reason` are optional. An entry recorded here with no end can be closed once, by the rep leaving or the shop ending the session; nothing else edits it. A rep's own handover records itself — this route is for a system that noticed one some other way.
      *
@@ -154,19 +138,24 @@ export class SalesRepsActingFor {
      * @param {string} endedAt - When the rep stopped. Nullable, and a null is a FACT rather than a gap: a handover still open, or a session nobody closed — the tab was shut, the tablet went flat. It is the one value the log fills in after the write, and only once: when the rep leaves (POST /sales-reps/my/acting/leave), starts the next handover, or the shop ends the handed-over session (POST /sales-reps/acting/{id}/end). Nothing else edits an entry.
      * @param {string} reason - Why the rep acted for this buyer, in the words of whoever recorded it — "placed a telephone order", "checked a price the customer disputed". Optional and never validated: a log that refused an unfamiliar reason would be a log with a gap in it.
      * @param {string} startedAt - When the rep began acting for the buyer. Written when the entry is recorded, and it may be sent explicitly by whatever recorded it — a system that noticed afterwards must be able to say WHEN rather than when it got round to writing it down. Defaults to the moment of the write.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Impersonation>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsImpersonationsCreate(contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string): Promise<Models.Impersonation>;
+    salesRepsImpersonationsCreate(contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string, idempotencyKey?: string): Promise<Models.Impersonation>;
     salesRepsImpersonationsCreate(
-        paramsOrFirst: { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Impersonation> {
-        let params: { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string };
+        let params: { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string };
+            params = (paramsOrFirst || {}) as { contactId: string, organizationId: string, repCode: string, endedAt?: string, reason?: string, startedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 contactId: paramsOrFirst as string,
@@ -174,7 +163,8 @@ export class SalesRepsActingFor {
                 repCode: rest[1] as string,
                 endedAt: rest[2] as string,
                 reason: rest[3] as string,
-                startedAt: rest[4] as string            
+                startedAt: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -184,6 +174,7 @@ export class SalesRepsActingFor {
         const endedAt = params.endedAt;
         const reason = params.reason;
         const startedAt = params.startedAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -218,7 +209,11 @@ export class SalesRepsActingFor {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -233,43 +228,60 @@ export class SalesRepsActingFor {
      * An impersonation entry records that a rep acted for a buyer — which rep, in which organization, as which contact, from when until when, and why. It is the only record anywhere that somebody else was behind a buyer's actions, and it is append-only. This route exists for ONE reason and it is not editing: `contact_id` names a person, so an erasure request has to be able to reach these rows. Everything else about the log is append-only — there is no update route, and this is a removal rather than a correction. Deleting an entry destroys the only record that the session happened at all, so an operator reaching for it to tidy a list is reaching for the wrong thing.
      *
      * @param {string} params.id - The entry to erase.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    salesRepsImpersonationsDelete(params: { id: string }): Promise<{}>;
+    salesRepsImpersonationsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * An impersonation entry records that a rep acted for a buyer — which rep, in which organization, as which contact, from when until when, and why. It is the only record anywhere that somebody else was behind a buyer's actions, and it is append-only. This route exists for ONE reason and it is not editing: `contact_id` names a person, so an erasure request has to be able to reach these rows. Everything else about the log is append-only — there is no update route, and this is a removal rather than a correction. Deleting an entry destroys the only record that the session happened at all, so an operator reaching for it to tidy a list is reaching for the wrong thing.
      *
      * @param {string} id - The entry to erase.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsImpersonationsDelete(id: string): Promise<{}>;
+    salesRepsImpersonationsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     salesRepsImpersonationsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/impersonations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/impersonations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -316,11 +328,12 @@ export class SalesRepsActingFor {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/impersonations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/impersonations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

@@ -10,7 +10,8 @@ const client = new Client()
 const loyaltyBonus = new LoyaltyBonus(client);
 
 const result = await loyaltyBonus.loyaltyBonusImport({
-    rows: []
+    rows: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

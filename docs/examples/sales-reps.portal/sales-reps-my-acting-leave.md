@@ -9,7 +9,9 @@ const client = new Client()
 
 const salesRepsPortal = new SalesRepsPortal(client);
 
-const result = await salesRepsPortal.salesRepsMyActingLeave();
+const result = await salesRepsPortal.salesRepsMyActingLeave({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

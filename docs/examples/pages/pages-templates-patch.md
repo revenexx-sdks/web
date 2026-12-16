@@ -18,7 +18,8 @@ const result = await pages.pagesTemplatesPatch({
     isPageDefault: true, // optional
     label: 'Hero with two teasers', // optional
     pageBundle: 'standard', // optional
-    tree: [] // optional
+    tree: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

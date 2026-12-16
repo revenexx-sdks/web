@@ -11,7 +11,8 @@ const quotesReleases = new QuotesReleases(client);
 
 const result = await quotesReleases.quotesReleasesRequest({
     id: '',
-    note: 'Competitor offered 18 %; three-year frame agreement in view.' // optional
+    note: 'Competitor offered 18 %; three-year frame agreement in view.', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

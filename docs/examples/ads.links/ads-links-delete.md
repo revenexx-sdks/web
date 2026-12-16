@@ -10,7 +10,8 @@ const client = new Client()
 const adsLinks = new AdsLinks(client);
 
 const result = await adsLinks.adsLinksDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

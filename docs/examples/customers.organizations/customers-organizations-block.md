@@ -14,7 +14,8 @@ const result = await customersOrganizations.customersOrganizationsBlock({
     reason: CustomersOrganizationsBlockReason.PaymentOverdue,
     actor: '', // optional
     kind: CustomersOrganizationsBlockKind.Order, // optional
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

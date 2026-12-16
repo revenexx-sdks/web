@@ -14,7 +14,8 @@ const result = await inventoriesStock.inventoriesAvailability({
     locationCode: 'main', // optional
     productId: '', // optional
     quantity: 1, // optional
-    sku: 'ACME-4711-BLK' // optional
+    sku: 'ACME-4711-BLK', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

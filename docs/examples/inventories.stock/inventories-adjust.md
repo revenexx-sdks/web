@@ -16,7 +16,8 @@ const result = await inventoriesStock.inventoriesAdjust({
     productId: '', // optional
     quantity: -3, // optional
     reason: 'Stocktake 2026-03, two units damaged', // optional
-    sku: 'ACME-4711-BLK' // optional
+    sku: 'ACME-4711-BLK', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

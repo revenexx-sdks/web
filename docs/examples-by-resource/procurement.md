@@ -52,7 +52,8 @@ const result = await procurement.procurementApprovalRulesCreate({
     effectParameters: {}, // optional
     metadata: {}, // optional
     sequence: 1, // optional
-    showCondition: true // optional
+    showCondition: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -74,7 +75,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementApprovalRulesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -131,7 +133,8 @@ const result = await procurement.procurementApprovalRulesUpdate({
     metadata: {}, // optional
     name: '', // optional
     sequence: 1, // optional
-    showCondition: true // optional
+    showCondition: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -199,7 +202,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementBudgetReleasesRetry({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -222,7 +226,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementBudgetReleasesSettle({
     id: '',
-    note: ''
+    note: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -290,7 +295,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementDirectOrdersCommit({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -313,7 +319,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementDirectOrdersSettle({
     id: '',
-    note: ''
+    note: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -407,7 +414,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementPendingApprovalsApprove({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -430,7 +438,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementPendingApprovalsDecline({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -553,7 +562,8 @@ const result = await procurement.procurementPurchaseRequestItemsCreate({
     type: ProcurementPurchaseRequestItemsCreateType.Product, // optional
     unit: '', // optional
     unitPrice: 9.99, // optional
-    userData: {} // optional
+    userData: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -575,7 +585,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementPurchaseRequestItemsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -650,7 +661,8 @@ const result = await procurement.procurementPurchaseRequestItemsUpdate({
     type: ProcurementPurchaseRequestItemsCreateType.Product, // optional
     unit: '', // optional
     unitPrice: 9.99, // optional
-    userData: {} // optional
+    userData: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -699,7 +711,8 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsImport({
     rows: [],
     dryRun: true, // optional
-    unmatched: Unmatched.Reject // optional
+    unmatched: Unmatched.Reject, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -721,7 +734,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementPurchaseRequestsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -803,7 +817,8 @@ const result = await procurement.procurementPurchaseRequestsUpdate({
     sourceSyncedAt: '2026-11-20T06:00:00Z', // optional
     subtotal: 9.99, // optional
     taxTotal: 9.99, // optional
-    userData: {} // optional
+    userData: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -826,7 +841,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementPurchaseRequestsApprove({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -849,7 +865,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementPurchaseRequestsCancel({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -871,7 +888,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementPurchaseRequestsOrder({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -893,7 +911,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementReconcile({
-    limit: 1 // optional
+    limit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -930,7 +949,8 @@ const result = await procurement.procurementSubmit({
     senderCountry: 'DE', // optional
     shipping: {}, // optional
     shippingAddress: {}, // optional
-    userData: {} // optional
+    userData: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -954,7 +974,8 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementSubmitCart({
     cartId: '',
     costCenterId: '', // optional
-    customerOrderNumber: '' // optional
+    customerOrderNumber: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

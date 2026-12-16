@@ -18,7 +18,8 @@ const result = await mailingsMailings.mailingsMailingsPreview({
     lastName: '', // optional
     locale: '', // optional
     market: '', // optional
-    variantId: '' // optional
+    variantId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

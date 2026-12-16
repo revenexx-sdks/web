@@ -14,7 +14,8 @@ const result = await orderlists.orderlistsToCart({
     cartId: '', // optional
     currency: '', // optional
     market: 'de', // optional
-    mode: OrderListCartMode.Append // optional
+    mode: OrderListCartMode.Append, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

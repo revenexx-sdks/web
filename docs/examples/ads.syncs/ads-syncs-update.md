@@ -17,7 +17,8 @@ const result = await adsSyncs.adsSyncsUpdate({
     audienceId: '', // optional
     externalAudienceId: '', // optional
     metadata: null, // optional
-    subscriptionType: '' // optional
+    subscriptionType: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

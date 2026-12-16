@@ -20,7 +20,8 @@ const result = await journeysJourneys.journeysJourneysUpdate({
     reenrol: true, // optional
     reenrolGapDays: 1, // optional
     triggerConfig: null, // optional
-    triggerKind: TriggerKind.Event // optional
+    triggerKind: TriggerKind.Event, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

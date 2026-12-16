@@ -22,7 +22,9 @@ const result = await markets.marketsUpdate({
     position: 0, // optional
     shipFromCountry: 'DE', // optional
     shipFromCountryReview: false, // optional
-    status: MarketStatus.Active // optional
+    status: MarketStatus.Active, // optional
+    seller: 'northwind-gmbh', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

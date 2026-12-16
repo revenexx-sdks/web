@@ -20,15 +20,16 @@ export class Links {
      * The tenant's link hosts.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksHost[] }>}
      */
-    linksHostIndex(): Promise<{}> {
+    linksHostIndex(): Promise<{ data: Models.LinksHost[] }> {
 
         const apiPath = '/v1/links/hosts';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -49,9 +50,9 @@ export class Links {
      * @param {string} params.rootRedirect - 
      * @param {UnknownPath} params.unknownPath - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksHost }>}
      */
-    linksHostUpdate(params: { host: string, codeAlphabet?: CodeAlphabet, codeCaseSensitive?: boolean, codeLength?: number, rootRedirect?: string, unknownPath?: UnknownPath }): Promise<{}>;
+    linksHostUpdate(params: { host: string, codeAlphabet?: CodeAlphabet, codeCaseSensitive?: boolean, codeLength?: number, rootRedirect?: string, unknownPath?: UnknownPath }): Promise<{ data: Models.LinksHost }>;
     /**
      * Change a host's link settings. Administrator role.
      *
@@ -62,14 +63,14 @@ export class Links {
      * @param {string} rootRedirect - 
      * @param {UnknownPath} unknownPath - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksHost }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksHostUpdate(host: string, codeAlphabet?: CodeAlphabet, codeCaseSensitive?: boolean, codeLength?: number, rootRedirect?: string, unknownPath?: UnknownPath): Promise<{}>;
+    linksHostUpdate(host: string, codeAlphabet?: CodeAlphabet, codeCaseSensitive?: boolean, codeLength?: number, rootRedirect?: string, unknownPath?: UnknownPath): Promise<{ data: Models.LinksHost }>;
     linksHostUpdate(
         paramsOrFirst: { host: string, codeAlphabet?: CodeAlphabet, codeCaseSensitive?: boolean, codeLength?: number, rootRedirect?: string, unknownPath?: UnknownPath } | string,
         ...rest: [(CodeAlphabet)?, (boolean)?, (number)?, (string)?, (UnknownPath)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksHost }> {
         let params: { host: string, codeAlphabet?: CodeAlphabet, codeCaseSensitive?: boolean, codeLength?: number, rootRedirect?: string, unknownPath?: UnknownPath };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -96,7 +97,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "host"');
         }
 
-        const apiPath = '/v1/links/hosts/{host}'.replace('{host}', String(host));
+        const apiPath = '/v1/links/hosts/{host}'.replace('{host}', encodeURIComponent(Client.simpleValue(host)));
         const apiPayload: Payload = {};
         if (typeof codeAlphabet !== 'undefined') {
             apiPayload['code_alphabet'] = codeAlphabet;
@@ -116,7 +117,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -175,21 +177,14 @@ export class Links {
 
         const apiPath = '/v1/links/links';
         const apiPayload: Payload = {};
-        if (typeof host !== 'undefined') {
-            apiPayload['host'] = host;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof q !== 'undefined') {
-            apiPayload['q'] = q;
-        }
-        if (typeof page !== 'undefined') {
-            apiPayload['page'] = page;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "host", host);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "q", q);
+        Client.appendQuery(uri, "page", page);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -216,9 +211,9 @@ export class Links {
      * @param {Models.LinksTarget[]} params.targets - 
      * @param {string} params.title - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Link }>}
      */
-    linksLinkStore(params?: { campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string }): Promise<{}>;
+    linksLinkStore(params?: { campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string }): Promise<{ data: Models.Link }>;
     /**
      * Create a link on one of the tenant's hosts. Administrator role.
      *
@@ -235,14 +230,14 @@ export class Links {
      * @param {Models.LinksTarget[]} targets - 
      * @param {string} title - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Link }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksLinkStore(campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string): Promise<{}>;
+    linksLinkStore(campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string): Promise<{ data: Models.Link }>;
     linksLinkStore(
         paramsOrFirst?: { campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string } | string,
         ...rest: [(string)?, (string)?, (LinksLinkStoreKind)?, (Match)?, (boolean)?, (string)?, (RedirectStatus)?, (LinksLinkStoreStatus)?, (string[])?, (Models.LinksTarget[])?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Link }> {
         let params: { campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -319,7 +314,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -366,7 +362,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}'.replace('{link}', String(link));
+        const apiPath = '/v1/links/links/{link}'.replace('{link}', encodeURIComponent(Client.simpleValue(link)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -386,21 +382,21 @@ export class Links {
      *
      * @param {string} params.link - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Link }>}
      */
-    linksLinkShow(params: { link: string }): Promise<{}>;
+    linksLinkShow(params: { link: string }): Promise<{ data: Models.Link }>;
     /**
      * One link.
      *
      * @param {string} link - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Link }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksLinkShow(link: string): Promise<{}>;
+    linksLinkShow(link: string): Promise<{ data: Models.Link }>;
     linksLinkShow(
         paramsOrFirst: { link: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Link }> {
         let params: { link: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -417,11 +413,12 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}'.replace('{link}', String(link));
+        const apiPath = '/v1/links/links/{link}'.replace('{link}', encodeURIComponent(Client.simpleValue(link)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -449,9 +446,9 @@ export class Links {
      * @param {Models.LinksTarget[]} params.targets - 
      * @param {string} params.title - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Link }>}
      */
-    linksLinkUpdate(params: { link: string, campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string }): Promise<{}>;
+    linksLinkUpdate(params: { link: string, campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string }): Promise<{ data: Models.Link }>;
     /**
      * Change a link. Administrator role.
      *
@@ -469,14 +466,14 @@ export class Links {
      * @param {Models.LinksTarget[]} targets - 
      * @param {string} title - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Link }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksLinkUpdate(link: string, campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string): Promise<{}>;
+    linksLinkUpdate(link: string, campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string): Promise<{ data: Models.Link }>;
     linksLinkUpdate(
         paramsOrFirst: { link: string, campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (LinksLinkStoreKind)?, (Match)?, (boolean)?, (string)?, (RedirectStatus)?, (LinksLinkStoreStatus)?, (string[])?, (Models.LinksTarget[])?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Link }> {
         let params: { link: string, campaignId?: string, expiresAt?: string, host?: string, kind?: LinksLinkStoreKind, match?: Match, passQuery?: boolean, xpath?: string, redirectStatus?: RedirectStatus, status?: LinksLinkStoreStatus, tags?: string[], targets?: Models.LinksTarget[], title?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -517,7 +514,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}'.replace('{link}', String(link));
+        const apiPath = '/v1/links/links/{link}'.replace('{link}', encodeURIComponent(Client.simpleValue(link)));
         const apiPayload: Payload = {};
         if (typeof campaignId !== 'undefined') {
             apiPayload['campaign_id'] = campaignId;
@@ -558,7 +555,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -577,9 +575,9 @@ export class Links {
      * @param {string} params.design - 
      * @param {string} params.size - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      */
-    linksLinkQr(params: { link: string, format?: string, design?: string, size?: string }): Promise<{}>;
+    linksLinkQr(params: { link: string, format?: string, design?: string, size?: string }): Promise<string>;
     /**
      * The link's QR code as SVG or PNG; it encodes the link, never the target.
      *
@@ -588,14 +586,14 @@ export class Links {
      * @param {string} design - 
      * @param {string} size - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksLinkQr(link: string, format?: string, design?: string, size?: string): Promise<{}>;
+    linksLinkQr(link: string, format?: string, design?: string, size?: string): Promise<string>;
     linksLinkQr(
         paramsOrFirst: { link: string, format?: string, design?: string, size?: string } | string,
         ...rest: [(string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<string> {
         let params: { link: string, format?: string, design?: string, size?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -618,27 +616,23 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}/qr'.replace('{link}', String(link));
+        const apiPath = '/v1/links/links/{link}/qr'.replace('{link}', encodeURIComponent(Client.simpleValue(link)));
         const apiPayload: Payload = {};
-        if (typeof format !== 'undefined') {
-            apiPayload['format'] = format;
-        }
-        if (typeof design !== 'undefined') {
-            apiPayload['design'] = design;
-        }
-        if (typeof size !== 'undefined') {
-            apiPayload['size'] = size;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "format", format);
+        Client.appendQuery(uri, "design", design);
+        Client.appendQuery(uri, "size", size);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/svg+xml",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'text'
         );
     }
 
@@ -649,9 +643,9 @@ export class Links {
      * @param {string} params.design - 
      * @param {string} params.distanceCm - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksScanCheck }>}
      */
-    linksLinkQrCheck(params: { link: string, design?: string, distanceCm?: string }): Promise<{}>;
+    linksLinkQrCheck(params: { link: string, design?: string, distanceCm?: string }): Promise<{ data: Models.LinksScanCheck }>;
     /**
      * Whether the QR code will scan, and its minimum print width.
      *
@@ -659,14 +653,14 @@ export class Links {
      * @param {string} design - 
      * @param {string} distanceCm - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksScanCheck }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksLinkQrCheck(link: string, design?: string, distanceCm?: string): Promise<{}>;
+    linksLinkQrCheck(link: string, design?: string, distanceCm?: string): Promise<{ data: Models.LinksScanCheck }>;
     linksLinkQrCheck(
         paramsOrFirst: { link: string, design?: string, distanceCm?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksScanCheck }> {
         let params: { link: string, design?: string, distanceCm?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -687,17 +681,14 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}/qr/check'.replace('{link}', String(link));
+        const apiPath = '/v1/links/links/{link}/qr/check'.replace('{link}', encodeURIComponent(Client.simpleValue(link)));
         const apiPayload: Payload = {};
-        if (typeof design !== 'undefined') {
-            apiPayload['design'] = design;
-        }
-        if (typeof distanceCm !== 'undefined') {
-            apiPayload['distance_cm'] = distanceCm;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "design", design);
+        Client.appendQuery(uri, "distance_cm", distanceCm);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -715,9 +706,9 @@ export class Links {
      * @param {string} params.from - 
      * @param {string} params.to - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinkStats }>}
      */
-    linksLinkStats(params: { link: string, from?: string, to?: string }): Promise<{}>;
+    linksLinkStats(params: { link: string, from?: string, to?: string }): Promise<{ data: Models.LinkStats }>;
     /**
      * The clicks of a link, per day, by source, country, device and referrer, from beats.
      *
@@ -725,14 +716,14 @@ export class Links {
      * @param {string} from - 
      * @param {string} to - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinkStats }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksLinkStats(link: string, from?: string, to?: string): Promise<{}>;
+    linksLinkStats(link: string, from?: string, to?: string): Promise<{ data: Models.LinkStats }>;
     linksLinkStats(
         paramsOrFirst: { link: string, from?: string, to?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinkStats }> {
         let params: { link: string, from?: string, to?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -753,17 +744,14 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "link"');
         }
 
-        const apiPath = '/v1/links/links/{link}/stats'.replace('{link}', String(link));
+        const apiPath = '/v1/links/links/{link}/stats'.replace('{link}', encodeURIComponent(Client.simpleValue(link)));
         const apiPayload: Payload = {};
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -778,15 +766,16 @@ export class Links {
      * The signed-in merchant, in the tenant they named.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksTenantMe }>}
      */
-    linksMeShow(): Promise<{}> {
+    linksMeShow(): Promise<{ data: Models.LinksTenantMe }> {
 
         const apiPath = '/v1/links/me';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -801,15 +790,16 @@ export class Links {
      * The QR palette.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrColor[] }>}
      */
-    linksQrColorIndex(): Promise<{}> {
+    linksQrColorIndex(): Promise<{ data: Models.LinksQrColor[] }> {
 
         const apiPath = '/v1/links/qr/colors';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -825,21 +815,21 @@ export class Links {
      *
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrColor }>}
      */
-    linksQrColorStore(params?: { data?: object }): Promise<{}>;
+    linksQrColorStore(params?: { data?: object }): Promise<{ data: Models.LinksQrColor }>;
     /**
      * Add a colour to the QR palette.
      *
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrColor }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksQrColorStore(data?: object): Promise<{}>;
+    linksQrColorStore(data?: object): Promise<{ data: Models.LinksQrColor }>;
     linksQrColorStore(
         paramsOrFirst?: { data?: object } | object    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksQrColor }> {
         let params: { data?: object };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
@@ -861,7 +851,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -908,7 +899,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "color"');
         }
 
-        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', String(color));
+        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', encodeURIComponent(Client.simpleValue(color)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -929,23 +920,23 @@ export class Links {
      * @param {string} params.color - 
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrColor }>}
      */
-    linksQrColorUpdate(params: { color: string, data?: object }): Promise<{}>;
+    linksQrColorUpdate(params: { color: string, data?: object }): Promise<{ data: Models.LinksQrColor }>;
     /**
      * Change a palette colour.
      *
      * @param {string} color - 
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrColor }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksQrColorUpdate(color: string, data?: object): Promise<{}>;
+    linksQrColorUpdate(color: string, data?: object): Promise<{ data: Models.LinksQrColor }>;
     linksQrColorUpdate(
         paramsOrFirst: { color: string, data?: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksQrColor }> {
         let params: { color: string, data?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -964,7 +955,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "color"');
         }
 
-        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', String(color));
+        const apiPath = '/v1/links/qr/colors/{color}'.replace('{color}', encodeURIComponent(Client.simpleValue(color)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -972,7 +963,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -987,15 +979,16 @@ export class Links {
      * The QR designs.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign[] }>}
      */
-    linksQrDesignIndex(): Promise<{}> {
+    linksQrDesignIndex(): Promise<{ data: Models.LinksQrDesign[] }> {
 
         const apiPath = '/v1/links/qr/designs';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1011,21 +1004,21 @@ export class Links {
      *
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      */
-    linksQrDesignStore(params?: { data?: object }): Promise<{}>;
+    linksQrDesignStore(params?: { data?: object }): Promise<{ data: Models.LinksQrDesign }>;
     /**
      * Create a QR design.
      *
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksQrDesignStore(data?: object): Promise<{}>;
+    linksQrDesignStore(data?: object): Promise<{ data: Models.LinksQrDesign }>;
     linksQrDesignStore(
         paramsOrFirst?: { data?: object } | object    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksQrDesign }> {
         let params: { data?: object };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
@@ -1047,7 +1040,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1094,7 +1088,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', String(design));
+        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', encodeURIComponent(Client.simpleValue(design)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1115,23 +1109,23 @@ export class Links {
      * @param {string} params.design - 
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      */
-    linksQrDesignUpdate(params: { design: string, data?: object }): Promise<{}>;
+    linksQrDesignUpdate(params: { design: string, data?: object }): Promise<{ data: Models.LinksQrDesign }>;
     /**
      * Change a QR design.
      *
      * @param {string} design - 
      * @param {object} data - Request body
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksQrDesignUpdate(design: string, data?: object): Promise<{}>;
+    linksQrDesignUpdate(design: string, data?: object): Promise<{ data: Models.LinksQrDesign }>;
     linksQrDesignUpdate(
         paramsOrFirst: { design: string, data?: object } | string,
         ...rest: [(object)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksQrDesign }> {
         let params: { design: string, data?: object };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1150,7 +1144,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', String(design));
+        const apiPath = '/v1/links/qr/designs/{design}'.replace('{design}', encodeURIComponent(Client.simpleValue(design)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1158,7 +1152,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1174,21 +1169,21 @@ export class Links {
      *
      * @param {string} params.design - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      */
-    linksQrDesignLogoDestroy(params: { design: string }): Promise<{}>;
+    linksQrDesignLogoDestroy(params: { design: string }): Promise<{ data: Models.LinksQrDesign }>;
     /**
      * Remove the design's logo.
      *
      * @param {string} design - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksQrDesignLogoDestroy(design: string): Promise<{}>;
+    linksQrDesignLogoDestroy(design: string): Promise<{ data: Models.LinksQrDesign }>;
     linksQrDesignLogoDestroy(
         paramsOrFirst: { design: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksQrDesign }> {
         let params: { design: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1205,11 +1200,12 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', String(design));
+        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', encodeURIComponent(Client.simpleValue(design)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1226,29 +1222,29 @@ export class Links {
      * @param {string} params.design - 
      * @param {File} params.logo - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      */
-    linksQrDesignLogoStore(params: { design: string, logo?: File, onProgress?: (progress: UploadProgress) => void }): Promise<{}>;
+    linksQrDesignLogoStore(params: { design: string, logo?: File, onProgress?: (progress: UploadProgress) => void }): Promise<{ data: Models.LinksQrDesign }>;
     /**
      * Upload the design's logo (PNG, JPEG, WebP or SVG, at most 512 KB).
      *
      * @param {string} design - 
      * @param {File} logo - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LinksQrDesign }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    linksQrDesignLogoStore(design: string, logo?: File, onProgress?: (progress: UploadProgress) => void): Promise<{}>;
+    linksQrDesignLogoStore(design: string, logo?: File, onProgress?: (progress: UploadProgress) => void): Promise<{ data: Models.LinksQrDesign }>;
     linksQrDesignLogoStore(
         paramsOrFirst: { design: string, logo?: File, onProgress?: (progress: UploadProgress) => void } | string,
         ...rest: [(File)?,((progress: UploadProgress) => void)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LinksQrDesign }> {
         let params: { design: string, logo?: File };
         let onProgress: ((progress: UploadProgress) => void);
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
             params = (paramsOrFirst || {}) as { design: string, logo?: File };
-            onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void }).onProgress as ((progress: UploadProgress) => void);
+            onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void } | undefined)?.onProgress as ((progress: UploadProgress) => void);
         } else {
             params = {
                 design: paramsOrFirst as string,
@@ -1264,7 +1260,7 @@ export class Links {
             throw new RevenexxException('Missing required parameter: "design"');
         }
 
-        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', String(design));
+        const apiPath = '/v1/links/qr/designs/{design}/logo'.replace('{design}', encodeURIComponent(Client.simpleValue(design)));
         const apiPayload: Payload = {};
         if (typeof logo !== 'undefined') {
             apiPayload['logo'] = logo;
@@ -1272,7 +1268,8 @@ export class Links {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'multipart/form-data',
+            "content-type": "multipart/form-data",
+            "accept": "application/json",
         }
 
         return this.client.chunkedUpload(

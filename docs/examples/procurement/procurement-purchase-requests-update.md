@@ -48,7 +48,8 @@ const result = await procurement.procurementPurchaseRequestsUpdate({
     sourceSyncedAt: '2026-11-20T06:00:00Z', // optional
     subtotal: 9.99, // optional
     taxTotal: 9.99, // optional
-    userData: {} // optional
+    userData: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

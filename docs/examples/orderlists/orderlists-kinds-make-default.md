@@ -11,7 +11,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsKindsMakeDefault({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

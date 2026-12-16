@@ -16,7 +16,8 @@ const client = new Client()
 const adsJobs = new AdsJobs(client);
 
 const result = await adsJobs.adsJobsRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

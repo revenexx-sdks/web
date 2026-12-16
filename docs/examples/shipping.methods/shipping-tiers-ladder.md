@@ -16,7 +16,8 @@ const result = await shippingMethods.shippingTiersLadder({
     toValue: 30,
     fromValue: 0, // optional
     replace: true, // optional
-    stepPrice: 2 // optional
+    stepPrice: 2, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

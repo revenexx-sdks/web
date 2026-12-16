@@ -41,7 +41,8 @@ const result = await audiencesMembers.audiencesAudiencesImport({
     id: '',
     emails: '', // optional
     filename: '', // optional
-    rows: [] // optional
+    rows: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -89,7 +90,8 @@ const audiencesMembers = new AudiencesMembers(client);
 const result = await audiencesMembers.audiencesMembersAdd({
     id: '',
     contactId: '', // optional
-    contactIds: [] // optional
+    contactIds: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -112,7 +114,8 @@ const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersRemove({
     id: '',
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -317,7 +320,8 @@ const client = new Client()
 const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersMemberships({
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -340,7 +344,8 @@ const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersReach({
     audienceIds: [],
-    channel: ChannelEnum.Email // optional
+    channel: ChannelEnum.Email, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

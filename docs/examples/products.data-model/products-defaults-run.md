@@ -10,7 +10,8 @@ const client = new Client()
 const productsDataModel = new ProductsDataModel(client);
 
 const result = await productsDataModel.productsDefaultsRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

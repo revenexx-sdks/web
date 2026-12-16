@@ -10,7 +10,8 @@ const client = new Client()
 const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerCookiesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const forms = new Forms(client);
 
 const result = await forms.formsShare({
-    id: ''
+    id: '',
+    acceptLanguage: 'de-DE' // optional
 });
 
 console.log(result);

@@ -24,7 +24,8 @@ const result = await forms.formsSubmissionsCreate({
     pageUrl: 'https://example.com/kontakt', // optional
     previewToken: '', // optional
     source: '/contact', // optional
-    userAgent: 'Mozilla/5.0' // optional
+    userAgent: 'Mozilla/5.0', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

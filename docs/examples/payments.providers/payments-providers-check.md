@@ -10,7 +10,8 @@ const client = new Client()
 const paymentsProviders = new PaymentsProviders(client);
 
 const result = await paymentsProviders.paymentsProvidersCheck({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

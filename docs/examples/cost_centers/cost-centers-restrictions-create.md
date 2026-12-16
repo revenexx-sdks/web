@@ -13,7 +13,8 @@ const result = await costCenters.costCentersRestrictionsCreate({
     costCenterId: '',
     parameters: {},
     type: CostCentersRestrictionsCreateType.Contact,
-    active: true // optional
+    active: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -58,7 +58,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsCreate({
     locale: 'de',
     subscriptionTypeId: '',
-    wording: 'Ja, ich möchte den Newsletter mit Neuheiten und Aktionen erhalten. Abmeldung jederzeit über den Link in jeder Mail.'
+    wording: 'Ja, ich möchte den Newsletter mit Neuheiten und Aktionen erhalten. Abmeldung jederzeit über den Link in jeder Mail.',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -101,7 +102,9 @@ const client = new Client()
 
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
-const result = await marketingConsentsTypes.marketingConsentsConsentTextsEmptyTrash();
+const result = await marketingConsentsTypes.marketingConsentsConsentTextsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -121,7 +124,9 @@ const client = new Client()
 
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
-const result = await marketingConsentsTypes.marketingConsentsConsentTextsPurge();
+const result = await marketingConsentsTypes.marketingConsentsConsentTextsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -142,7 +147,8 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -187,7 +193,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsUpdate({
     id: '',
-    wording: 'Ja, ich möchte den Newsletter mit Neuheiten und Aktionen erhalten. Abmeldung jederzeit über den Link in jeder Mail.'
+    wording: 'Ja, ich möchte den Newsletter mit Neuheiten und Aktionen erhalten. Abmeldung jederzeit über den Link in jeder Mail.',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -210,7 +217,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsPublish({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -232,7 +240,8 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -255,7 +264,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSetupConsentTexts({
     locales: [Locales.De], // optional
-    subscriptionTypeId: '' // optional
+    subscriptionTypeId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -331,7 +341,8 @@ const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesCr
     similarGoodsNote: {
         "de": "Ersatzteile und Zubeh\u00f6r zu gekauften Ger\u00e4ten.",
         "en": "Spare parts and accessories for purchased devices."
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -352,7 +363,9 @@ const client = new Client()
 
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
-const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesEmptyTrash();
+const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -372,7 +385,9 @@ const client = new Client()
 
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
-const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesPurge();
+const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -393,7 +408,8 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -451,7 +467,8 @@ const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesUp
     similarGoodsNote: {
         "de": "Ersatzteile und Zubeh\u00f6r zu gekauften Ger\u00e4ten.",
         "en": "Spare parts and accessories for purchased devices."
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -474,7 +491,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesArchive({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -496,7 +514,8 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -519,7 +538,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesUnarchive({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -9,7 +9,9 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsRecount();
+const result = await salesRepsRoster.salesRepsRepsRecount({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

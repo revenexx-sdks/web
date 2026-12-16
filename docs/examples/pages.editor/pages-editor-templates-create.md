@@ -17,7 +17,8 @@ const result = await pagesEditor.pagesEditorTemplatesCreate({
     description: 'Full-width hero followed by a two-column teaser row.', // optional
     fieldName: 'content', // optional
     isDefault: true, // optional
-    pageBundle: 'standard' // optional
+    pageBundle: 'standard', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -17,7 +17,8 @@ const result = await promotionsPromotions.promotionsGroupsCreate({
     metadata: null, // optional
     mode: PromotionsGroupsCreateMode.Stack, // optional
     parentId: '', // optional
-    position: 1 // optional
+    position: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

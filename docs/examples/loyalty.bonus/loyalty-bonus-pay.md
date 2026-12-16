@@ -12,7 +12,8 @@ const loyaltyBonus = new LoyaltyBonus(client);
 const result = await loyaltyBonus.loyaltyBonusPay({
     id: '',
     paidAmount: 9.99, // optional
-    payoutRef: '' // optional
+    payoutRef: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

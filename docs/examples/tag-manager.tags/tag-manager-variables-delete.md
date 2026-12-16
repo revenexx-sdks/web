@@ -10,7 +10,8 @@ const client = new Client()
 const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerVariablesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

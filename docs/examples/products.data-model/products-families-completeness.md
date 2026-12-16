@@ -11,7 +11,8 @@ const productsDataModel = new ProductsDataModel(client);
 
 const result = await productsDataModel.productsFamiliesCompleteness({
     id: '',
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

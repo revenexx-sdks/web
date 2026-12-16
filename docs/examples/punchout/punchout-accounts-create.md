@@ -52,7 +52,8 @@ const result = await punchout.punchoutAccountsCreate({
     }, // optional
     sourceSyncedAt: '2026-09-28T05:45:00.000Z', // optional
     startPageUrl: 'https://shop.example.com/punchout/start', // optional
-    unknownUserPolicy: '' // optional
+    unknownUserPolicy: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

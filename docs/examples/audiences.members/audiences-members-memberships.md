@@ -10,7 +10,8 @@ const client = new Client()
 const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersMemberships({
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -12,7 +12,8 @@ const customers = new Customers(client);
 const result = await customers.customersPrincipalResolve({
     contactId: '', // optional
     sessionId: '', // optional
-    userId: '284392058374652910' // optional
+    userId: '284392058374652910', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

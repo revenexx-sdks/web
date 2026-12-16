@@ -10,7 +10,8 @@ const client = new Client()
 const channels = new Channels(client);
 
 const result = await channels.channelsTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

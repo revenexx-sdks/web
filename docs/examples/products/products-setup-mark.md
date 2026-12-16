@@ -10,7 +10,8 @@ const client = new Client()
 const products = new Products(client);
 
 const result = await products.productsSetupMark({
-    key: 'release'
+    key: 'release',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

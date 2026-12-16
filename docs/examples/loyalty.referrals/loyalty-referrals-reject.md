@@ -11,7 +11,8 @@ const loyaltyReferrals = new LoyaltyReferrals(client);
 
 const result = await loyaltyReferrals.loyaltyReferralsReject({
     id: '',
-    reason: ''
+    reason: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

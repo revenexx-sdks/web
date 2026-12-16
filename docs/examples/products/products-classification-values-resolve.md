@@ -15,7 +15,8 @@ const result = await products.productsClassificationValuesResolve({
     createAttributes: true, // optional
     createOwnFeatures: true, // optional
     language: 'deu', // optional
-    languages: [] // optional
+    languages: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

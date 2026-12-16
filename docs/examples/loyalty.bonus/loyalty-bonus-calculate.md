@@ -11,7 +11,8 @@ const loyaltyBonus = new LoyaltyBonus(client);
 
 const result = await loyaltyBonus.loyaltyBonusCalculate({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

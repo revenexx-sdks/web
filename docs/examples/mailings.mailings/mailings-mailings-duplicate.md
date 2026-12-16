@@ -11,7 +11,8 @@ const mailingsMailings = new MailingsMailings(client);
 
 const result = await mailingsMailings.mailingsMailingsDuplicate({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

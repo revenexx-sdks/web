@@ -11,7 +11,8 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSetupConsentTexts({
     locales: [Locales.De], // optional
-    subscriptionTypeId: '' // optional
+    subscriptionTypeId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

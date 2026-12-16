@@ -10,7 +10,8 @@ const client = new Client()
 const punchout = new Punchout(client);
 
 const result = await punchout.punchoutAccountsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

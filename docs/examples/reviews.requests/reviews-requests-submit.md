@@ -12,7 +12,8 @@ const reviewsRequests = new ReviewsRequests(client);
 const result = await reviewsRequests.reviewsRequestsSubmit({
     token: '',
     locale: '', // optional
-    reviews: [] // optional
+    reviews: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

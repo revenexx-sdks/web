@@ -41,9 +41,9 @@ export class JourneysJourneys {
      * @param {string} params.enrolledCount - Keep only rows whose `enrolled_count` equals this.
      * @param {string} params.activeCount - Keep only rows whose `active_count` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ capped?: boolean; items?: Models.Journey[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    journeysJourneysList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string }): Promise<{}>;
+    journeysJourneysList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string }): Promise<{ capped?: boolean; items?: Models.Journey[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every journey of this tenant, without the trash unless `trashed` asks for it. Filter `?status=live`, `?campaign_ref=` for the journeys a campaign claimed (the calendar reads `live_from`/`live_until`), `running_from`/`running_to` for the journeys live at some moment of a period, `created_from`/`created_to` for those created in it, `audience_id` and `audience_code` for those that name an audience. These are read from at most 1000 candidate rows, newest change first; `capped: true` in the answer says the read was cut and the oldest may be missing.
      *
@@ -72,14 +72,14 @@ export class JourneysJourneys {
      * @param {string} enrolledCount - Keep only rows whose `enrolled_count` equals this.
      * @param {string} activeCount - Keep only rows whose `active_count` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ capped?: boolean; items?: Models.Journey[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysList(limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string): Promise<{}>;
+    journeysJourneysList(limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string): Promise<{ capped?: boolean; items?: Models.Journey[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     journeysJourneysList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ capped?: boolean; items?: Models.Journey[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, createdFrom?: string, createdTo?: string, audienceId?: string, audienceCode?: string, id?: string, name?: string, description?: string, status?: string, triggerKind?: string, reenrol?: string, reenrolGapDays?: string, campaignRef?: string, templateCode?: string, currentVersion?: string, draftVersion?: string, triggerRanOn?: string, enrolledCount?: string, activeCount?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -141,81 +141,34 @@ export class JourneysJourneys {
 
         const apiPath = '/v1/journeys/journeys';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof runningFrom !== 'undefined') {
-            apiPayload['running_from'] = runningFrom;
-        }
-        if (typeof runningTo !== 'undefined') {
-            apiPayload['running_to'] = runningTo;
-        }
-        if (typeof createdFrom !== 'undefined') {
-            apiPayload['created_from'] = createdFrom;
-        }
-        if (typeof createdTo !== 'undefined') {
-            apiPayload['created_to'] = createdTo;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof audienceCode !== 'undefined') {
-            apiPayload['audience_code'] = audienceCode;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof triggerKind !== 'undefined') {
-            apiPayload['trigger_kind'] = triggerKind;
-        }
-        if (typeof reenrol !== 'undefined') {
-            apiPayload['reenrol'] = reenrol;
-        }
-        if (typeof reenrolGapDays !== 'undefined') {
-            apiPayload['reenrol_gap_days'] = reenrolGapDays;
-        }
-        if (typeof campaignRef !== 'undefined') {
-            apiPayload['campaign_ref'] = campaignRef;
-        }
-        if (typeof templateCode !== 'undefined') {
-            apiPayload['template_code'] = templateCode;
-        }
-        if (typeof currentVersion !== 'undefined') {
-            apiPayload['current_version'] = currentVersion;
-        }
-        if (typeof draftVersion !== 'undefined') {
-            apiPayload['draft_version'] = draftVersion;
-        }
-        if (typeof triggerRanOn !== 'undefined') {
-            apiPayload['trigger_ran_on'] = triggerRanOn;
-        }
-        if (typeof enrolledCount !== 'undefined') {
-            apiPayload['enrolled_count'] = enrolledCount;
-        }
-        if (typeof activeCount !== 'undefined') {
-            apiPayload['active_count'] = activeCount;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "running_from", runningFrom);
+        Client.appendQuery(uri, "running_to", runningTo);
+        Client.appendQuery(uri, "created_from", createdFrom);
+        Client.appendQuery(uri, "created_to", createdTo);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "audience_code", audienceCode);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "trigger_kind", triggerKind);
+        Client.appendQuery(uri, "reenrol", reenrol);
+        Client.appendQuery(uri, "reenrol_gap_days", reenrolGapDays);
+        Client.appendQuery(uri, "campaign_ref", campaignRef);
+        Client.appendQuery(uri, "template_code", templateCode);
+        Client.appendQuery(uri, "current_version", currentVersion);
+        Client.appendQuery(uri, "draft_version", draftVersion);
+        Client.appendQuery(uri, "trigger_ran_on", triggerRanOn);
+        Client.appendQuery(uri, "enrolled_count", enrolledCount);
+        Client.appendQuery(uri, "active_count", activeCount);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -238,13 +191,18 @@ export class JourneysJourneys {
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {boolean} params.reenrol - Whether a person who finished may enter again. Off by default.
      * @param {number} params.reenrolGapDays - The least number of days between two entries. Empty means the tenant default.
-     * @param {object[]} params.steps - 
+     * @param {({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]} params.steps - 
      * @param {any} params.triggerConfig - The trigger: `{ topic, filter: [{ field, op, value }] }` for an event, `{ audience_id | audience_code }`, `{ stage }`, `{ field, offset_days }`. Frozen while live.
      * @param {TriggerKind} params.triggerKind - What enrols: `event`, `audience_join`, `lifecycle_stage` or `date_field`. Frozen while live.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      */
-    journeysJourneysCreate(params: { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: object[], triggerConfig?: any, triggerKind?: TriggerKind }): Promise<Models.Journey>;
+    journeysJourneysCreate(params: { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string }): Promise<Models.Journey>;
     /**
      * Creates the journey as a draft with version 1. `steps` and `entry` may come along; otherwise the draft starts empty. The answer carries `problems` — what stands between the draft and going live.
      *
@@ -257,22 +215,27 @@ export class JourneysJourneys {
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {boolean} reenrol - Whether a person who finished may enter again. Off by default.
      * @param {number} reenrolGapDays - The least number of days between two entries. Empty means the tenant default.
-     * @param {object[]} steps - 
+     * @param {({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]} steps - 
      * @param {any} triggerConfig - The trigger: `{ topic, filter: [{ field, op, value }] }` for an event, `{ audience_id | audience_code }`, `{ stage }`, `{ field, offset_days }`. Frozen while live.
      * @param {TriggerKind} triggerKind - What enrols: `event`, `audience_join`, `lifecycle_stage` or `date_field`. Frozen while live.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysCreate(name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: object[], triggerConfig?: any, triggerKind?: TriggerKind): Promise<Models.Journey>;
+    journeysJourneysCreate(name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string): Promise<Models.Journey>;
     journeysJourneysCreate(
-        paramsOrFirst: { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: object[], triggerConfig?: any, triggerKind?: TriggerKind } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (any)?, (any)?, (boolean)?, (number)?, (object[])?, (any)?, (TriggerKind)?]    
+        paramsOrFirst: { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (any)?, (any)?, (boolean)?, (number)?, (({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[])?, (any)?, (TriggerKind)?, (string)?]    
     ): Promise<Models.Journey> {
-        let params: { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: object[], triggerConfig?: any, triggerKind?: TriggerKind };
+        let params: { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: object[], triggerConfig?: any, triggerKind?: TriggerKind };
+            params = (paramsOrFirst || {}) as { name: string, campaignRef?: string, currency?: string, description?: string, entry?: string, goalConfig?: any, metadata?: any, reenrol?: boolean, reenrolGapDays?: number, steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -284,9 +247,10 @@ export class JourneysJourneys {
                 metadata: rest[5] as any,
                 reenrol: rest[6] as boolean,
                 reenrolGapDays: rest[7] as number,
-                steps: rest[8] as object[],
+                steps: rest[8] as ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[],
                 triggerConfig: rest[9] as any,
-                triggerKind: rest[10] as TriggerKind            
+                triggerKind: rest[10] as TriggerKind,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -302,6 +266,7 @@ export class JourneysJourneys {
         const steps = params.steps;
         const triggerConfig = params.triggerConfig;
         const triggerKind = params.triggerKind;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -348,7 +313,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -362,16 +331,53 @@ export class JourneysJourneys {
     /**
      * Every journey in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    journeysJourneysEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    journeysJourneysEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every journey in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    journeysJourneysEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    journeysJourneysEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/journeys/journeys/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -385,16 +391,53 @@ export class JourneysJourneys {
     /**
      * What the nightly purge does, callable by hand: every journey in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    journeysJourneysPurge(): Promise<Models.TrashPurgeResult> {
+    journeysJourneysPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every journey in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    journeysJourneysPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    journeysJourneysPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/journeys/journeys/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -409,43 +452,60 @@ export class JourneysJourneys {
      * The first DELETE moves the journey into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a draft that never went live goes into the trash; a journey people have been through is refused (`trash_blocked`, blocker `journey_published`) — archive it instead. A DELETE on a journey already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    journeysJourneysDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    journeysJourneysDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the journey into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a draft that never went live goes into the trash; a journey people have been through is refused (`trash_blocked`, blocker `journey_published`) — archive it instead. A DELETE on a journey already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysDelete(id: string): Promise<Models.TrashDeleteResult>;
+    journeysJourneysDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     journeysJourneysDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -490,11 +550,12 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -519,10 +580,15 @@ export class JourneysJourneys {
      * @param {number} params.reenrolGapDays - The least number of days between two entries. Empty means the tenant default.
      * @param {any} params.triggerConfig - The trigger: `{ topic, filter: [{ field, op, value }] }` for an event, `{ audience_id | audience_code }`, `{ stage }`, `{ field, offset_days }`. Frozen while live.
      * @param {TriggerKind} params.triggerKind - What enrols: `event`, `audience_join`, `lifecycle_stage` or `date_field`. Frozen while live.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      */
-    journeysJourneysUpdate(params: { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind }): Promise<Models.Journey>;
+    journeysJourneysUpdate(params: { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string }): Promise<Models.Journey>;
     /**
      * Name, description, re-enrolment, campaign. The trigger and the goal change only while the journey is not live. Status changes go through publish, pause, resume and archive.
      *
@@ -537,19 +603,24 @@ export class JourneysJourneys {
      * @param {number} reenrolGapDays - The least number of days between two entries. Empty means the tenant default.
      * @param {any} triggerConfig - The trigger: `{ topic, filter: [{ field, op, value }] }` for an event, `{ audience_id | audience_code }`, `{ stage }`, `{ field, offset_days }`. Frozen while live.
      * @param {TriggerKind} triggerKind - What enrols: `event`, `audience_join`, `lifecycle_stage` or `date_field`. Frozen while live.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysUpdate(id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind): Promise<Models.Journey>;
+    journeysJourneysUpdate(id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string): Promise<Models.Journey>;
     journeysJourneysUpdate(
-        paramsOrFirst: { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind } | string,
-        ...rest: [(string)?, (string)?, (string)?, (any)?, (any)?, (string)?, (boolean)?, (number)?, (any)?, (TriggerKind)?]    
+        paramsOrFirst: { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (any)?, (any)?, (string)?, (boolean)?, (number)?, (any)?, (TriggerKind)?, (string)?]    
     ): Promise<Models.Journey> {
-        let params: { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind };
+        let params: { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind };
+            params = (paramsOrFirst || {}) as { id: string, campaignRef?: string, currency?: string, description?: string, goalConfig?: any, metadata?: any, name?: string, reenrol?: boolean, reenrolGapDays?: number, triggerConfig?: any, triggerKind?: TriggerKind, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -562,7 +633,8 @@ export class JourneysJourneys {
                 reenrol: rest[6] as boolean,
                 reenrolGapDays: rest[7] as number,
                 triggerConfig: rest[8] as any,
-                triggerKind: rest[9] as TriggerKind            
+                triggerKind: rest[9] as TriggerKind,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -577,12 +649,13 @@ export class JourneysJourneys {
         const reenrolGapDays = params.reenrolGapDays;
         const triggerConfig = params.triggerConfig;
         const triggerKind = params.triggerKind;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
@@ -617,7 +690,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -633,37 +710,49 @@ export class JourneysJourneys {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyArchived>}
      */
-    journeysJourneysArchive(params: { id: string, data: object }): Promise<Models.JourneyArchived>;
+    journeysJourneysArchive(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.JourneyArchived>;
     /**
      * Nobody enters again; everyone still inside leaves with the reason journey_archived (up to 500 at once, the rest with the next runs).
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyArchived>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysArchive(id: string, data: object): Promise<Models.JourneyArchived>;
+    journeysJourneysArchive(id: string, data: object, idempotencyKey?: string): Promise<Models.JourneyArchived>;
     journeysJourneysArchive(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.JourneyArchived> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -672,7 +761,7 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/archive'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/archive'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -680,7 +769,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -700,10 +793,15 @@ export class JourneysJourneys {
      * @param {string} params.email - 
      * @param {string} params.key - Makes a resent request enrol once.
      * @param {string} params.market - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Enrollment>}
      */
-    journeysJourneysEnrol(params: { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string }): Promise<Models.Enrollment>;
+    journeysJourneysEnrol(params: { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string, idempotencyKey?: string }): Promise<Models.Enrollment>;
     /**
      * For a test or for support: the person enters the live version now, under the same re-enrolment rules as a trigger.
      *
@@ -713,19 +811,24 @@ export class JourneysJourneys {
      * @param {string} email - 
      * @param {string} key - Makes a resent request enrol once.
      * @param {string} market - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Enrollment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysEnrol(id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string): Promise<Models.Enrollment>;
+    journeysJourneysEnrol(id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string, idempotencyKey?: string): Promise<Models.Enrollment>;
     journeysJourneysEnrol(
-        paramsOrFirst: { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string } | string,
-        ...rest: [(string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Enrollment> {
-        let params: { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string };
+        let params: { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string };
+            params = (paramsOrFirst || {}) as { id: string, contactId?: string, data?: object, email?: string, key?: string, market?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -733,7 +836,8 @@ export class JourneysJourneys {
                 data: rest[1] as object,
                 email: rest[2] as string,
                 key: rest[3] as string,
-                market: rest[4] as string            
+                market: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -743,12 +847,13 @@ export class JourneysJourneys {
         const email = params.email;
         const key = params.key;
         const market = params.market;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/enrol'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/enrol'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -768,7 +873,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -785,23 +894,23 @@ export class JourneysJourneys {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.version - `draft` (default: the draft, else the live version), `live`, or a number.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>}
      */
-    journeysJourneysGraph(params: { id: string, version?: string }): Promise<{}>;
+    journeysJourneysGraph(params: { id: string, version?: string }): Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>;
     /**
      * What the canvas draws: the steps and edges of one version, the trigger, the goal, and the problems that would refuse publishing.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} version - `draft` (default: the draft, else the live version), `live`, or a number.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysGraph(id: string, version?: string): Promise<{}>;
+    journeysJourneysGraph(id: string, version?: string): Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>;
     journeysJourneysGraph(
         paramsOrFirst: { id: string, version?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }> {
         let params: { id: string, version?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -820,14 +929,13 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/graph'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/graph'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof version !== 'undefined') {
-            apiPayload['version'] = version;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "version", version);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -842,39 +950,50 @@ export class JourneysJourneys {
      * Writes the draft, creating it as the next version when the journey has none — a live version is never edited. A graph with problems is saved; publishing refuses it.
      *
      * @param {string} params.id - The row id, as it came back from the list.
-     * @param {object[]} params.steps - 
+     * @param {({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]} params.steps - 
      * @param {string} params.entry - The first step. Defaults to the first listed.
      * @param {string} params.notes - What changed.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>}
      */
-    journeysJourneysSaveGraph(params: { id: string, steps: object[], entry?: string, notes?: string }): Promise<{}>;
+    journeysJourneysSaveGraph(params: { id: string, steps: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], entry?: string, notes?: string, idempotencyKey?: string }): Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>;
     /**
      * Writes the draft, creating it as the next version when the journey has none — a live version is never edited. A graph with problems is saved; publishing refuses it.
      *
      * @param {string} id - The row id, as it came back from the list.
-     * @param {object[]} steps - 
+     * @param {({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]} steps - 
      * @param {string} entry - The first step. Defaults to the first listed.
      * @param {string} notes - What changed.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysSaveGraph(id: string, steps: object[], entry?: string, notes?: string): Promise<{}>;
+    journeysJourneysSaveGraph(id: string, steps: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], entry?: string, notes?: string, idempotencyKey?: string): Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }>;
     journeysJourneysSaveGraph(
-        paramsOrFirst: { id: string, steps: object[], entry?: string, notes?: string } | string,
-        ...rest: [(object[])?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { id: string, steps: object[], entry?: string, notes?: string };
+        paramsOrFirst: { id: string, steps: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], entry?: string, notes?: string, idempotencyKey?: string } | string,
+        ...rest: [(({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[])?, (string)?, (string)?, (string)?]    
+    ): Promise<{ editable?: boolean; entry?: string | null; goal?: object | null; journey_id?: string; problems?: ({ edge?: ('next' | 'yes' | 'no') | null; kind?: 'no_steps' | 'too_many_steps' | 'no_entry' | 'invalid_key' | 'duplicate_key' | 'unknown_kind' | 'wrong_edge' | 'dangling_edge' | 'loop' | 'unreachable' | 'config' | 'trigger' | 'goal'; problem?: string; step?: string | null })[]; state?: string | null; steps?: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[]; trigger?: object; version?: number | null }> {
+        let params: { id: string, steps: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], entry?: string, notes?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, steps: object[], entry?: string, notes?: string };
+            params = (paramsOrFirst || {}) as { id: string, steps: ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[], entry?: string, notes?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                steps: rest[0] as object[],
+                steps: rest[0] as ({ config?: object; key: string; kind: 'wait_duration' | 'wait_until_time' | 'wait_for_event' | 'branch_condition' | 'branch_random' | 'send_email' | 'send_sms' | 'send_whatsapp' | 'create_task' | 'set_lifecycle_stage' | 'add_to_audience' | 'update_field' | 'request_review' | 'award_points' | 'webhook' | 'exit'; label?: string | null; next?: string | null; no?: string | null; yes?: string | null })[],
                 entry: rest[1] as string,
-                notes: rest[2] as string            
+                notes: rest[2] as string,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -882,6 +1001,7 @@ export class JourneysJourneys {
         const steps = params.steps;
         const entry = params.entry;
         const notes = params.notes;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -890,7 +1010,7 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "steps"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/graph'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/graph'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof entry !== 'undefined') {
             apiPayload['entry'] = entry;
@@ -904,7 +1024,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -920,37 +1044,49 @@ export class JourneysJourneys {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      */
-    journeysJourneysPause(params: { id: string, data: object }): Promise<Models.Journey>;
+    journeysJourneysPause(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Journey>;
     /**
      * Nobody enters, nobody moves; everyone stays at their step. Waits that pass during the pause run after resume, in the job's budgeted chunks.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysPause(id: string, data: object): Promise<Models.Journey>;
+    journeysJourneysPause(id: string, data: object, idempotencyKey?: string): Promise<Models.Journey>;
     journeysJourneysPause(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Journey> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -959,7 +1095,7 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/pause'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/pause'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -967,7 +1103,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -983,37 +1123,49 @@ export class JourneysJourneys {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyPublished>}
      */
-    journeysJourneysPublish(params: { id: string, data: object }): Promise<Models.JourneyPublished>;
+    journeysJourneysPublish(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.JourneyPublished>;
     /**
      * Checks the draft, the trigger and the goal; makes the draft the live version and retires the one before. Running enrollments finish on their own version. A paused journey stays paused.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyPublished>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysPublish(id: string, data: object): Promise<Models.JourneyPublished>;
+    journeysJourneysPublish(id: string, data: object, idempotencyKey?: string): Promise<Models.JourneyPublished>;
     journeysJourneysPublish(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.JourneyPublished> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1022,7 +1174,7 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/publish'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/publish'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1030,7 +1182,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1082,14 +1238,13 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/report'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/report'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof version !== 'undefined') {
-            apiPayload['version'] = version;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "version", version);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1104,43 +1259,60 @@ export class JourneysJourneys {
      * Clears the trash marks on the journey. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    journeysJourneysRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    journeysJourneysRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the journey. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysRestore(id: string): Promise<Models.TrashRestoreResult>;
+    journeysJourneysRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     journeysJourneysRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1155,36 +1327,48 @@ export class JourneysJourneys {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      */
-    journeysJourneysResume(params: { id: string, data: object }): Promise<Models.Journey>;
+    journeysJourneysResume(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Journey>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysResume(id: string, data: object): Promise<Models.Journey>;
+    journeysJourneysResume(id: string, data: object, idempotencyKey?: string): Promise<Models.Journey>;
     journeysJourneysResume(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Journey> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1193,7 +1377,7 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/resume'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/resume'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1201,7 +1385,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1217,37 +1405,49 @@ export class JourneysJourneys {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.StepRunResult>}
      */
-    journeysJourneysRun(params: { id: string, data: object }): Promise<Models.StepRunResult>;
+    journeysJourneysRun(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.StepRunResult>;
     /**
      * The step job, limited to one live journey — what the Cockpit offers on a test journey instead of waiting for the next five-minute tick.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.StepRunResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysJourneysRun(id: string, data: object): Promise<Models.StepRunResult>;
+    journeysJourneysRun(id: string, data: object, idempotencyKey?: string): Promise<Models.StepRunResult>;
     journeysJourneysRun(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.StepRunResult> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1256,7 +1456,7 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/run'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/run'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1264,7 +1464,11 @@ export class JourneysJourneys {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1316,14 +1520,13 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/story'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/story'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof version !== 'undefined') {
-            apiPayload['version'] = version;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "version", version);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1370,11 +1573,12 @@ export class JourneysJourneys {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/journeys/{id}/timeline'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/journeys/{id}/timeline'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1429,18 +1633,13 @@ export class JourneysJourneys {
 
         const apiPath = '/v1/journeys/summary';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

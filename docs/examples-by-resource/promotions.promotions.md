@@ -51,7 +51,8 @@ const result = await promotionsPromotions.promotionsBundlesCreate({
     allocation: Allocation.BestForBuyer, // optional
     maxPerCart: 1, // optional
     selectors: null, // optional
-    unitsRequired: 1 // optional
+    unitsRequired: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -73,7 +74,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsBundlesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -123,7 +125,8 @@ const result = await promotionsPromotions.promotionsBundlesUpdate({
     name: '', // optional
     promotionId: '', // optional
     selectors: null, // optional
-    unitsRequired: 1 // optional
+    unitsRequired: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -192,7 +195,8 @@ const result = await promotionsPromotions.promotionsConditionsCreate({
     parentId: '', // optional
     position: 1, // optional
     rightSubject: '', // optional
-    subject: '' // optional
+    subject: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -203,7 +207,7 @@ console.log(result);
 Check one condition without saving it
 
 ```javascript
-import { Client, PromotionsPromotions } from "@revenexx/sdk";
+import { Client, PromotionsPromotions, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -213,7 +217,17 @@ const client = new Client()
 
 const promotionsPromotions = new PromotionsPromotions(client);
 
-const result = await promotionsPromotions.promotionsConditionsValidate();
+const result = await promotionsPromotions.promotionsConditionsValidate({
+    compareValue: null, // optional
+    compareValueTo: null, // optional
+    comparison: '', // optional
+    depth: 1, // optional
+    kind: AudiencesRulesCreateKind.Group, // optional
+    matchMode: MatchMode.All, // optional
+    rightSubject: '', // optional
+    subject: '', // optional
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -234,7 +248,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsConditionsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -291,7 +306,8 @@ const result = await promotionsPromotions.promotionsConditionsUpdate({
     position: 1, // optional
     promotionId: '', // optional
     rightSubject: '', // optional
-    subject: '' // optional
+    subject: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -348,7 +364,8 @@ const result = await promotionsPromotions.promotionsCustomEffectTypesCreate({
     description: null, // optional
     metadata: null, // optional
     payloadShape: null, // optional
-    title: null // optional
+    title: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -370,7 +387,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsCustomEffectTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -421,7 +439,8 @@ const result = await promotionsPromotions.promotionsCustomEffectTypesUpdate({
     metadata: null, // optional
     name: '', // optional
     payloadShape: null, // optional
-    title: null // optional
+    title: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -498,7 +517,8 @@ const result = await promotionsPromotions.promotionsEffectsCreate({
     targetScope: TargetScope.UnitPrice, // optional
     unitChoice: UnitChoice.Cheapest, // optional
     unitPosition: 1, // optional
-    valueType: ValueType.Percentage // optional
+    valueType: ValueType.Percentage, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -520,7 +540,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsEffectsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -584,7 +605,8 @@ const result = await promotionsPromotions.promotionsEffectsUpdate({
     targetScope: TargetScope.UnitPrice, // optional
     unitChoice: UnitChoice.Cheapest, // optional
     unitPosition: 1, // optional
-    valueType: ValueType.Percentage // optional
+    valueType: ValueType.Percentage, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -644,7 +666,8 @@ const result = await promotionsPromotions.promotionsGroupsCreate({
     metadata: null, // optional
     mode: PromotionsGroupsCreateMode.Stack, // optional
     parentId: '', // optional
-    position: 1 // optional
+    position: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -666,7 +689,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsGroupsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -718,7 +742,8 @@ const result = await promotionsPromotions.promotionsGroupsUpdate({
     mode: PromotionsGroupsCreateMode.Stack, // optional
     name: '', // optional
     parentId: '', // optional
-    position: 1 // optional
+    position: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -823,7 +848,8 @@ const result = await promotionsPromotions.promotionsPromotionsCreate({
     template: '', // optional
     timezone: '', // optional
     trashBatch: '', // optional
-    whileInStock: true // optional
+    whileInStock: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -864,7 +890,9 @@ const client = new Client()
 
 const promotionsPromotions = new PromotionsPromotions(client);
 
-const result = await promotionsPromotions.promotionsPromotionsEmptyTrash();
+const result = await promotionsPromotions.promotionsPromotionsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -884,7 +912,9 @@ const client = new Client()
 
 const promotionsPromotions = new PromotionsPromotions(client);
 
-const result = await promotionsPromotions.promotionsPromotionsPurge();
+const result = await promotionsPromotions.promotionsPromotionsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -905,7 +935,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsPromotionsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -993,7 +1024,8 @@ const result = await promotionsPromotions.promotionsPromotionsUpdate({
     template: '', // optional
     timezone: '', // optional
     trashBatch: '', // optional
-    whileInStock: true // optional
+    whileInStock: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1037,7 +1069,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsPromotionsConditionsCheck({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1061,7 +1094,8 @@ const promotionsPromotions = new PromotionsPromotions(client);
 const result = await promotionsPromotions.promotionsPromotionsCopy({
     id: '',
     code: '',
-    parts: [PromotionsPromotionsCopyParts.Conditions] // optional
+    parts: [PromotionsPromotionsCopyParts.Conditions], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1086,7 +1120,8 @@ const result = await promotionsPromotions.promotionsPromotionsEnd({
     id: '',
     at: '2026-01-01T12:00:00Z', // optional
     honourReservations: true, // optional
-    when: When.Now // optional
+    when: When.Now, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1152,7 +1187,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsPromotionsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

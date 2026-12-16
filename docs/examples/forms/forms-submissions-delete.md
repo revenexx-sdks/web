@@ -10,7 +10,8 @@ const client = new Client()
 const forms = new Forms(client);
 
 const result = await forms.formsSubmissionsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsCancel({
     id: '',
-    reason: 'Buyer cancelled by phone' // optional
+    reason: 'Buyer cancelled by phone', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -34,10 +34,12 @@ export class SalesRepsRoster {
      * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
+     * @param {string} params.photoPath - Filter to rows whose `photo_path` is exactly this value. The rep's photo, as a path on the merchant's own domain: `/cdn/…`, served there by the edge for every domain of the tenant. Resolve it against the domain the surface runs on and add the delivery's resize parameters (`?w=96&h=96&fit=cover`). It is never a storage address. Null without a photo, and every surface then shows the initials. The path changes with every new photo, so a cached old picture never stands in for a new one. Set and cleared ONLY by PUT and DELETE /sales-reps/my/photo (the rep) and /sales-reps/reps/{id}/photo (an administrator); an edit of the record that sends it is applied without it.
+     * @param {string} params.photoAssetId - Filter to rows whose `photo_asset_id` is exactly this value. The stored file behind `photo_path`, as the platform's media storage knows it (`ast_…`). Removing or replacing the photo removes that file. Written only by the photo routes, like `photo_path`. An id and not an address: nothing fetches a photo by it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsRepsList(params?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsRepsList(params?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string }): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. This is the roster: `?code=` resolves the one rep an ERP or a customer record names, `?active=false` is the list of the ones who have left, and `?territory=` groups a patch. Nothing in the answer is narrowed by who is asking: an operator and a storefront caller read the same rows, deliberately. A rep does not call this list — a rep reads their own customers at GET /sales-reps/my/customers, and a buyer the reps who carry them at GET /sales-reps/my/reps.
      *
@@ -62,19 +64,21 @@ export class SalesRepsRoster {
      * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
+     * @param {string} photoPath - Filter to rows whose `photo_path` is exactly this value. The rep's photo, as a path on the merchant's own domain: `/cdn/…`, served there by the edge for every domain of the tenant. Resolve it against the domain the surface runs on and add the delivery's resize parameters (`?w=96&h=96&fit=cover`). It is never a storage address. Null without a photo, and every surface then shows the initials. The path changes with every new photo, so a cached old picture never stands in for a new one. Set and cleared ONLY by PUT and DELETE /sales-reps/my/photo (the rep) and /sales-reps/reps/{id}/photo (an administrator); an edit of the record that sends it is applied without it.
+     * @param {string} photoAssetId - Filter to rows whose `photo_asset_id` is exactly this value. The stored file behind `photo_path`, as the platform's media storage knows it (`ast_…`). Removing or replacing the photo removes that file. Written only by the photo routes, like `photo_path`. An id and not an address: nothing fetches a photo by it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsList(id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsRepsList(id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsRepsList(
-        paramsOrFirst?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (boolean)?, (boolean)?, (string)?, (boolean)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
-        let params: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+        paramsOrFirst?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (boolean)?, (boolean)?, (string)?, (boolean)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (string)?, (string)?]    
+    ): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        let params: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -97,7 +101,9 @@ export class SalesRepsRoster {
                 updatedAt: rest[16] as string,
                 limit: rest[17] as number,
                 offset: rest[18] as number,
-                order: rest[19] as string            
+                order: rest[19] as string,
+                photoPath: rest[20] as string,
+                photoAssetId: rest[21] as string            
             };
         }
         
@@ -122,76 +128,39 @@ export class SalesRepsRoster {
         const limit = params.limit;
         const offset = params.offset;
         const order = params.order;
+        const photoPath = params.photoPath;
+        const photoAssetId = params.photoAssetId;
 
 
         const apiPath = '/v1/sales-reps/reps';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof email !== 'undefined') {
-            apiPayload['email'] = email;
-        }
-        if (typeof phone !== 'undefined') {
-            apiPayload['phone'] = phone;
-        }
-        if (typeof territory !== 'undefined') {
-            apiPayload['territory'] = territory;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof teamCode !== 'undefined') {
-            apiPayload['team_code'] = teamCode;
-        }
-        if (typeof showsEmail !== 'undefined') {
-            apiPayload['shows_email'] = showsEmail;
-        }
-        if (typeof showsPhone !== 'undefined') {
-            apiPayload['shows_phone'] = showsPhone;
-        }
-        if (typeof platformUserId !== 'undefined') {
-            apiPayload['platform_user_id'] = platformUserId;
-        }
-        if (typeof hasLogin !== 'undefined') {
-            apiPayload['has_login'] = hasLogin;
-        }
-        if (typeof customerCount !== 'undefined') {
-            apiPayload['customer_count'] = customerCount;
-        }
-        if (typeof primaryCount !== 'undefined') {
-            apiPayload['primary_count'] = primaryCount;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "email", email);
+        Client.appendQuery(uri, "phone", phone);
+        Client.appendQuery(uri, "territory", territory);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "team_code", teamCode);
+        Client.appendQuery(uri, "shows_email", showsEmail);
+        Client.appendQuery(uri, "shows_phone", showsPhone);
+        Client.appendQuery(uri, "photo_path", photoPath);
+        Client.appendQuery(uri, "photo_asset_id", photoAssetId);
+        Client.appendQuery(uri, "platform_user_id", platformUserId);
+        Client.appendQuery(uri, "has_login", hasLogin);
+        Client.appendQuery(uri, "customer_count", customerCount);
+        Client.appendQuery(uri, "primary_count", primaryCount);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -221,10 +190,15 @@ export class SalesRepsRoster {
      * @param {string} params.sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
      * @param {string} params.teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} params.territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Rep>}
      */
-    salesRepsRepsCreate(params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string }): Promise<Models.Rep>;
+    salesRepsRepsCreate(params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string }): Promise<Models.Rep>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. Two fields are owed and no more: `code` and `name`. That is deliberate and it is the whole difference from the package this replaces — an import that knows only a salesperson code and a name records a usable rep, where an app keyed on the email address would have had to invent one. A code this tenant already holds is refused with 409 rather than merged into: the unique index `(tenant_id, code)` is the guard, the pre-flight read only makes the refusal readable, and two simultaneous creates are separated by the index rather than by that read. Nothing is mailed and nobody is told — creating a rep grants no access at all. Access is the invitation's: POST /sales-reps/reps/{id}/invite.
      *
@@ -244,19 +218,24 @@ export class SalesRepsRoster {
      * @param {string} sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
      * @param {string} teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Rep>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsCreate(code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string): Promise<Models.Rep>;
+    salesRepsRepsCreate(code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string): Promise<Models.Rep>;
     salesRepsRepsCreate(
-        paramsOrFirst: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string } | string,
-        ...rest: [(string)?, (boolean)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Rep> {
-        let params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
+        let params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -274,7 +253,8 @@ export class SalesRepsRoster {
                 sourceData: rest[11] as object,
                 sourceSyncedAt: rest[12] as string,
                 teamCode: rest[13] as string,
-                territory: rest[14] as string            
+                territory: rest[14] as string,
+                idempotencyKey: rest[15] as string            
             };
         }
         
@@ -294,6 +274,7 @@ export class SalesRepsRoster {
         const sourceSyncedAt = params.sourceSyncedAt;
         const teamCode = params.teamCode;
         const territory = params.territory;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -355,7 +336,11 @@ export class SalesRepsRoster {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -369,16 +354,53 @@ export class SalesRepsRoster {
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. `customer_count` and `primary_count` on a rep follow every coverage write this app makes. Coverage that arrived another way — an import straight into the table — is not seen by those writes, so this call recounts every rep of the tenant from the coverage as it stands. Writing only the reps whose counts changed, it is free to repeat. It is also what fills the counts once after the columns arrive.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RecountResult>}
      */
-    salesRepsRepsRecount(): Promise<Models.RecountResult> {
+    salesRepsRepsRecount(params?: { idempotencyKey?: string }): Promise<Models.RecountResult>;
+    /**
+     * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. `customer_count` and `primary_count` on a rep follow every coverage write this app makes. Coverage that arrived another way — an import straight into the table — is not seen by those writes, so this call recounts every rep of the tenant from the coverage as it stands. Writing only the reps whose counts changed, it is free to repeat. It is also what fills the counts once after the columns arrive.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RecountResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsRepsRecount(idempotencyKey?: string): Promise<Models.RecountResult>;
+    salesRepsRepsRecount(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.RecountResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/sales-reps/reps/recount';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -393,43 +415,60 @@ export class SalesRepsRoster {
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. Almost always the wrong call, and the refusals say so. A rep who still carries customers is a 409 naming how many, and a rep who has ever acted for a buyer is a 409 too — the log references them by code and has no reference this app could cascade, so deleting them would leave the only record that a person acted for a buyer pointing at nobody. `PUT` with `active: false` is what "this person has left" means, and it keeps everything the history needs. What this route is for is a row created by mistake: a typo in a code, a duplicate an import filed before it was fixed. A rep with a login takes it along when no contact of the customers app uses it: the login is deleted, sessions and all, and the answer carries `login`. A login a shop buyer shares is left as it is. When that cannot be settled — the customers app unreachable, the identity service refusing the delete — nothing is removed and the answer is a 502, so the call can simply be repeated.
      *
      * @param {string} params.id - The rep to remove.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepDeleted>}
      */
-    salesRepsRepsDelete(params: { id: string }): Promise<Models.RepDeleted>;
+    salesRepsRepsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.RepDeleted>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. Almost always the wrong call, and the refusals say so. A rep who still carries customers is a 409 naming how many, and a rep who has ever acted for a buyer is a 409 too — the log references them by code and has no reference this app could cascade, so deleting them would leave the only record that a person acted for a buyer pointing at nobody. `PUT` with `active: false` is what "this person has left" means, and it keeps everything the history needs. What this route is for is a row created by mistake: a typo in a code, a duplicate an import filed before it was fixed. A rep with a login takes it along when no contact of the customers app uses it: the login is deleted, sessions and all, and the answer carries `login`. A login a shop buyer shares is left as it is. When that cannot be settled — the customers app unreachable, the identity service refusing the delete — nothing is removed and the answer is a 502, so the call can simply be repeated.
      *
      * @param {string} id - The rep to remove.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepDeleted>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsDelete(id: string): Promise<Models.RepDeleted>;
+    salesRepsRepsDelete(id: string, idempotencyKey?: string): Promise<Models.RepDeleted>;
     salesRepsRepsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.RepDeleted> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -476,11 +515,12 @@ export class SalesRepsRoster {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -511,10 +551,15 @@ export class SalesRepsRoster {
      * @param {string} params.sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
      * @param {string} params.teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} params.territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepUpdated>}
      */
-    salesRepsRepsUpdate(params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string }): Promise<Models.RepUpdated>;
+    salesRepsRepsUpdate(params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string }): Promise<Models.RepUpdated>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. A partial update: omitted fields keep their value, and a body carrying no field at all is refused rather than answered as a no-op. ⚠ This is where a rep is DEACTIVATED, with `active: false`, and that is what "this person has left" means here — the record stays, the assignments stay, and the impersonation entries naming their code keep pointing at somebody, so the history stays answerable. `code` may be sent only unchanged: both other tables store it and neither has a reference this app could follow, so a rename would silently orphan every one of them. The provenance columns are the other ones to leave alone — `source_data` holds the ETag a write-back to the ERP has to return, and an edit here does not touch it. Deactivating ends the rep's access at once — every sign-in and `me` ask for an active rep — and when the rep has a login the answer carries `login`: it is switched off and its sessions deleted only when no contact of the customers app uses it, because a buyer sharing it keeps the shop. Reactivating switches it back on under the same rule.
      *
@@ -535,19 +580,24 @@ export class SalesRepsRoster {
      * @param {string} sourceSyncedAt - When this row was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. An edit made here does not touch it: it records when the SOURCE was last seen, not when the row changed.
      * @param {string} teamCode - The team this sales user belongs to, by its code (GET /sales-reps/teams), or null for none — a person belongs to at most one. It decides what the scope `team` reaches: the customers every member of the team carries. Without a team, `team` reaches only the person's own customers. A code naming no team is refused on a write (400 `unknown_team`).
      * @param {string} territory - The patch this rep covers, as ONE piece of text and not a tree. A hierarchy of territories is deliberately out of scope: the rows that decide what a rep actually sees are the assignments, and a territory here is a label an operator groups a list by. Nothing in this app branches on it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepUpdated>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsUpdate(id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string): Promise<Models.RepUpdated>;
+    salesRepsRepsUpdate(id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string): Promise<Models.RepUpdated>;
     salesRepsRepsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.RepUpdated> {
-        let params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
+        let params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -566,7 +616,8 @@ export class SalesRepsRoster {
                 sourceData: rest[12] as object,
                 sourceSyncedAt: rest[13] as string,
                 teamCode: rest[14] as string,
-                territory: rest[15] as string            
+                territory: rest[15] as string,
+                idempotencyKey: rest[16] as string            
             };
         }
         
@@ -587,12 +638,13 @@ export class SalesRepsRoster {
         const sourceSyncedAt = params.sourceSyncedAt;
         const teamCode = params.teamCode;
         const territory = params.territory;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/reps/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -645,7 +697,11 @@ export class SalesRepsRoster {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

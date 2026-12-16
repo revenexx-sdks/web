@@ -20,9 +20,9 @@ export class ReviewsAggregates {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ReviewFigures[]; market?: string; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    reviewsAggregatesList(params?: { productIds?: string, market?: string, productId?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    reviewsAggregatesList(params?: { productIds?: string, market?: string, productId?: string, limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.ReviewFigures[]; market?: string; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * With `product_ids` (comma-separated, at most 200): one entry per product, zero for a product nobody reviewed. Without: the stored figures, paged, most reviewed first.
      *
@@ -33,14 +33,14 @@ export class ReviewsAggregates {
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ReviewFigures[]; market?: string; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsAggregatesList(productIds?: string, market?: string, productId?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    reviewsAggregatesList(productIds?: string, market?: string, productId?: string, limit?: number, offset?: number, order?: string): Promise<{ items?: Models.ReviewFigures[]; market?: string; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     reviewsAggregatesList(
         paramsOrFirst?: { productIds?: string, market?: string, productId?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.ReviewFigures[]; market?: string; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { productIds?: string, market?: string, productId?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -66,27 +66,16 @@ export class ReviewsAggregates {
 
         const apiPath = '/v1/reviews/aggregates';
         const apiPayload: Payload = {};
-        if (typeof productIds !== 'undefined') {
-            apiPayload['product_ids'] = productIds;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "product_ids", productIds);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -101,33 +90,46 @@ export class ReviewsAggregates {
      * For the named products, or for every product with reviews or figures (up to 1000 per call).
      *
      * @param {string[]} params.productIds - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ changed?: number; products?: number }>}
      */
-    reviewsAggregatesRebuild(params?: { productIds?: string[] }): Promise<{}>;
+    reviewsAggregatesRebuild(params?: { productIds?: string[], idempotencyKey?: string }): Promise<{ changed?: number; products?: number }>;
     /**
      * For the named products, or for every product with reviews or figures (up to 1000 per call).
      *
      * @param {string[]} productIds - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ changed?: number; products?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsAggregatesRebuild(productIds?: string[]): Promise<{}>;
+    reviewsAggregatesRebuild(productIds?: string[], idempotencyKey?: string): Promise<{ changed?: number; products?: number }>;
     reviewsAggregatesRebuild(
-        paramsOrFirst?: { productIds?: string[] } | string[]    
-    ): Promise<{}> {
-        let params: { productIds?: string[] };
+        paramsOrFirst?: { productIds?: string[], idempotencyKey?: string } | string[],
+        ...rest: [(string)?]    
+    ): Promise<{ changed?: number; products?: number }> {
+        let params: { productIds?: string[], idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { productIds?: string[] };
+            params = (paramsOrFirst || {}) as { productIds?: string[], idempotencyKey?: string };
         } else {
             params = {
-                productIds: paramsOrFirst as string[]            
+                productIds: paramsOrFirst as string[],
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const productIds = params.productIds;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/reviews/aggregates/rebuild';
@@ -138,7 +140,11 @@ export class ReviewsAggregates {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -185,11 +191,12 @@ export class ReviewsAggregates {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}/stars'.replace('{id}', String(id));
+        const apiPath = '/v1/reviews/reviews/{id}/stars'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

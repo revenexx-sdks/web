@@ -47,7 +47,8 @@ const client = new Client()
 const journeysTemplates = new JourneysTemplates(client);
 
 const result = await journeysTemplates.journeysTemplatesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -69,7 +70,8 @@ const client = new Client()
 const journeysTemplates = new JourneysTemplates(client);
 
 const result = await journeysTemplates.journeysTemplatesEnsure({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -93,7 +95,8 @@ const journeysTemplates = new JourneysTemplates(client);
 const result = await journeysTemplates.journeysTemplatesCopy({
     code: '',
     campaignRef: '', // optional
-    name: '' // optional
+    name: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

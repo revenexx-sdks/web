@@ -9,7 +9,9 @@ const client = new Client()
 
 const orderlists = new Orderlists(client);
 
-const result = await orderlists.orderlistsDefaults();
+const result = await orderlists.orderlistsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

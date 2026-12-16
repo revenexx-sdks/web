@@ -11,7 +11,8 @@ const pages = new Pages(client);
 
 const result = await pages.pagesPagesPurge({
     id: '',
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

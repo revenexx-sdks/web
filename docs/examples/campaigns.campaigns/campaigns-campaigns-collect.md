@@ -11,7 +11,8 @@ const campaignsCampaigns = new CampaignsCampaigns(client);
 
 const result = await campaignsCampaigns.campaignsCampaignsCollect({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

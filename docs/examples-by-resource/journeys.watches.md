@@ -53,7 +53,8 @@ const result = await journeysWatches.journeysWatchesCreate({
     market: '', // optional
     productId: '', // optional
     sku: '', // optional
-    source: '' // optional
+    source: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -75,7 +76,8 @@ const client = new Client()
 const journeysWatches = new JourneysWatches(client);
 
 const result = await journeysWatches.journeysWatchesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

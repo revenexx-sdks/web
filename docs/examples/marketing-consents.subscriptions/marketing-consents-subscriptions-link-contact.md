@@ -11,7 +11,8 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptionsLinkContact({
     id: '',
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

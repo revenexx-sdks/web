@@ -10,7 +10,8 @@ const client = new Client()
 const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsCapture({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

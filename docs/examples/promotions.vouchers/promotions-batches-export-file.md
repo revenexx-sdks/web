@@ -10,7 +10,8 @@ const client = new Client()
 const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsBatchesExportFile({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

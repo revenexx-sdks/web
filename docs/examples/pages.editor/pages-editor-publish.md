@@ -13,7 +13,9 @@ const result = await pagesEditor.pagesEditorPublish({
     pageId: '',
     actor: {}, // optional
     force: true, // optional
-    label: 'Autumn campaign' // optional
+    label: 'Autumn campaign', // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

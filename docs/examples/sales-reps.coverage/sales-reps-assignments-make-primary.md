@@ -11,7 +11,8 @@ const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentsMakePrimary({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

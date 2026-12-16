@@ -40,7 +40,8 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerCatalogAdopt({
     key: 'etracker',
     purposes: ["statistics"], // optional
-    refresh: true // optional
+    refresh: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -97,7 +98,7 @@ const result = await consentManagerRegistry.consentManagerCookiesCreate({
     name: '_ga',
     vendorId: '',
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     duration: {
         "de": "2 Jahre",
         "en": "2 years"
@@ -106,7 +107,8 @@ const result = await consentManagerRegistry.consentManagerCookiesCreate({
     id: '', // optional
     kind: ConsentManagerCookiesListKind.Cookie, // optional
     position: 1, // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -128,7 +130,8 @@ const client = new Client()
 const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerCookiesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -174,7 +177,7 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerCookiesUpdate({
     id: '',
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     duration: {
         "de": "2 Jahre",
         "en": "2 years"
@@ -185,7 +188,8 @@ const result = await consentManagerRegistry.consentManagerCookiesUpdate({
     name: '_ga', // optional
     position: 1, // optional
     updatedAt: '', // optional
-    vendorId: '' // optional
+    vendorId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -207,7 +211,8 @@ const client = new Client()
 const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerDefaultsRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -268,12 +273,13 @@ const result = await consentManagerRegistry.consentManagerPurposesCreate({
         "en": "Statistics"
     },
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     googleSignals: [GoogleSignals.AnalyticsStorage], // optional
     id: '', // optional
     isActive: true, // optional
     position: 1, // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -295,7 +301,8 @@ const client = new Client()
 const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerPurposesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -342,7 +349,7 @@ const result = await consentManagerRegistry.consentManagerPurposesUpdate({
     id: '',
     code: 'statistics', // optional
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     googleSignals: [GoogleSignals.AnalyticsStorage], // optional
     idBody: '', // optional
     isActive: true, // optional
@@ -352,7 +359,8 @@ const result = await consentManagerRegistry.consentManagerPurposesUpdate({
         "en": "Statistics"
     }, // optional
     position: 1, // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -428,7 +436,7 @@ const result = await consentManagerRegistry.consentManagerVendorsCreate({
     company: 'Google Ireland Limited', // optional
     country: 'IE', // optional
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     dpaUrl: 'https://business.safety.google/adsprocessorterms/', // optional
     hosts: ["www.google-analytics.com"], // optional
     id: '', // optional
@@ -439,10 +447,11 @@ const result = await consentManagerRegistry.consentManagerVendorsCreate({
     privacyPolicyUrl: 'https://policies.google.com/privacy', // optional
     purposes: ["statistics"], // optional
     registryKey: 'googleAnalytics', // optional
-    retentionNote: {}, // optional
+    retentionNote: null, // optional
     thirdCountryTransfer: true, // optional
     transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses', // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -464,7 +473,8 @@ const client = new Client()
 const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerVendorsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -518,7 +528,7 @@ const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     company: 'Google Ireland Limited', // optional
     country: 'IE', // optional
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     dpaUrl: 'https://business.safety.google/adsprocessorterms/', // optional
     hosts: ["www.google-analytics.com"], // optional
     idBody: '', // optional
@@ -530,10 +540,11 @@ const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     privacyPolicyUrl: 'https://policies.google.com/privacy', // optional
     purposes: ["statistics"], // optional
     registryKey: 'googleAnalytics', // optional
-    retentionNote: {}, // optional
+    retentionNote: null, // optional
     thirdCountryTransfer: true, // optional
     transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses', // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const inventoriesStock = new InventoriesStock(client);
 
 const result = await inventoriesStock.inventoriesStockMigrateProducts({
     cursor: '', // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentsUpdate({
     id: '',
-    role: 'field_sales' // optional
+    role: 'field_sales', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

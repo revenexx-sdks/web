@@ -17,7 +17,8 @@ const result = await adsSyncs.adsSyncsResult({
     memberCount: 1, // optional
     ok: true, // optional
     skippedCount: 1, // optional
-    uploadedCount: 1 // optional
+    uploadedCount: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

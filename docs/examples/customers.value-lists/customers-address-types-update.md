@@ -24,7 +24,8 @@ const result = await customersValueLists.customersAddressTypesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Shipping address', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

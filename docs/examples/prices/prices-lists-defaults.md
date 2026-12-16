@@ -9,7 +9,9 @@ const client = new Client()
 
 const prices = new Prices(client);
 
-const result = await prices.pricesListsDefaults();
+const result = await prices.pricesListsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

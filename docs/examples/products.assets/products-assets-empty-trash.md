@@ -9,7 +9,9 @@ const client = new Client()
 
 const productsAssets = new ProductsAssets(client);
 
-const result = await productsAssets.productsAssetsEmptyTrash();
+const result = await productsAssets.productsAssetsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

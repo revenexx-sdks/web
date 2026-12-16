@@ -9,7 +9,9 @@ const client = new Client()
 
 const shippingMethods = new ShippingMethods(client);
 
-const result = await shippingMethods.shippingMethodsDefaults();
+const result = await shippingMethods.shippingMethodsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

@@ -19,9 +19,9 @@ export class Punchout {
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @param {string} params.fallbackContactId - The accounts that sign an unnamed buyer in as this contact. Asked by customers before a contact is deleted for good: an account whose fallback is gone turns every buyer the ERP does not name away. Applied and echoed in `filter`; any account, enabled or not.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutPunchoutAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    punchoutAccountsList(params?: { limit?: number, offset?: number, order?: string, fallbackContactId?: string }): Promise<{}>;
+    punchoutAccountsList(params?: { limit?: number, offset?: number, order?: string, fallbackContactId?: string }): Promise<{ items?: Models.PunchoutPunchoutAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
@@ -29,14 +29,14 @@ export class Punchout {
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @param {string} fallbackContactId - The accounts that sign an unnamed buyer in as this contact. Asked by customers before a contact is deleted for good: an account whose fallback is gone turns every buyer the ERP does not name away. Applied and echoed in `filter`; any account, enabled or not.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutPunchoutAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsList(limit?: number, offset?: number, order?: string, fallbackContactId?: string): Promise<{}>;
+    punchoutAccountsList(limit?: number, offset?: number, order?: string, fallbackContactId?: string): Promise<{ items?: Models.PunchoutPunchoutAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     punchoutAccountsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, fallbackContactId?: string } | number,
         ...rest: [(number)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PunchoutPunchoutAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, fallbackContactId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -58,21 +58,14 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/accounts';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof fallbackContactId !== 'undefined') {
-            apiPayload['fallback_contact_id'] = fallbackContactId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "fallback_contact_id", fallbackContactId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -113,10 +106,15 @@ export class Punchout {
      * @param {string} params.sourceSyncedAt - When this account was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. Editing the account here does not touch it: it says when the SOURCE was last seen, not when the row changed. Null for an account no source owns.
      * @param {string} params.startPageUrl - Where a buyer of THIS account lands after entry, overriding the tenant's `storefront_url` setting. Leave it empty: the entry URL is derived from the storefront address (`entry_url`), and an override is for a buyer who should land on a page of their own. Its host is the host the entry URL is derived from.
      * @param {string} params.unknownUserPolicy - Null is ignored: a new account takes the default, a corrected one keeps its value.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      */
-    punchoutAccountsCreate(params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsCreate(params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string }): Promise<Models.PunchoutAccount>;
     /**
      *
      * @param {string} channelCode - 
@@ -147,19 +145,24 @@ export class Punchout {
      * @param {string} sourceSyncedAt - When this account was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. Editing the account here does not touch it: it says when the SOURCE was last seen, not when the row changed. Null for an account no source owns.
      * @param {string} startPageUrl - Where a buyer of THIS account lands after entry, overriding the tenant's `storefront_url` setting. Leave it empty: the entry URL is derived from the storefront address (`entry_url`), and an override is for a buyer who should land on a page of their own. Its host is the host the entry URL is derived from.
      * @param {string} unknownUserPolicy - Null is ignored: a new account takes the default, a corrected one keeps its value.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsCreate(channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsCreate(channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string): Promise<Models.PunchoutAccount>;
     punchoutAccountsCreate(
-        paramsOrFirst: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutAccount> {
-        let params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+        let params: { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+            params = (paramsOrFirst || {}) as { channelCode: string, code: string, name: string, protocol: string, authStrategy?: string, classificationTarget?: object, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, organizationId?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string };
         } else {
             params = {
                 channelCode: paramsOrFirst as string,
@@ -189,7 +192,8 @@ export class Punchout {
                 sourceData: rest[23] as object,
                 sourceSyncedAt: rest[24] as string,
                 startPageUrl: rest[25] as string,
-                unknownUserPolicy: rest[26] as string            
+                unknownUserPolicy: rest[26] as string,
+                idempotencyKey: rest[27] as string            
             };
         }
         
@@ -221,6 +225,7 @@ export class Punchout {
         const sourceSyncedAt = params.sourceSyncedAt;
         const startPageUrl = params.startPageUrl;
         const unknownUserPolicy = params.unknownUserPolicy;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof channelCode === 'undefined') {
             throw new RevenexxException('Missing required parameter: "channelCode"');
@@ -324,7 +329,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -338,42 +347,59 @@ export class Punchout {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    punchoutAccountsDelete(params: { id: string }): Promise<{}>;
+    punchoutAccountsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsDelete(id: string): Promise<{}>;
+    punchoutAccountsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     punchoutAccountsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -418,11 +444,12 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -464,10 +491,15 @@ export class Punchout {
      * @param {string} params.sourceSyncedAt - When this account was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. Editing the account here does not touch it: it says when the SOURCE was last seen, not when the row changed. Null for an account no source owns.
      * @param {string} params.startPageUrl - Where a buyer of THIS account lands after entry, overriding the tenant's `storefront_url` setting. Leave it empty: the entry URL is derived from the storefront address (`entry_url`), and an override is for a buyer who should land on a page of their own. Its host is the host the entry URL is derived from.
      * @param {string} params.unknownUserPolicy - Null is ignored: a new account takes the default, a corrected one keeps its value.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      */
-    punchoutAccountsUpdate(params: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string }): Promise<Models.PunchoutAccount>;
+    punchoutAccountsUpdate(params: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string }): Promise<Models.PunchoutAccount>;
     /**
      *
      * @param {string} id - 
@@ -499,19 +531,24 @@ export class Punchout {
      * @param {string} sourceSyncedAt - When this account was last confirmed against its source. A delta run asks for changes since it, and an operator reads it to see that a feed has gone quiet. Editing the account here does not touch it: it says when the SOURCE was last seen, not when the row changed. Null for an account no source owns.
      * @param {string} startPageUrl - Where a buyer of THIS account lands after entry, overriding the tenant's `storefront_url` setting. Leave it empty: the entry URL is derived from the storefront address (`entry_url`), and an override is for a buyer who should land on a page of their own. Its host is the host the entry URL is derived from.
      * @param {string} unknownUserPolicy - Null is ignored: a new account takes the default, a corrected one keeps its value.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsUpdate(id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string): Promise<Models.PunchoutAccount>;
+    punchoutAccountsUpdate(id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string): Promise<Models.PunchoutAccount>;
     punchoutAccountsUpdate(
-        paramsOrFirst: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string } | string,
-        ...rest: [(string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutAccount> {
-        let params: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+        let params: { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string };
+            params = (paramsOrFirst || {}) as { id: string, authStrategy?: string, channelCode?: string, classificationTarget?: object, code?: string, credentialDomain?: string, credentialIdentity?: string, credentialSecret?: string, echoEntryParameters?: boolean, enabled?: boolean, externalId?: string, externalRefs?: object, fallbackContactId?: string, frameAncestors?: string, idsCustomerName?: string, loginToken?: string, metadata?: object, name?: string, organizationId?: string, protocol?: string, protocolVersion?: string, purchaseMode?: string, secureOci?: boolean, sessionTtlOverrideMinutes?: number, sharedSecret?: string, sourceData?: object, sourceSyncedAt?: string, startPageUrl?: string, unknownUserPolicy?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -542,7 +579,8 @@ export class Punchout {
                 sourceData: rest[24] as object,
                 sourceSyncedAt: rest[25] as string,
                 startPageUrl: rest[26] as string,
-                unknownUserPolicy: rest[27] as string            
+                unknownUserPolicy: rest[27] as string,
+                idempotencyKey: rest[28] as string            
             };
         }
         
@@ -575,12 +613,13 @@ export class Punchout {
         const sourceSyncedAt = params.sourceSyncedAt;
         const startPageUrl = params.startPageUrl;
         const unknownUserPolicy = params.unknownUserPolicy;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/accounts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof authStrategy !== 'undefined') {
             apiPayload['auth_strategy'] = authStrategy;
@@ -669,7 +708,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -685,37 +728,49 @@ export class Punchout {
      *
      * @param {string} params.id - 
      * @param {string} params.cartId - The cart to produce the payload for — already priced, the way a hand-back reads one.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutReturnPreview>}
      */
-    punchoutAccountsPreview(params: { id: string, cartId: string }): Promise<Models.PunchoutReturnPreview>;
+    punchoutAccountsPreview(params: { id: string, cartId: string, idempotencyKey?: string }): Promise<Models.PunchoutReturnPreview>;
     /**
      * What a buyer's system would receive, before a buyer is in the shop: the account's mappings run over a cart that exists, through the same production code a real hand-back runs, and the field set or the document that comes out. Writes nothing — no visit, no transfer, no correlation key kept — and posts nothing. `mapping` says which mappings produced nothing and why, because a field the document deliberately leaves out reads exactly like one whose source resolved to nothing and only one of the two is a fault.
      *
      * @param {string} id - 
      * @param {string} cartId - The cart to produce the payload for — already priced, the way a hand-back reads one.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutReturnPreview>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsPreview(id: string, cartId: string): Promise<Models.PunchoutReturnPreview>;
+    punchoutAccountsPreview(id: string, cartId: string, idempotencyKey?: string): Promise<Models.PunchoutReturnPreview>;
     punchoutAccountsPreview(
-        paramsOrFirst: { id: string, cartId: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, cartId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.PunchoutReturnPreview> {
-        let params: { id: string, cartId: string };
+        let params: { id: string, cartId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, cartId: string };
+            params = (paramsOrFirst || {}) as { id: string, cartId: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                cartId: rest[0] as string            
+                cartId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const cartId = params.cartId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -724,7 +779,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "cartId"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}/preview'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/accounts/{id}/preview'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof cartId !== 'undefined') {
             apiPayload['cart_id'] = cartId;
@@ -732,7 +787,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -748,37 +807,49 @@ export class Punchout {
      *
      * @param {string} params.id - 
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryProbeResult>}
      */
-    punchoutAccountsProbe(params: { id: string, data: object }): Promise<Models.PunchoutEntryProbeResult>;
+    punchoutAccountsProbe(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.PunchoutEntryProbeResult>;
     /**
      * Punchout entry is served on the tenant's own storefront host and never by this app (adr/ADR-0002), so whether an account is reachable is a fact about somebody else's runtime — a per-DOMAIN fact, which no install-time check can see. The probe calls the account's own public entry address, carrying a single-use token this app's entry route echoes back, and records what it found: reachable, not_found, not_entry, wrong_host, tls, timeout, unreachable, unconfigured. Only the echo counts as reachable — a storefront that answers 200 with its own page for every unknown path is exactly the setup this exists to catch. The outcome, the address it was taken on and what came back are answered and kept on the account. Changing the entry URL retires the finding.
      *
      * @param {string} id - 
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryProbeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsProbe(id: string, data: object): Promise<Models.PunchoutEntryProbeResult>;
+    punchoutAccountsProbe(id: string, data: object, idempotencyKey?: string): Promise<Models.PunchoutEntryProbeResult>;
     punchoutAccountsProbe(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PunchoutEntryProbeResult> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -787,7 +858,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}/probe'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/accounts/{id}/probe'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -795,7 +866,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -811,37 +886,49 @@ export class Punchout {
      *
      * @param {string} params.id - 
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryTestResult>}
      */
-    punchoutAccountsTest(params: { id: string, data: object }): Promise<Models.PunchoutEntryTestResult>;
+    punchoutAccountsTest(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.PunchoutEntryTestResult>;
     /**
      * The operator's way to tell "the ERP is configured wrong" from "we are broken", with no procurement system in the loop. Builds the entry call this account would receive — its own credentials, in the transport its standard uses — hands it to the same adapter an ERP reaches, and answers the status, the headers and the body the storefront would have written out, rather than a summary of them. It leaves nothing that acts: an entry call opens a visit, so the visit it opened is marked as the tester's and revoked before the answer goes back, its refusals do not count against the credential throttle, and it sends no action that imports a cart. It creates no cart and records no transfer.
      *
      * @param {string} id - 
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryTestResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutAccountsTest(id: string, data: object): Promise<Models.PunchoutEntryTestResult>;
+    punchoutAccountsTest(id: string, data: object, idempotencyKey?: string): Promise<Models.PunchoutEntryTestResult>;
     punchoutAccountsTest(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PunchoutEntryTestResult> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -850,7 +937,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/accounts/{id}/test'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/accounts/{id}/test'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -858,7 +945,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -872,32 +963,45 @@ export class Punchout {
     /**
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutDefaultsResult>}
      */
-    punchoutDefaults(params: { data: object }): Promise<Models.PunchoutDefaultsResult>;
+    punchoutDefaults(params: { data: object, idempotencyKey?: string }): Promise<Models.PunchoutDefaultsResult>;
     /**
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutDefaultsResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutDefaults(data: object): Promise<Models.PunchoutDefaultsResult>;
+    punchoutDefaults(data: object, idempotencyKey?: string): Promise<Models.PunchoutDefaultsResult>;
     punchoutDefaults(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.PunchoutDefaultsResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -911,7 +1015,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -928,23 +1036,23 @@ export class Punchout {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutEntryRefusal[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    punchoutEntryRefusalsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    punchoutEntryRefusalsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.PunchoutEntryRefusal[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutEntryRefusal[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutEntryRefusalsList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    punchoutEntryRefusalsList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.PunchoutEntryRefusal[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     punchoutEntryRefusalsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PunchoutEntryRefusal[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -964,18 +1072,13 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/entry-refusals';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -996,10 +1099,15 @@ export class Punchout {
      * @param {string} params.contentType - The body content type as sent.
      * @param {object} params.headers - Request headers as sent, minus hop-by-hop and storefront session headers.
      * @param {object} params.query - Query parameters as sent — OCI carries USERNAME/PASSWORD/HOOK_URL here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryResponse>}
      */
-    punchoutEntryCxml(params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object }): Promise<Models.PunchoutEntryResponse>;
+    punchoutEntryCxml(params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string }): Promise<Models.PunchoutEntryResponse>;
     /**
      * cXML PunchOutSetupRequest for the account named in the path. The answer must be the PunchOutSetupResponse itself, in the same HTTP response — which is the whole reason ADR-0002 exists. What authenticates is Sender/Credential, not From: in the usual shape a network hub has already verified the buyer and presents its OWN credential (§5.3.2.2). Direct PunchOut (§5.7) authenticates by MAC or client certificate and is not supported. A requisition is reopened with operation — create, edit and inspect are served, with the ERP sending the lines back in the request and inspect recorded as view-only; source is not. Reached from the tenant's storefront host, never from this app's own URL and never as a public gateway route — see adr/ADR-0002. The storefront pass-through forwards the ERP's request as the envelope above and returns this answer unchanged.
      *
@@ -1010,19 +1118,24 @@ export class Punchout {
      * @param {string} contentType - The body content type as sent.
      * @param {object} headers - Request headers as sent, minus hop-by-hop and storefront session headers.
      * @param {object} query - Query parameters as sent — OCI carries USERNAME/PASSWORD/HOOK_URL here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutEntryCxml(accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object): Promise<Models.PunchoutEntryResponse>;
+    punchoutEntryCxml(accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string): Promise<Models.PunchoutEntryResponse>;
     punchoutEntryCxml(
-        paramsOrFirst: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (object)?]    
+        paramsOrFirst: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?]    
     ): Promise<Models.PunchoutEntryResponse> {
-        let params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object };
+        let params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object };
+            params = (paramsOrFirst || {}) as { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string };
         } else {
             params = {
                 accountCode: paramsOrFirst as string,
@@ -1031,7 +1144,8 @@ export class Punchout {
                 clientIp: rest[2] as string,
                 contentType: rest[3] as string,
                 headers: rest[4] as object,
-                query: rest[5] as object            
+                query: rest[5] as object,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -1042,6 +1156,7 @@ export class Punchout {
         const contentType = params.contentType;
         const headers = params.headers;
         const query = params.query;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof accountCode === 'undefined') {
             throw new RevenexxException('Missing required parameter: "accountCode"');
@@ -1050,7 +1165,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "method"');
         }
 
-        const apiPath = '/v1/punchout/entry/cxml/{account_code}'.replace('{account_code}', String(accountCode));
+        const apiPath = '/v1/punchout/entry/cxml/{account_code}'.replace('{account_code}', encodeURIComponent(Client.simpleValue(accountCode)));
         const apiPayload: Payload = {};
         if (typeof bodyB64 !== 'undefined') {
             apiPayload['body_b64'] = bodyB64;
@@ -1073,7 +1188,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1093,10 +1212,15 @@ export class Punchout {
      * @param {string} params.contentType - The body content type as sent.
      * @param {object} params.headers - Request headers as sent, minus hop-by-hop and storefront session headers.
      * @param {object} params.query - Query parameters as sent — OCI carries USERNAME/PASSWORD/HOOK_URL here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryResponse>}
      */
-    punchoutEntryIds(params: { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object }): Promise<Models.PunchoutEntryResponse>;
+    punchoutEntryIds(params: { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string }): Promise<Models.PunchoutEntryResponse>;
     /**
      * IDS entry on one shared endpoint: the account is resolved from name_kunde in the body and authenticated with pw_kunde, plus kndnr where the tenant requires it or the call sends it — what LI answers is what is enforced. POST-only with multipart/form-data — the standard rules GET out because a cart does not fit in a query string (§5.1a) — and parameter names are lower-case single words. WKE (shop), ADL (one article), AS (a search) and WKS (a cart sent in, which always becomes a NEW cart) authenticate; LI and SV are answered BEFORE authentication, because the standard sends only the action code with them and they are what makes setup self-service. HLS, the heating-label list, is refused as not implemented rather than falling through to "come in and shop". Reached from the tenant's storefront host, never from this app's own URL and never as a public gateway route — see adr/ADR-0002. The storefront pass-through forwards the ERP's request as the envelope above and returns this answer unchanged.
      *
@@ -1106,19 +1230,24 @@ export class Punchout {
      * @param {string} contentType - The body content type as sent.
      * @param {object} headers - Request headers as sent, minus hop-by-hop and storefront session headers.
      * @param {object} query - Query parameters as sent — OCI carries USERNAME/PASSWORD/HOOK_URL here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutEntryIds(method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object): Promise<Models.PunchoutEntryResponse>;
+    punchoutEntryIds(method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string): Promise<Models.PunchoutEntryResponse>;
     punchoutEntryIds(
-        paramsOrFirst: { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object } | string,
-        ...rest: [(string)?, (string)?, (string)?, (object)?, (object)?]    
+        paramsOrFirst: { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (object)?, (object)?, (string)?]    
     ): Promise<Models.PunchoutEntryResponse> {
-        let params: { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object };
+        let params: { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object };
+            params = (paramsOrFirst || {}) as { method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string };
         } else {
             params = {
                 method: paramsOrFirst as string,
@@ -1126,7 +1255,8 @@ export class Punchout {
                 clientIp: rest[1] as string,
                 contentType: rest[2] as string,
                 headers: rest[3] as object,
-                query: rest[4] as object            
+                query: rest[4] as object,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -1136,6 +1266,7 @@ export class Punchout {
         const contentType = params.contentType;
         const headers = params.headers;
         const query = params.query;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof method === 'undefined') {
             throw new RevenexxException('Missing required parameter: "method"');
@@ -1164,7 +1295,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1185,10 +1320,15 @@ export class Punchout {
      * @param {string} params.contentType - The body content type as sent.
      * @param {object} params.headers - Request headers as sent, minus hop-by-hop and storefront session headers.
      * @param {object} params.query - Query parameters as sent — OCI carries USERNAME/PASSWORD/HOOK_URL here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryResponse>}
      */
-    punchoutEntryOci(params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object }): Promise<Models.PunchoutEntryResponse>;
+    punchoutEntryOci(params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string }): Promise<Models.PunchoutEntryResponse>;
     /**
      * OCI entry for the account named in the path — V8's externalIdentifier, so an existing ERP configuration migrates unchanged. Answers a 302 to the account's start page carrying the session handle, and nothing else: no credential and no sign-in secret ride in a redirect. FUNCTION is a closed upper-case set and only its ABSENCE means "let the buyer shop"; the Level 2 functions (DETAIL, VALIDATE, SOURCING, BACKGROUND_SEARCH, DOWNLOADJSON, DETAILADD, QUANTITYCHECK) answer 501 naming the one asked for, and an undefined one a 400 — neither counts against the credential throttle. This address also carries Secure OCI's two backend legs, INITIALIZE and RETRIEVEOCI, where the cart is FETCHED rather than posted. Reached from the tenant's storefront host, never from this app's own URL and never as a public gateway route — see adr/ADR-0002. The storefront pass-through forwards the ERP's request as the envelope above and returns this answer unchanged.
      *
@@ -1199,19 +1339,24 @@ export class Punchout {
      * @param {string} contentType - The body content type as sent.
      * @param {object} headers - Request headers as sent, minus hop-by-hop and storefront session headers.
      * @param {object} query - Query parameters as sent — OCI carries USERNAME/PASSWORD/HOOK_URL here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutEntryResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutEntryOci(accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object): Promise<Models.PunchoutEntryResponse>;
+    punchoutEntryOci(accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string): Promise<Models.PunchoutEntryResponse>;
     punchoutEntryOci(
-        paramsOrFirst: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (object)?]    
+        paramsOrFirst: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?]    
     ): Promise<Models.PunchoutEntryResponse> {
-        let params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object };
+        let params: { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object };
+            params = (paramsOrFirst || {}) as { accountCode: string, method: string, bodyB64?: string, clientIp?: string, contentType?: string, headers?: object, query?: object, idempotencyKey?: string };
         } else {
             params = {
                 accountCode: paramsOrFirst as string,
@@ -1220,7 +1365,8 @@ export class Punchout {
                 clientIp: rest[2] as string,
                 contentType: rest[3] as string,
                 headers: rest[4] as object,
-                query: rest[5] as object            
+                query: rest[5] as object,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -1231,6 +1377,7 @@ export class Punchout {
         const contentType = params.contentType;
         const headers = params.headers;
         const query = params.query;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof accountCode === 'undefined') {
             throw new RevenexxException('Missing required parameter: "accountCode"');
@@ -1239,7 +1386,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "method"');
         }
 
-        const apiPath = '/v1/punchout/entry/oci/{account_code}'.replace('{account_code}', String(accountCode));
+        const apiPath = '/v1/punchout/entry/oci/{account_code}'.replace('{account_code}', encodeURIComponent(Client.simpleValue(accountCode)));
         const apiPayload: Payload = {};
         if (typeof bodyB64 !== 'undefined') {
             apiPayload['body_b64'] = bodyB64;
@@ -1262,7 +1409,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1279,23 +1430,23 @@ export class Punchout {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutFieldMapping[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    punchoutFieldMappingsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    punchoutFieldMappingsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.PunchoutFieldMapping[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutFieldMapping[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutFieldMappingsList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    punchoutFieldMappingsList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.PunchoutFieldMapping[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     punchoutFieldMappingsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PunchoutFieldMapping[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1315,18 +1466,13 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/field-mappings';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1351,10 +1497,15 @@ export class Punchout {
      * @param {number} params.position - 
      * @param {string} params.scope - 
      * @param {object} params.sourceConfig - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMapping>}
      */
-    punchoutFieldMappingsCreate(params: { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object }): Promise<Models.PunchoutFieldMapping>;
+    punchoutFieldMappingsCreate(params: { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object, idempotencyKey?: string }): Promise<Models.PunchoutFieldMapping>;
     /**
      *
      * @param {string} protocol - 
@@ -1369,19 +1520,24 @@ export class Punchout {
      * @param {number} position - 
      * @param {string} scope - 
      * @param {object} sourceConfig - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMapping>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutFieldMappingsCreate(protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object): Promise<Models.PunchoutFieldMapping>;
+    punchoutFieldMappingsCreate(protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object, idempotencyKey?: string): Promise<Models.PunchoutFieldMapping>;
     punchoutFieldMappingsCreate(
-        paramsOrFirst: { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (object)?, (number)?, (string)?, (object)?]    
+        paramsOrFirst: { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (object)?, (number)?, (string)?, (object)?, (string)?]    
     ): Promise<Models.PunchoutFieldMapping> {
-        let params: { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object };
+        let params: { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object };
+            params = (paramsOrFirst || {}) as { protocol: string, source: string, target: string, targetKind: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, scope?: string, sourceConfig?: object, idempotencyKey?: string };
         } else {
             params = {
                 protocol: paramsOrFirst as string,
@@ -1395,7 +1551,8 @@ export class Punchout {
                 mutators: rest[7] as object,
                 position: rest[8] as number,
                 scope: rest[9] as string,
-                sourceConfig: rest[10] as object            
+                sourceConfig: rest[10] as object,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -1411,6 +1568,7 @@ export class Punchout {
         const position = params.position;
         const scope = params.scope;
         const sourceConfig = params.sourceConfig;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof protocol === 'undefined') {
             throw new RevenexxException('Missing required parameter: "protocol"');
@@ -1466,7 +1624,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1515,12 +1677,11 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/field-mappings/export';
         const apiPayload: Payload = {};
-        if (typeof accountId !== 'undefined') {
-            apiPayload['account_id'] = accountId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "account_id", accountId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1537,40 +1698,52 @@ export class Punchout {
      * @param {string} params.accountId - The account the configuration belongs to.
      * @param {object} params.configuration - The configuration as the old platform stored it.
      * @param {Protocol} params.protocol - Optional, and only as a check: it has to be the protocol the account speaks. IDS has no configuration to carry over — the old platform held its document in code.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMappingImportResult>}
      */
-    punchoutFieldMappingsImport(params: { accountId: string, configuration: object, protocol?: Protocol }): Promise<Models.PunchoutFieldMappingImportResult>;
+    punchoutFieldMappingsImport(params: { accountId: string, configuration: object, protocol?: Protocol, idempotencyKey?: string }): Promise<Models.PunchoutFieldMappingImportResult>;
     /**
      * Takes a V8 `field_mapping` — the whole column, one protocol's sub-object, or what V8's own export action writes — and records it as mappings for one account. Idempotent on the record's own key (protocol, document, scope, target): re-importing a corrected configuration corrects the rows rather than adding beside them, which is what makes a migration rehearsable. A rule this vocabulary cannot express is NEVER stored and comes back in `refused` with the target it filled, the type it named and why; `skipped` names a group the old platform itself never read.
      *
      * @param {string} accountId - The account the configuration belongs to.
      * @param {object} configuration - The configuration as the old platform stored it.
      * @param {Protocol} protocol - Optional, and only as a check: it has to be the protocol the account speaks. IDS has no configuration to carry over — the old platform held its document in code.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMappingImportResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutFieldMappingsImport(accountId: string, configuration: object, protocol?: Protocol): Promise<Models.PunchoutFieldMappingImportResult>;
+    punchoutFieldMappingsImport(accountId: string, configuration: object, protocol?: Protocol, idempotencyKey?: string): Promise<Models.PunchoutFieldMappingImportResult>;
     punchoutFieldMappingsImport(
-        paramsOrFirst: { accountId: string, configuration: object, protocol?: Protocol } | string,
-        ...rest: [(object)?, (Protocol)?]    
+        paramsOrFirst: { accountId: string, configuration: object, protocol?: Protocol, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (Protocol)?, (string)?]    
     ): Promise<Models.PunchoutFieldMappingImportResult> {
-        let params: { accountId: string, configuration: object, protocol?: Protocol };
+        let params: { accountId: string, configuration: object, protocol?: Protocol, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { accountId: string, configuration: object, protocol?: Protocol };
+            params = (paramsOrFirst || {}) as { accountId: string, configuration: object, protocol?: Protocol, idempotencyKey?: string };
         } else {
             params = {
                 accountId: paramsOrFirst as string,
                 configuration: rest[0] as object,
-                protocol: rest[1] as Protocol            
+                protocol: rest[1] as Protocol,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const accountId = params.accountId;
         const configuration = params.configuration;
         const protocol = params.protocol;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof accountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "accountId"');
@@ -1593,7 +1766,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1607,42 +1784,59 @@ export class Punchout {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    punchoutFieldMappingsDelete(params: { id: string }): Promise<{}>;
+    punchoutFieldMappingsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutFieldMappingsDelete(id: string): Promise<{}>;
+    punchoutFieldMappingsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     punchoutFieldMappingsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1687,11 +1881,12 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1717,10 +1912,15 @@ export class Punchout {
      * @param {object} params.sourceConfig - 
      * @param {string} params.target - 
      * @param {string} params.targetKind - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMapping>}
      */
-    punchoutFieldMappingsUpdate(params: { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string }): Promise<Models.PunchoutFieldMapping>;
+    punchoutFieldMappingsUpdate(params: { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string, idempotencyKey?: string }): Promise<Models.PunchoutFieldMapping>;
     /**
      *
      * @param {string} id - 
@@ -1736,19 +1936,24 @@ export class Punchout {
      * @param {object} sourceConfig - 
      * @param {string} target - 
      * @param {string} targetKind - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMapping>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutFieldMappingsUpdate(id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string): Promise<Models.PunchoutFieldMapping>;
+    punchoutFieldMappingsUpdate(id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string, idempotencyKey?: string): Promise<Models.PunchoutFieldMapping>;
     punchoutFieldMappingsUpdate(
-        paramsOrFirst: { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (object)?, (number)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (object)?, (number)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutFieldMapping> {
-        let params: { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string };
+        let params: { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string };
+            params = (paramsOrFirst || {}) as { id: string, accountId?: string, document?: string, emit?: string, enabled?: boolean, mutators?: object, position?: number, protocol?: string, scope?: string, source?: string, sourceConfig?: object, target?: string, targetKind?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1763,7 +1968,8 @@ export class Punchout {
                 source: rest[8] as string,
                 sourceConfig: rest[9] as object,
                 target: rest[10] as string,
-                targetKind: rest[11] as string            
+                targetKind: rest[11] as string,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -1780,12 +1986,13 @@ export class Punchout {
         const sourceConfig = params.sourceConfig;
         const target = params.target;
         const targetKind = params.targetKind;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/field-mappings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof accountId !== 'undefined') {
             apiPayload['account_id'] = accountId;
@@ -1826,7 +2033,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1843,23 +2054,23 @@ export class Punchout {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutSession[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    punchoutSessionsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    punchoutSessionsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.PunchoutSession[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutSession[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    punchoutSessionsList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.PunchoutSession[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     punchoutSessionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PunchoutSession[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1879,18 +2090,13 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/sessions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1931,10 +2137,15 @@ export class Punchout {
      * @param {string} params.secureTransmissionId - 
      * @param {string} params.status - 
      * @param {string} params.transferredAt - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutSession>}
      */
-    punchoutSessionsCreate(params: { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string }): Promise<Models.PunchoutSession>;
+    punchoutSessionsCreate(params: { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string }): Promise<Models.PunchoutSession>;
     /**
      *
      * @param {string} accountId - 
@@ -1965,19 +2176,24 @@ export class Punchout {
      * @param {string} secureTransmissionId - 
      * @param {string} status - 
      * @param {string} transferredAt - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutSession>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsCreate(accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string): Promise<Models.PunchoutSession>;
+    punchoutSessionsCreate(accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string): Promise<Models.PunchoutSession>;
     punchoutSessionsCreate(
-        paramsOrFirst: { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutSession> {
-        let params: { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string };
+        let params: { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string };
+            params = (paramsOrFirst || {}) as { accountId: string, channelCode: string, expiresAt: string, protocol: string, psid: string, cartId?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 accountId: paramsOrFirst as string,
@@ -2007,7 +2223,8 @@ export class Punchout {
                 secureSessionUsedAt: rest[23] as string,
                 secureTransmissionId: rest[24] as string,
                 status: rest[25] as string,
-                transferredAt: rest[26] as string            
+                transferredAt: rest[26] as string,
+                idempotencyKey: rest[27] as string            
             };
         }
         
@@ -2039,6 +2256,7 @@ export class Punchout {
         const secureTransmissionId = params.secureTransmissionId;
         const status = params.status;
         const transferredAt = params.transferredAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof accountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "accountId"');
@@ -2145,7 +2363,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2159,42 +2381,59 @@ export class Punchout {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    punchoutSessionsDelete(params: { id: string }): Promise<{}>;
+    punchoutSessionsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsDelete(id: string): Promise<{}>;
+    punchoutSessionsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     punchoutSessionsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2239,11 +2478,12 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2285,10 +2525,15 @@ export class Punchout {
      * @param {string} params.secureTransmissionId - 
      * @param {string} params.status - 
      * @param {string} params.transferredAt - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutSession>}
      */
-    punchoutSessionsUpdate(params: { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string }): Promise<Models.PunchoutSession>;
+    punchoutSessionsUpdate(params: { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string }): Promise<Models.PunchoutSession>;
     /**
      *
      * @param {string} id - 
@@ -2320,19 +2565,24 @@ export class Punchout {
      * @param {string} secureTransmissionId - 
      * @param {string} status - 
      * @param {string} transferredAt - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutSession>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsUpdate(id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string): Promise<Models.PunchoutSession>;
+    punchoutSessionsUpdate(id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string): Promise<Models.PunchoutSession>;
     punchoutSessionsUpdate(
-        paramsOrFirst: { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutSession> {
-        let params: { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string };
+        let params: { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, accountId?: string, cartId?: string, channelCode?: string, claimedAt?: string, closedReason?: string, contactId?: string, correlationKey?: string, entryAction?: string, entryIntent?: object, entryPayload?: object, expiresAt?: string, externalUserId?: string, orderId?: string, orderNumber?: string, orderStatus?: string, orderedAt?: string, organizationId?: string, origin?: string, protocol?: string, psid?: string, purchaseMode?: string, returnMethod?: string, returnUrl?: string, secureSessionId?: string, secureSessionUsedAt?: string, secureTransmissionId?: string, status?: string, transferredAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -2363,7 +2613,8 @@ export class Punchout {
                 secureSessionUsedAt: rest[24] as string,
                 secureTransmissionId: rest[25] as string,
                 status: rest[26] as string,
-                transferredAt: rest[27] as string            
+                transferredAt: rest[27] as string,
+                idempotencyKey: rest[28] as string            
             };
         }
         
@@ -2396,12 +2647,13 @@ export class Punchout {
         const secureTransmissionId = params.secureTransmissionId;
         const status = params.status;
         const transferredAt = params.transferredAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/sessions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof accountId !== 'undefined') {
             apiPayload['account_id'] = accountId;
@@ -2490,7 +2742,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2506,37 +2762,49 @@ export class Punchout {
      *
      * @param {string} params.psid - 
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutClaim>}
      */
-    punchoutSessionsClaim(params: { psid: string, data: object }): Promise<Models.PunchoutClaim>;
+    punchoutSessionsClaim(params: { psid: string, data: object, idempotencyKey?: string }): Promise<Models.PunchoutClaim>;
     /**
      * The start of a punchout visit in the shop. Resolves the buyer the external system named to an ordinary contact — the named one, else the account's fallback contact, else whatever the account's policy for an unknown name says — gives the visit a cart of its own if it brought none (a new, empty one, owned by the visit's handle rather than by the contact, because one contact may carry several ERP users' visits at once), asks the app that owns buyer authentication to sign that contact in, and answers the secret together with the channel, the action and that cart. The secret is single-use and short-lived: redeem it server-side, and keep it out of a redirect URL, a browser history and a Referer. Answered exactly ONCE — the handle travelled through the external system in the clear. A second claim, an expired or revoked visit, one already handed back and a handle nobody minted all get the same answer, deliberately.
      *
      * @param {string} psid - 
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutClaim>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsClaim(psid: string, data: object): Promise<Models.PunchoutClaim>;
+    punchoutSessionsClaim(psid: string, data: object, idempotencyKey?: string): Promise<Models.PunchoutClaim>;
     punchoutSessionsClaim(
-        paramsOrFirst: { psid: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { psid: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PunchoutClaim> {
-        let params: { psid: string, data: object };
+        let params: { psid: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { psid: string, data: object };
+            params = (paramsOrFirst || {}) as { psid: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 psid: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const psid = params.psid;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof psid === 'undefined') {
             throw new RevenexxException('Missing required parameter: "psid"');
@@ -2545,7 +2813,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{psid}/claim'.replace('{psid}', String(psid));
+        const apiPath = '/v1/punchout/sessions/{psid}/claim'.replace('{psid}', encodeURIComponent(Client.simpleValue(psid)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2553,7 +2821,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2569,37 +2841,49 @@ export class Punchout {
      *
      * @param {string} params.psid - 
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutOrdered>}
      */
-    punchoutSessionsOrdered(params: { psid: string, data: object }): Promise<Models.PunchoutOrdered>;
+    punchoutSessionsOrdered(params: { psid: string, data: object, idempotencyKey?: string }): Promise<Models.PunchoutOrdered>;
     /**
      * The other way an IDS visit ends, for an account whose purchase mode is order: the buyer checked out in the shop, and the order is an ORDINARY order placed through the ordinary checkout. Call it after the checkout. This app believes the orders app, not the caller: it reads the order the visit's cart became, records its id, number and status on the visit and closes it as ordered. An order awaiting the buyer organisation's approval counts — the cart is converted either way — and a later decline changes nothing here. A visit that ran out while the buyer checked out is still closed as ordered when the order was created before it ran out. A retried call answers the visit as it was closed.
      *
      * @param {string} psid - 
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutOrdered>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsOrdered(psid: string, data: object): Promise<Models.PunchoutOrdered>;
+    punchoutSessionsOrdered(psid: string, data: object, idempotencyKey?: string): Promise<Models.PunchoutOrdered>;
     punchoutSessionsOrdered(
-        paramsOrFirst: { psid: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { psid: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PunchoutOrdered> {
-        let params: { psid: string, data: object };
+        let params: { psid: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { psid: string, data: object };
+            params = (paramsOrFirst || {}) as { psid: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 psid: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const psid = params.psid;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof psid === 'undefined') {
             throw new RevenexxException('Missing required parameter: "psid"');
@@ -2608,7 +2892,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{psid}/ordered'.replace('{psid}', String(psid));
+        const apiPath = '/v1/punchout/sessions/{psid}/ordered'.replace('{psid}', encodeURIComponent(Client.simpleValue(psid)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2616,7 +2900,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2632,37 +2920,49 @@ export class Punchout {
      *
      * @param {string} params.psid - 
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutReturnPayload>}
      */
-    punchoutSessionsReturn(params: { psid: string, data: object }): Promise<Models.PunchoutReturnPayload>;
+    punchoutSessionsReturn(params: { psid: string, data: object, idempotencyKey?: string }): Promise<Models.PunchoutReturnPayload>;
     /**
      * The end of a punchout visit. Answers where the cart goes, by which method and encoding, and the mapped fields to submit — one shape for all three protocols, whether that means dozens of named fields (OCI) or one field holding a whole document (cXML, IDS). The payload is ANSWERED, never posted from here: a request from this app carries none of the buyer's ERP session, and the protocols that expect a browser form post would reject it even if it did. Records a transfer with its normalised lines and the exact payload, mints a correlation key into that payload so an order arriving weeks later can be matched to it, and closes the visit as transferred. Creates NO order and reserves NO stock — the procurement system has decided nothing. On an IDS account whose purchase mode is order_and_transfer the cart was already ordered through the ordinary checkout: the hand-back requires that order, reads it from the orders app, names it in the document (RueckgabeKZ, OrderConfNo) and on the transfer, and closes the visit as transferred. A retried call answers the same payload and records no second transfer; a visit that expired or was revoked is refused, with the same answer a handle that never existed gets.
      *
      * @param {string} psid - 
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutReturnPayload>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutSessionsReturn(psid: string, data: object): Promise<Models.PunchoutReturnPayload>;
+    punchoutSessionsReturn(psid: string, data: object, idempotencyKey?: string): Promise<Models.PunchoutReturnPayload>;
     punchoutSessionsReturn(
-        paramsOrFirst: { psid: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { psid: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PunchoutReturnPayload> {
-        let params: { psid: string, data: object };
+        let params: { psid: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { psid: string, data: object };
+            params = (paramsOrFirst || {}) as { psid: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 psid: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const psid = params.psid;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof psid === 'undefined') {
             throw new RevenexxException('Missing required parameter: "psid"');
@@ -2671,7 +2971,7 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/punchout/sessions/{psid}/return'.replace('{psid}', String(psid));
+        const apiPath = '/v1/punchout/sessions/{psid}/return'.replace('{psid}', encodeURIComponent(Client.simpleValue(psid)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2679,7 +2979,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2703,6 +3007,7 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2719,23 +3024,23 @@ export class Punchout {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutTransferItem[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    punchoutTransferItemsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    punchoutTransferItemsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.PunchoutTransferItem[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutTransferItem[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutTransferItemsList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    punchoutTransferItemsList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.PunchoutTransferItem[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     punchoutTransferItemsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PunchoutTransferItem[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2755,18 +3060,13 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/transfer-items';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2793,10 +3093,15 @@ export class Punchout {
      * @param {number} params.taxRate - 
      * @param {string} params.unit - 
      * @param {number} params.unitPrice - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransferItem>}
      */
-    punchoutTransferItemsCreate(params: { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number }): Promise<Models.PunchoutTransferItem>;
+    punchoutTransferItemsCreate(params: { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number, idempotencyKey?: string }): Promise<Models.PunchoutTransferItem>;
     /**
      *
      * @param {string} name - 
@@ -2813,19 +3118,24 @@ export class Punchout {
      * @param {number} taxRate - 
      * @param {string} unit - 
      * @param {number} unitPrice - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransferItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutTransferItemsCreate(name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number): Promise<Models.PunchoutTransferItem>;
+    punchoutTransferItemsCreate(name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number, idempotencyKey?: string): Promise<Models.PunchoutTransferItem>;
     punchoutTransferItemsCreate(
-        paramsOrFirst: { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number } | string,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (number)?, (number)?, (object)?, (number)?, (string)?, (string)?, (number)?, (string)?, (number)?]    
+        paramsOrFirst: { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (number)?, (number)?, (object)?, (number)?, (string)?, (string)?, (number)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.PunchoutTransferItem> {
-        let params: { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number };
+        let params: { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number };
+            params = (paramsOrFirst || {}) as { name: string, quantity: number, transferId: string, currency?: string, externalRef?: string, lineGross?: number, lineNet?: number, metadata?: object, position?: number, productId?: string, sku?: string, taxRate?: number, unit?: string, unitPrice?: number, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -2841,7 +3151,8 @@ export class Punchout {
                 sku: rest[9] as string,
                 taxRate: rest[10] as number,
                 unit: rest[11] as string,
-                unitPrice: rest[12] as number            
+                unitPrice: rest[12] as number,
+                idempotencyKey: rest[13] as string            
             };
         }
         
@@ -2859,6 +3170,7 @@ export class Punchout {
         const taxRate = params.taxRate;
         const unit = params.unit;
         const unitPrice = params.unitPrice;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -2917,7 +3229,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2962,11 +3278,12 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/transfer-items/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/transfer-items/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2983,23 +3300,23 @@ export class Punchout {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutTransfer[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    punchoutTransfersList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    punchoutTransfersList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.PunchoutTransfer[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PunchoutTransfer[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutTransfersList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    punchoutTransfersList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.PunchoutTransfer[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     punchoutTransfersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PunchoutTransfer[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3019,18 +3336,13 @@ export class Punchout {
 
         const apiPath = '/v1/punchout/transfers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3057,17 +3369,22 @@ export class Punchout {
      * @param {string} params.matchedOrderId - 
      * @param {string} params.organizationId - 
      * @param {object} params.payload - 
-     * @param {object[]} params.problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
+     * @param {({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[]} params.problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
      * @param {object} params.sourceData - What the receiving system said back, kept as it said it — the acknowledgement, its ETag, and the fields of it this app does not model. A transfer is evidence and is added to but never rewritten, so this is where a later answer about it goes rather than over `payload`, which is what was handed over and must stay as it was handed over.
      * @param {string} params.sourceSyncedAt - When this transfer was last confirmed against the system that received it — what an acknowledgement run stamps, and what tells an operator that the receipts have stopped arriving. Null while nobody has confirmed it, which is every transfer this app writes on its own: a hand-back answers a payload for a browser to submit, and whether it arrived is somebody else's answer.
      * @param {string} params.targetUrl - 
      * @param {number} params.totalGross - 
      * @param {number} params.totalNet - 
      * @param {string} params.transferredAt - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransfer>}
      */
-    punchoutTransfersCreate(params: { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string }): Promise<Models.PunchoutTransfer>;
+    punchoutTransfersCreate(params: { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string }): Promise<Models.PunchoutTransfer>;
     /**
      *
      * @param {string} accountId - 
@@ -3084,26 +3401,31 @@ export class Punchout {
      * @param {string} matchedOrderId - 
      * @param {string} organizationId - 
      * @param {object} payload - 
-     * @param {object[]} problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
+     * @param {({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[]} problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
      * @param {object} sourceData - What the receiving system said back, kept as it said it — the acknowledgement, its ETag, and the fields of it this app does not model. A transfer is evidence and is added to but never rewritten, so this is where a later answer about it goes rather than over `payload`, which is what was handed over and must stay as it was handed over.
      * @param {string} sourceSyncedAt - When this transfer was last confirmed against the system that received it — what an acknowledgement run stamps, and what tells an operator that the receipts have stopped arriving. Null while nobody has confirmed it, which is every transfer this app writes on its own: a hand-back answers a payload for a browser to submit, and whether it arrived is somebody else's answer.
      * @param {string} targetUrl - 
      * @param {number} totalGross - 
      * @param {number} totalNet - 
      * @param {string} transferredAt - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransfer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutTransfersCreate(accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string): Promise<Models.PunchoutTransfer>;
+    punchoutTransfersCreate(accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string): Promise<Models.PunchoutTransfer>;
     punchoutTransfersCreate(
-        paramsOrFirst: { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (number)?, (string)?, (string)?, (string)?, (object)?, (object[])?, (object)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst: { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (number)?, (string)?, (string)?, (string)?, (object)?, (({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[])?, (object)?, (string)?, (string)?, (number)?, (number)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutTransfer> {
-        let params: { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string };
+        let params: { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string };
+            params = (paramsOrFirst || {}) as { accountId: string, correlationKey: string, protocol: string, sessionId: string, cartId?: string, contactId?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 accountId: paramsOrFirst as string,
@@ -3120,13 +3442,14 @@ export class Punchout {
                 matchedOrderId: rest[10] as string,
                 organizationId: rest[11] as string,
                 payload: rest[12] as object,
-                problems: rest[13] as object[],
+                problems: rest[13] as ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[],
                 sourceData: rest[14] as object,
                 sourceSyncedAt: rest[15] as string,
                 targetUrl: rest[16] as string,
                 totalGross: rest[17] as number,
                 totalNet: rest[18] as number,
-                transferredAt: rest[19] as string            
+                transferredAt: rest[19] as string,
+                idempotencyKey: rest[20] as string            
             };
         }
         
@@ -3151,6 +3474,7 @@ export class Punchout {
         const totalGross = params.totalGross;
         const totalNet = params.totalNet;
         const transferredAt = params.transferredAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof accountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "accountId"');
@@ -3233,7 +3557,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3278,11 +3606,12 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3308,7 +3637,7 @@ export class Punchout {
      * @param {string} params.matchedOrderId - 
      * @param {string} params.organizationId - 
      * @param {object} params.payload - 
-     * @param {object[]} params.problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
+     * @param {({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[]} params.problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
      * @param {string} params.protocol - 
      * @param {string} params.sessionId - 
      * @param {object} params.sourceData - What the receiving system said back, kept as it said it — the acknowledgement, its ETag, and the fields of it this app does not model. A transfer is evidence and is added to but never rewritten, so this is where a later answer about it goes rather than over `payload`, which is what was handed over and must stay as it was handed over.
@@ -3317,10 +3646,15 @@ export class Punchout {
      * @param {number} params.totalGross - 
      * @param {number} params.totalNet - 
      * @param {string} params.transferredAt - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransfer>}
      */
-    punchoutTransfersUpdate(params: { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string }): Promise<Models.PunchoutTransfer>;
+    punchoutTransfersUpdate(params: { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string }): Promise<Models.PunchoutTransfer>;
     /**
      *
      * @param {string} id - 
@@ -3336,7 +3670,7 @@ export class Punchout {
      * @param {string} matchedOrderId - 
      * @param {string} organizationId - 
      * @param {object} payload - 
-     * @param {object[]} problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
+     * @param {({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[]} problems - Every field the payload is missing, and why: a mapping that failed, or a value the protocol's type could not take. Empty when nothing is missing. `transfer.degraded` announces the same, once.
      * @param {string} protocol - 
      * @param {string} sessionId - 
      * @param {object} sourceData - What the receiving system said back, kept as it said it — the acknowledgement, its ETag, and the fields of it this app does not model. A transfer is evidence and is added to but never rewritten, so this is where a later answer about it goes rather than over `payload`, which is what was handed over and must stay as it was handed over.
@@ -3345,19 +3679,24 @@ export class Punchout {
      * @param {number} totalGross - 
      * @param {number} totalNet - 
      * @param {string} transferredAt - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransfer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    punchoutTransfersUpdate(id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string): Promise<Models.PunchoutTransfer>;
+    punchoutTransfersUpdate(id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string): Promise<Models.PunchoutTransfer>;
     punchoutTransfersUpdate(
-        paramsOrFirst: { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (number)?, (string)?, (string)?, (string)?, (object)?, (object[])?, (string)?, (string)?, (object)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst: { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (number)?, (string)?, (string)?, (string)?, (object)?, (({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[])?, (string)?, (string)?, (object)?, (string)?, (string)?, (number)?, (number)?, (string)?, (string)?]    
     ): Promise<Models.PunchoutTransfer> {
-        let params: { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string };
+        let params: { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: object[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, accountId?: string, cartId?: string, contactId?: string, correlationKey?: string, currency?: string, externalId?: string, externalRefs?: object, itemCount?: number, matchedAt?: string, matchedOrderId?: string, organizationId?: string, payload?: object, problems?: ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[], protocol?: string, sessionId?: string, sourceData?: object, sourceSyncedAt?: string, targetUrl?: string, totalGross?: number, totalNet?: number, transferredAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -3373,7 +3712,7 @@ export class Punchout {
                 matchedOrderId: rest[9] as string,
                 organizationId: rest[10] as string,
                 payload: rest[11] as object,
-                problems: rest[12] as object[],
+                problems: rest[12] as ({ kind: 'failed' | 'dropped'; line?: number | null; reason: string; scope?: ('cart' | 'line' | 'unserved_line') | null; target: string; value?: any })[],
                 protocol: rest[13] as string,
                 sessionId: rest[14] as string,
                 sourceData: rest[15] as object,
@@ -3381,7 +3720,8 @@ export class Punchout {
                 targetUrl: rest[17] as string,
                 totalGross: rest[18] as number,
                 totalNet: rest[19] as number,
-                transferredAt: rest[20] as string            
+                transferredAt: rest[20] as string,
+                idempotencyKey: rest[21] as string            
             };
         }
         
@@ -3407,12 +3747,13 @@ export class Punchout {
         const totalGross = params.totalGross;
         const totalNet = params.totalNet;
         const transferredAt = params.transferredAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/punchout/transfers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof accountId !== 'undefined') {
             apiPayload['account_id'] = accountId;
@@ -3480,7 +3821,11 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3504,6 +3849,7 @@ export class Punchout {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3550,11 +3896,12 @@ export class Punchout {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/punchout/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/punchout/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

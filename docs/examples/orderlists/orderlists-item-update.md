@@ -25,7 +25,10 @@ const result = await orderlists.orderlistsItemUpdate({
     }, // optional
     name: 'Copy paper A4, 80 g/m², white', // optional
     position: 0, // optional
-    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    positionTexts: [
+        "Deliver to bay 3",
+        "Engraving: Team A"
+    ], // optional
     price: 3.49, // optional
     productId: '', // optional
     quantity: 12, // optional
@@ -40,7 +43,8 @@ const result = await orderlists.orderlistsItemUpdate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     subcategorySlug: 'paper', // optional
     taxRate: 19, // optional
-    unit: 'piece' // optional
+    unit: 'piece', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

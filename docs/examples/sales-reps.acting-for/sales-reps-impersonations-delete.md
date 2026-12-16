@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsActingFor = new SalesRepsActingFor(client);
 
 const result = await salesRepsActingFor.salesRepsImpersonationsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

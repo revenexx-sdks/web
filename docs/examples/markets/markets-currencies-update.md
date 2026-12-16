@@ -15,7 +15,8 @@ const result = await markets.marketsCurrenciesUpdate({
     active: true, // optional
     code: 'EUR', // optional
     isDefault: true, // optional
-    position: 0 // optional
+    position: 0, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

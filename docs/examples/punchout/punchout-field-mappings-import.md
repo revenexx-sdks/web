@@ -12,7 +12,8 @@ const punchout = new Punchout(client);
 const result = await punchout.punchoutFieldMappingsImport({
     accountId: '',
     configuration: {},
-    protocol: Protocol.Oci // optional
+    protocol: Protocol.Oci, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

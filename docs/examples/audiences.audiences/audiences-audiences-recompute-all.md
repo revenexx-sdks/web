@@ -9,7 +9,9 @@ const client = new Client()
 
 const audiencesAudiences = new AudiencesAudiences(client);
 
-const result = await audiencesAudiences.audiencesAudiencesRecomputeAll();
+const result = await audiencesAudiences.audiencesAudiencesRecomputeAll({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

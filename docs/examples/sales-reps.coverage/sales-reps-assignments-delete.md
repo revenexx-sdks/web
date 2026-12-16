@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

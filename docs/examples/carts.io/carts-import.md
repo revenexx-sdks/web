@@ -32,7 +32,8 @@ const result = await cartsIo.cartsImport({
     profileId: '', // optional
     sessionKeyBody: 'a1b2c3d4e5f6', // optional
     targetCartId: '', // optional
-    xlsx: 'UEsDBBQABgAIAAAAIQ…' // optional
+    xlsx: 'UEsDBBQABgAIAAAAIQ…', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthMagicLinkConfirm({
     secret: '',
-    userId: ''
+    userId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

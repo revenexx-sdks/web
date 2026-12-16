@@ -14,7 +14,8 @@ const result = await forms.formsSubmissionsPrune({
     formSlug: 'contact', // optional
     isPreview: true, // optional
     olderThanDays: 1, // optional
-    status: FormsSubmissionsPruneStatus.New // optional
+    status: FormsSubmissionsPruneStatus.New, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

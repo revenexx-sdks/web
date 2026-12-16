@@ -9,7 +9,9 @@ const client = new Client()
 
 const pagesCollaboration = new PagesCollaboration(client);
 
-const result = await pagesCollaboration.pagesEditorNotificationsMarkAllRead();
+const result = await pagesCollaboration.pagesEditorNotificationsMarkAllRead({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

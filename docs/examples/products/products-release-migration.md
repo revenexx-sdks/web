@@ -11,7 +11,8 @@ const products = new Products(client);
 
 const result = await products.productsReleaseMigration({
     cursor: '', // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

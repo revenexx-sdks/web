@@ -50,7 +50,8 @@ const client = new Client()
 const campaignsTouches = new CampaignsTouches(client);
 
 const result = await campaignsTouches.campaignsTouchesIngest({
-    touches: []
+    touches: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -9,7 +9,9 @@ const client = new Client()
 
 const shippingCarriers = new ShippingCarriers(client);
 
-const result = await shippingCarriers.shippingCarriersDefaults();
+const result = await shippingCarriers.shippingCarriersDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

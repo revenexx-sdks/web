@@ -10,7 +10,8 @@ const client = new Client()
 const promotionsPromotions = new PromotionsPromotions(client);
 
 const result = await promotionsPromotions.promotionsGroupsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

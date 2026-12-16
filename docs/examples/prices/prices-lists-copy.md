@@ -12,7 +12,8 @@ const prices = new Prices(client);
 const result = await prices.pricesListsCopy({
     id: '',
     code: 'dealer-de-2027',
-    parts: [Parts.Prices] // optional
+    parts: [Parts.Prices], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

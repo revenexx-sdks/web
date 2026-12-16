@@ -11,7 +11,8 @@ const products = new Products(client);
 
 const result = await products.productsCompleteness({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

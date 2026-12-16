@@ -13,7 +13,8 @@ const result = await consentManagerPolicy.consentManagerBannerUpdate({
     imprintUrl: '/impressum', // optional
     layout: Layout.Box, // optional
     privacyUrl: '/datenschutz', // optional
-    texts: {} // optional
+    texts: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

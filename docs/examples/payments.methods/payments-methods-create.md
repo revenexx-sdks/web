@@ -35,7 +35,8 @@ const result = await paymentsMethods.paymentsMethodsCreate({
     position: 0, // optional
     provider: 'stripe', // optional
     providerMethod: 'card', // optional
-    segments: ["rechnungskauf"] // optional
+    segments: ["rechnungskauf"], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

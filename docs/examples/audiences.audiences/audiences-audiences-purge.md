@@ -9,7 +9,9 @@ const client = new Client()
 
 const audiencesAudiences = new AudiencesAudiences(client);
 
-const result = await audiencesAudiences.audiencesAudiencesPurge();
+const result = await audiencesAudiences.audiencesAudiencesPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

@@ -12,7 +12,8 @@ const customersContacts = new CustomersContacts(client);
 const result = await customersContacts.customersRegistrationsReject({
     contactId: '',
     reason: 'Could not be verified as a commercial buyer.',
-    decidedBy: 'vertrieb@example.com' // optional
+    decidedBy: 'vertrieb@example.com', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

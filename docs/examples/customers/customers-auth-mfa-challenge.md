@@ -11,7 +11,8 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthMfaChallenge({
     sessionSecret: '',
-    factor: Factor.Email // optional
+    factor: Factor.Email, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

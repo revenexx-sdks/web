@@ -149,7 +149,8 @@ const result = await productsManufacturers.productsManufacturersCreate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     street: 'Unter dem Holz 33-35', // optional
     trashBatch: '', // optional
-    website: 'https://www.phorn.de' // optional
+    website: 'https://www.phorn.de', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -172,7 +173,8 @@ const productsManufacturers = new ProductsManufacturers(client);
 
 const result = await productsManufacturers.productsManufacturersMigrate({
     cursor: '', // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -201,7 +203,8 @@ const result = await productsManufacturers.productsManufacturersResolve({
         "locality": "T\u00fcbingen",
         "organization_name": "Paul Horn GmbH",
         "postal_code": "72072"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -222,7 +225,9 @@ const client = new Client()
 
 const productsManufacturers = new ProductsManufacturers(client);
 
-const result = await productsManufacturers.productsManufacturersEmptyTrash();
+const result = await productsManufacturers.productsManufacturersEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -243,7 +248,8 @@ const client = new Client()
 const productsManufacturers = new ProductsManufacturers(client);
 
 const result = await productsManufacturers.productsManufacturersDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -360,7 +366,8 @@ const result = await productsManufacturers.productsManufacturersUpdate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     street: 'Unter dem Holz 33-35', // optional
     trashBatch: '', // optional
-    website: 'https://www.phorn.de' // optional
+    website: 'https://www.phorn.de', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -404,7 +411,8 @@ const client = new Client()
 const productsManufacturers = new ProductsManufacturers(client);
 
 const result = await productsManufacturers.productsManufacturersLogoRemove({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -428,7 +436,8 @@ const productsManufacturers = new ProductsManufacturers(client);
 const result = await productsManufacturers.productsManufacturersLogoSet({
     id: '',
     assetId: '', // optional
-    path: 'manufacturers/paul_horn.svg' // optional
+    path: 'manufacturers/paul_horn.svg', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -452,7 +461,8 @@ const productsManufacturers = new ProductsManufacturers(client);
 const result = await productsManufacturers.productsManufacturersMerge({
     id: '',
     from: [],
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -499,7 +509,8 @@ const client = new Client()
 const productsManufacturers = new ProductsManufacturers(client);
 
 const result = await productsManufacturers.productsManufacturersRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

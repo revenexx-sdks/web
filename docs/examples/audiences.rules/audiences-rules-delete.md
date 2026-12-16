@@ -10,7 +10,8 @@ const client = new Client()
 const audiencesRules = new AudiencesRules(client);
 
 const result = await audiencesRules.audiencesRulesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

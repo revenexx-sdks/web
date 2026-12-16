@@ -101,7 +101,8 @@ const result = await documentsRegister.documentsDocumentsCreate({
     sourceSyncedAt: '2026-09-28T05:45:00.000Z', // optional
     storageAssetId: 'ast_8f2b1c4d9e', // optional
     totalAmount: 1284.5, // optional
-    visibility: DocumentVisibility.Customer // optional
+    visibility: DocumentVisibility.Customer, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -123,7 +124,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsEmptyTrash({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -145,7 +147,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsPurge({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -167,7 +170,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -244,7 +248,8 @@ const result = await documentsRegister.documentsDocumentsUpdate({
     sourceSyncedAt: '2026-09-28T05:45:00.000Z', // optional
     storageAssetId: 'ast_8f2b1c4d9e', // optional
     totalAmount: 1284.5, // optional
-    visibility: DocumentVisibility.Customer // optional
+    visibility: DocumentVisibility.Customer, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -266,7 +271,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsLink({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -288,7 +294,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

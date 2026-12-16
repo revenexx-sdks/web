@@ -16,23 +16,23 @@ export class Connect {
      * @param {string} params.key - The connection's `key` in the app's manifest.
      * @param {string[]} params.scopes - Only these of the declared scopes. Omit for all of them.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>}
      */
-    connectCreateToken(params: { key: string, scopes?: string[] }): Promise<{}>;
+    connectCreateToken(params: { key: string, scopes?: string[] }): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>;
     /**
      * Called by an app, with the platform's app context, for a connection its own manifest declares under `connections`. The tenant is the credential's; provider and scopes come from the declaration, and `scopes` can only narrow them. The answer is never cached by the gateway and carries `Cache-Control: no-store`.
      *
      * @param {string} key - The connection's `key` in the app's manifest.
      * @param {string[]} scopes - Only these of the declared scopes. Omit for all of them.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    connectCreateToken(key: string, scopes?: string[]): Promise<{}>;
+    connectCreateToken(key: string, scopes?: string[]): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>;
     connectCreateToken(
         paramsOrFirst: { key: string, scopes?: string[] } | string,
         ...rest: [(string[])?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }> {
         let params: { key: string, scopes?: string[] };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -62,7 +62,8 @@ export class Connect {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(

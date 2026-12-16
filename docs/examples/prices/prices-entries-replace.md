@@ -11,7 +11,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesEntriesReplace({
     listId: '',
-    entries: []
+    entries: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

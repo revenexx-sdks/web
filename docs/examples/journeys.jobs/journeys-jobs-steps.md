@@ -10,7 +10,8 @@ const client = new Client()
 const journeysJobs = new JourneysJobs(client);
 
 const result = await journeysJobs.journeysJobsSteps({
-    budgetMs: 1 // optional
+    budgetMs: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

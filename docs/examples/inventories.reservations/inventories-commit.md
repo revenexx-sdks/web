@@ -10,7 +10,8 @@ const client = new Client()
 const inventoriesReservations = new InventoriesReservations(client);
 
 const result = await inventoriesReservations.inventoriesCommit({
-    orderRef: 'SO-2026-000123'
+    orderRef: 'SO-2026-000123',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

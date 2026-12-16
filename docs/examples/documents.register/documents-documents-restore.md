@@ -10,7 +10,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

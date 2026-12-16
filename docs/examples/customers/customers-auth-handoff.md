@@ -14,7 +14,8 @@ const result = await customers.customersAuthHandoff({
     actingRep: 'REP-01', // optional
     contactId: '', // optional
     email: 'einkauf@example.com', // optional
-    impersonationId: '' // optional
+    impersonationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

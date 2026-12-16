@@ -61,18 +61,13 @@ export class Sites {
 
         const apiPath = '/v1/sites';
         const apiPayload: Payload = {};
-        if (typeof queries !== 'undefined') {
-            apiPayload['queries'] = queries;
-        }
-        if (typeof search !== 'undefined') {
-            apiPayload['search'] = search;
-        }
-        if (typeof total !== 'undefined') {
-            apiPayload['total'] = total;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "queries", queries);
+        Client.appendQuery(uri, "search", search);
+        Client.appendQuery(uri, "total", total);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -270,7 +265,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -294,6 +290,7 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -317,6 +314,7 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -363,7 +361,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "siteId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -414,11 +412,12 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "siteId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -548,7 +547,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/sites/{siteId}'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof adapter !== 'undefined') {
             apiPayload['adapter'] = adapter;
@@ -610,7 +609,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -665,7 +665,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployment'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/deployment'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof deploymentId !== 'undefined') {
             apiPayload['deploymentId'] = deploymentId;
@@ -673,7 +673,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -733,20 +734,15 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "siteId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/deployments'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
-        if (typeof queries !== 'undefined') {
-            apiPayload['queries'] = queries;
-        }
-        if (typeof search !== 'undefined') {
-            apiPayload['search'] = search;
-        }
-        if (typeof total !== 'undefined') {
-            apiPayload['total'] = total;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "queries", queries);
+        Client.appendQuery(uri, "search", search);
+        Client.appendQuery(uri, "total", total);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -795,7 +791,7 @@ export class Sites {
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
             params = (paramsOrFirst || {}) as { siteId: string, activate: boolean, code: File, buildCommand?: string, installCommand?: string, outputDirectory?: string, releaseMode?: ReleaseMode };
-            onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void }).onProgress as ((progress: UploadProgress) => void);
+            onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void } | undefined)?.onProgress as ((progress: UploadProgress) => void);
         } else {
             params = {
                 siteId: paramsOrFirst as string,
@@ -827,7 +823,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/deployments'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -850,7 +846,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'multipart/form-data',
+            "content-type": "multipart/form-data",
+            "accept": "application/json",
         }
 
         return this.client.chunkedUpload(
@@ -906,7 +903,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/duplicate'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/deployments/duplicate'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof deploymentId !== 'undefined') {
             apiPayload['deploymentId'] = deploymentId;
@@ -914,7 +911,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1005,7 +1003,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "type"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/template'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/deployments/template'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -1028,7 +1026,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1098,7 +1097,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "type"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/vcs'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/deployments/vcs'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof activate !== 'undefined') {
             apiPayload['activate'] = activate;
@@ -1112,7 +1111,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1167,7 +1167,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}'.replace('{siteId}', String(siteId)).replace('{deploymentId}', String(deploymentId));
+        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{deploymentId}', encodeURIComponent(Client.simpleValue(deploymentId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1226,11 +1226,12 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}'.replace('{siteId}', String(siteId)).replace('{deploymentId}', String(deploymentId));
+        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{deploymentId}', encodeURIComponent(Client.simpleValue(deploymentId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1248,9 +1249,9 @@ export class Sites {
      * @param {string} params.deploymentId - Deployment ID.
      * @param {AppsGetDeploymentDownloadType} params.type - Deployment file to download. Can be: "source", "output".
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    sitesGetDeploymentDownload(params: { siteId: string, deploymentId: string, type?: AppsGetDeploymentDownloadType }): Promise<{}>;
+    sitesGetDeploymentDownload(params: { siteId: string, deploymentId: string, type?: AppsGetDeploymentDownloadType }): Promise<ArrayBuffer>;
     /**
      * Get a site deployment content by its unique ID. The endpoint response return with a 'Content-Disposition: attachment' header that tells the browser to start downloading the file to user downloads directory.
      *
@@ -1258,14 +1259,14 @@ export class Sites {
      * @param {string} deploymentId - Deployment ID.
      * @param {AppsGetDeploymentDownloadType} type - Deployment file to download. Can be: "source", "output".
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    sitesGetDeploymentDownload(siteId: string, deploymentId: string, type?: AppsGetDeploymentDownloadType): Promise<{}>;
+    sitesGetDeploymentDownload(siteId: string, deploymentId: string, type?: AppsGetDeploymentDownloadType): Promise<ArrayBuffer>;
     sitesGetDeploymentDownload(
         paramsOrFirst: { siteId: string, deploymentId: string, type?: AppsGetDeploymentDownloadType } | string,
         ...rest: [(string)?, (AppsGetDeploymentDownloadType)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { siteId: string, deploymentId: string, type?: AppsGetDeploymentDownloadType };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1289,21 +1290,21 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}/download'.replace('{siteId}', String(siteId)).replace('{deploymentId}', String(deploymentId));
+        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}/download'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{deploymentId}', encodeURIComponent(Client.simpleValue(deploymentId)));
         const apiPayload: Payload = {};
-        if (typeof type !== 'undefined') {
-            apiPayload['type'] = type;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "type", type);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "*/*",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -1351,11 +1352,12 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "deploymentId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}/status'.replace('{siteId}', String(siteId)).replace('{deploymentId}', String(deploymentId));
+        const apiPath = '/v1/sites/{siteId}/deployments/{deploymentId}/status'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{deploymentId}', encodeURIComponent(Client.simpleValue(deploymentId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1411,17 +1413,14 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "siteId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/logs'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/logs'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
-        if (typeof queries !== 'undefined') {
-            apiPayload['queries'] = queries;
-        }
-        if (typeof total !== 'undefined') {
-            apiPayload['total'] = total;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "queries", queries);
+        Client.appendQuery(uri, "total", total);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1476,7 +1475,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "logId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/logs/{logId}'.replace('{siteId}', String(siteId)).replace('{logId}', String(logId));
+        const apiPath = '/v1/sites/{siteId}/logs/{logId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{logId}', encodeURIComponent(Client.simpleValue(logId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1535,11 +1534,12 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "logId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/logs/{logId}'.replace('{siteId}', String(siteId)).replace('{logId}', String(logId));
+        const apiPath = '/v1/sites/{siteId}/logs/{logId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{logId}', encodeURIComponent(Client.simpleValue(logId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1586,11 +1586,12 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "siteId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/variables'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/variables'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1656,7 +1657,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "value"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/variables'.replace('{siteId}', String(siteId));
+        const apiPath = '/v1/sites/{siteId}/variables'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId)));
         const apiPayload: Payload = {};
         if (typeof key !== 'undefined') {
             apiPayload['key'] = key;
@@ -1670,7 +1671,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1725,7 +1727,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "variableId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/variables/{variableId}'.replace('{siteId}', String(siteId)).replace('{variableId}', String(variableId));
+        const apiPath = '/v1/sites/{siteId}/variables/{variableId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{variableId}', encodeURIComponent(Client.simpleValue(variableId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1784,11 +1786,12 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "variableId"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/variables/{variableId}'.replace('{siteId}', String(siteId)).replace('{variableId}', String(variableId));
+        const apiPath = '/v1/sites/{siteId}/variables/{variableId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{variableId}', encodeURIComponent(Client.simpleValue(variableId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1858,7 +1861,7 @@ export class Sites {
             throw new RevenexxException('Missing required parameter: "key"');
         }
 
-        const apiPath = '/v1/sites/{siteId}/variables/{variableId}'.replace('{siteId}', String(siteId)).replace('{variableId}', String(variableId));
+        const apiPath = '/v1/sites/{siteId}/variables/{variableId}'.replace('{siteId}', encodeURIComponent(Client.simpleValue(siteId))).replace('{variableId}', encodeURIComponent(Client.simpleValue(variableId)));
         const apiPayload: Payload = {};
         if (typeof key !== 'undefined') {
             apiPayload['key'] = key;
@@ -1872,7 +1875,8 @@ export class Sites {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(

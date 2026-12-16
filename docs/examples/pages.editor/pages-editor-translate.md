@@ -11,7 +11,8 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorTranslate({
     actor: {}, // optional
-    items: [] // optional
+    items: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

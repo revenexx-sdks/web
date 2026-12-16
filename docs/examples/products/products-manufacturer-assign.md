@@ -11,7 +11,8 @@ const products = new Products(client);
 
 const result = await products.productsManufacturerAssign({
     id: '',
-    manufacturerId: ''
+    manufacturerId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

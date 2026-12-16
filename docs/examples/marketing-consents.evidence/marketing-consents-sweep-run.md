@@ -10,7 +10,8 @@ const client = new Client()
 const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 
 const result = await marketingConsentsEvidence.marketingConsentsSweepRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

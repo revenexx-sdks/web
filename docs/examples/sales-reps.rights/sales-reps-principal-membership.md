@@ -12,7 +12,8 @@ const salesRepsRights = new SalesRepsRights(client);
 const result = await salesRepsRights.salesRepsPrincipalMembership({
     dimension: 'customers',
     repCode: 'VK-04711',
-    scope: SalesUserMembershipScope.Own
+    scope: SalesUserMembershipScope.Own,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

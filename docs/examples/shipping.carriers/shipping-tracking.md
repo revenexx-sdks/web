@@ -13,7 +13,8 @@ const result = await shippingCarriers.shippingTracking({
     carrier: 'acme-parcel',
     country: 'DE', // optional
     postalCode: '12345', // optional
-    trackingCode: 'ACME000000001DE' // optional
+    trackingCode: 'ACME000000001DE', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

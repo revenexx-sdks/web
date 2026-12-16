@@ -11,7 +11,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementDirectOrdersSettle({
     id: '',
-    note: ''
+    note: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -34,7 +34,8 @@ const result = await productsReferences.productsReferenceEntitiesUpdate({
         },
         "system": "pim"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

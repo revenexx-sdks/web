@@ -24,7 +24,8 @@ const result = await cartsIo.cartsExportAll({
     limit: 1, // optional
     market: 'de', // optional
     profileId: '', // optional
-    status: null // optional
+    status: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -68,7 +69,8 @@ const result = await cartsIo.cartsImport({
     profileId: '', // optional
     sessionKeyBody: 'a1b2c3d4e5f6', // optional
     targetCartId: '', // optional
-    xlsx: 'UEsDBBQABgAIAAAAIQ…' // optional
+    xlsx: 'UEsDBBQABgAIAAAAIQ…', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -155,7 +157,8 @@ const result = await cartsIo.cartsIoProfilesCreate({
     format: CartIoFormat.Json, // optional
     isTemplate: true, // optional
     mapping: {}, // optional
-    options: {} // optional
+    options: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -176,7 +179,9 @@ const client = new Client()
 
 const cartsIo = new CartsIo(client);
 
-const result = await cartsIo.cartsIoProfilesDefaults();
+const result = await cartsIo.cartsIoProfilesDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -197,7 +202,8 @@ const client = new Client()
 const cartsIo = new CartsIo(client);
 
 const result = await cartsIo.cartsIoProfilesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -250,7 +256,8 @@ const result = await cartsIo.cartsIoProfilesUpdate({
     isTemplate: true, // optional
     mapping: {}, // optional
     name: 'cart-export-csv', // optional
-    options: {} // optional
+    options: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -274,7 +281,8 @@ const cartsIo = new CartsIo(client);
 const result = await cartsIo.cartsIoProfilesCopy({
     id: '',
     name: 'my-cart-import',
-    parts: [] // optional
+    parts: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -299,7 +307,8 @@ const result = await cartsIo.cartsExport({
     id: '',
     sessionKey: 'a1b2c3d4e5f6', // optional
     format: CartExportFormat.Json, // optional
-    profileId: '' // optional
+    profileId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

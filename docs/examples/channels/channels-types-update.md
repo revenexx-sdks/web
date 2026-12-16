@@ -24,7 +24,8 @@ const result = await channels.channelsTypesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Product feed', // optional
-    tone: ChannelTypeTone.Neutral // optional
+    tone: ChannelTypeTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

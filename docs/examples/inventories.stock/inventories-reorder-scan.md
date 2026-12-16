@@ -10,7 +10,8 @@ const client = new Client()
 const inventoriesStock = new InventoriesStock(client);
 
 const result = await inventoriesStock.inventoriesReorderScan({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

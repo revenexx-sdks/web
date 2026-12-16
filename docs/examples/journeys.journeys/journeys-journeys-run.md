@@ -11,7 +11,8 @@ const journeysJourneys = new JourneysJourneys(client);
 
 const result = await journeysJourneys.journeysJourneysRun({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -13,7 +13,8 @@ const result = await productsCategories.productsProductCategoriesCreate({
     categoryId: '',
     productId: '',
     position: 1, // optional
-    source: ProductCategoriesSource.Manual // optional
+    source: ProductCategoriesSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

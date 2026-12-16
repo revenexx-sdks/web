@@ -11,7 +11,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsCurrenciesDelete({
     marketId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -33,7 +33,8 @@ const result = await orders.ordersShip({
     }, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     trackingCode: '00340434161234567890', // optional
-    trackingUrl: 'https://example.com/track/00340434161234567890' // optional
+    trackingUrl: 'https://example.com/track/00340434161234567890', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

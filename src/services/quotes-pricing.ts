@@ -15,33 +15,46 @@ export class QuotesPricing {
      * Moves every quote past its validity to expired. Runs on a schedule and on demand, and is idempotent — a quote already expired is not touched twice. Switching the sweep off does NOT soften the deadline: acceptance past `valid_until` is refused either way.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ExpireResult>}
      */
-    quotesPricingExpire(params: { data: object }): Promise<Models.ExpireResult>;
+    quotesPricingExpire(params: { data: object, idempotencyKey?: string }): Promise<Models.ExpireResult>;
     /**
      * Moves every quote past its validity to expired. Runs on a schedule and on demand, and is idempotent — a quote already expired is not touched twice. Switching the sweep off does NOT soften the deadline: acceptance past `valid_until` is refused either way.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ExpireResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingExpire(data: object): Promise<Models.ExpireResult>;
+    quotesPricingExpire(data: object, idempotencyKey?: string): Promise<Models.ExpireResult>;
     quotesPricingExpire(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.ExpireResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -55,7 +68,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -70,33 +87,46 @@ export class QuotesPricing {
      * The follow-up backfill. Closes the open task of every decided or expired quote that still names one, and logs a task on the contact for every open quote whose follow-up customers does not know yet — one set before 1.2.0, or one whose task customers could not take at the time. An open task of the quote for that day is reused. Bounded (`limit`, default 25, at most 100 quotes of each kind per call) and idempotent: a settled quote is not selected again, so repeated calls work through the rest. It also closes the task an open quote still holds as a pending close — a follow-up cleared while customers could not close its task. One quote whose task keeps failing holds up no other; a customers app that does not answer, or a run past its time budget (8 s), stops it (`stopped`). The hourly expiry sweep runs it too.
      *
      * @param {number} params.limit - How many quotes of each kind this call settles at most. Default 25.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FollowUpSyncResult>}
      */
-    quotesPricingSyncFollowUps(params?: { limit?: number }): Promise<Models.FollowUpSyncResult>;
+    quotesPricingSyncFollowUps(params?: { limit?: number, idempotencyKey?: string }): Promise<Models.FollowUpSyncResult>;
     /**
      * The follow-up backfill. Closes the open task of every decided or expired quote that still names one, and logs a task on the contact for every open quote whose follow-up customers does not know yet — one set before 1.2.0, or one whose task customers could not take at the time. An open task of the quote for that day is reused. Bounded (`limit`, default 25, at most 100 quotes of each kind per call) and idempotent: a settled quote is not selected again, so repeated calls work through the rest. It also closes the task an open quote still holds as a pending close — a follow-up cleared while customers could not close its task. One quote whose task keeps failing holds up no other; a customers app that does not answer, or a run past its time budget (8 s), stops it (`stopped`). The hourly expiry sweep runs it too.
      *
      * @param {number} limit - How many quotes of each kind this call settles at most. Default 25.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FollowUpSyncResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingSyncFollowUps(limit?: number): Promise<Models.FollowUpSyncResult>;
+    quotesPricingSyncFollowUps(limit?: number, idempotencyKey?: string): Promise<Models.FollowUpSyncResult>;
     quotesPricingSyncFollowUps(
-        paramsOrFirst?: { limit?: number } | number    
+        paramsOrFirst?: { limit?: number, idempotencyKey?: string } | number,
+        ...rest: [(string)?]    
     ): Promise<Models.FollowUpSyncResult> {
-        let params: { limit?: number };
+        let params: { limit?: number, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number };
+            params = (paramsOrFirst || {}) as { limit?: number, idempotencyKey?: string };
         } else {
             params = {
-                limit: paramsOrFirst as number            
+                limit: paramsOrFirst as number,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const limit = params.limit;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/quotes/follow-ups/sync';
@@ -107,7 +137,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -123,37 +157,49 @@ export class QuotesPricing {
      *
      * @param {string} params.id - The position.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RemovedItem>}
      */
-    quotesPricingRemoveItem(params: { id: string, data: object }): Promise<Models.RemovedItem>;
+    quotesPricingRemoveItem(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.RemovedItem>;
     /**
      * Removes one position while its quote is `requested` or `in_review`, and re-totals the quote. The last position stays: a quote with nothing on it is declined or rejected instead. A SALES USER needs `revenexx.quotes.manage` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404, and a quote they open names a customer in that scope. They act as the seller, and the trail records them as `rep:<code>`.
      *
      * @param {string} id - The position.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RemovedItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingRemoveItem(id: string, data: object): Promise<Models.RemovedItem>;
+    quotesPricingRemoveItem(id: string, data: object, idempotencyKey?: string): Promise<Models.RemovedItem>;
     quotesPricingRemoveItem(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.RemovedItem> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -162,7 +208,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/quotes/items/{id}/remove'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/items/{id}/remove'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -170,7 +216,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -187,46 +237,58 @@ export class QuotesPricing {
      * @param {string} params.id - The quote.
      * @param {string} params.assignee - Who does the follow-up — a name or a sales-rep code. Carried onto the task in customers.
      * @param {string} params.followUpAt - The day, YYYY-MM-DD. `null` clears it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Quote>}
      */
-    quotesPricingFollowUp(params: { id: string, assignee?: string, followUpAt?: string }): Promise<Models.Quote>;
+    quotesPricingFollowUp(params: { id: string, assignee?: string, followUpAt?: string, idempotencyKey?: string }): Promise<Models.Quote>;
     /**
      * Sets or clears `follow_up_at` on an open quote and writes it to the internal trail. The buyer is not told; nothing happens on the day by itself. Where the quote names a contact, the follow-up is also a task with that due date on the contact in customers (`follow_up_event_id`), so the desk works one list of follow-ups and marks each done there. A task of this quote still open for the same day (and the same assignee, when one is named) is reused, so a retry logs nothing new; every other open task of the quote is closed, and a close that fails is named in the trail (`close_failed_event_ids`). Moving the day without an assignee keeps the one the task had. A new task is logged first: when customers refuses or cannot be reached, the quote is left as it was. A contact customers no longer knows keeps the day on the quote alone. Accepting the whole quote, declining, rejecting or expiring it closes the task. A SALES USER needs `revenexx.quotes.manage` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404, and a quote they open names a customer in that scope. They act as the seller, and the trail records them as `rep:<code>`.
      *
      * @param {string} id - The quote.
      * @param {string} assignee - Who does the follow-up — a name or a sales-rep code. Carried onto the task in customers.
      * @param {string} followUpAt - The day, YYYY-MM-DD. `null` clears it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Quote>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingFollowUp(id: string, assignee?: string, followUpAt?: string): Promise<Models.Quote>;
+    quotesPricingFollowUp(id: string, assignee?: string, followUpAt?: string, idempotencyKey?: string): Promise<Models.Quote>;
     quotesPricingFollowUp(
-        paramsOrFirst: { id: string, assignee?: string, followUpAt?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { id: string, assignee?: string, followUpAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.Quote> {
-        let params: { id: string, assignee?: string, followUpAt?: string };
+        let params: { id: string, assignee?: string, followUpAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, assignee?: string, followUpAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, assignee?: string, followUpAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 assignee: rest[0] as string,
-                followUpAt: rest[1] as string            
+                followUpAt: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const assignee = params.assignee;
         const followUpAt = params.followUpAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/follow-up'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/quotes/{id}/follow-up'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof assignee !== 'undefined') {
             apiPayload['assignee'] = assignee;
@@ -237,7 +299,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -270,10 +336,15 @@ export class QuotesPricing {
      * @param {string} params.sourceSyncedAt - When this position was last confirmed against its source.
      * @param {number} params.taxRate - The rate in percent.
      * @param {string} params.unit - The unit the quantity is counted in.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteItem>}
      */
-    quotesPricingAddItem(params: { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string }): Promise<Models.QuoteItem>;
+    quotesPricingAddItem(params: { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string, idempotencyKey?: string }): Promise<Models.QuoteItem>;
     /**
      * Adds one position while the quote is `requested` or `in_review`. The line is the shape a quote's lines always take — the caller names the article (`name`, else `sku`, is required); this app does not read the catalogue. It goes in after the last position and the quote re-totals. A sent quote takes no new position: it changes by pricing it again, which leaves a revision. A SALES USER needs `revenexx.quotes.manage` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404, and a quote they open names a customer in that scope. They act as the seller, and the trail records them as `rep:<code>`.
      *
@@ -296,19 +367,24 @@ export class QuotesPricing {
      * @param {string} sourceSyncedAt - When this position was last confirmed against its source.
      * @param {number} taxRate - The rate in percent.
      * @param {string} unit - The unit the quantity is counted in.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingAddItem(id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string): Promise<Models.QuoteItem>;
+    quotesPricingAddItem(id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string, idempotencyKey?: string): Promise<Models.QuoteItem>;
     quotesPricingAddItem(
-        paramsOrFirst: { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string } | string,
-        ...rest: [(object)?, (number)?, (string)?, (object)?, (number)?, (number)?, (object)?, (string)?, (number)?, (PriceReason)?, (string)?, (number)?, (number)?, (string)?, (object)?, (string)?, (number)?, (string)?]    
+        paramsOrFirst: { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (number)?, (string)?, (object)?, (number)?, (number)?, (object)?, (string)?, (number)?, (PriceReason)?, (string)?, (number)?, (number)?, (string)?, (object)?, (string)?, (number)?, (string)?, (string)?]    
     ): Promise<Models.QuoteItem> {
-        let params: { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string };
+        let params: { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string };
+            params = (paramsOrFirst || {}) as { id: string, configuration?: object, discountPercent?: number, externalId?: string, externalRefs?: object, leadTimeDays?: number, listPrice?: number, metadata?: object, name?: string, position?: number, priceReason?: PriceReason, productId?: string, quantity?: number, quotedPrice?: number, sku?: string, sourceData?: object, sourceSyncedAt?: string, taxRate?: number, unit?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -329,7 +405,8 @@ export class QuotesPricing {
                 sourceData: rest[14] as object,
                 sourceSyncedAt: rest[15] as string,
                 taxRate: rest[16] as number,
-                unit: rest[17] as string            
+                unit: rest[17] as string,
+                idempotencyKey: rest[18] as string            
             };
         }
         
@@ -352,12 +429,13 @@ export class QuotesPricing {
         const sourceSyncedAt = params.sourceSyncedAt;
         const taxRate = params.taxRate;
         const unit = params.unit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/items'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/quotes/{id}/items'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof configuration !== 'undefined') {
             apiPayload['configuration'] = configuration;
@@ -416,7 +494,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -439,10 +521,15 @@ export class QuotesPricing {
      * @param {number} params.quantity - How many units the position is for.
      * @param {number} params.quotedPrice - The negotiated price per unit, net. `null` falls back to the list price.
      * @param {number} params.unitPrice - The same as `quoted_price`, under the name of the price the position counts at; ignored when `quoted_price` is sent too.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteItem>}
      */
-    quotesPricingItem(params: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number }): Promise<Models.QuoteItem>;
+    quotesPricingItem(params: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number, idempotencyKey?: string }): Promise<Models.QuoteItem>;
     /**
      * The desk calculating line by line. Sets the quantity, the negotiated price (or the discount on the list price, which moves it), its reason and the lead time of one position, re-totals the line and the quote, and tells nobody: no event, no trail entry, no status change. Allowed while the quote is `requested` or `in_review`; the buyer learns of it when the quote is sent through `POST /quotes/quotes/{id}/price`. A sent quote keeps the figures the buyer holds: it is priced again through that route, which leaves a revision. A key left out keeps what it has; `null` clears it, and a position without a negotiated price counts at its list price. A SALES USER needs `revenexx.quotes.price` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404.
      *
@@ -455,19 +542,24 @@ export class QuotesPricing {
      * @param {number} quantity - How many units the position is for.
      * @param {number} quotedPrice - The negotiated price per unit, net. `null` falls back to the list price.
      * @param {number} unitPrice - The same as `quoted_price`, under the name of the price the position counts at; ignored when `quoted_price` is sent too.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteItem>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingItem(id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number): Promise<Models.QuoteItem>;
+    quotesPricingItem(id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number, idempotencyKey?: string): Promise<Models.QuoteItem>;
     quotesPricingItem(
-        paramsOrFirst: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number } | string,
-        ...rest: [(string)?, (number)?, (number)?, (number)?, (PriceReason)?, (number)?, (number)?, (number)?]    
+        paramsOrFirst: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (number)?, (number)?, (PriceReason)?, (number)?, (number)?, (number)?, (string)?]    
     ): Promise<Models.QuoteItem> {
-        let params: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number };
+        let params: { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number };
+            params = (paramsOrFirst || {}) as { id: string, itemId: string, discountPercent?: number, effectiveDiscountPercent?: number, leadTimeDays?: number, priceReason?: PriceReason, quantity?: number, quotedPrice?: number, unitPrice?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -478,7 +570,8 @@ export class QuotesPricing {
                 priceReason: rest[4] as PriceReason,
                 quantity: rest[5] as number,
                 quotedPrice: rest[6] as number,
-                unitPrice: rest[7] as number            
+                unitPrice: rest[7] as number,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -491,6 +584,7 @@ export class QuotesPricing {
         const quantity = params.quantity;
         const quotedPrice = params.quotedPrice;
         const unitPrice = params.unitPrice;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -499,7 +593,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "itemId"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/items/{item_id}'.replace('{id}', String(id)).replace('{item_id}', String(itemId));
+        const apiPath = '/v1/quotes/quotes/{id}/items/{item_id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id))).replace('{item_id}', encodeURIComponent(Client.simpleValue(itemId)));
         const apiPayload: Payload = {};
         if (typeof discountPercent !== 'undefined') {
             apiPayload['discount_percent'] = discountPercent;
@@ -525,7 +619,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -550,10 +648,15 @@ export class QuotesPricing {
      * @param {object} params.sourceData - What the source said, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`.
      * @param {string} params.sourceSyncedAt - When this quote was last confirmed against its source.
      * @param {string} params.validUntil - When the offer stops standing. Left out, the configured default validity is used.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteDetail>}
      */
-    quotesPricingPrice(params: { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string }): Promise<Models.QuoteDetail>;
+    quotesPricingPrice(params: { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.QuoteDetail>;
     /**
      * The merchant's side of the desk, and THE designated override point of this app: a tenant whose prices come out of an ERP replaces this one capability at the gateway and keeps everything else. Sets a negotiated price per position, a validity, and the note the customer reads. Re-pricing a quote the buyer has already seen writes a new revision by default, so every round of a negotiation stays readable. A SALES USER needs `revenexx.quotes.price` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404. Sending binds the discount limits: no position may be discounted above the tenant's central limit (setting `max_discount_percent`, 422 `discount_above_limit`), whoever sends it. A sales user is held to their own limit from their roles (`discount_percent`, never above the central one; the central one when they have none); above it they need `revenexx.quotes.release`, or a release granted for exactly the positions they send (`POST /quotes/quotes/{id}/release-request`), else 403 `discount_release_required` with the open release in `details.release`. A refused round writes nothing. Sending closes the quote's open releases: the one it went out under is `used`, any other `lapsed`.
      *
@@ -568,19 +671,24 @@ export class QuotesPricing {
      * @param {object} sourceData - What the source said, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`.
      * @param {string} sourceSyncedAt - When this quote was last confirmed against its source.
      * @param {string} validUntil - When the offer stops standing. Left out, the configured default validity is used.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QuoteDetail>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingPrice(id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string): Promise<Models.QuoteDetail>;
+    quotesPricingPrice(id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.QuoteDetail>;
     quotesPricingPrice(
-        paramsOrFirst: { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (object)?, (Models.PriceLine[])?, (string)?, (string)?, (number)?, (number)?, (object)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object)?, (Models.PriceLine[])?, (string)?, (string)?, (number)?, (number)?, (object)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.QuoteDetail> {
-        let params: { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string };
+        let params: { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { id: string, externalId?: string, externalRefs?: object, items?: Models.PriceLine[], sellerNote?: string, senderCountry?: string, shippingAmount?: number, shippingTaxRate?: number, sourceData?: object, sourceSyncedAt?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -593,7 +701,8 @@ export class QuotesPricing {
                 shippingTaxRate: rest[6] as number,
                 sourceData: rest[7] as object,
                 sourceSyncedAt: rest[8] as string,
-                validUntil: rest[9] as string            
+                validUntil: rest[9] as string,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -608,12 +717,13 @@ export class QuotesPricing {
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/price'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/quotes/{id}/price'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof externalId !== 'undefined') {
             apiPayload['external_id'] = externalId;
@@ -648,7 +758,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -664,43 +778,55 @@ export class QuotesPricing {
      *
      * @param {string} params.id - The quote.
      * @param {string} params.ownerId - Who takes it. The caller when left out.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Quote>}
      */
-    quotesPricingReview(params: { id: string, ownerId?: string }): Promise<Models.Quote>;
+    quotesPricingReview(params: { id: string, ownerId?: string, idempotencyKey?: string }): Promise<Models.Quote>;
     /**
      * Claims a request: it moves out of the unattended queue and gets an owner, which is what a sales worklist filters by. A SALES USER needs `revenexx.quotes.price` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404.
      *
      * @param {string} id - The quote.
      * @param {string} ownerId - Who takes it. The caller when left out.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Quote>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingReview(id: string, ownerId?: string): Promise<Models.Quote>;
+    quotesPricingReview(id: string, ownerId?: string, idempotencyKey?: string): Promise<Models.Quote>;
     quotesPricingReview(
-        paramsOrFirst: { id: string, ownerId?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, ownerId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.Quote> {
-        let params: { id: string, ownerId?: string };
+        let params: { id: string, ownerId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, ownerId?: string };
+            params = (paramsOrFirst || {}) as { id: string, ownerId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                ownerId: rest[0] as string            
+                ownerId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const ownerId = params.ownerId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/review'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/quotes/{id}/review'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof ownerId !== 'undefined') {
             apiPayload['owner_id'] = ownerId;
@@ -708,7 +834,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -724,37 +854,49 @@ export class QuotesPricing {
      *
      * @param {string} params.id - The quote.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Reminder>}
      */
-    quotesPricingRemind(params: { id: string, data: object }): Promise<Models.Reminder>;
+    quotesPricingRemind(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Reminder>;
     /**
      * Announces `quote.expiring` now, with `manual: true`, instead of waiting for the sweep — so whatever mails the expiry warning mails this too — and writes it to the trail the buyer reads. Only for a quote the buyer holds (`quoted`, `partially_accepted`). A SALES USER needs `revenexx.quotes.manage` (403 `permission_missing` without it) and reaches only the quotes of the organizations in the data scope the gateway states for that key; any other quote is a 404, and a quote they open names a customer in that scope. They act as the seller, and the trail records them as `rep:<code>`.
      *
      * @param {string} id - The quote.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Reminder>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesPricingRemind(id: string, data: object): Promise<Models.Reminder>;
+    quotesPricingRemind(id: string, data: object, idempotencyKey?: string): Promise<Models.Reminder>;
     quotesPricingRemind(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Reminder> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -763,7 +905,7 @@ export class QuotesPricing {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/quotes/quotes/{id}/send-reminder'.replace('{id}', String(id));
+        const apiPath = '/v1/quotes/quotes/{id}/send-reminder'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -771,7 +913,11 @@ export class QuotesPricing {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

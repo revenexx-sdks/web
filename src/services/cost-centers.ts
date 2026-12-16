@@ -21,23 +21,23 @@ export class CostCenters {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.BudgetChange[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    costCentersBudgetChangesList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    costCentersBudgetChangesList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.BudgetChange[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.BudgetChange[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetChangesList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    costCentersBudgetChangesList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.BudgetChange[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     costCentersBudgetChangesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.BudgetChange[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -57,18 +57,13 @@ export class CostCenters {
 
         const apiPath = '/v1/cost-centers/budget-changes';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -113,11 +108,12 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/budget-changes/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/budget-changes/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -135,9 +131,9 @@ export class CostCenters {
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @param {Discarded} params.discarded - Discarded drafts are left out by default. 'include' lists them among the rest, 'only' lists nothing else. Any other value is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Budget[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    costCentersBudgetsList(params?: { limit?: number, offset?: number, order?: string, discarded?: Discarded }): Promise<{}>;
+    costCentersBudgetsList(params?: { limit?: number, offset?: number, order?: string, discarded?: Discarded }): Promise<{ items?: Models.Budget[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
@@ -145,14 +141,14 @@ export class CostCenters {
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @param {Discarded} discarded - Discarded drafts are left out by default. 'include' lists them among the rest, 'only' lists nothing else. Any other value is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Budget[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetsList(limit?: number, offset?: number, order?: string, discarded?: Discarded): Promise<{}>;
+    costCentersBudgetsList(limit?: number, offset?: number, order?: string, discarded?: Discarded): Promise<{ items?: Models.Budget[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     costCentersBudgetsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, discarded?: Discarded } | number,
         ...rest: [(number)?, (string)?, (Discarded)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Budget[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, discarded?: Discarded };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -174,21 +170,14 @@ export class CostCenters {
 
         const apiPath = '/v1/cost-centers/budgets';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof discarded !== 'undefined') {
-            apiPayload['discarded'] = discarded;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "discarded", discarded);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -211,10 +200,15 @@ export class CostCenters {
      * @param {boolean} params.recurring - 
      * @param {number} params.sequence - 
      * @param {object} params.takeover - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Budget>}
      */
-    costCentersBudgetsCreate(params: { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object }): Promise<Models.Budget>;
+    costCentersBudgetsCreate(params: { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string }): Promise<Models.Budget>;
     /**
      *
      * @param {string} costCenterId - 
@@ -227,19 +221,24 @@ export class CostCenters {
      * @param {boolean} recurring - 
      * @param {number} sequence - 
      * @param {object} takeover - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Budget>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetsCreate(costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object): Promise<Models.Budget>;
+    costCentersBudgetsCreate(costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string): Promise<Models.Budget>;
     costCentersBudgetsCreate(
-        paramsOrFirst: { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object } | string,
-        ...rest: [(string)?, (boolean)?, (number)?, (object)?, (number)?, (string)?, (boolean)?, (number)?, (object)?]    
+        paramsOrFirst: { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (number)?, (object)?, (number)?, (string)?, (boolean)?, (number)?, (object)?, (string)?]    
     ): Promise<Models.Budget> {
-        let params: { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object };
+        let params: { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object };
+            params = (paramsOrFirst || {}) as { costCenterId: string, name: string, active?: boolean, initialValue?: number, metadata?: object, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string };
         } else {
             params = {
                 costCenterId: paramsOrFirst as string,
@@ -251,7 +250,8 @@ export class CostCenters {
                 periodStart: rest[5] as string,
                 recurring: rest[6] as boolean,
                 sequence: rest[7] as number,
-                takeover: rest[8] as object            
+                takeover: rest[8] as object,
+                idempotencyKey: rest[9] as string            
             };
         }
         
@@ -265,6 +265,7 @@ export class CostCenters {
         const recurring = params.recurring;
         const sequence = params.sequence;
         const takeover = params.takeover;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof costCenterId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "costCenterId"');
@@ -308,7 +309,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -322,32 +327,45 @@ export class CostCenters {
     /**
      *
      * @param {string} params.today - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetRolloverResult>}
      */
-    costCentersBudgetsRollover(params?: { today?: string }): Promise<Models.BudgetRolloverResult>;
+    costCentersBudgetsRollover(params?: { today?: string, idempotencyKey?: string }): Promise<Models.BudgetRolloverResult>;
     /**
      *
      * @param {string} today - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetRolloverResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetsRollover(today?: string): Promise<Models.BudgetRolloverResult>;
+    costCentersBudgetsRollover(today?: string, idempotencyKey?: string): Promise<Models.BudgetRolloverResult>;
     costCentersBudgetsRollover(
-        paramsOrFirst?: { today?: string } | string    
+        paramsOrFirst?: { today?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.BudgetRolloverResult> {
-        let params: { today?: string };
+        let params: { today?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { today?: string };
+            params = (paramsOrFirst || {}) as { today?: string, idempotencyKey?: string };
         } else {
             params = {
-                today: paramsOrFirst as string            
+                today: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const today = params.today;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/cost-centers/budgets/rollover/run';
@@ -358,7 +376,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -403,11 +425,12 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/budgets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/budgets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -431,10 +454,15 @@ export class CostCenters {
      * @param {boolean} params.recurring - 
      * @param {number} params.sequence - 
      * @param {object} params.takeover - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Budget>}
      */
-    costCentersBudgetsUpdate(params: { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object }): Promise<Models.Budget>;
+    costCentersBudgetsUpdate(params: { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string }): Promise<Models.Budget>;
     /**
      *
      * @param {string} id - 
@@ -448,19 +476,24 @@ export class CostCenters {
      * @param {boolean} recurring - 
      * @param {number} sequence - 
      * @param {object} takeover - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Budget>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetsUpdate(id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object): Promise<Models.Budget>;
+    costCentersBudgetsUpdate(id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string): Promise<Models.Budget>;
     costCentersBudgetsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object } | string,
-        ...rest: [(boolean)?, (string)?, (number)?, (object)?, (string)?, (number)?, (string)?, (boolean)?, (number)?, (object)?]    
+        paramsOrFirst: { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (number)?, (object)?, (string)?, (number)?, (string)?, (boolean)?, (number)?, (object)?, (string)?]    
     ): Promise<Models.Budget> {
-        let params: { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object };
+        let params: { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, costCenterId?: string, initialValue?: number, metadata?: object, name?: string, periodLength?: number, periodStart?: string, recurring?: boolean, sequence?: number, takeover?: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -473,7 +506,8 @@ export class CostCenters {
                 periodStart: rest[6] as string,
                 recurring: rest[7] as boolean,
                 sequence: rest[8] as number,
-                takeover: rest[9] as object            
+                takeover: rest[9] as object,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -488,12 +522,13 @@ export class CostCenters {
         const recurring = params.recurring;
         const sequence = params.sequence;
         const takeover = params.takeover;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/budgets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/budgets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -528,7 +563,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -547,10 +586,15 @@ export class CostCenters {
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} params.note - 
      * @param {number} params.target - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetAdjustResult>}
      */
-    costCentersBudgetsAdjust(params: { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number }): Promise<Models.BudgetAdjustResult>;
+    costCentersBudgetsAdjust(params: { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number, idempotencyKey?: string }): Promise<Models.BudgetAdjustResult>;
     /**
      *
      * @param {string} id - 
@@ -559,19 +603,24 @@ export class CostCenters {
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} note - 
      * @param {number} target - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetAdjustResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetsAdjust(id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number): Promise<Models.BudgetAdjustResult>;
+    costCentersBudgetsAdjust(id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number, idempotencyKey?: string): Promise<Models.BudgetAdjustResult>;
     costCentersBudgetsAdjust(
-        paramsOrFirst: { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number } | string,
-        ...rest: [(string)?, (number)?, (string)?, (string)?, (number)?]    
+        paramsOrFirst: { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (string)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.BudgetAdjustResult> {
-        let params: { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number };
+        let params: { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number };
+            params = (paramsOrFirst || {}) as { id: string, actor: string, amount?: number, currency?: string, note?: string, target?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -579,7 +628,8 @@ export class CostCenters {
                 amount: rest[1] as number,
                 currency: rest[2] as string,
                 note: rest[3] as string,
-                target: rest[4] as number            
+                target: rest[4] as number,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -589,6 +639,7 @@ export class CostCenters {
         const currency = params.currency;
         const note = params.note;
         const target = params.target;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -597,7 +648,7 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "actor"');
         }
 
-        const apiPath = '/v1/cost-centers/budgets/{id}/adjust'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/budgets/{id}/adjust'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -617,7 +668,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -633,45 +688,57 @@ export class CostCenters {
      * @param {string} params.id - 
      * @param {string} params.actor - 
      * @param {string} params.note - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetAdjustResult>}
      */
-    costCentersBudgetsDiscard(params: { id: string, actor?: string, note?: string }): Promise<Models.BudgetAdjustResult>;
+    costCentersBudgetsDiscard(params: { id: string, actor?: string, note?: string, idempotencyKey?: string }): Promise<Models.BudgetAdjustResult>;
     /**
      *
      * @param {string} id - 
      * @param {string} actor - 
      * @param {string} note - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetAdjustResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersBudgetsDiscard(id: string, actor?: string, note?: string): Promise<Models.BudgetAdjustResult>;
+    costCentersBudgetsDiscard(id: string, actor?: string, note?: string, idempotencyKey?: string): Promise<Models.BudgetAdjustResult>;
     costCentersBudgetsDiscard(
-        paramsOrFirst: { id: string, actor?: string, note?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { id: string, actor?: string, note?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetAdjustResult> {
-        let params: { id: string, actor?: string, note?: string };
+        let params: { id: string, actor?: string, note?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, actor?: string, note?: string };
+            params = (paramsOrFirst || {}) as { id: string, actor?: string, note?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 actor: rest[0] as string,
-                note: rest[1] as string            
+                note: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const actor = params.actor;
         const note = params.note;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/budgets/{id}/discard'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/budgets/{id}/discard'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -682,7 +749,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -695,45 +766,56 @@ export class CostCenters {
 
     /**
      *
-     * @param {object[]} params.allocations - 
+     * @param {{ amount: number; cost_center_id: string }[]} params.allocations - 
      * @param {string} params.contactId - 
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {boolean} params.dryRun - true runs the pre-flight (currency, no active budget, tracking-only centres) and answers as the real call would — same status, skipped and refusal — while writing nothing and claiming no key. The purchase request / order id may then be omitted.
      * @param {string} params.note - 
      * @param {string} params.orderId - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      */
-    costCentersCommit(params: { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string }): Promise<Models.BudgetMovementResult>;
+    costCentersCommit(params: { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string, idempotencyKey?: string }): Promise<Models.BudgetMovementResult>;
     /**
      *
-     * @param {object[]} allocations - 
+     * @param {{ amount: number; cost_center_id: string }[]} allocations - 
      * @param {string} contactId - 
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {boolean} dryRun - true runs the pre-flight (currency, no active budget, tracking-only centres) and answers as the real call would — same status, skipped and refusal — while writing nothing and claiming no key. The purchase request / order id may then be omitted.
      * @param {string} note - 
      * @param {string} orderId - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCommit(allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string): Promise<Models.BudgetMovementResult>;
+    costCentersCommit(allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string, idempotencyKey?: string): Promise<Models.BudgetMovementResult>;
     costCentersCommit(
-        paramsOrFirst: { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string } | object[],
-        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?]    
+        paramsOrFirst: { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string, idempotencyKey?: string } | { amount: number; cost_center_id: string }[],
+        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetMovementResult> {
-        let params: { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string };
+        let params: { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('allocations' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'dryRun' in paramsOrFirst || 'note' in paramsOrFirst || 'orderId' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('allocations' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'dryRun' in paramsOrFirst || 'note' in paramsOrFirst || 'orderId' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, orderId?: string, idempotencyKey?: string };
         } else {
             params = {
-                allocations: paramsOrFirst as object[],
+                allocations: paramsOrFirst as { amount: number; cost_center_id: string }[],
                 contactId: rest[0] as string,
                 currency: rest[1] as string,
                 dryRun: rest[2] as boolean,
                 note: rest[3] as string,
-                orderId: rest[4] as string            
+                orderId: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -743,6 +825,7 @@ export class CostCenters {
         const dryRun = params.dryRun;
         const note = params.note;
         const orderId = params.orderId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof allocations === 'undefined') {
             throw new RevenexxException('Missing required parameter: "allocations"');
@@ -771,7 +854,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -785,41 +872,52 @@ export class CostCenters {
     /**
      *
      * @param {string} params.purchaseRequestId - 
-     * @param {object[]} params.allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
+     * @param {{ amount: number; cost_center_id: string }[]} params.allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} params.note - 
      * @param {string} params.orderId - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      */
-    costCentersConfirm(params: { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string }): Promise<Models.BudgetMovementResult>;
+    costCentersConfirm(params: { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, orderId?: string, idempotencyKey?: string }): Promise<Models.BudgetMovementResult>;
     /**
      *
      * @param {string} purchaseRequestId - 
-     * @param {object[]} allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
+     * @param {{ amount: number; cost_center_id: string }[]} allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} note - 
      * @param {string} orderId - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersConfirm(purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string): Promise<Models.BudgetMovementResult>;
+    costCentersConfirm(purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, orderId?: string, idempotencyKey?: string): Promise<Models.BudgetMovementResult>;
     costCentersConfirm(
-        paramsOrFirst: { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string } | string,
-        ...rest: [(object[])?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, orderId?: string, idempotencyKey?: string } | string,
+        ...rest: [({ amount: number; cost_center_id: string }[])?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetMovementResult> {
-        let params: { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string };
+        let params: { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, orderId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string, orderId?: string };
+            params = (paramsOrFirst || {}) as { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, orderId?: string, idempotencyKey?: string };
         } else {
             params = {
                 purchaseRequestId: paramsOrFirst as string,
-                allocations: rest[0] as object[],
+                allocations: rest[0] as { amount: number; cost_center_id: string }[],
                 currency: rest[1] as string,
                 note: rest[2] as string,
-                orderId: rest[3] as string            
+                orderId: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -828,6 +926,7 @@ export class CostCenters {
         const currency = params.currency;
         const note = params.note;
         const orderId = params.orderId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof purchaseRequestId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "purchaseRequestId"');
@@ -853,7 +952,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -870,23 +973,23 @@ export class CostCenters {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ContactLimit[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    costCentersContactLimitsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    costCentersContactLimitsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.ContactLimit[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ContactLimit[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersContactLimitsList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    costCentersContactLimitsList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.ContactLimit[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     costCentersContactLimitsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.ContactLimit[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -906,18 +1009,13 @@ export class CostCenters {
 
         const apiPath = '/v1/cost-centers/contact-limits';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -934,35 +1032,46 @@ export class CostCenters {
      * @param {string} params.currency - 
      * @param {object} params.metadata - 
      * @param {number} params.monetaryLimit - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactLimit>}
      */
-    costCentersContactLimitsCreate(params: { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number }): Promise<Models.ContactLimit>;
+    costCentersContactLimitsCreate(params: { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string }): Promise<Models.ContactLimit>;
     /**
      *
      * @param {string} contactId - 
      * @param {string} currency - 
      * @param {object} metadata - 
      * @param {number} monetaryLimit - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactLimit>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersContactLimitsCreate(contactId: string, currency?: string, metadata?: object, monetaryLimit?: number): Promise<Models.ContactLimit>;
+    costCentersContactLimitsCreate(contactId: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string): Promise<Models.ContactLimit>;
     costCentersContactLimitsCreate(
-        paramsOrFirst: { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number } | string,
-        ...rest: [(string)?, (object)?, (number)?]    
+        paramsOrFirst: { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object)?, (number)?, (string)?]    
     ): Promise<Models.ContactLimit> {
-        let params: { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number };
+        let params: { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number };
+            params = (paramsOrFirst || {}) as { contactId: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string };
         } else {
             params = {
                 contactId: paramsOrFirst as string,
                 currency: rest[0] as string,
                 metadata: rest[1] as object,
-                monetaryLimit: rest[2] as number            
+                monetaryLimit: rest[2] as number,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -970,6 +1079,7 @@ export class CostCenters {
         const currency = params.currency;
         const metadata = params.metadata;
         const monetaryLimit = params.monetaryLimit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -992,7 +1102,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1006,42 +1120,59 @@ export class CostCenters {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    costCentersContactLimitsDelete(params: { id: string }): Promise<{}>;
+    costCentersContactLimitsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersContactLimitsDelete(id: string): Promise<{}>;
+    costCentersContactLimitsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     costCentersContactLimitsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/contact-limits/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/contact-limits/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1086,11 +1217,12 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/contact-limits/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/contact-limits/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1108,10 +1240,15 @@ export class CostCenters {
      * @param {string} params.currency - 
      * @param {object} params.metadata - 
      * @param {number} params.monetaryLimit - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactLimit>}
      */
-    costCentersContactLimitsUpdate(params: { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number }): Promise<Models.ContactLimit>;
+    costCentersContactLimitsUpdate(params: { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string }): Promise<Models.ContactLimit>;
     /**
      *
      * @param {string} id - 
@@ -1119,26 +1256,32 @@ export class CostCenters {
      * @param {string} currency - 
      * @param {object} metadata - 
      * @param {number} monetaryLimit - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactLimit>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersContactLimitsUpdate(id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number): Promise<Models.ContactLimit>;
+    costCentersContactLimitsUpdate(id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string): Promise<Models.ContactLimit>;
     costCentersContactLimitsUpdate(
-        paramsOrFirst: { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number } | string,
-        ...rest: [(string)?, (string)?, (object)?, (number)?]    
+        paramsOrFirst: { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (object)?, (number)?, (string)?]    
     ): Promise<Models.ContactLimit> {
-        let params: { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number };
+        let params: { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number };
+            params = (paramsOrFirst || {}) as { id: string, contactId?: string, currency?: string, metadata?: object, monetaryLimit?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 contactId: rest[0] as string,
                 currency: rest[1] as string,
                 metadata: rest[2] as object,
-                monetaryLimit: rest[3] as number            
+                monetaryLimit: rest[3] as number,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -1147,12 +1290,13 @@ export class CostCenters {
         const currency = params.currency;
         const metadata = params.metadata;
         const monetaryLimit = params.monetaryLimit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/contact-limits/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/contact-limits/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1169,7 +1313,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1188,9 +1336,9 @@ export class CostCenters {
      * @param {string} params.punchoutAccountCode - Code of the punchout account the list is read for. Centres a punchout restriction keeps out of reach of that account are left out (and the total counts only what is returned). Omit for the administrative list, which holds nothing back. A value that is not a non-empty string is refused with 400.
      * @param {string} params.externalId - Exact-match filter on the key the system that OWNS the centre knows it by — how an import finds the row it wrote last run instead of opening a second centre and splitting a budget across the two. Unique per tenant, so this answers at most one centre; a centre nobody imported matches nothing.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CostCenter[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    costCentersCostCentersList(params?: { limit?: number, offset?: number, order?: string, punchoutAccountCode?: string, externalId?: string }): Promise<{}>;
+    costCentersCostCentersList(params?: { limit?: number, offset?: number, order?: string, punchoutAccountCode?: string, externalId?: string }): Promise<{ items?: Models.CostCenter[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
@@ -1199,14 +1347,14 @@ export class CostCenters {
      * @param {string} punchoutAccountCode - Code of the punchout account the list is read for. Centres a punchout restriction keeps out of reach of that account are left out (and the total counts only what is returned). Omit for the administrative list, which holds nothing back. A value that is not a non-empty string is refused with 400.
      * @param {string} externalId - Exact-match filter on the key the system that OWNS the centre knows it by — how an import finds the row it wrote last run instead of opening a second centre and splitting a budget across the two. Unique per tenant, so this answers at most one centre; a centre nobody imported matches nothing.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CostCenter[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCostCentersList(limit?: number, offset?: number, order?: string, punchoutAccountCode?: string, externalId?: string): Promise<{}>;
+    costCentersCostCentersList(limit?: number, offset?: number, order?: string, punchoutAccountCode?: string, externalId?: string): Promise<{ items?: Models.CostCenter[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     costCentersCostCentersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, punchoutAccountCode?: string, externalId?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.CostCenter[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, punchoutAccountCode?: string, externalId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1230,24 +1378,15 @@ export class CostCenters {
 
         const apiPath = '/v1/cost-centers/cost-centers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof punchoutAccountCode !== 'undefined') {
-            apiPayload['punchout_account_code'] = punchoutAccountCode;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "punchout_account_code", punchoutAccountCode);
+        Client.appendQuery(uri, "external_id", externalId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1272,10 +1411,15 @@ export class CostCenters {
      * @param {object} params.metadata - 
      * @param {object} params.sourceData - What the source said about this cost centre, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model — a responsible department, an account range — so an edit here does not silently throw them away.
      * @param {string} params.sourceSyncedAt - When this cost centre was last confirmed against its source. A delta run asks the source for what changed since it, and a controller reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed — so a stale value beside a fresh `updated_at` means somebody is maintaining by hand what the ERP has stopped delivering.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenter>}
      */
-    costCentersCostCentersCreate(params: { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.CostCenter>;
+    costCentersCostCentersCreate(params: { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string }): Promise<Models.CostCenter>;
     /**
      *
      * @param {string} code - 
@@ -1290,19 +1434,24 @@ export class CostCenters {
      * @param {object} metadata - 
      * @param {object} sourceData - What the source said about this cost centre, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model — a responsible department, an account range — so an edit here does not silently throw them away.
      * @param {string} sourceSyncedAt - When this cost centre was last confirmed against its source. A delta run asks the source for what changed since it, and a controller reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed — so a stale value beside a fresh `updated_at` means somebody is maintaining by hand what the ERP has stopped delivering.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenter>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCostCentersCreate(code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string): Promise<Models.CostCenter>;
+    costCentersCostCentersCreate(code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string): Promise<Models.CostCenter>;
     costCentersCostCentersCreate(
-        paramsOrFirst: { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (BudgetType)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (boolean)?, (BudgetType)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?, (string)?]    
     ): Promise<Models.CostCenter> {
-        let params: { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
+        let params: { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, organizationId: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -1316,7 +1465,8 @@ export class CostCenters {
                 externalRefs: rest[7] as object,
                 metadata: rest[8] as object,
                 sourceData: rest[9] as object,
-                sourceSyncedAt: rest[10] as string            
+                sourceSyncedAt: rest[10] as string,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -1332,6 +1482,7 @@ export class CostCenters {
         const metadata = params.metadata;
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -1384,7 +1535,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1398,42 +1553,59 @@ export class CostCenters {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    costCentersCostCentersDelete(params: { id: string }): Promise<{}>;
+    costCentersCostCentersDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCostCentersDelete(id: string): Promise<{}>;
+    costCentersCostCentersDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     costCentersCostCentersDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/cost-centers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/cost-centers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1478,11 +1650,12 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/cost-centers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/cost-centers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1508,10 +1681,15 @@ export class CostCenters {
      * @param {string} params.organizationId - 
      * @param {object} params.sourceData - What the source said about this cost centre, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model — a responsible department, an account range — so an edit here does not silently throw them away.
      * @param {string} params.sourceSyncedAt - When this cost centre was last confirmed against its source. A delta run asks the source for what changed since it, and a controller reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed — so a stale value beside a fresh `updated_at` means somebody is maintaining by hand what the ERP has stopped delivering.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenter>}
      */
-    costCentersCostCentersUpdate(params: { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string }): Promise<Models.CostCenter>;
+    costCentersCostCentersUpdate(params: { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string }): Promise<Models.CostCenter>;
     /**
      *
      * @param {string} id - 
@@ -1527,19 +1705,24 @@ export class CostCenters {
      * @param {string} organizationId - 
      * @param {object} sourceData - What the source said about this cost centre, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model — a responsible department, an account range — so an edit here does not silently throw them away.
      * @param {string} sourceSyncedAt - When this cost centre was last confirmed against its source. A delta run asks the source for what changed since it, and a controller reads it to see that a feed has gone quiet. An edit made HERE does not touch it — it records when the source was last seen, not when the row changed — so a stale value beside a fresh `updated_at` means somebody is maintaining by hand what the ERP has stopped delivering.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenter>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCostCentersUpdate(id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string): Promise<Models.CostCenter>;
+    costCentersCostCentersUpdate(id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string): Promise<Models.CostCenter>;
     costCentersCostCentersUpdate(
-        paramsOrFirst: { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string } | string,
-        ...rest: [(string)?, (boolean)?, (BudgetType)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (object)?, (string)?]    
+        paramsOrFirst: { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (BudgetType)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (object)?, (string)?, (string)?]    
     ): Promise<Models.CostCenter> {
-        let params: { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string };
+        let params: { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, accountableContactId?: string, active?: boolean, budgetType?: BudgetType, code?: string, currency?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, organizationId?: string, sourceData?: object, sourceSyncedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1554,7 +1737,8 @@ export class CostCenters {
                 name: rest[8] as string,
                 organizationId: rest[9] as string,
                 sourceData: rest[10] as object,
-                sourceSyncedAt: rest[11] as string            
+                sourceSyncedAt: rest[11] as string,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -1571,12 +1755,13 @@ export class CostCenters {
         const organizationId = params.organizationId;
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/cost-centers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/cost-centers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof accountableContactId !== 'undefined') {
             apiPayload['accountable_contact_id'] = accountableContactId;
@@ -1617,7 +1802,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1631,42 +1820,59 @@ export class CostCenters {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenter>}
      */
-    costCentersCostCentersArchive(params: { id: string }): Promise<Models.CostCenter>;
+    costCentersCostCentersArchive(params: { id: string, idempotencyKey?: string }): Promise<Models.CostCenter>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenter>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCostCentersArchive(id: string): Promise<Models.CostCenter>;
+    costCentersCostCentersArchive(id: string, idempotencyKey?: string): Promise<Models.CostCenter>;
     costCentersCostCentersArchive(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.CostCenter> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/cost-centers/{id}/archive'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/cost-centers/{id}/archive'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1686,10 +1892,15 @@ export class CostCenters {
      * @param {string} params.note - 
      * @param {string} params.orderId - 
      * @param {string} params.purchaseRequestId - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenterConsumeResult>}
      */
-    costCentersCostCentersConsume(params: { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string }): Promise<Models.CostCenterConsumeResult>;
+    costCentersCostCentersConsume(params: { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string, idempotencyKey?: string }): Promise<Models.CostCenterConsumeResult>;
     /**
      *
      * @param {string} id - 
@@ -1699,19 +1910,24 @@ export class CostCenters {
      * @param {string} note - 
      * @param {string} orderId - 
      * @param {string} purchaseRequestId - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenterConsumeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersCostCentersConsume(id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string): Promise<Models.CostCenterConsumeResult>;
+    costCentersCostCentersConsume(id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string, idempotencyKey?: string): Promise<Models.CostCenterConsumeResult>;
     costCentersCostCentersConsume(
-        paramsOrFirst: { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string } | string,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.CostCenterConsumeResult> {
-        let params: { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string };
+        let params: { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string };
+            params = (paramsOrFirst || {}) as { id: string, amount: number, actor?: string, currency?: string, note?: string, orderId?: string, purchaseRequestId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1720,7 +1936,8 @@ export class CostCenters {
                 currency: rest[2] as string,
                 note: rest[3] as string,
                 orderId: rest[4] as string,
-                purchaseRequestId: rest[5] as string            
+                purchaseRequestId: rest[5] as string,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -1731,6 +1948,7 @@ export class CostCenters {
         const note = params.note;
         const orderId = params.orderId;
         const purchaseRequestId = params.purchaseRequestId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1739,7 +1957,7 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "amount"');
         }
 
-        const apiPath = '/v1/cost-centers/cost-centers/{id}/consume'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/cost-centers/{id}/consume'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof actor !== 'undefined') {
             apiPayload['actor'] = actor;
@@ -1762,7 +1980,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1781,10 +2003,15 @@ export class CostCenters {
      * @param {string} params.costCenterId - 
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} params.punchoutAccountCode - Code of the punchout account the request is made in. Omit outside a punchout session: a cost centre restricted with mode 'only' is then out of reach, and one restricted with 'except' is offered. A value that is not a non-empty string is refused with 400.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.EvaluateResult>}
      */
-    costCentersEvaluate(params: { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string }): Promise<Models.EvaluateResult>;
+    costCentersEvaluate(params: { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string, idempotencyKey?: string }): Promise<Models.EvaluateResult>;
     /**
      *
      * @param {number} amount - 
@@ -1793,19 +2020,24 @@ export class CostCenters {
      * @param {string} costCenterId - 
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} punchoutAccountCode - Code of the punchout account the request is made in. Omit outside a punchout session: a cost centre restricted with mode 'only' is then out of reach, and one restricted with 'except' is offered. A value that is not a non-empty string is refused with 400.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.EvaluateResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersEvaluate(amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string): Promise<Models.EvaluateResult>;
+    costCentersEvaluate(amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string, idempotencyKey?: string): Promise<Models.EvaluateResult>;
     costCentersEvaluate(
-        paramsOrFirst: { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string } | number,
-        ...rest: [(Conditions[])?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string, idempotencyKey?: string } | number,
+        ...rest: [(Conditions[])?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.EvaluateResult> {
-        let params: { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string };
+        let params: { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string };
+            params = (paramsOrFirst || {}) as { amount: number, conditions?: Conditions[], contactId?: string, costCenterId?: string, currency?: string, punchoutAccountCode?: string, idempotencyKey?: string };
         } else {
             params = {
                 amount: paramsOrFirst as number,
@@ -1813,7 +2045,8 @@ export class CostCenters {
                 contactId: rest[1] as string,
                 costCenterId: rest[2] as string,
                 currency: rest[3] as string,
-                punchoutAccountCode: rest[4] as string            
+                punchoutAccountCode: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -1823,6 +2056,7 @@ export class CostCenters {
         const costCenterId = params.costCenterId;
         const currency = params.currency;
         const punchoutAccountCode = params.punchoutAccountCode;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof amount === 'undefined') {
             throw new RevenexxException('Missing required parameter: "amount"');
@@ -1851,7 +2085,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1866,43 +2104,54 @@ export class CostCenters {
      *
      * @param {string} params.key - Idempotency key of this cancellation within the order (e.g. the cancellation id, or cancellation_id:item_id for one item). A repeat under the same key gives nothing back again.
      * @param {string} params.orderId - 
-     * @param {object[]} params.allocations - Optional: the amount to give back per cost centre, capped at what the order booked there. Omit to give back everything still booked for the order.
+     * @param {{ amount: number; cost_center_id: string }[]} params.allocations - Optional: the amount to give back per cost centre, capped at what the order booked there. Omit to give back everything still booked for the order.
      * @param {string} params.contactId - 
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} params.note - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      */
-    costCentersRelease(params: { key: string, orderId: string, allocations?: object[], contactId?: string, currency?: string, note?: string }): Promise<Models.BudgetMovementResult>;
+    costCentersRelease(params: { key: string, orderId: string, allocations?: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, note?: string, idempotencyKey?: string }): Promise<Models.BudgetMovementResult>;
     /**
      *
      * @param {string} key - Idempotency key of this cancellation within the order (e.g. the cancellation id, or cancellation_id:item_id for one item). A repeat under the same key gives nothing back again.
      * @param {string} orderId - 
-     * @param {object[]} allocations - Optional: the amount to give back per cost centre, capped at what the order booked there. Omit to give back everything still booked for the order.
+     * @param {{ amount: number; cost_center_id: string }[]} allocations - Optional: the amount to give back per cost centre, capped at what the order booked there. Omit to give back everything still booked for the order.
      * @param {string} contactId - 
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} note - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersRelease(key: string, orderId: string, allocations?: object[], contactId?: string, currency?: string, note?: string): Promise<Models.BudgetMovementResult>;
+    costCentersRelease(key: string, orderId: string, allocations?: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, note?: string, idempotencyKey?: string): Promise<Models.BudgetMovementResult>;
     costCentersRelease(
-        paramsOrFirst: { key: string, orderId: string, allocations?: object[], contactId?: string, currency?: string, note?: string } | string,
-        ...rest: [(string)?, (object[])?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { key: string, orderId: string, allocations?: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, note?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, ({ amount: number; cost_center_id: string }[])?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetMovementResult> {
-        let params: { key: string, orderId: string, allocations?: object[], contactId?: string, currency?: string, note?: string };
+        let params: { key: string, orderId: string, allocations?: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, note?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { key: string, orderId: string, allocations?: object[], contactId?: string, currency?: string, note?: string };
+            params = (paramsOrFirst || {}) as { key: string, orderId: string, allocations?: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, note?: string, idempotencyKey?: string };
         } else {
             params = {
                 key: paramsOrFirst as string,
                 orderId: rest[0] as string,
-                allocations: rest[1] as object[],
+                allocations: rest[1] as { amount: number; cost_center_id: string }[],
                 contactId: rest[2] as string,
                 currency: rest[3] as string,
-                note: rest[4] as string            
+                note: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -1912,6 +2161,7 @@ export class CostCenters {
         const contactId = params.contactId;
         const currency = params.currency;
         const note = params.note;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof key === 'undefined') {
             throw new RevenexxException('Missing required parameter: "key"');
@@ -1943,7 +2193,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1956,45 +2210,56 @@ export class CostCenters {
 
     /**
      *
-     * @param {object[]} params.allocations - 
+     * @param {{ amount: number; cost_center_id: string }[]} params.allocations - 
      * @param {string} params.contactId - 
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {boolean} params.dryRun - true runs the pre-flight (currency, no active budget, tracking-only centres) and answers as the real call would — same status, skipped and refusal — while writing nothing and claiming no key. The purchase request / order id may then be omitted.
      * @param {string} params.note - 
      * @param {string} params.purchaseRequestId - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      */
-    costCentersReserve(params: { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string }): Promise<Models.BudgetMovementResult>;
+    costCentersReserve(params: { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string, idempotencyKey?: string }): Promise<Models.BudgetMovementResult>;
     /**
      *
-     * @param {object[]} allocations - 
+     * @param {{ amount: number; cost_center_id: string }[]} allocations - 
      * @param {string} contactId - 
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {boolean} dryRun - true runs the pre-flight (currency, no active budget, tracking-only centres) and answers as the real call would — same status, skipped and refusal — while writing nothing and claiming no key. The purchase request / order id may then be omitted.
      * @param {string} note - 
      * @param {string} purchaseRequestId - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersReserve(allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string): Promise<Models.BudgetMovementResult>;
+    costCentersReserve(allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string, idempotencyKey?: string): Promise<Models.BudgetMovementResult>;
     costCentersReserve(
-        paramsOrFirst: { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string } | object[],
-        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?]    
+        paramsOrFirst: { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string, idempotencyKey?: string } | { amount: number; cost_center_id: string }[],
+        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetMovementResult> {
-        let params: { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string };
+        let params: { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('allocations' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'dryRun' in paramsOrFirst || 'note' in paramsOrFirst || 'purchaseRequestId' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { allocations: object[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('allocations' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'dryRun' in paramsOrFirst || 'note' in paramsOrFirst || 'purchaseRequestId' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { allocations: { amount: number; cost_center_id: string }[], contactId?: string, currency?: string, dryRun?: boolean, note?: string, purchaseRequestId?: string, idempotencyKey?: string };
         } else {
             params = {
-                allocations: paramsOrFirst as object[],
+                allocations: paramsOrFirst as { amount: number; cost_center_id: string }[],
                 contactId: rest[0] as string,
                 currency: rest[1] as string,
                 dryRun: rest[2] as boolean,
                 note: rest[3] as string,
-                purchaseRequestId: rest[4] as string            
+                purchaseRequestId: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -2004,6 +2269,7 @@ export class CostCenters {
         const dryRun = params.dryRun;
         const note = params.note;
         const purchaseRequestId = params.purchaseRequestId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof allocations === 'undefined') {
             throw new RevenexxException('Missing required parameter: "allocations"');
@@ -2032,7 +2298,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2045,42 +2315,53 @@ export class CostCenters {
 
     /**
      *
-     * @param {object[]} params.allocations - 
+     * @param {{ amount: number; cost_center_id: string }[]} params.allocations - 
      * @param {string} params.purchaseRequestId - 
      * @param {string} params.contactId - 
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} params.note - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      */
-    costCentersReserveAdjust(params: { allocations: object[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string }): Promise<Models.BudgetMovementResult>;
+    costCentersReserveAdjust(params: { allocations: { amount: number; cost_center_id: string }[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string, idempotencyKey?: string }): Promise<Models.BudgetMovementResult>;
     /**
      *
-     * @param {object[]} allocations - 
+     * @param {{ amount: number; cost_center_id: string }[]} allocations - 
      * @param {string} purchaseRequestId - 
      * @param {string} contactId - 
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} note - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersReserveAdjust(allocations: object[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string): Promise<Models.BudgetMovementResult>;
+    costCentersReserveAdjust(allocations: { amount: number; cost_center_id: string }[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string, idempotencyKey?: string): Promise<Models.BudgetMovementResult>;
     costCentersReserveAdjust(
-        paramsOrFirst: { allocations: object[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string } | object[],
-        ...rest: [(string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { allocations: { amount: number; cost_center_id: string }[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string, idempotencyKey?: string } | { amount: number; cost_center_id: string }[],
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetMovementResult> {
-        let params: { allocations: object[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string };
+        let params: { allocations: { amount: number; cost_center_id: string }[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('allocations' in paramsOrFirst || 'purchaseRequestId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'note' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { allocations: object[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('allocations' in paramsOrFirst || 'purchaseRequestId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'note' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { allocations: { amount: number; cost_center_id: string }[], purchaseRequestId: string, contactId?: string, currency?: string, note?: string, idempotencyKey?: string };
         } else {
             params = {
-                allocations: paramsOrFirst as object[],
+                allocations: paramsOrFirst as { amount: number; cost_center_id: string }[],
                 purchaseRequestId: rest[0] as string,
                 contactId: rest[1] as string,
                 currency: rest[2] as string,
-                note: rest[3] as string            
+                note: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -2089,6 +2370,7 @@ export class CostCenters {
         const contactId = params.contactId;
         const currency = params.currency;
         const note = params.note;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof allocations === 'undefined') {
             throw new RevenexxException('Missing required parameter: "allocations"');
@@ -2117,7 +2399,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2134,23 +2420,23 @@ export class CostCenters {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CostCenterRestriction[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    costCentersRestrictionsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{}>;
+    costCentersRestrictionsList(params?: { limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.CostCenterRestriction[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      *
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort as 'column.asc' | 'column.desc', e.g. 'created_at.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CostCenterRestriction[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersRestrictionsList(limit?: number, offset?: number, order?: string): Promise<{}>;
+    costCentersRestrictionsList(limit?: number, offset?: number, order?: string): Promise<{ items?: Models.CostCenterRestriction[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     costCentersRestrictionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string } | number,
         ...rest: [(number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.CostCenterRestriction[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2170,18 +2456,13 @@ export class CostCenters {
 
         const apiPath = '/v1/cost-centers/restrictions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2198,35 +2479,46 @@ export class CostCenters {
      * @param {object} params.parameters - 
      * @param {CostCentersRestrictionsCreateType} params.type - 
      * @param {boolean} params.active - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenterRestriction>}
      */
-    costCentersRestrictionsCreate(params: { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean }): Promise<Models.CostCenterRestriction>;
+    costCentersRestrictionsCreate(params: { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean, idempotencyKey?: string }): Promise<Models.CostCenterRestriction>;
     /**
      *
      * @param {string} costCenterId - 
      * @param {object} parameters - 
      * @param {CostCentersRestrictionsCreateType} type - 
      * @param {boolean} active - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenterRestriction>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersRestrictionsCreate(costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean): Promise<Models.CostCenterRestriction>;
+    costCentersRestrictionsCreate(costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean, idempotencyKey?: string): Promise<Models.CostCenterRestriction>;
     costCentersRestrictionsCreate(
-        paramsOrFirst: { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean } | string,
-        ...rest: [(object)?, (CostCentersRestrictionsCreateType)?, (boolean)?]    
+        paramsOrFirst: { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (CostCentersRestrictionsCreateType)?, (boolean)?, (string)?]    
     ): Promise<Models.CostCenterRestriction> {
-        let params: { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean };
+        let params: { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean };
+            params = (paramsOrFirst || {}) as { costCenterId: string, parameters: object, type: CostCentersRestrictionsCreateType, active?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 costCenterId: paramsOrFirst as string,
                 parameters: rest[0] as object,
                 type: rest[1] as CostCentersRestrictionsCreateType,
-                active: rest[2] as boolean            
+                active: rest[2] as boolean,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -2234,6 +2526,7 @@ export class CostCenters {
         const parameters = params.parameters;
         const type = params.type;
         const active = params.active;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof costCenterId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "costCenterId"');
@@ -2262,7 +2555,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2276,42 +2573,59 @@ export class CostCenters {
     /**
      *
      * @param {string} params.id - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    costCentersRestrictionsDelete(params: { id: string }): Promise<{}>;
+    costCentersRestrictionsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      *
      * @param {string} id - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersRestrictionsDelete(id: string): Promise<{}>;
+    costCentersRestrictionsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     costCentersRestrictionsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/restrictions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/restrictions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2356,11 +2670,12 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/restrictions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/restrictions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2378,10 +2693,15 @@ export class CostCenters {
      * @param {string} params.costCenterId - 
      * @param {object} params.parameters - 
      * @param {CostCentersRestrictionsCreateType} params.type - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenterRestriction>}
      */
-    costCentersRestrictionsUpdate(params: { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType }): Promise<Models.CostCenterRestriction>;
+    costCentersRestrictionsUpdate(params: { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType, idempotencyKey?: string }): Promise<Models.CostCenterRestriction>;
     /**
      *
      * @param {string} id - 
@@ -2389,26 +2709,32 @@ export class CostCenters {
      * @param {string} costCenterId - 
      * @param {object} parameters - 
      * @param {CostCentersRestrictionsCreateType} type - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CostCenterRestriction>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersRestrictionsUpdate(id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType): Promise<Models.CostCenterRestriction>;
+    costCentersRestrictionsUpdate(id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType, idempotencyKey?: string): Promise<Models.CostCenterRestriction>;
     costCentersRestrictionsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType } | string,
-        ...rest: [(boolean)?, (string)?, (object)?, (CostCentersRestrictionsCreateType)?]    
+        paramsOrFirst: { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (object)?, (CostCentersRestrictionsCreateType)?, (string)?]    
     ): Promise<Models.CostCenterRestriction> {
-        let params: { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType };
+        let params: { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, costCenterId?: string, parameters?: object, type?: CostCentersRestrictionsCreateType, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 active: rest[0] as boolean,
                 costCenterId: rest[1] as string,
                 parameters: rest[2] as object,
-                type: rest[3] as CostCentersRestrictionsCreateType            
+                type: rest[3] as CostCentersRestrictionsCreateType,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -2417,12 +2743,13 @@ export class CostCenters {
         const costCenterId = params.costCenterId;
         const parameters = params.parameters;
         const type = params.type;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/cost-centers/restrictions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/cost-centers/restrictions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -2439,7 +2766,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2452,42 +2783,53 @@ export class CostCenters {
 
     /**
      *
-     * @param {object[]} params.lines - 
+     * @param {({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[]} params.lines - 
      * @param {string} params.organizationId - 
      * @param {string} params.contactId - 
      * @param {string} params.punchoutAccountCode - Code of the punchout account the request is made in. Omit outside a punchout session: a cost centre restricted with mode 'only' is then out of reach, and one restricted with 'except' is offered. A value that is not a non-empty string is refused with 400.
      * @param {string[]} params.roles - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.UsableResult>}
      */
-    costCentersUsable(params: { lines: object[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[] }): Promise<Models.UsableResult>;
+    costCentersUsable(params: { lines: ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[], idempotencyKey?: string }): Promise<Models.UsableResult>;
     /**
      *
-     * @param {object[]} lines - 
+     * @param {({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[]} lines - 
      * @param {string} organizationId - 
      * @param {string} contactId - 
      * @param {string} punchoutAccountCode - Code of the punchout account the request is made in. Omit outside a punchout session: a cost centre restricted with mode 'only' is then out of reach, and one restricted with 'except' is offered. A value that is not a non-empty string is refused with 400.
      * @param {string[]} roles - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.UsableResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersUsable(lines: object[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[]): Promise<Models.UsableResult>;
+    costCentersUsable(lines: ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[], idempotencyKey?: string): Promise<Models.UsableResult>;
     costCentersUsable(
-        paramsOrFirst: { lines: object[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[] } | object[],
-        ...rest: [(string)?, (string)?, (string)?, (string[])?]    
+        paramsOrFirst: { lines: ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[], idempotencyKey?: string } | ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[],
+        ...rest: [(string)?, (string)?, (string)?, (string[])?, (string)?]    
     ): Promise<Models.UsableResult> {
-        let params: { lines: object[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[] };
+        let params: { lines: ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[], idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lines' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'punchoutAccountCode' in paramsOrFirst || 'roles' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { lines: object[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[] };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lines' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'punchoutAccountCode' in paramsOrFirst || 'roles' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { lines: ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[], organizationId: string, contactId?: string, punchoutAccountCode?: string, roles?: string[], idempotencyKey?: string };
         } else {
             params = {
-                lines: paramsOrFirst as object[],
+                lines: paramsOrFirst as ({ catalog_id?: string | null; category_id?: string | null; price?: number | null; product_id?: string | null; ref?: string | null })[],
                 organizationId: rest[0] as string,
                 contactId: rest[1] as string,
                 punchoutAccountCode: rest[2] as string,
-                roles: rest[3] as string[]            
+                roles: rest[3] as string[],
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -2496,6 +2838,7 @@ export class CostCenters {
         const contactId = params.contactId;
         const punchoutAccountCode = params.punchoutAccountCode;
         const roles = params.roles;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof lines === 'undefined') {
             throw new RevenexxException('Missing required parameter: "lines"');
@@ -2524,7 +2867,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2547,6 +2894,7 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2591,11 +2939,12 @@ export class CostCenters {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/cost-centers/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/cost-centers/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2609,38 +2958,49 @@ export class CostCenters {
     /**
      *
      * @param {string} params.purchaseRequestId - 
-     * @param {object[]} params.allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
+     * @param {{ amount: number; cost_center_id: string }[]} params.allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
      * @param {string} params.currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} params.note - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      */
-    costCentersWithdraw(params: { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string }): Promise<Models.BudgetMovementResult>;
+    costCentersWithdraw(params: { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, idempotencyKey?: string }): Promise<Models.BudgetMovementResult>;
     /**
      *
      * @param {string} purchaseRequestId - 
-     * @param {object[]} allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
+     * @param {{ amount: number; cost_center_id: string }[]} allocations - Optional: the request's allocations (the reserve's shape; an empty array is the same as none, and only cost_center_id is read), used only to classify its cost centres by budget type. A request holding no reservation whose every centre is tracking-only is then settled with nothing written; one naming a monetary centre, or naming none, is refused with 409 as before. Amounts are read from the ledger, never from here.
      * @param {string} currency - ISO 4217 code the amount is stated in. Omit to be read in the cost centre's (or the personal limit's) own currency; a code that differs from it is refused with 409 currency_mismatch.
      * @param {string} note - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetMovementResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    costCentersWithdraw(purchaseRequestId: string, allocations?: object[], currency?: string, note?: string): Promise<Models.BudgetMovementResult>;
+    costCentersWithdraw(purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, idempotencyKey?: string): Promise<Models.BudgetMovementResult>;
     costCentersWithdraw(
-        paramsOrFirst: { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string } | string,
-        ...rest: [(object[])?, (string)?, (string)?]    
+        paramsOrFirst: { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, idempotencyKey?: string } | string,
+        ...rest: [({ amount: number; cost_center_id: string }[])?, (string)?, (string)?, (string)?]    
     ): Promise<Models.BudgetMovementResult> {
-        let params: { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string };
+        let params: { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { purchaseRequestId: string, allocations?: object[], currency?: string, note?: string };
+            params = (paramsOrFirst || {}) as { purchaseRequestId: string, allocations?: { amount: number; cost_center_id: string }[], currency?: string, note?: string, idempotencyKey?: string };
         } else {
             params = {
                 purchaseRequestId: paramsOrFirst as string,
-                allocations: rest[0] as object[],
+                allocations: rest[0] as { amount: number; cost_center_id: string }[],
                 currency: rest[1] as string,
-                note: rest[2] as string            
+                note: rest[2] as string,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -2648,6 +3008,7 @@ export class CostCenters {
         const allocations = params.allocations;
         const currency = params.currency;
         const note = params.note;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof purchaseRequestId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "purchaseRequestId"');
@@ -2670,7 +3031,11 @@ export class CostCenters {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

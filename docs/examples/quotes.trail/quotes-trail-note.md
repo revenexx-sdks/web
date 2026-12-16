@@ -13,7 +13,8 @@ const result = await quotesTrail.quotesTrailNote({
     id: '',
     body: '',
     actor: '', // optional
-    visibility: Visibility.Internal // optional
+    visibility: Visibility.Internal, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsPortal = new SalesRepsPortal(client);
 
 const result = await salesRepsPortal.salesRepsActingEnd({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const products = new Products(client);
 
 const result = await products.productsTextMappingsApply({
     id: '',
-    restart: false // optional
+    restart: false, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

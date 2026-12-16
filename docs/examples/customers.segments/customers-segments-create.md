@@ -19,7 +19,8 @@ const result = await customersSegments.customersSegmentsCreate({
     }, // optional
     position: 1, // optional
     ruleMatch: SegmentRuleMatch.All, // optional
-    rules: {} // optional
+    rules: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

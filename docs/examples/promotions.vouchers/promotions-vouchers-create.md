@@ -23,7 +23,8 @@ const result = await promotionsVouchers.promotionsVouchersCreate({
     residualValue: 9.99, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
     status: PromotionsBatchesCreateStatus.Active, // optional
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

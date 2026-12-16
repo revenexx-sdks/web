@@ -11,7 +11,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersUnhold({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

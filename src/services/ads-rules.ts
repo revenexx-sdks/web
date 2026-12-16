@@ -27,9 +27,9 @@ export class AdsRules {
      * @param {string} params.consentPurpose - Keep only rows whose `consent_purpose` equals this.
      * @param {string} params.active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ConversionRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsRulesList(params?: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, name?: string, event?: string, valueSource?: string, externalConversionRef?: string, consentPurpose?: string, active?: string }): Promise<{}>;
+    adsRulesList(params?: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, name?: string, event?: string, valueSource?: string, externalConversionRef?: string, consentPurpose?: string, active?: string }): Promise<{ items?: Models.ConversionRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?ad_account_id=`, `?event=`, `?active=true`.
      *
@@ -45,14 +45,14 @@ export class AdsRules {
      * @param {string} consentPurpose - Keep only rows whose `consent_purpose` equals this.
      * @param {string} active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ConversionRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsRulesList(limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, name?: string, event?: string, valueSource?: string, externalConversionRef?: string, consentPurpose?: string, active?: string): Promise<{}>;
+    adsRulesList(limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, name?: string, event?: string, valueSource?: string, externalConversionRef?: string, consentPurpose?: string, active?: string): Promise<{ items?: Models.ConversionRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     adsRulesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, name?: string, event?: string, valueSource?: string, externalConversionRef?: string, consentPurpose?: string, active?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.ConversionRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, name?: string, event?: string, valueSource?: string, externalConversionRef?: string, consentPurpose?: string, active?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -88,42 +88,21 @@ export class AdsRules {
 
         const apiPath = '/v1/ads/conversion-rules';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof adAccountId !== 'undefined') {
-            apiPayload['ad_account_id'] = adAccountId;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof event !== 'undefined') {
-            apiPayload['event'] = event;
-        }
-        if (typeof valueSource !== 'undefined') {
-            apiPayload['value_source'] = valueSource;
-        }
-        if (typeof externalConversionRef !== 'undefined') {
-            apiPayload['external_conversion_ref'] = externalConversionRef;
-        }
-        if (typeof consentPurpose !== 'undefined') {
-            apiPayload['consent_purpose'] = consentPurpose;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "ad_account_id", adAccountId);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "event", event);
+        Client.appendQuery(uri, "value_source", valueSource);
+        Client.appendQuery(uri, "external_conversion_ref", externalConversionRef);
+        Client.appendQuery(uri, "consent_purpose", consentPurpose);
+        Client.appendQuery(uri, "active", active);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -145,10 +124,15 @@ export class AdsRules {
      * @param {number} params.fixedValue - The value when value_source is fixed.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {ValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      */
-    adsRulesCreate(params: { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource }): Promise<Models.ConversionRule>;
+    adsRulesCreate(params: { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource, idempotencyKey?: string }): Promise<Models.ConversionRule>;
     /**
      *
      * @param {string} adAccountId - The ad account this row belongs to.
@@ -160,19 +144,24 @@ export class AdsRules {
      * @param {number} fixedValue - The value when value_source is fixed.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {ValueSource} valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsRulesCreate(adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource): Promise<Models.ConversionRule>;
+    adsRulesCreate(adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource, idempotencyKey?: string): Promise<Models.ConversionRule>;
     adsRulesCreate(
-        paramsOrFirst: { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource } | string,
-        ...rest: [(Event)?, (string)?, (boolean)?, (string)?, (string)?, (number)?, (any)?, (ValueSource)?]    
+        paramsOrFirst: { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource, idempotencyKey?: string } | string,
+        ...rest: [(Event)?, (string)?, (boolean)?, (string)?, (string)?, (number)?, (any)?, (ValueSource)?, (string)?]    
     ): Promise<Models.ConversionRule> {
-        let params: { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource };
+        let params: { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource };
+            params = (paramsOrFirst || {}) as { adAccountId: string, event: Event, name: string, active?: boolean, consentPurpose?: string, externalConversionRef?: string, fixedValue?: number, metadata?: any, valueSource?: ValueSource, idempotencyKey?: string };
         } else {
             params = {
                 adAccountId: paramsOrFirst as string,
@@ -183,7 +172,8 @@ export class AdsRules {
                 externalConversionRef: rest[4] as string,
                 fixedValue: rest[5] as number,
                 metadata: rest[6] as any,
-                valueSource: rest[7] as ValueSource            
+                valueSource: rest[7] as ValueSource,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -196,6 +186,7 @@ export class AdsRules {
         const fixedValue = params.fixedValue;
         const metadata = params.metadata;
         const valueSource = params.valueSource;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof adAccountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "adAccountId"');
@@ -239,7 +230,11 @@ export class AdsRules {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -253,42 +248,59 @@ export class AdsRules {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedResult>}
      */
-    adsRulesDelete(params: { id: string }): Promise<Models.DeletedResult>;
+    adsRulesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeletedResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsRulesDelete(id: string): Promise<Models.DeletedResult>;
+    adsRulesDelete(id: string, idempotencyKey?: string): Promise<Models.DeletedResult>;
     adsRulesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeletedResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/conversion-rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/conversion-rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -333,11 +345,12 @@ export class AdsRules {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/conversion-rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/conversion-rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -360,10 +373,15 @@ export class AdsRules {
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} params.name - What the merchant calls the rule.
      * @param {ValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      */
-    adsRulesUpdate(params: { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource }): Promise<Models.ConversionRule>;
+    adsRulesUpdate(params: { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource, idempotencyKey?: string }): Promise<Models.ConversionRule>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -376,19 +394,24 @@ export class AdsRules {
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} name - What the merchant calls the rule.
      * @param {ValueSource} valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConversionRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsRulesUpdate(id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource): Promise<Models.ConversionRule>;
+    adsRulesUpdate(id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource, idempotencyKey?: string): Promise<Models.ConversionRule>;
     adsRulesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (Event)?, (string)?, (number)?, (any)?, (string)?, (ValueSource)?]    
+        paramsOrFirst: { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (Event)?, (string)?, (number)?, (any)?, (string)?, (ValueSource)?, (string)?]    
     ): Promise<Models.ConversionRule> {
-        let params: { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource };
+        let params: { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, adAccountId?: string, consentPurpose?: string, event?: Event, externalConversionRef?: string, fixedValue?: number, metadata?: any, name?: string, valueSource?: ValueSource, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -400,7 +423,8 @@ export class AdsRules {
                 fixedValue: rest[5] as number,
                 metadata: rest[6] as any,
                 name: rest[7] as string,
-                valueSource: rest[8] as ValueSource            
+                valueSource: rest[8] as ValueSource,
+                idempotencyKey: rest[9] as string            
             };
         }
         
@@ -414,12 +438,13 @@ export class AdsRules {
         const metadata = params.metadata;
         const name = params.name;
         const valueSource = params.valueSource;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/conversion-rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/conversion-rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -451,7 +476,11 @@ export class AdsRules {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

@@ -10,7 +10,8 @@ const client = new Client()
 const consentManagerRecords = new ConsentManagerRecords(client);
 
 const result = await consentManagerRecords.consentManagerRecordsPrune({
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -25,9 +25,9 @@ export class JourneysTimeline {
      * @param {string} params.outcome - Keep only rows whose `outcome` equals this.
      * @param {string} params.eventKey - Keep only rows whose `event_key` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.EnrollmentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    journeysTimelineList(params?: { limit?: number, offset?: number, order?: string, id?: string, enrollmentId?: string, journeyId?: string, version?: string, stepKey?: string, kind?: string, outcome?: string, eventKey?: string }): Promise<{}>;
+    journeysTimelineList(params?: { limit?: number, offset?: number, order?: string, id?: string, enrollmentId?: string, journeyId?: string, version?: string, stepKey?: string, kind?: string, outcome?: string, eventKey?: string }): Promise<{ items?: Models.EnrollmentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?enrollment_id=` for one person's timeline.
      *
@@ -43,14 +43,14 @@ export class JourneysTimeline {
      * @param {string} outcome - Keep only rows whose `outcome` equals this.
      * @param {string} eventKey - Keep only rows whose `event_key` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.EnrollmentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysTimelineList(limit?: number, offset?: number, order?: string, id?: string, enrollmentId?: string, journeyId?: string, version?: string, stepKey?: string, kind?: string, outcome?: string, eventKey?: string): Promise<{}>;
+    journeysTimelineList(limit?: number, offset?: number, order?: string, id?: string, enrollmentId?: string, journeyId?: string, version?: string, stepKey?: string, kind?: string, outcome?: string, eventKey?: string): Promise<{ items?: Models.EnrollmentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     journeysTimelineList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, enrollmentId?: string, journeyId?: string, version?: string, stepKey?: string, kind?: string, outcome?: string, eventKey?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.EnrollmentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, enrollmentId?: string, journeyId?: string, version?: string, stepKey?: string, kind?: string, outcome?: string, eventKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -86,42 +86,21 @@ export class JourneysTimeline {
 
         const apiPath = '/v1/journeys/enrollment-events';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof enrollmentId !== 'undefined') {
-            apiPayload['enrollment_id'] = enrollmentId;
-        }
-        if (typeof journeyId !== 'undefined') {
-            apiPayload['journey_id'] = journeyId;
-        }
-        if (typeof version !== 'undefined') {
-            apiPayload['version'] = version;
-        }
-        if (typeof stepKey !== 'undefined') {
-            apiPayload['step_key'] = stepKey;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof outcome !== 'undefined') {
-            apiPayload['outcome'] = outcome;
-        }
-        if (typeof eventKey !== 'undefined') {
-            apiPayload['event_key'] = eventKey;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "enrollment_id", enrollmentId);
+        Client.appendQuery(uri, "journey_id", journeyId);
+        Client.appendQuery(uri, "version", version);
+        Client.appendQuery(uri, "step_key", stepKey);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "outcome", outcome);
+        Client.appendQuery(uri, "event_key", eventKey);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -166,11 +145,12 @@ export class JourneysTimeline {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/enrollment-events/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/enrollment-events/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

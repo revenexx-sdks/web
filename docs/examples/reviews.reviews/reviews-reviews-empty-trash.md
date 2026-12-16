@@ -9,7 +9,9 @@ const client = new Client()
 
 const reviewsReviews = new ReviewsReviews(client);
 
-const result = await reviewsReviews.reviewsReviewsEmptyTrash();
+const result = await reviewsReviews.reviewsReviewsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

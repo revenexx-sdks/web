@@ -12,7 +12,8 @@ const loyaltyBonus = new LoyaltyBonus(client);
 const result = await loyaltyBonus.loyaltyBonusApprove({
     id: '',
     checkedBy: '', // optional
-    receivablesCleared: true // optional
+    receivablesCleared: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

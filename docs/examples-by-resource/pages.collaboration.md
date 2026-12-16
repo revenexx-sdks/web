@@ -38,7 +38,9 @@ const client = new Client()
 
 const pagesCollaboration = new PagesCollaboration(client);
 
-const result = await pagesCollaboration.pagesEditorNotificationsMarkAllRead();
+const result = await pagesCollaboration.pagesEditorNotificationsMarkAllRead({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -125,7 +127,8 @@ const result = await pagesCollaboration.pagesEditorCommentsCreate({
     body: '<p>Please shorten this headline.</p>',
     actor: {}, // optional
     blockUuids: [], // optional
-    parentUuid: '' // optional
+    parentUuid: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -148,7 +151,8 @@ const pagesCollaboration = new PagesCollaboration(client);
 
 const result = await pagesCollaboration.pagesEditorCommentsDelete({
     pageId: '',
-    uuid: ''
+    uuid: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -173,7 +177,8 @@ const result = await pagesCollaboration.pagesEditorCommentsUpdate({
     pageId: '',
     uuid: '',
     body: '<p>Please shorten this headline.</p>',
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -196,7 +201,8 @@ const pagesCollaboration = new PagesCollaboration(client);
 
 const result = await pagesCollaboration.pagesEditorCommentsResolve({
     pageId: '',
-    uuid: ''
+    uuid: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -221,7 +227,8 @@ const result = await pagesCollaboration.pagesEditorCommentsToggleTask({
     pageId: '',
     uuid: '',
     taskIndex: 1,
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -244,7 +251,8 @@ const pagesCollaboration = new PagesCollaboration(client);
 
 const result = await pagesCollaboration.pagesEditorCommentsUnresolve({
     pageId: '',
-    uuid: ''
+    uuid: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

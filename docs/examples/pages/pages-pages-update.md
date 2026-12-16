@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Pages, PageStatus } from "@revenexx/sdk";
+import { Client, Pages, PageStatus, Site } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -31,7 +31,9 @@ const result = await pages.pagesPagesUpdate({
     tenantId: '', // optional
     title: 'About us', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
-    updatedBy: '' // optional
+    updatedBy: '', // optional
+    site: Site.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

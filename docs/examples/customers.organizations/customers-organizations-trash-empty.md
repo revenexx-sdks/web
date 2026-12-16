@@ -9,7 +9,9 @@ const client = new Client()
 
 const customersOrganizations = new CustomersOrganizations(client);
 
-const result = await customersOrganizations.customersOrganizationsTrashEmpty();
+const result = await customersOrganizations.customersOrganizationsTrashEmpty({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

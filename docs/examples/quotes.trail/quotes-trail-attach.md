@@ -17,7 +17,8 @@ const result = await quotesTrail.quotesTrailAttach({
     contentType: '', // optional
     direction: QuotesTrailAttachDirection.Buyer, // optional
     metadata: {}, // optional
-    visibility: Visibility.Internal // optional
+    visibility: Visibility.Internal, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

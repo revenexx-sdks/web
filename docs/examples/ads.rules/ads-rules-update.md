@@ -19,7 +19,8 @@ const result = await adsRules.adsRulesUpdate({
     fixedValue: 9.99, // optional
     metadata: null, // optional
     name: '', // optional
-    valueSource: ValueSource.OrderNet // optional
+    valueSource: ValueSource.OrderNet, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

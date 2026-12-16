@@ -16,21 +16,21 @@ export class Marketplace {
      *
      * @param {MarketplaceListInstalledKind} params.kind - Only this kind. Omit for all four. Any other value, or any other parameter, is refused with `400`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: ({ installed_at: string | null; installed_version: string | null; kind: 'apps' | 'cubes' | 'integrations' | 'themes'; name: string; owner: string; state: 'active' | 'suspended'; title: string })[] }>}
      */
-    marketplaceListInstalled(params?: { kind?: MarketplaceListInstalledKind }): Promise<{}>;
+    marketplaceListInstalled(params?: { kind?: MarketplaceListInstalledKind }): Promise<{ data: ({ installed_at: string | null; installed_version: string | null; kind: 'apps' | 'cubes' | 'integrations' | 'themes'; name: string; owner: string; state: 'active' | 'suspended'; title: string })[] }>;
     /**
      * The apps, Cubes, integrations and themes the tenant has installed, each with the version it runs and whether it is active or suspended. The tenant is the one the credential belongs to; there is no way to ask about another. Kept for up to a minute.
      *
      * @param {MarketplaceListInstalledKind} kind - Only this kind. Omit for all four. Any other value, or any other parameter, is refused with `400`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: ({ installed_at: string | null; installed_version: string | null; kind: 'apps' | 'cubes' | 'integrations' | 'themes'; name: string; owner: string; state: 'active' | 'suspended'; title: string })[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketplaceListInstalled(kind?: MarketplaceListInstalledKind): Promise<{}>;
+    marketplaceListInstalled(kind?: MarketplaceListInstalledKind): Promise<{ data: ({ installed_at: string | null; installed_version: string | null; kind: 'apps' | 'cubes' | 'integrations' | 'themes'; name: string; owner: string; state: 'active' | 'suspended'; title: string })[] }>;
     marketplaceListInstalled(
         paramsOrFirst?: { kind?: MarketplaceListInstalledKind } | MarketplaceListInstalledKind    
-    ): Promise<{}> {
+    ): Promise<{ data: ({ installed_at: string | null; installed_version: string | null; kind: 'apps' | 'cubes' | 'integrations' | 'themes'; name: string; owner: string; state: 'active' | 'suspended'; title: string })[] }> {
         let params: { kind?: MarketplaceListInstalledKind };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('kind' in paramsOrFirst))) {
@@ -46,12 +46,11 @@ export class Marketplace {
 
         const apiPath = '/v1/marketplace/installed';
         const apiPayload: Payload = {};
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "kind", kind);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

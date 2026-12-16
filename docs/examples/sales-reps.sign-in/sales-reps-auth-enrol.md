@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthEnrol({
-    enrolment: ''
+    enrolment: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

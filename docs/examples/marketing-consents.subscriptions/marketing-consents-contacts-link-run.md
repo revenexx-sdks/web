@@ -10,7 +10,8 @@ const client = new Client()
 const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client);
 
 const result = await marketingConsentsSubscriptions.marketingConsentsContactsLinkRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

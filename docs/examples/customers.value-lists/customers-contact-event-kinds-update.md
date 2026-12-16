@@ -24,7 +24,8 @@ const result = await customersValueLists.customersContactEventKindsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Phone call', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

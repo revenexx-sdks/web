@@ -9,7 +9,9 @@ const client = new Client()
 
 const mailingsMailings = new MailingsMailings(client);
 
-const result = await mailingsMailings.mailingsMailingsEmptyTrash();
+const result = await mailingsMailings.mailingsMailingsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

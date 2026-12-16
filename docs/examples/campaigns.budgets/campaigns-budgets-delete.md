@@ -10,7 +10,8 @@ const client = new Client()
 const campaignsBudgets = new CampaignsBudgets(client);
 
 const result = await campaignsBudgets.campaignsBudgetsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -15,7 +15,8 @@ const result = await marketingConsentsEvidence.marketingConsentsImportsCreate({
     rows: [],
     subscriptionType: 'newsletter',
     channel: AudiencesRulesCreateChannel.Email, // optional
-    fileRef: 'newsletter-export-2026-09.csv' // optional
+    fileRef: 'newsletter-export-2026-09.csv', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

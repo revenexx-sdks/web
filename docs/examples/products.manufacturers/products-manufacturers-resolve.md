@@ -17,7 +17,8 @@ const result = await productsManufacturers.productsManufacturersResolve({
         "locality": "T\u00fcbingen",
         "organization_name": "Paul Horn GmbH",
         "postal_code": "72072"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsOrdersCapture({
-    orderRef: 'ORD-10042'
+    orderRef: 'ORD-10042',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

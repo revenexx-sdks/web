@@ -10,7 +10,8 @@ const client = new Client()
 const paymentsMethods = new PaymentsMethods(client);
 
 const result = await paymentsMethods.paymentsMethodsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

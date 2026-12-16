@@ -15,7 +15,8 @@ const result = await promotionsVouchers.promotionsBatchesGenerate({
     alphabet: '', // optional
     pattern: '', // optional
     requestRef: '', // optional
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -43,7 +43,8 @@ const result = await productsBadges.productsBadgesUpdate({
             }
         ]
     }, // optional
-    tone: BadgesTone.Sale // optional
+    tone: BadgesTone.Sale, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -12,7 +12,8 @@ const promotionsPromotions = new PromotionsPromotions(client);
 const result = await promotionsPromotions.promotionsPromotionsCopy({
     id: '',
     code: '',
-    parts: [PromotionsPromotionsCopyParts.Conditions] // optional
+    parts: [PromotionsPromotionsCopyParts.Conditions], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

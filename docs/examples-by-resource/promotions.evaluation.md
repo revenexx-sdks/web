@@ -28,7 +28,8 @@ const result = await promotionsEvaluation.promotionsEvaluationAvailable({
     rounding: '', // optional
     shipping: 9.99, // optional
     subtotal: 9.99, // optional
-    taxIncluded: true // optional
+    taxIncluded: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -51,7 +52,8 @@ const promotionsEvaluation = new PromotionsEvaluation(client);
 
 const result = await promotionsEvaluation.promotionsEvaluationCheckCode({
     code: '',
-    contactId: '' // optional
+    contactId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -87,7 +89,8 @@ const result = await promotionsEvaluation.promotionsEvaluationEvaluate({
     rounding: '', // optional
     shipping: 9.99, // optional
     subtotal: 9.99, // optional
-    taxIncluded: true // optional
+    taxIncluded: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

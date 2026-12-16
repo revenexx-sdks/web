@@ -11,7 +11,8 @@ const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerTagsTriggersAttach({
     id: '',
-    triggerId: ''
+    triggerId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

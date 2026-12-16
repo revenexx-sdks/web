@@ -37,9 +37,9 @@ export class ProductsBadges {
      * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultBadgeAssignmentsFilter; items?: Models.BadgeAssignments[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsBadgeAssignmentsList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    productsBadgeAssignmentsList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, createdAt?: string, updatedAt?: string }): Promise<{ filter?: Models.DefaultBadgeAssignmentsFilter; items?: Models.BadgeAssignments[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One label put on one product by a person (`source` `manual`) or by another app (`source` its code, `source_ref` its own key), with an optional window and an optional "while stocks last". A write is reflected in `product_badges` for that product in the same call. Another app sets and takes back many at once with `POST /products/badges/{id}/assign` and `…/unassign`.
      * 
@@ -61,14 +61,14 @@ export class ProductsBadges {
      * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultBadgeAssignmentsFilter; items?: Models.BadgeAssignments[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgeAssignmentsList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsBadgeAssignmentsList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, createdAt?: string, updatedAt?: string): Promise<{ filter?: Models.DefaultBadgeAssignmentsFilter; items?: Models.BadgeAssignments[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsBadgeAssignmentsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultBadgeAssignmentsFilter; items?: Models.BadgeAssignments[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -108,48 +108,23 @@ export class ProductsBadges {
 
         const apiPath = '/v1/products/badge_assignments';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof badgeId !== 'undefined') {
-            apiPayload['badge_id'] = badgeId;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof sourceRef !== 'undefined') {
-            apiPayload['source_ref'] = sourceRef;
-        }
-        if (typeof validFrom !== 'undefined') {
-            apiPayload['valid_from'] = validFrom;
-        }
-        if (typeof validUntil !== 'undefined') {
-            apiPayload['valid_until'] = validUntil;
-        }
-        if (typeof whileInStock !== 'undefined') {
-            apiPayload['while_in_stock'] = whileInStock;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "badge_id", badgeId);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "source_ref", sourceRef);
+        Client.appendQuery(uri, "valid_from", validFrom);
+        Client.appendQuery(uri, "valid_until", validUntil);
+        Client.appendQuery(uri, "while_in_stock", whileInStock);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -174,10 +149,15 @@ export class ProductsBadges {
      * @param {string} params.validFrom - When the label starts to show, inclusive. Null: already. A start in the future shows from the next quarter-hourly pass after it.
      * @param {string} params.validUntil - When it stops, exclusive. Null: open-ended. Has to be after `valid_from` (400 `invalid_window`).
      * @param {boolean} params.whileInStock - True: the label shows only while inventories says the product can be ordered now — "while stocks last". Followed by the quarter-hourly pass.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BadgeAssignments>}
      */
-    productsBadgeAssignmentsCreate(params: { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean }): Promise<Models.BadgeAssignments>;
+    productsBadgeAssignmentsCreate(params: { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string }): Promise<Models.BadgeAssignments>;
     /**
      * Creates one label assignment and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -192,19 +172,24 @@ export class ProductsBadges {
      * @param {string} validFrom - When the label starts to show, inclusive. Null: already. A start in the future shows from the next quarter-hourly pass after it.
      * @param {string} validUntil - When it stops, exclusive. Null: open-ended. Has to be after `valid_from` (400 `invalid_window`).
      * @param {boolean} whileInStock - True: the label shows only while inventories says the product can be ordered now — "while stocks last". Followed by the quarter-hourly pass.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BadgeAssignments>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgeAssignmentsCreate(badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean): Promise<Models.BadgeAssignments>;
+    productsBadgeAssignmentsCreate(badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string): Promise<Models.BadgeAssignments>;
     productsBadgeAssignmentsCreate(
-        paramsOrFirst: { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?]    
+        paramsOrFirst: { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.BadgeAssignments> {
-        let params: { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean };
+        let params: { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean };
+            params = (paramsOrFirst || {}) as { badgeId: string, productId: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 badgeId: paramsOrFirst as string,
@@ -213,7 +198,8 @@ export class ProductsBadges {
                 sourceRef: rest[2] as string,
                 validFrom: rest[3] as string,
                 validUntil: rest[4] as string,
-                whileInStock: rest[5] as boolean            
+                whileInStock: rest[5] as boolean,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -224,6 +210,7 @@ export class ProductsBadges {
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
         const whileInStock = params.whileInStock;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof badgeId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "badgeId"');
@@ -258,7 +245,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -277,10 +268,15 @@ export class ProductsBadges {
      * An id no label assignment of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
      * @param {string} params.id - The `badge_assignments` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/badge_assignments`. An id no badge assignment of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    productsBadgeAssignmentsDelete(params: { id: string }): Promise<{}>;
+    productsBadgeAssignmentsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Deletes one label assignment by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
@@ -289,35 +285,47 @@ export class ProductsBadges {
      * An id no label assignment of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
      * @param {string} id - The `badge_assignments` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/badge_assignments`. An id no badge assignment of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgeAssignmentsDelete(id: string): Promise<{}>;
+    productsBadgeAssignmentsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     productsBadgeAssignmentsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -376,11 +384,12 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -406,10 +415,15 @@ export class ProductsBadges {
      * @param {string} params.validFrom - When the label starts to show, inclusive. Null: already. A start in the future shows from the next quarter-hourly pass after it.
      * @param {string} params.validUntil - When it stops, exclusive. Null: open-ended. Has to be after `valid_from` (400 `invalid_window`).
      * @param {boolean} params.whileInStock - True: the label shows only while inventories says the product can be ordered now — "while stocks last". Followed by the quarter-hourly pass.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BadgeAssignments>}
      */
-    productsBadgeAssignmentsUpdate(params: { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean }): Promise<Models.BadgeAssignments>;
+    productsBadgeAssignmentsUpdate(params: { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string }): Promise<Models.BadgeAssignments>;
     /**
      * Updates one label assignment by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -425,19 +439,24 @@ export class ProductsBadges {
      * @param {string} validFrom - When the label starts to show, inclusive. Null: already. A start in the future shows from the next quarter-hourly pass after it.
      * @param {string} validUntil - When it stops, exclusive. Null: open-ended. Has to be after `valid_from` (400 `invalid_window`).
      * @param {boolean} whileInStock - True: the label shows only while inventories says the product can be ordered now — "while stocks last". Followed by the quarter-hourly pass.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BadgeAssignments>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgeAssignmentsUpdate(id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean): Promise<Models.BadgeAssignments>;
+    productsBadgeAssignmentsUpdate(id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string): Promise<Models.BadgeAssignments>;
     productsBadgeAssignmentsUpdate(
-        paramsOrFirst: { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?]    
+        paramsOrFirst: { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.BadgeAssignments> {
-        let params: { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean };
+        let params: { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean };
+            params = (paramsOrFirst || {}) as { id: string, badgeId?: string, productId?: string, source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -447,7 +466,8 @@ export class ProductsBadges {
                 sourceRef: rest[3] as string,
                 validFrom: rest[4] as string,
                 validUntil: rest[5] as string,
-                whileInStock: rest[6] as boolean            
+                whileInStock: rest[6] as boolean,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -459,12 +479,13 @@ export class ProductsBadges {
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
         const whileInStock = params.whileInStock;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badge_assignments/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof badgeId !== 'undefined') {
             apiPayload['badge_id'] = badgeId;
@@ -490,7 +511,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -526,9 +551,9 @@ export class ProductsBadges {
      * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultBadgesFilter; items?: Models.Badges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsBadgesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labels?: string, tone?: ProductsBadgesListTone, icon?: string, priority?: number, rules?: string, ruleMatch?: RuleMatch, active?: boolean, externalId?: string, externalRefs?: string, metadata?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    productsBadgesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labels?: string, tone?: ProductsBadgesListTone, icon?: string, priority?: number, rules?: string, ruleMatch?: RuleMatch, active?: boolean, externalId?: string, externalRefs?: string, metadata?: string, createdAt?: string, updatedAt?: string }): Promise<{ filter?: Models.DefaultBadgesFilter; items?: Models.Badges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A label a shopper sees on a product — "Sale", "New", "Promotion": its text per locale, a `tone` the storefront theme colours, a Solar `icon` and a `priority` (lower shows first). It goes on a product three ways: by hand or by another app through `badge_assignments`, each with an optional window, and by its own `rules`. The products that show it right now are `product_badges`, which every read and the search index carry. Called `badges` in this API because a product's `label` is its name.
      * 
@@ -554,14 +579,14 @@ export class ProductsBadges {
      * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultBadgesFilter; items?: Models.Badges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, labels?: string, tone?: ProductsBadgesListTone, icon?: string, priority?: number, rules?: string, ruleMatch?: RuleMatch, active?: boolean, externalId?: string, externalRefs?: string, metadata?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsBadgesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, labels?: string, tone?: ProductsBadgesListTone, icon?: string, priority?: number, rules?: string, ruleMatch?: RuleMatch, active?: boolean, externalId?: string, externalRefs?: string, metadata?: string, createdAt?: string, updatedAt?: string): Promise<{ filter?: Models.DefaultBadgesFilter; items?: Models.Badges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsBadgesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labels?: string, tone?: ProductsBadgesListTone, icon?: string, priority?: number, rules?: string, ruleMatch?: RuleMatch, active?: boolean, externalId?: string, externalRefs?: string, metadata?: string, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (ProductsBadgesListTone)?, (string)?, (number)?, (string)?, (RuleMatch)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultBadgesFilter; items?: Models.Badges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, labels?: string, tone?: ProductsBadgesListTone, icon?: string, priority?: number, rules?: string, ruleMatch?: RuleMatch, active?: boolean, externalId?: string, externalRefs?: string, metadata?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -609,60 +634,27 @@ export class ProductsBadges {
 
         const apiPath = '/v1/products/badges';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof labels !== 'undefined') {
-            apiPayload['labels'] = labels;
-        }
-        if (typeof tone !== 'undefined') {
-            apiPayload['tone'] = tone;
-        }
-        if (typeof icon !== 'undefined') {
-            apiPayload['icon'] = icon;
-        }
-        if (typeof priority !== 'undefined') {
-            apiPayload['priority'] = priority;
-        }
-        if (typeof rules !== 'undefined') {
-            apiPayload['rules'] = rules;
-        }
-        if (typeof ruleMatch !== 'undefined') {
-            apiPayload['rule_match'] = ruleMatch;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof externalRefs !== 'undefined') {
-            apiPayload['external_refs'] = externalRefs;
-        }
-        if (typeof metadata !== 'undefined') {
-            apiPayload['metadata'] = metadata;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "labels", labels);
+        Client.appendQuery(uri, "tone", tone);
+        Client.appendQuery(uri, "icon", icon);
+        Client.appendQuery(uri, "priority", priority);
+        Client.appendQuery(uri, "rules", rules);
+        Client.appendQuery(uri, "rule_match", ruleMatch);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "external_refs", externalRefs);
+        Client.appendQuery(uri, "metadata", metadata);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -683,18 +675,23 @@ export class ProductsBadges {
      * @param {string} params.code - The label's stable identifier — what a storefront styles by, a search filter names (`badges:=[sale]`) and an import joins on. Unique per tenant.
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} params.externalId - The key this label has in the system that owns it — an ERP flag or a promotion type. Unique per tenant where set.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.icon - A Solar icon name the storefront draws next to the text: lower-case words joined by dashes, such as `tag-price-linear`. Null draws none.
-     * @param {object} params.labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
-     * @param {object} params.metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
+     * @param {object | any[]} params.labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
+     * @param {object | any[]} params.metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
      * @param {number} params.priority - Which label a tile shows first: the LOWER number first, 1 before 2, then by `code`. Default 100. A tile with room for one label shows the lowest.
      * @param {BadgesRuleMatch} params.ruleMatch - How the rule's conditions combine: 'all' ANDs them (the default), 'any' ORs them. An `in_stock` condition needs 'all'.
-     * @param {object} params.rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
+     * @param {object | any[]} params.rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
      * @param {BadgesTone} params.tone - What the label says by its colour: 'sale' (a price advantage), 'info', 'success', 'warning' or 'neutral' (the default). The colour itself belongs to the storefront theme — `GET /products/vocabularies/badge-tones` serves the words.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Badges>}
      */
-    productsBadgesCreate(params: { code: string, active?: boolean, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone }): Promise<Models.Badges>;
+    productsBadgesCreate(params: { code: string, active?: boolean, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string }): Promise<Models.Badges>;
     /**
      * Creates one label and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -705,40 +702,46 @@ export class ProductsBadges {
      * @param {string} code - The label's stable identifier — what a storefront styles by, a search filter names (`badges:=[sale]`) and an import joins on. Unique per tenant.
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} externalId - The key this label has in the system that owns it — an ERP flag or a promotion type. Unique per tenant where set.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} icon - A Solar icon name the storefront draws next to the text: lower-case words joined by dashes, such as `tag-price-linear`. Null draws none.
-     * @param {object} labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
-     * @param {object} metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
+     * @param {object | any[]} labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
+     * @param {object | any[]} metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
      * @param {number} priority - Which label a tile shows first: the LOWER number first, 1 before 2, then by `code`. Default 100. A tile with room for one label shows the lowest.
      * @param {BadgesRuleMatch} ruleMatch - How the rule's conditions combine: 'all' ANDs them (the default), 'any' ORs them. An `in_stock` condition needs 'all'.
-     * @param {object} rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
+     * @param {object | any[]} rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
      * @param {BadgesTone} tone - What the label says by its colour: 'sale' (a price advantage), 'info', 'success', 'warning' or 'neutral' (the default). The colour itself belongs to the storefront theme — `GET /products/vocabularies/badge-tones` serves the words.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Badges>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesCreate(code: string, active?: boolean, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone): Promise<Models.Badges>;
+    productsBadgesCreate(code: string, active?: boolean, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string): Promise<Models.Badges>;
     productsBadgesCreate(
-        paramsOrFirst: { code: string, active?: boolean, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone } | string,
-        ...rest: [(boolean)?, (string)?, (object)?, (string)?, (object)?, (object)?, (number)?, (BadgesRuleMatch)?, (object)?, (BadgesTone)?]    
+        paramsOrFirst: { code: string, active?: boolean, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (object | any[])?, (string)?, (object | any[])?, (object | any[])?, (number)?, (BadgesRuleMatch)?, (object | any[])?, (BadgesTone)?, (string)?]    
     ): Promise<Models.Badges> {
-        let params: { code: string, active?: boolean, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone };
+        let params: { code: string, active?: boolean, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, active?: boolean, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone };
+            params = (paramsOrFirst || {}) as { code: string, active?: boolean, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 active: rest[0] as boolean,
                 externalId: rest[1] as string,
-                externalRefs: rest[2] as object,
+                externalRefs: rest[2] as object | any[],
                 icon: rest[3] as string,
-                labels: rest[4] as object,
-                metadata: rest[5] as object,
+                labels: rest[4] as object | any[],
+                metadata: rest[5] as object | any[],
                 priority: rest[6] as number,
                 ruleMatch: rest[7] as BadgesRuleMatch,
-                rules: rest[8] as object,
-                tone: rest[9] as BadgesTone            
+                rules: rest[8] as object | any[],
+                tone: rest[9] as BadgesTone,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -753,6 +756,7 @@ export class ProductsBadges {
         const ruleMatch = params.ruleMatch;
         const rules = params.rules;
         const tone = params.tone;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -796,7 +800,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -811,33 +819,46 @@ export class ProductsBadges {
      * Works out which products show each label now — its rule, its assignments inside their window, stock where a rule or an assignment asks for it — and writes the difference. What the quarter-hourly `refresh-badges` schedule runs: it opens and closes windows and follows stock. Labels are taken one after another while the call's budget lasts, and a label's own pass stops at that budget too; `done: false` hands back the `cursor` to continue from (the label left unfinished, or the next one). The schedule keeps no cursor: each tick starts one label further and wraps round, so every label is reached. A label that fails is reported in its entry and does not stop the others. A pass that moves nothing writes nothing.
      *
      * @param {string} params.cursor - The `cursor` a previous call answered. Omitted or null: start with the first label.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ added?: number; badges?: Models.BadgeRecomputeSummary[]; cursor?: string | null; done?: boolean; failed?: number; processed?: number; removed?: number }>}
      */
-    productsBadgesRecompute(params?: { cursor?: string }): Promise<{}>;
+    productsBadgesRecompute(params?: { cursor?: string, idempotencyKey?: string }): Promise<{ added?: number; badges?: Models.BadgeRecomputeSummary[]; cursor?: string | null; done?: boolean; failed?: number; processed?: number; removed?: number }>;
     /**
      * Works out which products show each label now — its rule, its assignments inside their window, stock where a rule or an assignment asks for it — and writes the difference. What the quarter-hourly `refresh-badges` schedule runs: it opens and closes windows and follows stock. Labels are taken one after another while the call's budget lasts, and a label's own pass stops at that budget too; `done: false` hands back the `cursor` to continue from (the label left unfinished, or the next one). The schedule keeps no cursor: each tick starts one label further and wraps round, so every label is reached. A label that fails is reported in its entry and does not stop the others. A pass that moves nothing writes nothing.
      *
      * @param {string} cursor - The `cursor` a previous call answered. Omitted or null: start with the first label.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ added?: number; badges?: Models.BadgeRecomputeSummary[]; cursor?: string | null; done?: boolean; failed?: number; processed?: number; removed?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesRecompute(cursor?: string): Promise<{}>;
+    productsBadgesRecompute(cursor?: string, idempotencyKey?: string): Promise<{ added?: number; badges?: Models.BadgeRecomputeSummary[]; cursor?: string | null; done?: boolean; failed?: number; processed?: number; removed?: number }>;
     productsBadgesRecompute(
-        paramsOrFirst?: { cursor?: string } | string    
-    ): Promise<{}> {
-        let params: { cursor?: string };
+        paramsOrFirst?: { cursor?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ added?: number; badges?: Models.BadgeRecomputeSummary[]; cursor?: string | null; done?: boolean; failed?: number; processed?: number; removed?: number }> {
+        let params: { cursor?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { cursor?: string };
+            params = (paramsOrFirst || {}) as { cursor?: string, idempotencyKey?: string };
         } else {
             params = {
-                cursor: paramsOrFirst as string            
+                cursor: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const cursor = params.cursor;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/products/badges/recompute';
@@ -848,7 +869,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -865,40 +890,52 @@ export class ProductsBadges {
      * @param {string} params.locale - The locale whose text `text` carries. Omitted: the first of the tenant's label locales.
      * @param {string[]} params.productIds - Product ids. At most 500.
      * @param {string[]} params.skus - Product SKUs. At most 500. Unioned with `product_ids`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ProductsProductBadges[]; missing?: string[] }>}
      */
-    productsBadgesResolve(params?: { locale?: string, productIds?: string[], skus?: string[] }): Promise<{}>;
+    productsBadgesResolve(params?: { locale?: string, productIds?: string[], skus?: string[], idempotencyKey?: string }): Promise<{ items?: Models.ProductsProductBadges[]; missing?: string[] }>;
     /**
      * The labels up to 500 products by id and 500 by SKU show right now, in one call — what a cart, a product page or a listing tile reads. Each list is sorted the way a tile shows it, lowest `priority` first and then by code, and carries the text in the requested `locale` (else the tenant's label locales, else the code). An inactive label is left out, and so is one whose window ended even before the quarter-hourly pass removes it. A listing that comes from the search index reads the codes there instead (`badges`, `badge_labels`).
      *
      * @param {string} locale - The locale whose text `text` carries. Omitted: the first of the tenant's label locales.
      * @param {string[]} productIds - Product ids. At most 500.
      * @param {string[]} skus - Product SKUs. At most 500. Unioned with `product_ids`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ProductsProductBadges[]; missing?: string[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesResolve(locale?: string, productIds?: string[], skus?: string[]): Promise<{}>;
+    productsBadgesResolve(locale?: string, productIds?: string[], skus?: string[], idempotencyKey?: string): Promise<{ items?: Models.ProductsProductBadges[]; missing?: string[] }>;
     productsBadgesResolve(
-        paramsOrFirst?: { locale?: string, productIds?: string[], skus?: string[] } | string,
-        ...rest: [(string[])?, (string[])?]    
-    ): Promise<{}> {
-        let params: { locale?: string, productIds?: string[], skus?: string[] };
+        paramsOrFirst?: { locale?: string, productIds?: string[], skus?: string[], idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (string[])?, (string)?]    
+    ): Promise<{ items?: Models.ProductsProductBadges[]; missing?: string[] }> {
+        let params: { locale?: string, productIds?: string[], skus?: string[], idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { locale?: string, productIds?: string[], skus?: string[] };
+            params = (paramsOrFirst || {}) as { locale?: string, productIds?: string[], skus?: string[], idempotencyKey?: string };
         } else {
             params = {
                 locale: paramsOrFirst as string,
                 productIds: rest[0] as string[],
-                skus: rest[1] as string[]            
+                skus: rest[1] as string[],
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const locale = params.locale;
         const productIds = params.productIds;
         const skus = params.skus;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/products/badges/resolve';
@@ -915,7 +952,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -934,10 +975,15 @@ export class ProductsBadges {
      * An id no label of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
      * @param {string} params.id - The `badges` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/badges`. An id no badge of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    productsBadgesDelete(params: { id: string }): Promise<{}>;
+    productsBadgesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Deletes one label by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
@@ -946,35 +992,47 @@ export class ProductsBadges {
      * An id no label of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
      * @param {string} id - The `badges` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/badges`. An id no badge of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesDelete(id: string): Promise<{}>;
+    productsBadgesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     productsBadgesDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1033,11 +1091,12 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1059,18 +1118,23 @@ export class ProductsBadges {
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} params.code - The label's stable identifier — what a storefront styles by, a search filter names (`badges:=[sale]`) and an import joins on. Unique per tenant.
      * @param {string} params.externalId - The key this label has in the system that owns it — an ERP flag or a promotion type. Unique per tenant where set.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.icon - A Solar icon name the storefront draws next to the text: lower-case words joined by dashes, such as `tag-price-linear`. Null draws none.
-     * @param {object} params.labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
-     * @param {object} params.metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
+     * @param {object | any[]} params.labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
+     * @param {object | any[]} params.metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
      * @param {number} params.priority - Which label a tile shows first: the LOWER number first, 1 before 2, then by `code`. Default 100. A tile with room for one label shows the lowest.
      * @param {BadgesRuleMatch} params.ruleMatch - How the rule's conditions combine: 'all' ANDs them (the default), 'any' ORs them. An `in_stock` condition needs 'all'.
-     * @param {object} params.rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
+     * @param {object | any[]} params.rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
      * @param {BadgesTone} params.tone - What the label says by its colour: 'sale' (a price advantage), 'info', 'success', 'warning' or 'neutral' (the default). The colour itself belongs to the storefront theme — `GET /products/vocabularies/badge-tones` serves the words.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Badges>}
      */
-    productsBadgesUpdate(params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone }): Promise<Models.Badges>;
+    productsBadgesUpdate(params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string }): Promise<Models.Badges>;
     /**
      * Updates one label by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -1082,41 +1146,47 @@ export class ProductsBadges {
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
      * @param {string} code - The label's stable identifier — what a storefront styles by, a search filter names (`badges:=[sale]`) and an import joins on. Unique per tenant.
      * @param {string} externalId - The key this label has in the system that owns it — an ERP flag or a promotion type. Unique per tenant where set.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} icon - A Solar icon name the storefront draws next to the text: lower-case words joined by dashes, such as `tag-price-linear`. Null draws none.
-     * @param {object} labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
-     * @param {object} metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
+     * @param {object | any[]} labels - The text a shopper reads on the label, per locale key. A storefront shows the key of its own locale and falls back like every other text of this app.
+     * @param {object | any[]} metadata - Free-form jsonb this tenant owns for the integration's account of this label. Nothing in this app reads it.
      * @param {number} priority - Which label a tile shows first: the LOWER number first, 1 before 2, then by `code`. Default 100. A tile with room for one label shows the lowest.
      * @param {BadgesRuleMatch} ruleMatch - How the rule's conditions combine: 'all' ANDs them (the default), 'any' ORs them. An `in_stock` condition needs 'all'.
-     * @param {object} rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
+     * @param {object | any[]} rules - The selector that puts this label on every product it matches — the category rule language plus `created_at` `within_days` N (created less than N days ago) and `in_stock` `eq` true/false (true: inventories says it can be ordered now; false: inventories tracks it and it cannot — a product inventories does not track is neither; only under `rule_match` `all`). Null: the label goes only where an assignment puts it. Matches are worked out on every write that changes the rule, a quarter-hourly pass, and `POST /products/badges/recompute`; `POST /products/badges/{id}/rules/preview` counts a rule before it is stored.
      * @param {BadgesTone} tone - What the label says by its colour: 'sale' (a price advantage), 'info', 'success', 'warning' or 'neutral' (the default). The colour itself belongs to the storefront theme — `GET /products/vocabularies/badge-tones` serves the words.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Badges>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesUpdate(id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone): Promise<Models.Badges>;
+    productsBadgesUpdate(id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string): Promise<Models.Badges>;
     productsBadgesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (string)?, (object)?, (object)?, (number)?, (BadgesRuleMatch)?, (object)?, (BadgesTone)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (object | any[])?, (string)?, (object | any[])?, (object | any[])?, (number)?, (BadgesRuleMatch)?, (object | any[])?, (BadgesTone)?, (string)?]    
     ): Promise<Models.Badges> {
-        let params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone };
+        let params: { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object, icon?: string, labels?: object, metadata?: object, priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object, tone?: BadgesTone };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, externalId?: string, externalRefs?: object | any[], icon?: string, labels?: object | any[], metadata?: object | any[], priority?: number, ruleMatch?: BadgesRuleMatch, rules?: object | any[], tone?: BadgesTone, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 active: rest[0] as boolean,
                 code: rest[1] as string,
                 externalId: rest[2] as string,
-                externalRefs: rest[3] as object,
+                externalRefs: rest[3] as object | any[],
                 icon: rest[4] as string,
-                labels: rest[5] as object,
-                metadata: rest[6] as object,
+                labels: rest[5] as object | any[],
+                metadata: rest[6] as object | any[],
                 priority: rest[7] as number,
                 ruleMatch: rest[8] as BadgesRuleMatch,
-                rules: rest[9] as object,
-                tone: rest[10] as BadgesTone            
+                rules: rest[9] as object | any[],
+                tone: rest[10] as BadgesTone,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -1132,12 +1202,13 @@ export class ProductsBadges {
         const ruleMatch = params.ruleMatch;
         const rules = params.rules;
         const tone = params.tone;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1175,7 +1246,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1200,10 +1275,15 @@ export class ProductsBadges {
      * @param {string} params.validFrom - When the label starts to show, inclusive. Omitted or null: now.
      * @param {string} params.validUntil - When it stops, exclusive. Omitted or null: open-ended.
      * @param {boolean} params.whileInStock - True: show it only while inventories says the product can be ordered now.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ assigned?: number; badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; missing?: string[]; removed?: number; source?: string; source_ref?: string; unchanged?: number; updated?: number }>}
      */
-    productsBadgesAssign(params: { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean }): Promise<{}>;
+    productsBadgesAssign(params: { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string }): Promise<{ assigned?: number; badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; missing?: string[]; removed?: number; source?: string; source_ref?: string; unchanged?: number; updated?: number }>;
     /**
      * Puts a label on up to 500 products by id and 500 by SKU, with an optional window and an optional "while stocks last" — the call another app makes, such as promotions while a promotion runs. One assignment per (label, product, `source`, `source_ref`): a repeat with the same window changes nothing and a changed window updates it, so the call is safe to retry — also when two identical calls arrive at once. `replace: true` makes the named products the complete set of that `source_ref` and takes the label back from the others; a named product in the trash keeps its assignment.
      * 
@@ -1218,19 +1298,24 @@ export class ProductsBadges {
      * @param {string} validFrom - When the label starts to show, inclusive. Omitted or null: now.
      * @param {string} validUntil - When it stops, exclusive. Omitted or null: open-ended.
      * @param {boolean} whileInStock - True: show it only while inventories says the product can be ordered now.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ assigned?: number; badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; missing?: string[]; removed?: number; source?: string; source_ref?: string; unchanged?: number; updated?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesAssign(id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean): Promise<{}>;
+    productsBadgesAssign(id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string): Promise<{ assigned?: number; badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; missing?: string[]; removed?: number; source?: string; source_ref?: string; unchanged?: number; updated?: number }>;
     productsBadgesAssign(
-        paramsOrFirst: { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean } | string,
-        ...rest: [(string[])?, (boolean)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (boolean)?]    
-    ): Promise<{}> {
-        let params: { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean };
+        paramsOrFirst: { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (boolean)?, (string[])?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?]    
+    ): Promise<{ assigned?: number; badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; missing?: string[]; removed?: number; source?: string; source_ref?: string; unchanged?: number; updated?: number }> {
+        let params: { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean };
+            params = (paramsOrFirst || {}) as { id: string, productIds?: string[], replace?: boolean, skus?: string[], source?: string, sourceRef?: string, validFrom?: string, validUntil?: string, whileInStock?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1241,7 +1326,8 @@ export class ProductsBadges {
                 sourceRef: rest[4] as string,
                 validFrom: rest[5] as string,
                 validUntil: rest[6] as string,
-                whileInStock: rest[7] as boolean            
+                whileInStock: rest[7] as boolean,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -1254,12 +1340,13 @@ export class ProductsBadges {
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
         const whileInStock = params.whileInStock;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}/assign'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badges/{id}/assign'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof productIds !== 'undefined') {
             apiPayload['product_ids'] = productIds;
@@ -1288,7 +1375,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1305,40 +1396,52 @@ export class ProductsBadges {
      * @param {string} params.id - The `badges` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/badges`. An id no badge of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {Models.BadgeRuleCondition[]} params.conditions - Between 1 and 25 conditions.
      * @param {BadgeRuleMatch} params.ruleMatch - 'all' ANDs every condition (default), 'any' ORs them.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ badge_id?: string; cap?: number | null; capped?: boolean; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.BadgeRuleSample[]; stock_unchecked?: boolean }>}
      */
-    productsBadgesRulesPreview(params: { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch }): Promise<{}>;
+    productsBadgesRulesPreview(params: { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch, idempotencyKey?: string }): Promise<{ badge_id?: string; cap?: number | null; capped?: boolean; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.BadgeRuleSample[]; stock_unchecked?: boolean }>;
     /**
      * Counts how many products a label rule selects, with a sample of up to ten, and WRITES NOTHING — the label editor's live count. Counted the way a category rule preview counts (exact, or `capped` with a lower bound). An `in_stock` condition is not asked of inventories here: the count is before stock, and `stock_unchecked` says so.
      *
      * @param {string} id - The `badges` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/badges`. An id no badge of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {Models.BadgeRuleCondition[]} conditions - Between 1 and 25 conditions.
      * @param {BadgeRuleMatch} ruleMatch - 'all' ANDs every condition (default), 'any' ORs them.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ badge_id?: string; cap?: number | null; capped?: boolean; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.BadgeRuleSample[]; stock_unchecked?: boolean }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesRulesPreview(id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch): Promise<{}>;
+    productsBadgesRulesPreview(id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch, idempotencyKey?: string): Promise<{ badge_id?: string; cap?: number | null; capped?: boolean; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.BadgeRuleSample[]; stock_unchecked?: boolean }>;
     productsBadgesRulesPreview(
-        paramsOrFirst: { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch } | string,
-        ...rest: [(Models.BadgeRuleCondition[])?, (BadgeRuleMatch)?]    
-    ): Promise<{}> {
-        let params: { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch };
+        paramsOrFirst: { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch, idempotencyKey?: string } | string,
+        ...rest: [(Models.BadgeRuleCondition[])?, (BadgeRuleMatch)?, (string)?]    
+    ): Promise<{ badge_id?: string; cap?: number | null; capped?: boolean; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.BadgeRuleSample[]; stock_unchecked?: boolean }> {
+        let params: { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch };
+            params = (paramsOrFirst || {}) as { id: string, conditions: Models.BadgeRuleCondition[], ruleMatch?: BadgeRuleMatch, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 conditions: rest[0] as Models.BadgeRuleCondition[],
-                ruleMatch: rest[1] as BadgeRuleMatch            
+                ruleMatch: rest[1] as BadgeRuleMatch,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const conditions = params.conditions;
         const ruleMatch = params.ruleMatch;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1347,7 +1450,7 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "conditions"');
         }
 
-        const apiPath = '/v1/products/badges/{id}/rules/preview'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badges/{id}/rules/preview'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof conditions !== 'undefined') {
             apiPayload['conditions'] = conditions;
@@ -1358,7 +1461,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1377,10 +1484,15 @@ export class ProductsBadges {
      * @param {string[]} params.skus - Product SKUs. At most 500. Unioned with `product_ids`.
      * @param {string} params.source - Who sets the label: 'manual' for a person (the default), or the code of the calling app.
      * @param {string} params.sourceRef - The caller's own key — a promotion's id. Required for any `source` but 'manual'; what an unassign names to take exactly this back.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; removed?: number; source?: string; source_ref?: string }>}
      */
-    productsBadgesUnassign(params: { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string }): Promise<{}>;
+    productsBadgesUnassign(params: { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string, idempotencyKey?: string }): Promise<{ badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; removed?: number; source?: string; source_ref?: string }>;
     /**
      * Removes the assignments of one `source` and `source_ref` for this label — every one of them, or only those of the named products — and works out again what those products show. A product the label's rule selects keeps it. Safe to repeat: a second call finds nothing to remove.
      *
@@ -1389,26 +1501,32 @@ export class ProductsBadges {
      * @param {string[]} skus - Product SKUs. At most 500. Unioned with `product_ids`.
      * @param {string} source - Who sets the label: 'manual' for a person (the default), or the code of the calling app.
      * @param {string} sourceRef - The caller's own key — a promotion's id. Required for any `source` but 'manual'; what an unassign names to take exactly this back.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; removed?: number; source?: string; source_ref?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsBadgesUnassign(id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string): Promise<{}>;
+    productsBadgesUnassign(id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string, idempotencyKey?: string): Promise<{ badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; removed?: number; source?: string; source_ref?: string }>;
     productsBadgesUnassign(
-        paramsOrFirst: { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string } | string,
-        ...rest: [(string[])?, (string[])?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string };
+        paramsOrFirst: { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string, idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (string[])?, (string)?, (string)?, (string)?]    
+    ): Promise<{ badge_id?: string; effective?: { added?: number; done?: boolean; error?: string; removed?: number }; removed?: number; source?: string; source_ref?: string }> {
+        let params: { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string };
+            params = (paramsOrFirst || {}) as { id: string, productIds?: string[], skus?: string[], source?: string, sourceRef?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 productIds: rest[0] as string[],
                 skus: rest[1] as string[],
                 source: rest[2] as string,
-                sourceRef: rest[3] as string            
+                sourceRef: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -1417,12 +1535,13 @@ export class ProductsBadges {
         const skus = params.skus;
         const source = params.source;
         const sourceRef = params.sourceRef;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/badges/{id}/unassign'.replace('{id}', String(id));
+        const apiPath = '/v1/products/badges/{id}/unassign'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof productIds !== 'undefined') {
             apiPayload['product_ids'] = productIds;
@@ -1439,7 +1558,11 @@ export class ProductsBadges {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1469,9 +1592,9 @@ export class ProductsBadges {
      * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultProductBadgesFilter; items?: Models.ProductBadges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsProductBadgesList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, position?: number, source?: ProductsProductBadgesListSource, validUntil?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    productsProductBadgesList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, position?: number, source?: ProductsProductBadgesListSource, validUntil?: string, createdAt?: string, updatedAt?: string }): Promise<{ filter?: Models.DefaultProductBadgesFilter; items?: Models.ProductBadges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One label a product shows RIGHT NOW — the effective set, worked out from the label's rule and the assignments inside their window. Read-only: written by the label passes alone (on an assignment, on a label write that changes its rule, priority or state, and quarter-hourly), never by a client. `source` says why it shows. The search index reads exactly this set, ordered by `position`.
      * 
@@ -1491,14 +1614,14 @@ export class ProductsBadges {
      * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultProductBadgesFilter; items?: Models.ProductBadges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsProductBadgesList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, position?: number, source?: ProductsProductBadgesListSource, validUntil?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsProductBadgesList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, position?: number, source?: ProductsProductBadgesListSource, validUntil?: string, createdAt?: string, updatedAt?: string): Promise<{ filter?: Models.DefaultProductBadgesFilter; items?: Models.ProductBadges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsProductBadgesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, position?: number, source?: ProductsProductBadgesListSource, validUntil?: string, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (ProductsProductBadgesListSource)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultProductBadgesFilter; items?: Models.ProductBadges[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, badgeId?: string, position?: number, source?: ProductsProductBadgesListSource, validUntil?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1534,42 +1657,21 @@ export class ProductsBadges {
 
         const apiPath = '/v1/products/product_badges';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof badgeId !== 'undefined') {
-            apiPayload['badge_id'] = badgeId;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof validUntil !== 'undefined') {
-            apiPayload['valid_until'] = validUntil;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "badge_id", badgeId);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "valid_until", validUntil);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1628,11 +1730,12 @@ export class ProductsBadges {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_badges/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/product_badges/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

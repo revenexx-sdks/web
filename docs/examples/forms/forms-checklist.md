@@ -10,7 +10,8 @@ const client = new Client()
 const forms = new Forms(client);
 
 const result = await forms.formsChecklist({
-    id: ''
+    id: '',
+    acceptLanguage: 'de-DE' // optional
 });
 
 console.log(result);

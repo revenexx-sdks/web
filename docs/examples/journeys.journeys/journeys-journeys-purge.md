@@ -9,7 +9,9 @@ const client = new Client()
 
 const journeysJourneys = new JourneysJourneys(client);
 
-const result = await journeysJourneys.journeysJourneysPurge();
+const result = await journeysJourneys.journeysJourneysPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

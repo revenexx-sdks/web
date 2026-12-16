@@ -15,7 +15,8 @@ const result = await costCenters.costCentersCommit({
     currency: '', // optional
     dryRun: true, // optional
     note: '', // optional
-    orderId: '' // optional
+    orderId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

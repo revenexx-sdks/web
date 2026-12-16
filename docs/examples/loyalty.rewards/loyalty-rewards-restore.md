@@ -10,7 +10,8 @@ const client = new Client()
 const loyaltyRewards = new LoyaltyRewards(client);
 
 const result = await loyaltyRewards.loyaltyRewardsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

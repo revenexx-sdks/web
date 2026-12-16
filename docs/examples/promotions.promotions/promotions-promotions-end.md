@@ -13,7 +13,8 @@ const result = await promotionsPromotions.promotionsPromotionsEnd({
     id: '',
     at: '2026-01-01T12:00:00Z', // optional
     honourReservations: true, // optional
-    when: When.Now // optional
+    when: When.Now, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -12,7 +12,8 @@ const channels = new Channels(client);
 const result = await channels.channelsVisibility({
     items: [],
     channel: 'shop', // optional
-    channelBody: 'shop' // optional
+    channelBody: 'shop', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

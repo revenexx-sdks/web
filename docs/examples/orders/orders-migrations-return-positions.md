@@ -11,7 +11,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersMigrationsReturnPositions({
     cursor: '', // optional
-    limit: 200 // optional
+    limit: 200, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

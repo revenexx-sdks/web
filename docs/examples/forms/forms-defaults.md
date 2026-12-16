@@ -9,7 +9,9 @@ const client = new Client()
 
 const forms = new Forms(client);
 
-const result = await forms.formsDefaults();
+const result = await forms.formsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

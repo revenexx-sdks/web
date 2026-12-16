@@ -10,7 +10,8 @@ const client = new Client()
 const shippingCarriers = new ShippingCarriers(client);
 
 const result = await shippingCarriers.shippingCarriersDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

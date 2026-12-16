@@ -42,7 +42,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesLibraryDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -91,7 +92,8 @@ const result = await pages.pagesLibraryUpdate({
     bundle: 'teaser', // optional
     label: 'Newsletter teaser', // optional
     metadata: {}, // optional
-    tree: {} // optional
+    tree: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -102,7 +104,7 @@ console.log(result);
 List navigation menus
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -115,7 +117,8 @@ const pages = new Pages(client);
 const result = await pages.pagesMenusList({
     limit: 1, // optional
     offset: 1, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -126,7 +129,7 @@ console.log(result);
 Create or replace a menu by key
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -140,7 +143,9 @@ const result = await pages.pagesMenusUpsert({
     label: 'Main navigation',
     menuKey: 'main',
     actor: {}, // optional
-    items: [] // optional
+    items: [], // optional
+    site: PageSite.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -162,7 +167,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesMenusDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -195,7 +201,7 @@ console.log(result);
 Update a menu's label and items
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, Site } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -219,7 +225,9 @@ const result = await pages.pagesMenusUpdate({
     purgeAt: '2026-01-01T12:00:00Z', // optional
     purgeBlockedReason: 'this record is still referenced by other records', // optional
     tenantId: '', // optional
-    updatedAt: '2026-01-01T12:00:00Z' // optional
+    updatedAt: '2026-01-01T12:00:00Z', // optional
+    site: Site.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -230,7 +238,7 @@ console.log(result);
 List pages
 
 ```javascript
-import { Client, Pages, PageStatus, Deleted } from "@revenexx/sdk";
+import { Client, Pages, PageStatus, Deleted, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -247,7 +255,8 @@ const result = await pages.pagesPagesList({
     bundle: 'standard', // optional
     status: PageStatus.Draft, // optional
     q: 'contact', // optional
-    deleted: Deleted.Only // optional
+    deleted: Deleted.Only, // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -258,7 +267,7 @@ console.log(result);
 Create a page
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -277,7 +286,9 @@ const result = await pages.pagesPagesCreate({
     route: '/cart', // optional
     slug: 'about-us', // optional
     sourceLanguage: 'de', // optional
-    templateId: '' // optional
+    templateId: '', // optional
+    site: PageSite.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -288,7 +299,7 @@ console.log(result);
 List the page types in use
 
 ```javascript
-import { Client, Pages, Deleted } from "@revenexx/sdk";
+import { Client, Pages, Deleted, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -301,7 +312,8 @@ const pages = new Pages(client);
 const result = await pages.pagesPagesBundles({
     limit: 1, // optional
     offset: 1, // optional
-    deleted: Deleted.Only // optional
+    deleted: Deleted.Only, // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -324,7 +336,8 @@ const pages = new Pages(client);
 
 const result = await pages.pagesPagesPublishSourceTranslations({
     actor: {}, // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -346,7 +359,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesPagesTrashEmpty({
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -368,7 +382,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesPagesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -401,7 +416,7 @@ console.log(result);
 Update page metadata
 
 ```javascript
-import { Client, Pages, PageStatus } from "@revenexx/sdk";
+import { Client, Pages, PageStatus, Site } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -433,7 +448,9 @@ const result = await pages.pagesPagesUpdate({
     tenantId: '', // optional
     title: 'About us', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
-    updatedBy: '' // optional
+    updatedBy: '', // optional
+    site: Site.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -458,7 +475,8 @@ const result = await pages.pagesPagesDuplicate({
     id: '',
     actor: {}, // optional
     slug: 'about-us-2', // optional
-    title: 'About us (copy)' // optional
+    title: 'About us (copy)', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -481,7 +499,8 @@ const pages = new Pages(client);
 
 const result = await pages.pagesPagesPurge({
     id: '',
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -503,7 +522,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesPagesRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -584,7 +604,8 @@ const result = await pages.pagesPopupsCreate({
     campaignRef: '', // optional
     metadata: {}, // optional
     popup: {}, // optional
-    tree: {} // optional
+    tree: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -612,7 +633,8 @@ const result = await pages.pagesPopupsUpdate({
     label: 'Newsletter-Anmeldung Winter', // optional
     metadata: {}, // optional
     popup: {}, // optional
-    tree: {} // optional
+    tree: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -623,7 +645,7 @@ console.log(result);
 Seed a theme's default content
 
 ```javascript
-import { Client, Pages, PagesSeedMode } from "@revenexx/sdk";
+import { Client, Pages, PagesSeedMode, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -639,7 +661,9 @@ const result = await pages.pagesSeed({
     menus: [], // optional
     mode: PagesSeedMode.Fill, // optional
     pages: [], // optional
-    settings: {} // optional
+    settings: {}, // optional
+    site: PageSite.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -650,7 +674,7 @@ console.log(result);
 List site settings
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -660,7 +684,9 @@ const client = new Client()
 
 const pages = new Pages(client);
 
-const result = await pages.pagesSettingsSiteList();
+const result = await pages.pagesSettingsSiteList({
+    site: PageSite.Shop // optional
+});
 
 console.log(result);
 ```
@@ -670,7 +696,7 @@ console.log(result);
 Remove a site setting
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -681,7 +707,9 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesSettingsSiteDelete({
-    key: ''
+    key: '',
+    site: PageSite.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -692,7 +720,7 @@ console.log(result);
 Read one site setting
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -703,7 +731,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesSettingsSiteGet({
-    key: ''
+    key: '',
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -714,7 +743,7 @@ console.log(result);
 Set a site setting
 
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -726,8 +755,10 @@ const pages = new Pages(client);
 
 const result = await pages.pagesSettingsSitePut({
     key: '',
-    value: {},
-    actor: {} // optional
+    value: null,
+    actor: {}, // optional
+    site: PageSite.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -776,7 +807,8 @@ const pages = new Pages(client);
 
 const result = await pages.pagesTemplateAssignmentsDelete({
     resourceType: '',
-    resourceId: ''
+    resourceId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -801,7 +833,8 @@ const result = await pages.pagesTemplateAssignmentsPut({
     resourceType: '',
     resourceId: '',
     pageSlug: 'product-detail',
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -857,7 +890,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesTemplatesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -909,7 +943,8 @@ const result = await pages.pagesTemplatesPatch({
     isPageDefault: true, // optional
     label: 'Hero with two teasers', // optional
     pageBundle: 'standard', // optional
-    tree: [] // optional
+    tree: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -939,7 +974,8 @@ const result = await pages.pagesTemplatesUpdate({
     isPageDefault: true, // optional
     label: 'Hero with two teasers', // optional
     pageBundle: 'standard', // optional
-    tree: [] // optional
+    tree: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

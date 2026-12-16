@@ -11,7 +11,8 @@ const salesRepsRights = new SalesRepsRights(client);
 
 const result = await salesRepsRights.salesRepsRolesPermissions({
     id: '',
-    permissions: []
+    permissions: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

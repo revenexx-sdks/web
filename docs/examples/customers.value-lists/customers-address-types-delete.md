@@ -10,7 +10,8 @@ const client = new Client()
 const customersValueLists = new CustomersValueLists(client);
 
 const result = await customersValueLists.customersAddressTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

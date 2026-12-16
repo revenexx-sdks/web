@@ -10,7 +10,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementPurchaseRequestItemsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

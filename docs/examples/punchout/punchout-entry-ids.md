@@ -15,7 +15,8 @@ const result = await punchout.punchoutEntryIds({
     clientIp: '', // optional
     contentType: '', // optional
     headers: {}, // optional
-    query: {} // optional
+    query: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -28,7 +28,20 @@ const result = await customersOrganizations.customersOrganizationsOnboard({
     paymentTerms: '', // optional
     sendInvite: true, // optional
     url: 'https://example.com', // optional
-    vatId: '' // optional
+    vatId: '', // optional
+    billingEmail: '', // optional
+    billingPhone: '', // optional
+    contactLeadSource: '', // optional
+    contactLifecycleStage: '', // optional
+    contactSalutation: '', // optional
+    customerGroup: '', // optional
+    legalForm: '', // optional
+    note: '', // optional
+    shippingCity: '', // optional
+    shippingCountry: '', // optional
+    shippingStreet: '', // optional
+    shippingZip: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const pages = new Pages(client);
 
 const result = await pages.pagesTemplateAssignmentsDelete({
     resourceType: '',
-    resourceId: ''
+    resourceId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

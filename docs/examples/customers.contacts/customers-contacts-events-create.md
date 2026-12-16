@@ -17,7 +17,8 @@ const result = await customersContacts.customersContactsEventsCreate({
     dueAt: '2026-01-01T12:00:00Z', // optional
     kind: ContactActivityKind.Note, // optional
     note: 'Asked for a quote on the annual bolt requirement; call back in week 34.', // optional
-    occurredAt: '2026-01-01T12:00:00Z' // optional
+    occurredAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

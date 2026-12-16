@@ -11,7 +11,8 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptionsWithdraw({
     id: '',
-    reason: 'Telefonischer Widerruf am 18.10.' // optional
+    reason: 'Telefonischer Widerruf am 18.10.', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

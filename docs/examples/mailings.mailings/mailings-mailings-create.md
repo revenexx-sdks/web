@@ -31,7 +31,8 @@ const result = await mailingsMailings.mailingsMailingsCreate({
     subscriptionType: '', // optional
     templateKey: '', // optional
     timezoneMode: TimezoneMode.Tenant, // optional
-    voucherBatchId: '' // optional
+    voucherBatchId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -64,7 +64,8 @@ const result = await customersRoles.customersRolesCreate({
     key: 'einkauf-zentrale', // optional
     labels: {}, // optional
     permissions: [], // optional
-    position: 1 // optional
+    position: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -86,7 +87,8 @@ const client = new Client()
 const customersRoles = new CustomersRoles(client);
 
 const result = await customersRoles.customersRolesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -116,7 +118,8 @@ const result = await customersRoles.customersRolesUpdate({
     labels: {}, // optional
     position: 1, // optional
     title: 'Einkauf Zentrale', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -141,7 +144,8 @@ const result = await customersRoles.customersRolesCopy({
     key: 'buyer',
     title: 'Einkäufer Werk 2',
     description: '', // optional
-    keyBody: '' // optional
+    keyBody: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -164,7 +168,8 @@ const customersRoles = new CustomersRoles(client);
 
 const result = await customersRoles.customersRolesPermissionsReplace({
     key: 'buyer',
-    permissions: []
+    permissions: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

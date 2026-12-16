@@ -15,21 +15,21 @@ export class Events {
      *
      * @param {string} params.fields - Comma-separated keys to keep on each emit. Omit for the full entry. A consumer that reads two fields should say so: the response carries a sample and a JSON Schema per event, and asking for less is the difference between a few kB and tens. An unknown key is ignored; a list naming nothing this response has returns the full entry rather than an empty one.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ emits: ({ app: string; channel: boolean; data_schema?: object | null; entity?: string | null; name: string; sample?: object | null; source?: string; topic: string; trigger: 'entity' | 'app' | 'catalog'; vendor: string; version?: string | null })[]; listens: string[] }>}
      */
-    eventsGetCatalog(params?: { fields?: string }): Promise<{}>;
+    eventsGetCatalog(params?: { fields?: string }): Promise<{ emits: ({ app: string; channel: boolean; data_schema?: object | null; entity?: string | null; name: string; sample?: object | null; source?: string; topic: string; trigger: 'entity' | 'app' | 'catalog'; vendor: string; version?: string | null })[]; listens: string[] }>;
     /**
      * Every event type this tenant's installed apps and platform services declare — what can be published and subscribed to, independent of whether one has fired yet. Each entry says what causes it (`trigger`) and what it carries (`sample`, `data_schema`).
      *
      * @param {string} fields - Comma-separated keys to keep on each emit. Omit for the full entry. A consumer that reads two fields should say so: the response carries a sample and a JSON Schema per event, and asking for less is the difference between a few kB and tens. An unknown key is ignored; a list naming nothing this response has returns the full entry rather than an empty one.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ emits: ({ app: string; channel: boolean; data_schema?: object | null; entity?: string | null; name: string; sample?: object | null; source?: string; topic: string; trigger: 'entity' | 'app' | 'catalog'; vendor: string; version?: string | null })[]; listens: string[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    eventsGetCatalog(fields?: string): Promise<{}>;
+    eventsGetCatalog(fields?: string): Promise<{ emits: ({ app: string; channel: boolean; data_schema?: object | null; entity?: string | null; name: string; sample?: object | null; source?: string; topic: string; trigger: 'entity' | 'app' | 'catalog'; vendor: string; version?: string | null })[]; listens: string[] }>;
     eventsGetCatalog(
         paramsOrFirst?: { fields?: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ emits: ({ app: string; channel: boolean; data_schema?: object | null; entity?: string | null; name: string; sample?: object | null; source?: string; topic: string; trigger: 'entity' | 'app' | 'catalog'; vendor: string; version?: string | null })[]; listens: string[] }> {
         let params: { fields?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -45,12 +45,11 @@ export class Events {
 
         const apiPath = '/v1/events/catalog';
         const apiPayload: Payload = {};
-        if (typeof fields !== 'undefined') {
-            apiPayload['fields'] = fields;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "fields", fields);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

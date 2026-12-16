@@ -11,7 +11,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthMagicLinkConfirm({
     secret: '',
-    userId: 'usr_7c19f4a2e0'
+    userId: 'usr_7c19f4a2e0',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

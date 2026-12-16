@@ -11,7 +11,8 @@ const reviewsPrivacy = new ReviewsPrivacy(client);
 
 const result = await reviewsPrivacy.reviewsPrivacyAnonymise({
     contactId: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

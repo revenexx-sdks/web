@@ -10,7 +10,8 @@ const client = new Client()
 const journeysWatches = new JourneysWatches(client);
 
 const result = await journeysWatches.journeysWatchesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

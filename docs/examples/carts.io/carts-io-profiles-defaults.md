@@ -9,7 +9,9 @@ const client = new Client()
 
 const cartsIo = new CartsIo(client);
 
-const result = await cartsIo.cartsIoProfilesDefaults();
+const result = await cartsIo.cartsIoProfilesDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

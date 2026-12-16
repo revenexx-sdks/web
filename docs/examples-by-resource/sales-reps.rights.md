@@ -41,7 +41,8 @@ const salesRepsRights = new SalesRepsRights(client);
 const result = await salesRepsRights.salesRepsPrincipalMembership({
     dimension: 'customers',
     repCode: 'VK-04711',
-    scope: SalesUserMembershipScope.Own
+    scope: SalesUserMembershipScope.Own,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -114,7 +115,8 @@ const result = await salesRepsRights.salesRepsRolesCreate({
     }, // optional
     permissions: [], // optional
     position: 1, // optional
-    scope: SalesRepsRolesListScope.Own // optional
+    scope: SalesRepsRolesListScope.Own, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -136,7 +138,8 @@ const client = new Client()
 const salesRepsRights = new SalesRepsRights(client);
 
 const result = await salesRepsRights.salesRepsRolesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -158,7 +161,8 @@ const client = new Client()
 const salesRepsRights = new SalesRepsRights(client);
 
 const result = await salesRepsRights.salesRepsRolesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -220,7 +224,8 @@ const result = await salesRepsRights.salesRepsRolesUpdate({
     permissions: [], // optional
     position: 1, // optional
     scope: SalesRepsRolesListScope.Own, // optional
-    title: 'Field sales' // optional
+    title: 'Field sales', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -244,7 +249,8 @@ const salesRepsRights = new SalesRepsRights(client);
 const result = await salesRepsRights.salesRepsRolesCopy({
     id: '',
     title: 'Field sales',
-    key: 'field_sales' // optional
+    key: 'field_sales', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -267,7 +273,8 @@ const salesRepsRights = new SalesRepsRights(client);
 
 const result = await salesRepsRights.salesRepsRolesPermissions({
     id: '',
-    permissions: []
+    permissions: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -321,7 +328,8 @@ const salesRepsRights = new SalesRepsRights(client);
 const result = await salesRepsRights.salesRepsTeamsCreate({
     code: 'NORD',
     name: 'Sales North',
-    description: 'Field and inside sales for the northern postcodes.' // optional
+    description: 'Field and inside sales for the northern postcodes.', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -343,7 +351,8 @@ const client = new Client()
 const salesRepsRights = new SalesRepsRights(client);
 
 const result = await salesRepsRights.salesRepsTeamsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -390,7 +399,8 @@ const result = await salesRepsRights.salesRepsTeamsUpdate({
     id: '',
     code: 'NORD', // optional
     description: 'Field and inside sales for the northern postcodes.', // optional
-    name: 'Sales North' // optional
+    name: 'Sales North', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

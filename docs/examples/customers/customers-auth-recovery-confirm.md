@@ -12,7 +12,8 @@ const customers = new Customers(client);
 const result = await customers.customersAuthRecoveryConfirm({
     password: '',
     secret: '',
-    userId: ''
+    userId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersRegistrationsApprove({
     contactId: '',
-    decidedBy: 'vertrieb@example.com' // optional
+    decidedBy: 'vertrieb@example.com', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

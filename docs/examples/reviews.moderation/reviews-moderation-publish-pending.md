@@ -10,7 +10,8 @@ const client = new Client()
 const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationPublishPending({
-    rating: 1
+    rating: 1,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const shippingMethods = new ShippingMethods(client);
 
 const result = await shippingMethods.shippingMethodsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

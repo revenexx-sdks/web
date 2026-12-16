@@ -12,7 +12,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 const result = await salesRepsSignIn.salesRepsAuthMfaChallengeConfirm({
     challengeId: 'chl_19e0c4b7aa',
     code: '',
-    sessionSecret: ''
+    sessionSecret: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -85,7 +85,8 @@ const result = await tagManagerTags.tagManagerTagsCreate({
     purposeCode: '', // optional
     registryKey: '', // optional
     scriptUrl: '', // optional
-    vendorCode: '' // optional
+    vendorCode: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -107,7 +108,8 @@ const client = new Client()
 const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerTagsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -164,7 +166,8 @@ const result = await tagManagerTags.tagManagerTagsUpdate({
     purposeCode: '', // optional
     registryKey: '', // optional
     scriptUrl: '', // optional
-    vendorCode: '' // optional
+    vendorCode: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -209,7 +212,8 @@ const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerTagsTriggersAttach({
     id: '',
-    triggerId: ''
+    triggerId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -232,7 +236,8 @@ const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerTagsTriggersDetach({
     id: '',
-    triggerId: ''
+    triggerId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -309,7 +314,8 @@ const result = await tagManagerTags.tagManagerTriggersCreate({
     conditions: {}, // optional
     eventName: '', // optional
     kind: TagManagerTriggersCreateKind.PageView, // optional
-    name: '' // optional
+    name: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -331,7 +337,8 @@ const client = new Client()
 const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerTriggersDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -380,7 +387,8 @@ const result = await tagManagerTags.tagManagerTriggersUpdate({
     conditions: {}, // optional
     eventName: '', // optional
     kind: TagManagerTriggersCreateKind.PageView, // optional
-    name: '' // optional
+    name: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -437,7 +445,8 @@ const result = await tagManagerTags.tagManagerVariablesCreate({
     constantValue: null, // optional
     kind: TagManagerVariablesCreateKind.EventField, // optional
     name: '', // optional
-    path: '' // optional
+    path: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -459,7 +468,8 @@ const client = new Client()
 const tagManagerTags = new TagManagerTags(client);
 
 const result = await tagManagerTags.tagManagerVariablesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -508,7 +518,8 @@ const result = await tagManagerTags.tagManagerVariablesUpdate({
     constantValue: null, // optional
     kind: TagManagerVariablesCreateKind.EventField, // optional
     name: '', // optional
-    path: '' // optional
+    path: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

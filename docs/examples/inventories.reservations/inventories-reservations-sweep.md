@@ -10,7 +10,8 @@ const client = new Client()
 const inventoriesReservations = new InventoriesReservations(client);
 
 const result = await inventoriesReservations.inventoriesReservationsSweep({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

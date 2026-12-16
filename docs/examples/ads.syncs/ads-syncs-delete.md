@@ -10,7 +10,8 @@ const client = new Client()
 const adsSyncs = new AdsSyncs(client);
 
 const result = await adsSyncs.adsSyncsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

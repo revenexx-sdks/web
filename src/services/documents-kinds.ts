@@ -31,9 +31,9 @@ export class DocumentsKinds {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DocumentKindFilter; items?: Models.DocumentKind[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    documentsKindsList(params?: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    documentsKindsList(params?: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.DocumentKindFilter; items?: Models.DocumentKind[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. This is the list `documents.kind` is validated against on every write, so it is the first thing to read when a document is refused as an unknown kind. It SEEDS on read: a tenant whose table is empty — one whose install announcement never arrived — is given the four kinds here rather than being told it has none and then being unable to file anything. Exactly one row carries `is_default`, and the read repairs that too, so a client may rely on finding one.
      *
@@ -52,14 +52,14 @@ export class DocumentsKinds {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DocumentKindFilter; items?: Models.DocumentKind[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsKindsList(id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    documentsKindsList(id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.DocumentKindFilter; items?: Models.DocumentKind[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     documentsKindsList(
         paramsOrFirst?: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (boolean)?, (boolean)?, (Tone)?, (number)?, (boolean)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DocumentKindFilter; items?: Models.DocumentKind[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -101,51 +101,24 @@ export class DocumentsKinds {
 
         const apiPath = '/v1/documents/kinds';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof title !== 'undefined') {
-            apiPayload['title'] = title;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof isDefault !== 'undefined') {
-            apiPayload['is_default'] = isDefault;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof tone !== 'undefined') {
-            apiPayload['tone'] = tone;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof isSystem !== 'undefined') {
-            apiPayload['is_system'] = isSystem;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "title", title);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "is_default", isDefault);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "tone", tone);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "is_system", isSystem);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -168,10 +141,15 @@ export class DocumentsKinds {
      * @param {object} params.labels - The title per language tag, for a UI that has to render it in the reader's language. Falls back to `title` when a tag is missing.
      * @param {number} params.position - Sort order in a select or a list, ascending. Values that tie fall back to their code, so a table where every position is 0 is still in a stable order. Defaults to 0.
      * @param {DocumentKindTone} params.tone - The badge colour a screen renders this value in — semantic, not a hex code: the vocabulary says what a value MEANS and the client decides what 'warning' looks like in its own design system. One of 'neutral', 'info', 'success', 'warning', 'danger'. Defaults to 'neutral' on a value a merchant creates.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKind>}
      */
-    documentsKindsCreate(params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone }): Promise<Models.DocumentKind>;
+    documentsKindsCreate(params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone, idempotencyKey?: string }): Promise<Models.DocumentKind>;
     /**
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. This is the route that makes the set open. A proforma invoice, a dunning letter, a works certificate or a scrap certificate is a kind this app was never going to enumerate, and a document may name it the moment it exists here — no release, no migration. `code` is lowercase letters, digits, `-` and `_`, unique per tenant and FIXED from here on; `title` is what a merchant renames later. The value is created as the merchant's own (`is_system: false`) and not as the default unless `is_default: true` says so, in which case whichever row held the flag is demoted in the same call.
      *
@@ -184,19 +162,24 @@ export class DocumentsKinds {
      * @param {object} labels - The title per language tag, for a UI that has to render it in the reader's language. Falls back to `title` when a tag is missing.
      * @param {number} position - Sort order in a select or a list, ascending. Values that tie fall back to their code, so a table where every position is 0 is still in a stable order. Defaults to 0.
      * @param {DocumentKindTone} tone - The badge colour a screen renders this value in — semantic, not a hex code: the vocabulary says what a value MEANS and the client decides what 'warning' looks like in its own design system. One of 'neutral', 'info', 'success', 'warning', 'danger'. Defaults to 'neutral' on a value a merchant creates.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKind>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsKindsCreate(code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone): Promise<Models.DocumentKind>;
+    documentsKindsCreate(code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone, idempotencyKey?: string): Promise<Models.DocumentKind>;
     documentsKindsCreate(
-        paramsOrFirst: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone } | string,
-        ...rest: [(string)?, (boolean)?, (string)?, (object)?, (boolean)?, (object)?, (number)?, (DocumentKindTone)?]    
+        paramsOrFirst: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (string)?, (object)?, (boolean)?, (object)?, (number)?, (DocumentKindTone)?, (string)?]    
     ): Promise<Models.DocumentKind> {
-        let params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone };
+        let params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone };
+            params = (paramsOrFirst || {}) as { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, tone?: DocumentKindTone, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -207,7 +190,8 @@ export class DocumentsKinds {
                 isDefault: rest[4] as boolean,
                 labels: rest[5] as object,
                 position: rest[6] as number,
-                tone: rest[7] as DocumentKindTone            
+                tone: rest[7] as DocumentKindTone,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -220,6 +204,7 @@ export class DocumentsKinds {
         const labels = params.labels;
         const position = params.position;
         const tone = params.tone;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -260,7 +245,11 @@ export class DocumentsKinds {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -275,33 +264,46 @@ export class DocumentsKinds {
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. Seeds `invoice`, `delivery_note`, `credit_note` and `return_receipt`, with `invoice` as the default. IDEMPOTENT BY CODE: a kind the tenant already has is left exactly as it is, including a title they changed and a tone they re-picked, so a second call reports it under `existing` and writes nothing. The same seed runs on the app.installed announcement and lazily on the first list read — three paths, because the marketplace does not reliably fire the install event and a tenant with no kinds can file no documents.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKindsSeedResult>}
      */
-    documentsKindsDefaults(params: { data: object }): Promise<Models.DocumentKindsSeedResult>;
+    documentsKindsDefaults(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentKindsSeedResult>;
     /**
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. Seeds `invoice`, `delivery_note`, `credit_note` and `return_receipt`, with `invoice` as the default. IDEMPOTENT BY CODE: a kind the tenant already has is left exactly as it is, including a title they changed and a tone they re-picked, so a second call reports it under `existing` and writes nothing. The same seed runs on the app.installed announcement and lazily on the first list read — three paths, because the marketplace does not reliably fire the install event and a tenant with no kinds can file no documents.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKindsSeedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsKindsDefaults(data: object): Promise<Models.DocumentKindsSeedResult>;
+    documentsKindsDefaults(data: object, idempotencyKey?: string): Promise<Models.DocumentKindsSeedResult>;
     documentsKindsDefaults(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentKindsSeedResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -315,7 +317,11 @@ export class DocumentsKinds {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -330,43 +336,60 @@ export class DocumentsKinds {
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. Two refusals stand in for the foreign key these rows deliberately have not got. A kind at least one document still carries is a 409, because there is no reference to break — the alternative is a document whose kind nothing can render. And the LAST kind is a 409 whatever else is true, because every document carries one and a merchant with none could file nothing. Deleting the default hands the flag to the first remaining row, so a client may still rely on finding one.
      *
      * @param {string} params.id - The document kind to remove.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string }>}
      */
-    documentsKindsDelete(params: { id: string }): Promise<{}>;
+    documentsKindsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: string }>;
     /**
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. Two refusals stand in for the foreign key these rows deliberately have not got. A kind at least one document still carries is a 409, because there is no reference to break — the alternative is a document whose kind nothing can render. And the LAST kind is a 409 whatever else is true, because every document carries one and a merchant with none could file nothing. Deleting the default hands the flag to the first remaining row, so a client may still rely on finding one.
      *
      * @param {string} id - The document kind to remove.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsKindsDelete(id: string): Promise<{}>;
+    documentsKindsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: string }>;
     documentsKindsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/kinds/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/kinds/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -413,11 +436,12 @@ export class DocumentsKinds {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/kinds/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/kinds/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -441,10 +465,15 @@ export class DocumentsKinds {
      * @param {number} params.position - Sort order in a select or a list, ascending. Values that tie fall back to their code, so a table where every position is 0 is still in a stable order. Defaults to 0.
      * @param {string} params.title - What the value is called for a person, in the tenant's working language. At least one character. A locale map goes in `labels`.
      * @param {DocumentKindTone} params.tone - The badge colour a screen renders this value in — semantic, not a hex code: the vocabulary says what a value MEANS and the client decides what 'warning' looks like in its own design system. One of 'neutral', 'info', 'success', 'warning', 'danger'. Defaults to 'neutral' on a value a merchant creates.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKind>}
      */
-    documentsKindsUpdate(params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone }): Promise<Models.DocumentKind>;
+    documentsKindsUpdate(params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone, idempotencyKey?: string }): Promise<Models.DocumentKind>;
     /**
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. What a merchant edits here is the WORDS: the title, the per-language labels, the description, the badge tone and the position in a select. What they cannot edit is the `code` — every document stores it, so renaming it would orphan each one, and a body that changes it is refused with a 400 that says to create a new kind and move the documents over. A seeded kind is as editable as any other: `is_system` records that this app put the row there and grants it no protection.
      *
@@ -458,19 +487,24 @@ export class DocumentsKinds {
      * @param {number} position - Sort order in a select or a list, ascending. Values that tie fall back to their code, so a table where every position is 0 is still in a stable order. Defaults to 0.
      * @param {string} title - What the value is called for a person, in the tenant's working language. At least one character. A locale map goes in `labels`.
      * @param {DocumentKindTone} tone - The badge colour a screen renders this value in — semantic, not a hex code: the vocabulary says what a value MEANS and the client decides what 'warning' looks like in its own design system. One of 'neutral', 'info', 'success', 'warning', 'danger'. Defaults to 'neutral' on a value a merchant creates.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKind>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsKindsUpdate(id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone): Promise<Models.DocumentKind>;
+    documentsKindsUpdate(id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone, idempotencyKey?: string): Promise<Models.DocumentKind>;
     documentsKindsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (boolean)?, (object)?, (number)?, (string)?, (DocumentKindTone)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (boolean)?, (object)?, (number)?, (string)?, (DocumentKindTone)?, (string)?]    
     ): Promise<Models.DocumentKind> {
-        let params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone };
+        let params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, labels?: object, position?: number, title?: string, tone?: DocumentKindTone, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -482,7 +516,8 @@ export class DocumentsKinds {
                 labels: rest[5] as object,
                 position: rest[6] as number,
                 title: rest[7] as string,
-                tone: rest[8] as DocumentKindTone            
+                tone: rest[8] as DocumentKindTone,
+                idempotencyKey: rest[9] as string            
             };
         }
         
@@ -496,12 +531,13 @@ export class DocumentsKinds {
         const position = params.position;
         const title = params.title;
         const tone = params.tone;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/kinds/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/kinds/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -533,7 +569,11 @@ export class DocumentsKinds {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -548,43 +588,60 @@ export class DocumentsKinds {
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. The default flag is a SINGLE answer, not a per-row opinion, so moving it is a single call: this row is promoted and whichever held it is demoted, in one request. `PUT` with `is_default: true` does the same thing as a side effect of an edit — this exists because a client that wants nothing but the flag moved should not have to send one, and because promoting and demoting in two calls can leave two defaults or none.
      *
      * @param {string} params.id - The document kind to make the default.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKind>}
      */
-    documentsKindsMakeDefault(params: { id: string }): Promise<Models.DocumentKind>;
+    documentsKindsMakeDefault(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentKind>;
     /**
      * A document kind is a value the MERCHANT keeps: a code every document stores, the words a person reads for it and the badge colour a screen renders. Four arrive with the app because an order produces them; a merchant adds a proforma invoice or a dunning letter without a release of this app. The default flag is a SINGLE answer, not a per-row opinion, so moving it is a single call: this row is promoted and whichever held it is demoted, in one request. `PUT` with `is_default: true` does the same thing as a side effect of an edit — this exists because a client that wants nothing but the flag moved should not have to send one, and because promoting and demoting in two calls can leave two defaults or none.
      *
      * @param {string} id - The document kind to make the default.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentKind>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsKindsMakeDefault(id: string): Promise<Models.DocumentKind>;
+    documentsKindsMakeDefault(id: string, idempotencyKey?: string): Promise<Models.DocumentKind>;
     documentsKindsMakeDefault(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentKind> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/kinds/{id}/make-default'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/kinds/{id}/make-default'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -596,7 +653,7 @@ export class DocumentsKinds {
     }
 
     /**
-     * The index of the value sets this app owns, with their titles and no values — the cheap read a client makes once. Two are published, and they differ in WHO owns the set: `kinds` is the merchant's own table, so it is read per request and a merchant may extend it; `visibilities` is the database CHECK, so it is closed and a merchant cannot. A client holding `'documents.kinds'` builds `GET /documents/vocabularies/kinds` with no further knowledge, which is the point of every app serving these two routes under its own prefix.
+     * The index of the value sets this app owns, with their titles and no values — the cheap read a client makes once. They differ in WHO owns the set: `kinds` and `material_categories` are the merchant's own tables, so they are read per request and a merchant may extend them; `visibilities` is the database CHECK, so it is closed and a merchant cannot. A client holding `'documents.kinds'` builds `GET /documents/vocabularies/kinds` with no further knowledge, which is the point of every app serving these two routes under its own prefix.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentVocabularyIndex>}
@@ -608,6 +665,7 @@ export class DocumentsKinds {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -654,11 +712,12 @@ export class DocumentsKinds {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/documents/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/documents/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

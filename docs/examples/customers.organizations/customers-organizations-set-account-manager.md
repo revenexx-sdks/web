@@ -11,7 +11,8 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsSetAccountManager({
     id: '',
-    repCode: ''
+    repCode: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

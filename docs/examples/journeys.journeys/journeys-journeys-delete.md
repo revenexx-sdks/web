@@ -10,7 +10,8 @@ const client = new Client()
 const journeysJourneys = new JourneysJourneys(client);
 
 const result = await journeysJourneys.journeysJourneysDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

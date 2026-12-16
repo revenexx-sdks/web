@@ -9,7 +9,9 @@ const client = new Client()
 
 const mailingsMailings = new MailingsMailings(client);
 
-const result = await mailingsMailings.mailingsMailingsPurge();
+const result = await mailingsMailings.mailingsMailingsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

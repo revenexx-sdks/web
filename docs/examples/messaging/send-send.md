@@ -18,7 +18,8 @@ const result = await messaging.sendSend({
     draft: true, // optional
     locale: '', // optional
     market: '', // optional
-    sendAt: '2026-01-01T12:00:00Z' // optional
+    sendAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '01JEXAMPLEORDERKEY0001' // optional
 });
 
 console.log(result);

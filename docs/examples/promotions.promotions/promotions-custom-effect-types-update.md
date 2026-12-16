@@ -17,7 +17,8 @@ const result = await promotionsPromotions.promotionsCustomEffectTypesUpdate({
     metadata: null, // optional
     name: '', // optional
     payloadShape: null, // optional
-    title: null // optional
+    title: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -26,7 +26,8 @@ const result = await prices.pricesCheck({
     productId: '', // optional
     quantity: 10, // optional
     segmentCodes: ["dealer"], // optional
-    sku: 'ART-1001' // optional
+    sku: 'ART-1001', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -65,7 +66,8 @@ const result = await prices.pricesEntryCreate({
     unit: 'pcs', // optional
     unitPrice: 9.99, // optional
     validFrom: '2026-03-01T00:00:00Z', // optional
-    validUntil: '2026-03-31T23:59:59Z' // optional
+    validUntil: '2026-03-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -88,7 +90,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesEntriesMigrateProducts({
     cursor: '', // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -110,7 +113,8 @@ const client = new Client()
 const prices = new Prices(client);
 
 const result = await prices.pricesEntryDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -150,7 +154,8 @@ const result = await prices.pricesEntryUpdate({
     unit: 'pcs', // optional
     unitPrice: 9.99, // optional
     validFrom: '2026-03-01T00:00:00Z', // optional
-    validUntil: '2026-03-31T23:59:59Z' // optional
+    validUntil: '2026-03-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -243,7 +248,8 @@ const result = await prices.pricesListsCreate({
     taxBasis: PriceListTaxBasis.Net, // optional
     taxIncluded: true, // optional
     validFrom: '2026-01-01T00:00:00Z', // optional
-    validUntil: '2026-12-31T23:59:59Z' // optional
+    validUntil: '2026-12-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -264,7 +270,9 @@ const client = new Client()
 
 const prices = new Prices(client);
 
-const result = await prices.pricesListsDefaults();
+const result = await prices.pricesListsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -285,7 +293,8 @@ const client = new Client()
 const prices = new Prices(client);
 
 const result = await prices.pricesListsEmptyTrash({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -307,7 +316,8 @@ const client = new Client()
 const prices = new Prices(client);
 
 const result = await prices.pricesListsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -376,7 +386,8 @@ const result = await prices.pricesListsUpdate({
     taxBasis: PriceListTaxBasis.Net, // optional
     taxIncluded: true, // optional
     validFrom: '2026-01-01T00:00:00Z', // optional
-    validUntil: '2026-12-31T23:59:59Z' // optional
+    validUntil: '2026-12-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -400,7 +411,8 @@ const prices = new Prices(client);
 const result = await prices.pricesListsCopy({
     id: '',
     code: 'dealer-de-2027',
-    parts: [Parts.Prices] // optional
+    parts: [Parts.Prices], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -423,7 +435,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesListsRestore({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -505,7 +518,8 @@ const result = await prices.pricesEntriesCreate({
     unit: 'pcs', // optional
     unitPrice: 9.99, // optional
     validFrom: '2026-03-01T00:00:00Z', // optional
-    validUntil: '2026-03-31T23:59:59Z' // optional
+    validUntil: '2026-03-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -528,7 +542,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesEntriesReplace({
     listId: '',
-    entries: []
+    entries: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -555,7 +570,8 @@ const result = await prices.pricesEntriesAdjust({
     dryRun: true, // optional
     percent: 9.99, // optional
     rounding: PriceEndingRule.Exact, // optional
-    skuPrefix: 'BOLT-' // optional
+    skuPrefix: 'BOLT-', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -579,7 +595,8 @@ const prices = new Prices(client);
 const result = await prices.pricesEntriesBulk({
     listId: '',
     entries: [],
-    mode: PriceEntriesBulkMode.Upsert // optional
+    mode: PriceEntriesBulkMode.Upsert, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -605,11 +622,16 @@ const result = await prices.pricesEntriesLadder({
     basePrice: 9.99,
     discountPercent: 9.99, // optional
     productId: '', // optional
-    quantities: [1,10,50], // optional
+    quantities: [
+        1,
+        10,
+        50
+    ], // optional
     replace: true, // optional
     rounding: PriceEndingRule.Exact, // optional
     sku: 'BOLT-M8-30', // optional
-    unit: 'pcs' // optional
+    unit: 'pcs', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -632,7 +654,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesEntriesDelete({
     listId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -695,7 +718,8 @@ const result = await prices.pricesEntriesUpdate({
     unit: 'pcs', // optional
     unitPrice: 9.99, // optional
     validFrom: '2026-03-01T00:00:00Z', // optional
-    validUntil: '2026-03-31T23:59:59Z' // optional
+    validUntil: '2026-03-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -718,7 +742,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesListsMakeDefault({
     listId: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -747,7 +772,8 @@ const result = await prices.pricesResolve({
     currency: 'EUR', // optional
     marketId: '', // optional
     organizationId: '', // optional
-    segmentCodes: ["wholesale"] // optional
+    segmentCodes: ["wholesale"], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

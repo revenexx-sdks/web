@@ -14,7 +14,8 @@ const result = await productsBadges.productsBadgesUnassign({
     productIds: [], // optional
     skus: [], // optional
     source: 'promotions', // optional
-    sourceRef: 'PROMO-2026-XMAS' // optional
+    sourceRef: 'PROMO-2026-XMAS', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -9,7 +9,9 @@ const client = new Client()
 
 const loyaltyPrograms = new LoyaltyPrograms(client);
 
-const result = await loyaltyPrograms.loyaltyProgramsEmptyTrash();
+const result = await loyaltyPrograms.loyaltyProgramsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

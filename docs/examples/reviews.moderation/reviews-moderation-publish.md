@@ -11,7 +11,8 @@ const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationPublish({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

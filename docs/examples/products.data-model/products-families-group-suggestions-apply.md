@@ -11,7 +11,8 @@ const productsDataModel = new ProductsDataModel(client);
 
 const result = await productsDataModel.productsFamiliesGroupSuggestionsApply({
     id: '',
-    familyAttributes: [] // optional
+    familyAttributes: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

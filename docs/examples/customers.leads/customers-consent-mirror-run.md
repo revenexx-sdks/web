@@ -9,7 +9,9 @@ const client = new Client()
 
 const customersLeads = new CustomersLeads(client);
 
-const result = await customersLeads.customersConsentMirrorRun();
+const result = await customersLeads.customersConsentMirrorRun({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

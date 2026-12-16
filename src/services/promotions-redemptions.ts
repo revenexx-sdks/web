@@ -25,10 +25,15 @@ export class PromotionsRedemptions {
      * @param {object[]} params.promotions - What to record, for a commitment with no prior hold.
      * @param {string} params.redeemedBy - The buyer name, kept on the ledger rows so a list can search it.
      * @param {object} params.terms - Per promotion, the effects that produced it — what a re-decided return is settled against, because an order is a snapshot everywhere else in this platform.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCommitResult>}
      */
-    promotionsRedemptionsCommit(params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object }): Promise<Models.PromotionCommitResult>;
+    promotionsRedemptionsCommit(params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object, idempotencyKey?: string }): Promise<Models.PromotionCommitResult>;
     /**
      * The order is what survives the cart, so this is where a redemption stops pointing at something temporary. Idempotent on the order: a checkout retries a call it did not see answered, and a second commitment would count the budget twice for one sale. A caller with no prior hold may commit directly, which is what a back-office or an imported order needs.
      *
@@ -43,19 +48,24 @@ export class PromotionsRedemptions {
      * @param {object[]} promotions - What to record, for a commitment with no prior hold.
      * @param {string} redeemedBy - The buyer name, kept on the ledger rows so a list can search it.
      * @param {object} terms - Per promotion, the effects that produced it — what a re-decided return is settled against, because an order is a snapshot everywhere else in this platform.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCommitResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsCommit(orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object): Promise<Models.PromotionCommitResult>;
+    promotionsRedemptionsCommit(orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object, idempotencyKey?: string): Promise<Models.PromotionCommitResult>;
     promotionsRedemptionsCommit(
-        paramsOrFirst: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (object[])?, (string)?, (object)?]    
+        paramsOrFirst: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (object[])?, (string)?, (object)?, (string)?]    
     ): Promise<Models.PromotionCommitResult> {
-        let params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object };
+        let params: { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object };
+            params = (paramsOrFirst || {}) as { orderId: string, cartId?: string, contactId?: string, currency?: string, market?: string, orderNumber?: string, orderValue?: number, organizationId?: string, promotions?: object[], redeemedBy?: string, terms?: object, idempotencyKey?: string };
         } else {
             params = {
                 orderId: paramsOrFirst as string,
@@ -68,7 +78,8 @@ export class PromotionsRedemptions {
                 organizationId: rest[6] as string,
                 promotions: rest[7] as object[],
                 redeemedBy: rest[8] as string,
-                terms: rest[9] as object            
+                terms: rest[9] as object,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -83,6 +94,7 @@ export class PromotionsRedemptions {
         const promotions = params.promotions;
         const redeemedBy = params.redeemedBy;
         const terms = params.terms;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof orderId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "orderId"');
@@ -126,7 +138,11 @@ export class PromotionsRedemptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -140,16 +156,53 @@ export class PromotionsRedemptions {
     /**
      * Housekeeping, and nothing depends on it: an expired hold stops counting when the promotion is next looked at, whether or not this ever runs. It publishes nothing, because an expiry is not a fact anybody wants mailed. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionSweepResult>}
      */
-    promotionsRedemptionsSweep(): Promise<Models.PromotionSweepResult> {
+    promotionsRedemptionsSweep(params?: { idempotencyKey?: string }): Promise<Models.PromotionSweepResult>;
+    /**
+     * Housekeeping, and nothing depends on it: an expired hold stops counting when the promotion is next looked at, whether or not this ever runs. It publishes nothing, because an expiry is not a fact anybody wants mailed. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionSweepResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsRedemptionsSweep(idempotencyKey?: string): Promise<Models.PromotionSweepResult>;
+    promotionsRedemptionsSweep(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.PromotionSweepResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/promotions/holds/sweep';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -179,9 +232,9 @@ export class PromotionsRedemptions {
      * @param {string} params.redeemedBy - Keep only rows whose `redeemed_by` equals this.
      * @param {string} params.state - Keep only rows whose `state` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Redemption[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsRedemptionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, voucherId?: string, voucherCode?: string, batchId?: string, cartId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, redeemedBy?: string, state?: string }): Promise<{}>;
+    promotionsRedemptionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, voucherId?: string, voucherCode?: string, batchId?: string, cartId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, redeemedBy?: string, state?: string }): Promise<{ items?: Models.Redemption[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The ledger. Every row is the outcome of a hold, a commitment, a release or a return — a hand-written one would be a discount nobody gave, so this is read-only. It is the row that answers why a past order was cheaper, for support, for the margin report and for the export to a buying organisation.
      *
@@ -201,14 +254,14 @@ export class PromotionsRedemptions {
      * @param {string} redeemedBy - Keep only rows whose `redeemed_by` equals this.
      * @param {string} state - Keep only rows whose `state` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Redemption[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, voucherId?: string, voucherCode?: string, batchId?: string, cartId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, redeemedBy?: string, state?: string): Promise<{}>;
+    promotionsRedemptionsList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, voucherId?: string, voucherCode?: string, batchId?: string, cartId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, redeemedBy?: string, state?: string): Promise<{ items?: Models.Redemption[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsRedemptionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, voucherId?: string, voucherCode?: string, batchId?: string, cartId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, redeemedBy?: string, state?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Redemption[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, voucherId?: string, voucherCode?: string, batchId?: string, cartId?: string, orderId?: string, orderNumber?: string, contactId?: string, organizationId?: string, redeemedBy?: string, state?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -252,54 +305,25 @@ export class PromotionsRedemptions {
 
         const apiPath = '/v1/promotions/redemptions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof promotionId !== 'undefined') {
-            apiPayload['promotion_id'] = promotionId;
-        }
-        if (typeof voucherId !== 'undefined') {
-            apiPayload['voucher_id'] = voucherId;
-        }
-        if (typeof voucherCode !== 'undefined') {
-            apiPayload['voucher_code'] = voucherCode;
-        }
-        if (typeof batchId !== 'undefined') {
-            apiPayload['batch_id'] = batchId;
-        }
-        if (typeof cartId !== 'undefined') {
-            apiPayload['cart_id'] = cartId;
-        }
-        if (typeof orderId !== 'undefined') {
-            apiPayload['order_id'] = orderId;
-        }
-        if (typeof orderNumber !== 'undefined') {
-            apiPayload['order_number'] = orderNumber;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof redeemedBy !== 'undefined') {
-            apiPayload['redeemed_by'] = redeemedBy;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "promotion_id", promotionId);
+        Client.appendQuery(uri, "voucher_id", voucherId);
+        Client.appendQuery(uri, "voucher_code", voucherCode);
+        Client.appendQuery(uri, "batch_id", batchId);
+        Client.appendQuery(uri, "cart_id", cartId);
+        Client.appendQuery(uri, "order_id", orderId);
+        Client.appendQuery(uri, "order_number", orderNumber);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "redeemed_by", redeemedBy);
+        Client.appendQuery(uri, "state", state);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -344,11 +368,12 @@ export class PromotionsRedemptions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/redemptions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/redemptions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -365,40 +390,52 @@ export class PromotionsRedemptions {
      * @param {string} params.cartId - Release this cart hold.
      * @param {string} params.orderId - Release this order redemptions — a cancellation.
      * @param {PromotionsRedemptionsReleaseReason} params.reason - Why they came back. Carried onto the published fact.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionReleaseResult>}
      */
-    promotionsRedemptionsRelease(params?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason }): Promise<Models.PromotionReleaseResult>;
+    promotionsRedemptionsRelease(params?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason, idempotencyKey?: string }): Promise<Models.PromotionReleaseResult>;
     /**
      * Abandoned carts are the majority of carts, and a hold that never came back would exhaust every campaign within a day. Releasing is not terminal: a buyer returning to a recovered cart may hold again, which is the journey every recovery mail is sent for.
      *
      * @param {string} cartId - Release this cart hold.
      * @param {string} orderId - Release this order redemptions — a cancellation.
      * @param {PromotionsRedemptionsReleaseReason} reason - Why they came back. Carried onto the published fact.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionReleaseResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsRelease(cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason): Promise<Models.PromotionReleaseResult>;
+    promotionsRedemptionsRelease(cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason, idempotencyKey?: string): Promise<Models.PromotionReleaseResult>;
     promotionsRedemptionsRelease(
-        paramsOrFirst?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason } | string,
-        ...rest: [(string)?, (PromotionsRedemptionsReleaseReason)?]    
+        paramsOrFirst?: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (PromotionsRedemptionsReleaseReason)?, (string)?]    
     ): Promise<Models.PromotionReleaseResult> {
-        let params: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason };
+        let params: { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason };
+            params = (paramsOrFirst || {}) as { cartId?: string, orderId?: string, reason?: PromotionsRedemptionsReleaseReason, idempotencyKey?: string };
         } else {
             params = {
                 cartId: paramsOrFirst as string,
                 orderId: rest[0] as string,
-                reason: rest[1] as PromotionsRedemptionsReleaseReason            
+                reason: rest[1] as PromotionsRedemptionsReleaseReason,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const cartId = params.cartId;
         const orderId = params.orderId;
         const reason = params.reason;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/promotions/release';
@@ -415,7 +452,11 @@ export class PromotionsRedemptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -436,10 +477,15 @@ export class PromotionsRedemptions {
      * @param {string} params.organizationId - The company they buy for.
      * @param {Models.PromotionHold[]} params.promotions - What this cart intends to use, as the evaluation answered it.
      * @param {string} params.redeemedBy - The buyer name as the caller shows it, kept on the ledger rows so a list can search it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionHoldResult>}
      */
-    promotionsRedemptionsReserve(params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string }): Promise<Models.PromotionHoldResult>;
+    promotionsRedemptionsReserve(params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string, idempotencyKey?: string }): Promise<Models.PromotionHoldResult>;
     /**
      * A budget nobody holds is a budget every concurrent checkout is promised, and the merchant pays the difference. The whole set is replaced rather than added to, because a buyer edits a cart until the last moment. Naming `from_cart_id` moves a hold instead of duplicating it, which is what a merging cart needs.
      *
@@ -450,19 +496,24 @@ export class PromotionsRedemptions {
      * @param {string} organizationId - The company they buy for.
      * @param {Models.PromotionHold[]} promotions - What this cart intends to use, as the evaluation answered it.
      * @param {string} redeemedBy - The buyer name as the caller shows it, kept on the ledger rows so a list can search it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionHoldResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsReserve(cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string): Promise<Models.PromotionHoldResult>;
+    promotionsRedemptionsReserve(cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string, idempotencyKey?: string): Promise<Models.PromotionHoldResult>;
     promotionsRedemptionsReserve(
-        paramsOrFirst: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (Models.PromotionHold[])?, (string)?]    
+        paramsOrFirst: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (Models.PromotionHold[])?, (string)?, (string)?]    
     ): Promise<Models.PromotionHoldResult> {
-        let params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string };
+        let params: { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string };
+            params = (paramsOrFirst || {}) as { cartId: string, contactId?: string, currency?: string, fromCartId?: string, organizationId?: string, promotions?: Models.PromotionHold[], redeemedBy?: string, idempotencyKey?: string };
         } else {
             params = {
                 cartId: paramsOrFirst as string,
@@ -471,7 +522,8 @@ export class PromotionsRedemptions {
                 fromCartId: rest[2] as string,
                 organizationId: rest[3] as string,
                 promotions: rest[4] as Models.PromotionHold[],
-                redeemedBy: rest[5] as string            
+                redeemedBy: rest[5] as string,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -482,6 +534,7 @@ export class PromotionsRedemptions {
         const organizationId = params.organizationId;
         const promotions = params.promotions;
         const redeemedBy = params.redeemedBy;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof cartId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "cartId"');
@@ -513,7 +566,11 @@ export class PromotionsRedemptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -533,10 +590,15 @@ export class PromotionsRedemptions {
      * @param {object} params.remainingAmounts - Per promotion, what the kept goods are owed — for a promotion that re-decides rather than reversing in proportion.
      * @param {Models.RemainingLine[]} params.remainingLines - What the buyer kept. Given these, the answer says which bundles no longer form; without them it says nothing rather than guessing, because this app holds the redemption and order management holds the order.
      * @param {string} params.returnRef - The return identifier, so a repeated report credits nothing further.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionReturnAnswer>}
      */
-    promotionsRedemptionsReturns(params: { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string }): Promise<Models.PromotionReturnAnswer>;
+    promotionsRedemptionsReturns(params: { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string, idempotencyKey?: string }): Promise<Models.PromotionReturnAnswer>;
     /**
      * A returned line gives back the discount recorded against it, and nothing else moves — unless the promotion re-decides, which is a merchant choice and not an algorithm. Idempotent on the return reference: order management retries, and a return credited twice hands a budget back money it never spent.
      *
@@ -546,19 +608,24 @@ export class PromotionsRedemptions {
      * @param {object} remainingAmounts - Per promotion, what the kept goods are owed — for a promotion that re-decides rather than reversing in proportion.
      * @param {Models.RemainingLine[]} remainingLines - What the buyer kept. Given these, the answer says which bundles no longer form; without them it says nothing rather than guessing, because this app holds the redemption and order management holds the order.
      * @param {string} returnRef - The return identifier, so a repeated report credits nothing further.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionReturnAnswer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsRedemptionsReturns(orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string): Promise<Models.PromotionReturnAnswer>;
+    promotionsRedemptionsReturns(orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string, idempotencyKey?: string): Promise<Models.PromotionReturnAnswer>;
     promotionsRedemptionsReturns(
-        paramsOrFirst: { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string } | string,
-        ...rest: [(boolean)?, (Models.ReturnedLine[])?, (object)?, (Models.RemainingLine[])?, (string)?]    
+        paramsOrFirst: { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (Models.ReturnedLine[])?, (object)?, (Models.RemainingLine[])?, (string)?, (string)?]    
     ): Promise<Models.PromotionReturnAnswer> {
-        let params: { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string };
+        let params: { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string };
+            params = (paramsOrFirst || {}) as { orderId: string, all?: boolean, lines?: Models.ReturnedLine[], remainingAmounts?: object, remainingLines?: Models.RemainingLine[], returnRef?: string, idempotencyKey?: string };
         } else {
             params = {
                 orderId: paramsOrFirst as string,
@@ -566,7 +633,8 @@ export class PromotionsRedemptions {
                 lines: rest[1] as Models.ReturnedLine[],
                 remainingAmounts: rest[2] as object,
                 remainingLines: rest[3] as Models.RemainingLine[],
-                returnRef: rest[4] as string            
+                returnRef: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -576,6 +644,7 @@ export class PromotionsRedemptions {
         const remainingAmounts = params.remainingAmounts;
         const remainingLines = params.remainingLines;
         const returnRef = params.returnRef;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof orderId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "orderId"');
@@ -604,7 +673,11 @@ export class PromotionsRedemptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -655,15 +728,12 @@ export class PromotionsRedemptions {
 
         const apiPath = '/v1/promotions/revenue';
         const apiPayload: Payload = {};
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

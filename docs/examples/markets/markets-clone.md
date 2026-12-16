@@ -18,7 +18,8 @@ const result = await markets.marketsClone({
     currency: 'EUR', // optional
     name: 'Northwind B2B', // optional
     shipFromCountry: 'DE', // optional
-    status: MarketStatus.Active // optional
+    status: MarketStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -126,7 +126,8 @@ const result = await productsCategories.productsCategoriesCreate({
             "de": "Akku-Bohrschrauber f\u00fcr Werkstatt und Baustelle."
         },
         "seo_title": "Cordless drills"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -148,7 +149,8 @@ const client = new Client()
 const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsCategoriesRulesRecomputeAll({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -169,7 +171,9 @@ const client = new Client()
 
 const productsCategories = new ProductsCategories(client);
 
-const result = await productsCategories.productsCategoriesEmptyTrash();
+const result = await productsCategories.productsCategoriesEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -217,7 +221,8 @@ const productsCategories = new ProductsCategories(client);
 const result = await productsCategories.productsCategoriesRulesPreview({
     categoryId: '',
     conditions: [],
-    ruleMatch: CategoryRuleMatch.All // optional
+    ruleMatch: CategoryRuleMatch.All, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -240,7 +245,8 @@ const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsCategoriesRulesRecompute({
     categoryId: '',
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -262,7 +268,8 @@ const client = new Client()
 const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsCategoriesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -363,7 +370,8 @@ const result = await productsCategories.productsCategoriesUpdate({
             "de": "Akku-Bohrschrauber f\u00fcr Werkstatt und Baustelle."
         },
         "seo_title": "Cordless drills"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -385,7 +393,8 @@ const client = new Client()
 const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsCategoriesRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -441,7 +450,8 @@ const result = await productsCategories.productsProductCategoriesCreate({
     categoryId: '',
     productId: '',
     position: 1, // optional
-    source: ProductCategoriesSource.Manual // optional
+    source: ProductCategoriesSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -463,7 +473,8 @@ const client = new Client()
 const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsProductCategoriesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -511,7 +522,8 @@ const result = await productsCategories.productsProductCategoriesUpdate({
     categoryId: '', // optional
     position: 1, // optional
     productId: '', // optional
-    source: ProductCategoriesSource.Manual // optional
+    source: ProductCategoriesSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -535,7 +547,8 @@ const productsCategories = new ProductsCategories(client);
 const result = await productsCategories.productsCategoriesAssign({
     id: '',
     categoryId: '',
-    position: 1 // optional
+    position: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

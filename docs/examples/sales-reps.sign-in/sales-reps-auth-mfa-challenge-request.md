@@ -11,7 +11,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthMfaChallengeRequest({
     sessionSecret: '',
-    factor: RepMfaFactor.Email // optional
+    factor: RepMfaFactor.Email, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

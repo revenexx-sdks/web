@@ -17,7 +17,8 @@ const result = await promotionsVouchers.promotionsBatchesCreate({
     pattern: '', // optional
     requestRef: '', // optional
     requested: 1, // optional
-    status: PromotionsBatchesCreateStatus.Active // optional
+    status: PromotionsBatchesCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

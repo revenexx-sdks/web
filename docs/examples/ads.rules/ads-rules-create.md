@@ -18,7 +18,8 @@ const result = await adsRules.adsRulesCreate({
     externalConversionRef: '', // optional
     fixedValue: 9.99, // optional
     metadata: null, // optional
-    valueSource: ValueSource.OrderNet // optional
+    valueSource: ValueSource.OrderNet, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

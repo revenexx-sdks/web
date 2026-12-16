@@ -32,7 +32,40 @@ const result = await inventoriesLocations.inventoriesLocationsUpdate({
     }, // optional
     name: 'Main warehouse', // optional
     priority: 0, // optional
-    type: LocationType.Warehouse // optional
+    type: LocationType.Warehouse, // optional
+    email: 'bremen@example.com', // optional
+    openingHours: {
+        "exceptions": [
+            {
+                "closed": true,
+                "date": "2026-12-24",
+                "note": "Christmas Eve"
+            }
+        ],
+        "weekly": [
+            {
+                "closes": "17:00",
+                "days": [
+                    "monday",
+                    "tuesday",
+                    "wednesday",
+                    "thursday",
+                    "friday"
+                ],
+                "opens": "07:00"
+            },
+            {
+                "closes": "12:00",
+                "days": [
+                    "saturday"
+                ],
+                "opens": "08:00"
+            }
+        ]
+    }, // optional
+    phone: '+49 421 5550100', // optional
+    public: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

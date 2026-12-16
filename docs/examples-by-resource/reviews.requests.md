@@ -56,7 +56,8 @@ const result = await reviewsRequests.reviewsRequestsIssue({
     journeyRef: '', // optional
     locale: '', // optional
     market: '', // optional
-    productIds: [] // optional
+    productIds: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -102,7 +103,8 @@ const reviewsRequests = new ReviewsRequests(client);
 const result = await reviewsRequests.reviewsRequestsSubmit({
     token: '',
     locale: '', // optional
-    reviews: [] // optional
+    reviews: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

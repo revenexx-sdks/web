@@ -11,7 +11,8 @@ const forms = new Forms(client);
 
 const result = await forms.formsPreviewGrant({
     id: '',
-    ttlHours: 72 // optional
+    ttlHours: 72, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

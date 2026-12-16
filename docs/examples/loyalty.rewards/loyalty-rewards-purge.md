@@ -9,7 +9,9 @@ const client = new Client()
 
 const loyaltyRewards = new LoyaltyRewards(client);
 
-const result = await loyaltyRewards.loyaltyRewardsPurge();
+const result = await loyaltyRewards.loyaltyRewardsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

@@ -10,7 +10,8 @@ const client = new Client()
 const tagManagerContainer = new TagManagerContainer(client);
 
 const result = await tagManagerContainer.tagManagerContainerPublish({
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

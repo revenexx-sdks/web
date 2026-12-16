@@ -9,7 +9,9 @@ const client = new Client()
 
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
-const result = await marketingConsentsTypes.marketingConsentsConsentTextsPurge();
+const result = await marketingConsentsTypes.marketingConsentsConsentTextsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

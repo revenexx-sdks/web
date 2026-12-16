@@ -16,7 +16,8 @@ const client = new Client()
 const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationPublishPending({
-    rating: 1
+    rating: 1,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -39,7 +40,8 @@ const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationPublish({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -62,7 +64,8 @@ const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationReject({
     id: '',
-    reason: ''
+    reason: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -85,7 +88,8 @@ const reviewsModeration = new ReviewsModeration(client);
 
 const result = await reviewsModeration.reviewsModerationReply({
     id: '',
-    reply: '' // optional
+    reply: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

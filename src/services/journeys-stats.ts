@@ -29,9 +29,9 @@ export class JourneysStats {
      * @param {string} params.clicked - Keep only rows whose `clicked` equals this.
      * @param {string} params.goalReached - Keep only rows whose `goal_reached` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.JourneyStepStats[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    journeysStatsList(params?: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, stepKey?: string, entered?: string, passed?: string, sent?: string, skipped?: string, failed?: string, exited?: string, clicked?: string, goalReached?: string }): Promise<{}>;
+    journeysStatsList(params?: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, stepKey?: string, entered?: string, passed?: string, sent?: string, skipped?: string, failed?: string, exited?: string, clicked?: string, goalReached?: string }): Promise<{ items?: Models.JourneyStepStats[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * List step counters
      *
@@ -51,14 +51,14 @@ export class JourneysStats {
      * @param {string} clicked - Keep only rows whose `clicked` equals this.
      * @param {string} goalReached - Keep only rows whose `goal_reached` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.JourneyStepStats[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysStatsList(limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, stepKey?: string, entered?: string, passed?: string, sent?: string, skipped?: string, failed?: string, exited?: string, clicked?: string, goalReached?: string): Promise<{}>;
+    journeysStatsList(limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, stepKey?: string, entered?: string, passed?: string, sent?: string, skipped?: string, failed?: string, exited?: string, clicked?: string, goalReached?: string): Promise<{ items?: Models.JourneyStepStats[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     journeysStatsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, stepKey?: string, entered?: string, passed?: string, sent?: string, skipped?: string, failed?: string, exited?: string, clicked?: string, goalReached?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.JourneyStepStats[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, stepKey?: string, entered?: string, passed?: string, sent?: string, skipped?: string, failed?: string, exited?: string, clicked?: string, goalReached?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -102,54 +102,25 @@ export class JourneysStats {
 
         const apiPath = '/v1/journeys/step-stats';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof journeyId !== 'undefined') {
-            apiPayload['journey_id'] = journeyId;
-        }
-        if (typeof version !== 'undefined') {
-            apiPayload['version'] = version;
-        }
-        if (typeof stepKey !== 'undefined') {
-            apiPayload['step_key'] = stepKey;
-        }
-        if (typeof entered !== 'undefined') {
-            apiPayload['entered'] = entered;
-        }
-        if (typeof passed !== 'undefined') {
-            apiPayload['passed'] = passed;
-        }
-        if (typeof sent !== 'undefined') {
-            apiPayload['sent'] = sent;
-        }
-        if (typeof skipped !== 'undefined') {
-            apiPayload['skipped'] = skipped;
-        }
-        if (typeof failed !== 'undefined') {
-            apiPayload['failed'] = failed;
-        }
-        if (typeof exited !== 'undefined') {
-            apiPayload['exited'] = exited;
-        }
-        if (typeof clicked !== 'undefined') {
-            apiPayload['clicked'] = clicked;
-        }
-        if (typeof goalReached !== 'undefined') {
-            apiPayload['goal_reached'] = goalReached;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "journey_id", journeyId);
+        Client.appendQuery(uri, "version", version);
+        Client.appendQuery(uri, "step_key", stepKey);
+        Client.appendQuery(uri, "entered", entered);
+        Client.appendQuery(uri, "passed", passed);
+        Client.appendQuery(uri, "sent", sent);
+        Client.appendQuery(uri, "skipped", skipped);
+        Client.appendQuery(uri, "failed", failed);
+        Client.appendQuery(uri, "exited", exited);
+        Client.appendQuery(uri, "clicked", clicked);
+        Client.appendQuery(uri, "goal_reached", goalReached);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -194,11 +165,12 @@ export class JourneysStats {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/step-stats/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/step-stats/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

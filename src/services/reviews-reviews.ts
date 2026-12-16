@@ -39,9 +39,9 @@ export class ReviewsReviews {
      * @param {string} params.externalId - Keep only rows whose `external_id` equals this.
      * @param {string} params.trashBatch - Keep only rows whose `trash_batch` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Review[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    reviewsReviewsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string }): Promise<{}>;
+    reviewsReviewsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string }): Promise<{ items?: Models.Review[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every review of this tenant in every state, without the trash unless `trashed` asks for it. Filter `?state=pending` for the moderation queue, `?product_id=`, `?contact_id=` (what the audiences rule reads), `?rating=`, `?verified_purchase=true`; every filter is an exact match. Free text and personal data are not filters (author_first_name, author_last_name, title, body, merchant_reply, rejection_reason, moderated_by, replied_by, deleted_by, deleted_by_id, purge_blocked_reason; refused with 400 `unknown_filter`): search the text with `?q=`.
      *
@@ -68,14 +68,14 @@ export class ReviewsReviews {
      * @param {string} externalId - Keep only rows whose `external_id` equals this.
      * @param {string} trashBatch - Keep only rows whose `trash_batch` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Review[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string): Promise<{}>;
+    reviewsReviewsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string): Promise<{ items?: Models.Review[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     reviewsReviewsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Review[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, q?: string, id?: string, productId?: string, sku?: string, productName?: string, orderId?: string, orderNumber?: string, requestId?: string, contactId?: string, organizationId?: string, rating?: string, locale?: string, market?: string, verifiedPurchase?: string, source?: string, state?: string, externalId?: string, trashBatch?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -133,75 +133,32 @@ export class ReviewsReviews {
 
         const apiPath = '/v1/reviews/reviews';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof q !== 'undefined') {
-            apiPayload['q'] = q;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof sku !== 'undefined') {
-            apiPayload['sku'] = sku;
-        }
-        if (typeof productName !== 'undefined') {
-            apiPayload['product_name'] = productName;
-        }
-        if (typeof orderId !== 'undefined') {
-            apiPayload['order_id'] = orderId;
-        }
-        if (typeof orderNumber !== 'undefined') {
-            apiPayload['order_number'] = orderNumber;
-        }
-        if (typeof requestId !== 'undefined') {
-            apiPayload['request_id'] = requestId;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof rating !== 'undefined') {
-            apiPayload['rating'] = rating;
-        }
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof verifiedPurchase !== 'undefined') {
-            apiPayload['verified_purchase'] = verifiedPurchase;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "q", q);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "sku", sku);
+        Client.appendQuery(uri, "product_name", productName);
+        Client.appendQuery(uri, "order_id", orderId);
+        Client.appendQuery(uri, "order_number", orderNumber);
+        Client.appendQuery(uri, "request_id", requestId);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "rating", rating);
+        Client.appendQuery(uri, "locale", locale);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "verified_purchase", verifiedPurchase);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -216,7 +173,7 @@ export class ReviewsReviews {
      * For reviews collected elsewhere. The purchase is verified only when `order_id` and `contact_id` name a completed order of that contact holding the product — never because a caller says so.
      *
      * @param {string} params.productId - 
-     * @param {number} params.rating - Stars, a whole number from 1 to 5. A form may send it as text ("4").
+     * @param {number | string} params.rating - Stars, a whole number from 1 to 5. A form may send it as text ("4").
      * @param {string} params.authorFirstName - 
      * @param {string} params.authorLastName - 
      * @param {string} params.body - 
@@ -234,15 +191,20 @@ export class ReviewsReviews {
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {ReviewsReviewsCreateState} params.state - Empty is `pending`.
      * @param {string} params.title - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Review>}
      */
-    reviewsReviewsCreate(params: { productId: string, rating: number, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string }): Promise<Models.Review>;
+    reviewsReviewsCreate(params: { productId: string, rating: number | string, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string, idempotencyKey?: string }): Promise<Models.Review>;
     /**
      * For reviews collected elsewhere. The purchase is verified only when `order_id` and `contact_id` name a completed order of that contact holding the product — never because a caller says so.
      *
      * @param {string} productId - 
-     * @param {number} rating - Stars, a whole number from 1 to 5. A form may send it as text ("4").
+     * @param {number | string} rating - Stars, a whole number from 1 to 5. A form may send it as text ("4").
      * @param {string} authorFirstName - 
      * @param {string} authorLastName - 
      * @param {string} body - 
@@ -260,23 +222,28 @@ export class ReviewsReviews {
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {ReviewsReviewsCreateState} state - Empty is `pending`.
      * @param {string} title - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Review>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsCreate(productId: string, rating: number, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string): Promise<Models.Review>;
+    reviewsReviewsCreate(productId: string, rating: number | string, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string, idempotencyKey?: string): Promise<Models.Review>;
     reviewsReviewsCreate(
-        paramsOrFirst: { productId: string, rating: number, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string } | string,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (ReviewsReviewsCreateSource)?, (object)?, (string)?, (ReviewsReviewsCreateState)?, (string)?]    
+        paramsOrFirst: { productId: string, rating: number | string, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string, idempotencyKey?: string } | string,
+        ...rest: [(number | string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (ReviewsReviewsCreateSource)?, (object)?, (string)?, (ReviewsReviewsCreateState)?, (string)?, (string)?]    
     ): Promise<Models.Review> {
-        let params: { productId: string, rating: number, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string };
+        let params: { productId: string, rating: number | string, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { productId: string, rating: number, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string };
+            params = (paramsOrFirst || {}) as { productId: string, rating: number | string, authorFirstName?: string, authorLastName?: string, body?: string, contactId?: string, externalId?: string, externalRefs?: object, locale?: string, market?: string, orderId?: string, productName?: string, publishedAt?: string, sku?: string, source?: ReviewsReviewsCreateSource, sourceData?: object, sourceSyncedAt?: string, state?: ReviewsReviewsCreateState, title?: string, idempotencyKey?: string };
         } else {
             params = {
                 productId: paramsOrFirst as string,
-                rating: rest[0] as number,
+                rating: rest[0] as number | string,
                 authorFirstName: rest[1] as string,
                 authorLastName: rest[2] as string,
                 body: rest[3] as string,
@@ -293,7 +260,8 @@ export class ReviewsReviews {
                 sourceData: rest[14] as object,
                 sourceSyncedAt: rest[15] as string,
                 state: rest[16] as ReviewsReviewsCreateState,
-                title: rest[17] as string            
+                title: rest[17] as string,
+                idempotencyKey: rest[18] as string            
             };
         }
         
@@ -316,6 +284,7 @@ export class ReviewsReviews {
         const sourceSyncedAt = params.sourceSyncedAt;
         const state = params.state;
         const title = params.title;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof productId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "productId"');
@@ -386,7 +355,11 @@ export class ReviewsReviews {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -402,37 +375,49 @@ export class ReviewsReviews {
      *
      * @param {string} params.after - The `next_after` of the previous call; leave out to start at the beginning.
      * @param {number} params.limit - Reviews to look at in this call (default 500).
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ done?: boolean; next_after?: string | null; products?: number; scanned?: number; unanswered?: number; unnamed?: number; unresolved?: number; updated?: number }>}
      */
-    reviewsReviewsBackfillProducts(params?: { after?: string, limit?: number }): Promise<{}>;
+    reviewsReviewsBackfillProducts(params?: { after?: string, limit?: number, idempotencyKey?: string }): Promise<{ done?: boolean; next_after?: string | null; products?: number; scanned?: number; unanswered?: number; unnamed?: number; unresolved?: number; updated?: number }>;
     /**
      * Deprecated: the hourly job and `POST /reviews/maintenance/run` do the same; this route stays until 2.0. Looks at the next `limit` reviews (default 500, by id after `after`) that miss `sku` or `product_name`, looks their products up from products in batches of 500 (`POST /v1/products/labels`) and fills what is missing; a value already there is kept, and a product the catalogue holds no name for leaves `product_name` empty rather than storing its SKU as one. Idempotent; only a filled review is written, and its `updated_at` moves. Continue with `after: next_after` until `done` is true: a review that cannot be named never holds back the ones behind it. Counts: `updated` reviews filled, `unresolved` reviews of a product the catalogue does not know, `unnamed` reviews whose product has no name to add, `unanswered` reviews whose lookup got no answer (not passed by `next_after`, so a retry asks again). The hourly job and `POST /reviews/maintenance/run` do the same for up to 2000 reviews per run.
      *
      * @param {string} after - The `next_after` of the previous call; leave out to start at the beginning.
      * @param {number} limit - Reviews to look at in this call (default 500).
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ done?: boolean; next_after?: string | null; products?: number; scanned?: number; unanswered?: number; unnamed?: number; unresolved?: number; updated?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsBackfillProducts(after?: string, limit?: number): Promise<{}>;
+    reviewsReviewsBackfillProducts(after?: string, limit?: number, idempotencyKey?: string): Promise<{ done?: boolean; next_after?: string | null; products?: number; scanned?: number; unanswered?: number; unnamed?: number; unresolved?: number; updated?: number }>;
     reviewsReviewsBackfillProducts(
-        paramsOrFirst?: { after?: string, limit?: number } | string,
-        ...rest: [(number)?]    
-    ): Promise<{}> {
-        let params: { after?: string, limit?: number };
+        paramsOrFirst?: { after?: string, limit?: number, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?]    
+    ): Promise<{ done?: boolean; next_after?: string | null; products?: number; scanned?: number; unanswered?: number; unnamed?: number; unresolved?: number; updated?: number }> {
+        let params: { after?: string, limit?: number, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { after?: string, limit?: number };
+            params = (paramsOrFirst || {}) as { after?: string, limit?: number, idempotencyKey?: string };
         } else {
             params = {
                 after: paramsOrFirst as string,
-                limit: rest[0] as number            
+                limit: rest[0] as number,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const after = params.after;
         const limit = params.limit;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/reviews/reviews/backfill-products';
@@ -446,7 +431,11 @@ export class ReviewsReviews {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -460,16 +449,53 @@ export class ReviewsReviews {
     /**
      * Every review in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    reviewsReviewsEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    reviewsReviewsEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every review in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    reviewsReviewsEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    reviewsReviewsEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/reviews/reviews/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -483,16 +509,53 @@ export class ReviewsReviews {
     /**
      * What the nightly purge does, callable by hand: every review in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    reviewsReviewsPurge(): Promise<Models.TrashPurgeResult> {
+    reviewsReviewsPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every review in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    reviewsReviewsPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    reviewsReviewsPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/reviews/reviews/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -507,43 +570,60 @@ export class ReviewsReviews {
      * The first DELETE moves the review into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Any review may go in, published or not; while it is in the trash it leaves the product page and the figures, which are recomputed. A DELETE on a review already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    reviewsReviewsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    reviewsReviewsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the review into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Any review may go in, published or not; while it is in the trash it leaves the product page and the figures, which are recomputed. A DELETE on a review already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsDelete(id: string): Promise<Models.TrashDeleteResult>;
+    reviewsReviewsDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     reviewsReviewsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/reviews/reviews/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -588,11 +668,12 @@ export class ReviewsReviews {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/reviews/reviews/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -607,43 +688,60 @@ export class ReviewsReviews {
      * Clears the trash marks on the review. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    reviewsReviewsRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    reviewsReviewsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the review. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    reviewsReviewsRestore(id: string): Promise<Models.TrashRestoreResult>;
+    reviewsReviewsRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     reviewsReviewsRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/reviews/reviews/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/reviews/reviews/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

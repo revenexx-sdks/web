@@ -14,7 +14,8 @@ const result = await customersOrganizations.customersOrganizationsChangeCredit({
     reason: CustomersOrganizationsChangeCreditReason.RatingChanged,
     creditLimit: 9.99, // optional
     creditLimitMode: CreditLimitMode.Unset, // optional
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

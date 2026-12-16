@@ -28,9 +28,9 @@ export class PromotionsVouchers {
      * @param {string} params.status - Keep only rows whose `status` equals this.
      * @param {string} params.requestRef - Keep only rows whose `request_ref` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.VoucherBatch[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsBatchesList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, pattern?: string, alphabet?: string, requested?: string, createdCount?: string, redeemedCount?: string, status?: string, requestRef?: string }): Promise<{}>;
+    promotionsBatchesList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, pattern?: string, alphabet?: string, requested?: string, createdCount?: string, redeemedCount?: string, status?: string, requestRef?: string }): Promise<{ items?: Models.VoucherBatch[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The unit a mailing is accounted for by. "How many of the spring codes have been used" is a question about a batch, not about fifty thousand rows.
      *
@@ -48,14 +48,14 @@ export class PromotionsVouchers {
      * @param {string} status - Keep only rows whose `status` equals this.
      * @param {string} requestRef - Keep only rows whose `request_ref` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.VoucherBatch[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, pattern?: string, alphabet?: string, requested?: string, createdCount?: string, redeemedCount?: string, status?: string, requestRef?: string): Promise<{}>;
+    promotionsBatchesList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, pattern?: string, alphabet?: string, requested?: string, createdCount?: string, redeemedCount?: string, status?: string, requestRef?: string): Promise<{ items?: Models.VoucherBatch[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsBatchesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, pattern?: string, alphabet?: string, requested?: string, createdCount?: string, redeemedCount?: string, status?: string, requestRef?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.VoucherBatch[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, pattern?: string, alphabet?: string, requested?: string, createdCount?: string, redeemedCount?: string, status?: string, requestRef?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -95,48 +95,23 @@ export class PromotionsVouchers {
 
         const apiPath = '/v1/promotions/batches';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof promotionId !== 'undefined') {
-            apiPayload['promotion_id'] = promotionId;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof pattern !== 'undefined') {
-            apiPayload['pattern'] = pattern;
-        }
-        if (typeof alphabet !== 'undefined') {
-            apiPayload['alphabet'] = alphabet;
-        }
-        if (typeof requested !== 'undefined') {
-            apiPayload['requested'] = requested;
-        }
-        if (typeof createdCount !== 'undefined') {
-            apiPayload['created_count'] = createdCount;
-        }
-        if (typeof redeemedCount !== 'undefined') {
-            apiPayload['redeemed_count'] = redeemedCount;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof requestRef !== 'undefined') {
-            apiPayload['request_ref'] = requestRef;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "promotion_id", promotionId);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "pattern", pattern);
+        Client.appendQuery(uri, "alphabet", alphabet);
+        Client.appendQuery(uri, "requested", requested);
+        Client.appendQuery(uri, "created_count", createdCount);
+        Client.appendQuery(uri, "redeemed_count", redeemedCount);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "request_ref", requestRef);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -157,10 +132,15 @@ export class PromotionsVouchers {
      * @param {string} params.requestRef - A reference the caller chose, so a retried generation makes no second batch. A timed-out call is retried by whoever sent it, and a retry that doubled a mailing is discovered when the codes are in the post.
      * @param {number} params.requested - How many codes have been asked for.
      * @param {PromotionsBatchesCreateStatus} params.status - A leaked batch is `disabled`, which refuses every code in it at once — a leak is discovered as a batch and has to be stopped as one.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherBatch>}
      */
-    promotionsBatchesCreate(params: { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus }): Promise<Models.VoucherBatch>;
+    promotionsBatchesCreate(params: { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string }): Promise<Models.VoucherBatch>;
     /**
      *
      * @param {string} name - What the batch is called — the unit a mailing is accounted for by afterwards.
@@ -171,19 +151,24 @@ export class PromotionsVouchers {
      * @param {string} requestRef - A reference the caller chose, so a retried generation makes no second batch. A timed-out call is retried by whoever sent it, and a retry that doubled a mailing is discovered when the codes are in the post.
      * @param {number} requested - How many codes have been asked for.
      * @param {PromotionsBatchesCreateStatus} status - A leaked batch is `disabled`, which refuses every code in it at once — a leak is discovered as a batch and has to be stopped as one.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherBatch>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesCreate(name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus): Promise<Models.VoucherBatch>;
+    promotionsBatchesCreate(name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string): Promise<Models.VoucherBatch>;
     promotionsBatchesCreate(
-        paramsOrFirst: { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus } | string,
-        ...rest: [(string)?, (string)?, (any)?, (string)?, (string)?, (number)?, (PromotionsBatchesCreateStatus)?]    
+        paramsOrFirst: { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (any)?, (string)?, (string)?, (number)?, (PromotionsBatchesCreateStatus)?, (string)?]    
     ): Promise<Models.VoucherBatch> {
-        let params: { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus };
+        let params: { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus };
+            params = (paramsOrFirst || {}) as { name: string, promotionId: string, alphabet?: string, metadata?: any, pattern?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -193,7 +178,8 @@ export class PromotionsVouchers {
                 pattern: rest[3] as string,
                 requestRef: rest[4] as string,
                 requested: rest[5] as number,
-                status: rest[6] as PromotionsBatchesCreateStatus            
+                status: rest[6] as PromotionsBatchesCreateStatus,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -205,6 +191,7 @@ export class PromotionsVouchers {
         const requestRef = params.requestRef;
         const requested = params.requested;
         const status = params.status;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -242,7 +229,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -256,42 +247,59 @@ export class PromotionsVouchers {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsBatchesDelete(params: { id: string }): Promise<Models.DeleteResult>;
+    promotionsBatchesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesDelete(id: string): Promise<Models.DeleteResult>;
+    promotionsBatchesDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
     promotionsBatchesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -336,11 +344,12 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -362,10 +371,15 @@ export class PromotionsVouchers {
      * @param {string} params.requestRef - A reference the caller chose, so a retried generation makes no second batch. A timed-out call is retried by whoever sent it, and a retry that doubled a mailing is discovered when the codes are in the post.
      * @param {number} params.requested - How many codes have been asked for.
      * @param {PromotionsBatchesCreateStatus} params.status - A leaked batch is `disabled`, which refuses every code in it at once — a leak is discovered as a batch and has to be stopped as one.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherBatch>}
      */
-    promotionsBatchesUpdate(params: { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus }): Promise<Models.VoucherBatch>;
+    promotionsBatchesUpdate(params: { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string }): Promise<Models.VoucherBatch>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -377,19 +391,24 @@ export class PromotionsVouchers {
      * @param {string} requestRef - A reference the caller chose, so a retried generation makes no second batch. A timed-out call is retried by whoever sent it, and a retry that doubled a mailing is discovered when the codes are in the post.
      * @param {number} requested - How many codes have been asked for.
      * @param {PromotionsBatchesCreateStatus} status - A leaked batch is `disabled`, which refuses every code in it at once — a leak is discovered as a batch and has to be stopped as one.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherBatch>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesUpdate(id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus): Promise<Models.VoucherBatch>;
+    promotionsBatchesUpdate(id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string): Promise<Models.VoucherBatch>;
     promotionsBatchesUpdate(
-        paramsOrFirst: { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus } | string,
-        ...rest: [(string)?, (any)?, (string)?, (string)?, (string)?, (string)?, (number)?, (PromotionsBatchesCreateStatus)?]    
+        paramsOrFirst: { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (any)?, (string)?, (string)?, (string)?, (string)?, (number)?, (PromotionsBatchesCreateStatus)?, (string)?]    
     ): Promise<Models.VoucherBatch> {
-        let params: { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus };
+        let params: { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus };
+            params = (paramsOrFirst || {}) as { id: string, alphabet?: string, metadata?: any, name?: string, pattern?: string, promotionId?: string, requestRef?: string, requested?: number, status?: PromotionsBatchesCreateStatus, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -400,7 +419,8 @@ export class PromotionsVouchers {
                 promotionId: rest[4] as string,
                 requestRef: rest[5] as string,
                 requested: rest[6] as number,
-                status: rest[7] as PromotionsBatchesCreateStatus            
+                status: rest[7] as PromotionsBatchesCreateStatus,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -413,12 +433,13 @@ export class PromotionsVouchers {
         const requestRef = params.requestRef;
         const requested = params.requested;
         const status = params.status;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof alphabet !== 'undefined') {
             apiPayload['alphabet'] = alphabet;
@@ -447,7 +468,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -462,43 +487,60 @@ export class PromotionsVouchers {
      * Switching a batch off reaches every code it generated, which is the point of generating them as a batch: the batch and each of its active codes become `disabled`. Redemptions already committed stay; new ones are refused. Answers the batch with `disabled_codes`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherBatchDisabled>}
      */
-    promotionsBatchesDisable(params: { id: string }): Promise<Models.VoucherBatchDisabled>;
+    promotionsBatchesDisable(params: { id: string, idempotencyKey?: string }): Promise<Models.VoucherBatchDisabled>;
     /**
      * Switching a batch off reaches every code it generated, which is the point of generating them as a batch: the batch and each of its active codes become `disabled`. Redemptions already committed stay; new ones are refused. Answers the batch with `disabled_codes`.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherBatchDisabled>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesDisable(id: string): Promise<Models.VoucherBatchDisabled>;
+    promotionsBatchesDisable(id: string, idempotencyKey?: string): Promise<Models.VoucherBatchDisabled>;
     promotionsBatchesDisable(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.VoucherBatchDisabled> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}/disable'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}/disable'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -545,11 +587,12 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}/export'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}/export'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -564,43 +607,60 @@ export class PromotionsVouchers {
      * The same codes as the GET, as a file the Cockpit downloads as it is: `filename`, `content_type` (`text/csv`) and `content`, one code per line with its status, its limit, its uses and its end date.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherExportFile>}
      */
-    promotionsBatchesExportFile(params: { id: string }): Promise<Models.VoucherExportFile>;
+    promotionsBatchesExportFile(params: { id: string, idempotencyKey?: string }): Promise<Models.VoucherExportFile>;
     /**
      * The same codes as the GET, as a file the Cockpit downloads as it is: `filename`, `content_type` (`text/csv`) and `content`, one code per line with its status, its limit, its uses and its end date.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherExportFile>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesExportFile(id: string): Promise<Models.VoucherExportFile>;
+    promotionsBatchesExportFile(id: string, idempotencyKey?: string): Promise<Models.VoucherExportFile>;
     promotionsBatchesExportFile(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.VoucherExportFile> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}/export'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}/export'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -620,10 +680,15 @@ export class PromotionsVouchers {
      * @param {string} params.pattern - The shape they take. Defaults to the batch pattern, then the tenant default.
      * @param {string} params.requestRef - A reference the caller chose, so a retry makes nothing further.
      * @param {number} params.usageLimit - How often each code may be redeemed. Zero is unlimited.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherGenerateResult>}
      */
-    promotionsBatchesGenerate(params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number }): Promise<Models.VoucherGenerateResult>;
+    promotionsBatchesGenerate(params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number, idempotencyKey?: string }): Promise<Models.VoucherGenerateResult>;
     /**
      * Fifty thousand codes from one pattern, in one call, accounted for as one batch. The alphabet omits the characters people confuse reading a code off paper. A request carrying a reference makes no second batch when it is retried — a retry that doubled a mailing is discovered when the codes are in the post.
      *
@@ -633,19 +698,24 @@ export class PromotionsVouchers {
      * @param {string} pattern - The shape they take. Defaults to the batch pattern, then the tenant default.
      * @param {string} requestRef - A reference the caller chose, so a retry makes nothing further.
      * @param {number} usageLimit - How often each code may be redeemed. Zero is unlimited.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherGenerateResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesGenerate(id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number): Promise<Models.VoucherGenerateResult>;
+    promotionsBatchesGenerate(id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number, idempotencyKey?: string): Promise<Models.VoucherGenerateResult>;
     promotionsBatchesGenerate(
-        paramsOrFirst: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number } | string,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (number)?]    
+        paramsOrFirst: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.VoucherGenerateResult> {
-        let params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number };
+        let params: { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number };
+            params = (paramsOrFirst || {}) as { id: string, count: number, alphabet?: string, pattern?: string, requestRef?: string, usageLimit?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -653,7 +723,8 @@ export class PromotionsVouchers {
                 alphabet: rest[1] as string,
                 pattern: rest[2] as string,
                 requestRef: rest[3] as string,
-                usageLimit: rest[4] as number            
+                usageLimit: rest[4] as number,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -663,6 +734,7 @@ export class PromotionsVouchers {
         const pattern = params.pattern;
         const requestRef = params.requestRef;
         const usageLimit = params.usageLimit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -671,7 +743,7 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "count"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}/generate'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}/generate'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof alphabet !== 'undefined') {
             apiPayload['alphabet'] = alphabet;
@@ -691,7 +763,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -707,37 +783,49 @@ export class PromotionsVouchers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string[]} params.recipients - The contacts to issue a code to, one each.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherGenerateForResult>}
      */
-    promotionsBatchesGenerateFor(params: { id: string, recipients: string[] }): Promise<Models.VoucherGenerateForResult>;
+    promotionsBatchesGenerateFor(params: { id: string, recipients: string[], idempotencyKey?: string }): Promise<Models.VoucherGenerateForResult>;
     /**
      * A personalised mailing needs one code per recipient, issued to them alone. Generating them separately would turn one campaign into ten thousand calls.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string[]} recipients - The contacts to issue a code to, one each.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherGenerateForResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesGenerateFor(id: string, recipients: string[]): Promise<Models.VoucherGenerateForResult>;
+    promotionsBatchesGenerateFor(id: string, recipients: string[], idempotencyKey?: string): Promise<Models.VoucherGenerateForResult>;
     promotionsBatchesGenerateFor(
-        paramsOrFirst: { id: string, recipients: string[] } | string,
-        ...rest: [(string[])?]    
+        paramsOrFirst: { id: string, recipients: string[], idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (string)?]    
     ): Promise<Models.VoucherGenerateForResult> {
-        let params: { id: string, recipients: string[] };
+        let params: { id: string, recipients: string[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, recipients: string[] };
+            params = (paramsOrFirst || {}) as { id: string, recipients: string[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                recipients: rest[0] as string[]            
+                recipients: rest[0] as string[],
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const recipients = params.recipients;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -746,7 +834,7 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "recipients"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}/generate-for'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}/generate-for'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof recipients !== 'undefined') {
             apiPayload['recipients'] = recipients;
@@ -754,7 +842,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -771,40 +863,52 @@ export class PromotionsVouchers {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string[]} params.codes - The codes to take, exactly as they are.
      * @param {number} params.usageLimit - How often each may be redeemed.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherImportResult>}
      */
-    promotionsBatchesImport(params: { id: string, codes: string[], usageLimit?: number }): Promise<Models.VoucherImportResult>;
+    promotionsBatchesImport(params: { id: string, codes: string[], usageLimit?: number, idempotencyKey?: string }): Promise<Models.VoucherImportResult>;
     /**
      * A migrated shop has codes already printed on cards, and a code the new system rewrote is a card in somebody wallet that no longer works. Every collision is named rather than silently skipped — an import that quietly dropped duplicates leaves a merchant believing they issued codes they did not.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string[]} codes - The codes to take, exactly as they are.
      * @param {number} usageLimit - How often each may be redeemed.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherImportResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBatchesImport(id: string, codes: string[], usageLimit?: number): Promise<Models.VoucherImportResult>;
+    promotionsBatchesImport(id: string, codes: string[], usageLimit?: number, idempotencyKey?: string): Promise<Models.VoucherImportResult>;
     promotionsBatchesImport(
-        paramsOrFirst: { id: string, codes: string[], usageLimit?: number } | string,
-        ...rest: [(string[])?, (number)?]    
+        paramsOrFirst: { id: string, codes: string[], usageLimit?: number, idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (number)?, (string)?]    
     ): Promise<Models.VoucherImportResult> {
-        let params: { id: string, codes: string[], usageLimit?: number };
+        let params: { id: string, codes: string[], usageLimit?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, codes: string[], usageLimit?: number };
+            params = (paramsOrFirst || {}) as { id: string, codes: string[], usageLimit?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 codes: rest[0] as string[],
-                usageLimit: rest[1] as number            
+                usageLimit: rest[1] as number,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const codes = params.codes;
         const usageLimit = params.usageLimit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -813,7 +917,7 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "codes"');
         }
 
-        const apiPath = '/v1/promotions/batches/{id}/import'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/batches/{id}/import'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof codes !== 'undefined') {
             apiPayload['codes'] = codes;
@@ -824,7 +928,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -846,9 +954,9 @@ export class PromotionsVouchers {
      * @param {string} params.contactId - Keep only rows whose `contact_id` equals this.
      * @param {string} params.organizationId - Keep only rows whose `organization_id` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.VoucherReservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsVoucherReservationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, voucherId?: string, contactId?: string, organizationId?: string }): Promise<{}>;
+    promotionsVoucherReservationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, voucherId?: string, contactId?: string, organizationId?: string }): Promise<{ items?: Models.VoucherReservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A code held FOR a buyer without being given to them — which is what a shop handing a limited code to the first hundred who ask actually needs. An expired reservation stops counting when the code is next looked at.
      *
@@ -860,14 +968,14 @@ export class PromotionsVouchers {
      * @param {string} contactId - Keep only rows whose `contact_id` equals this.
      * @param {string} organizationId - Keep only rows whose `organization_id` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.VoucherReservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVoucherReservationsList(limit?: number, offset?: number, order?: string, id?: string, voucherId?: string, contactId?: string, organizationId?: string): Promise<{}>;
+    promotionsVoucherReservationsList(limit?: number, offset?: number, order?: string, id?: string, voucherId?: string, contactId?: string, organizationId?: string): Promise<{ items?: Models.VoucherReservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsVoucherReservationsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, voucherId?: string, contactId?: string, organizationId?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.VoucherReservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, voucherId?: string, contactId?: string, organizationId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -895,30 +1003,17 @@ export class PromotionsVouchers {
 
         const apiPath = '/v1/promotions/voucher-reservations';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof voucherId !== 'undefined') {
-            apiPayload['voucher_id'] = voucherId;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "voucher_id", voucherId);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "organization_id", organizationId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -935,35 +1030,46 @@ export class PromotionsVouchers {
      * @param {string} params.contactId - Who it is held for.
      * @param {string} params.expiresAt - When the hold stops counting. Empty is held until it is used or deleted.
      * @param {string} params.organizationId - Which company it is held for.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherReservation>}
      */
-    promotionsVoucherReservationsCreate(params: { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string }): Promise<Models.VoucherReservation>;
+    promotionsVoucherReservationsCreate(params: { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string, idempotencyKey?: string }): Promise<Models.VoucherReservation>;
     /**
      *
      * @param {string} voucherId - The code being held.
      * @param {string} contactId - Who it is held for.
      * @param {string} expiresAt - When the hold stops counting. Empty is held until it is used or deleted.
      * @param {string} organizationId - Which company it is held for.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherReservation>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVoucherReservationsCreate(voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string): Promise<Models.VoucherReservation>;
+    promotionsVoucherReservationsCreate(voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string, idempotencyKey?: string): Promise<Models.VoucherReservation>;
     promotionsVoucherReservationsCreate(
-        paramsOrFirst: { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?]    
+        paramsOrFirst: { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.VoucherReservation> {
-        let params: { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string };
+        let params: { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string };
+            params = (paramsOrFirst || {}) as { voucherId: string, contactId?: string, expiresAt?: string, organizationId?: string, idempotencyKey?: string };
         } else {
             params = {
                 voucherId: paramsOrFirst as string,
                 contactId: rest[0] as string,
                 expiresAt: rest[1] as string,
-                organizationId: rest[2] as string            
+                organizationId: rest[2] as string,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -971,6 +1077,7 @@ export class PromotionsVouchers {
         const contactId = params.contactId;
         const expiresAt = params.expiresAt;
         const organizationId = params.organizationId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof voucherId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "voucherId"');
@@ -993,7 +1100,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1007,42 +1118,59 @@ export class PromotionsVouchers {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsVoucherReservationsDelete(params: { id: string }): Promise<Models.DeleteResult>;
+    promotionsVoucherReservationsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVoucherReservationsDelete(id: string): Promise<Models.DeleteResult>;
+    promotionsVoucherReservationsDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
     promotionsVoucherReservationsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/voucher-reservations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/voucher-reservations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1087,11 +1215,12 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/voucher-reservations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/voucher-reservations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1109,10 +1238,15 @@ export class PromotionsVouchers {
      * @param {string} params.expiresAt - When the hold stops counting. Empty is held until it is used or deleted.
      * @param {string} params.organizationId - Which company it is held for.
      * @param {string} params.voucherId - The code being held.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherReservation>}
      */
-    promotionsVoucherReservationsUpdate(params: { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string }): Promise<Models.VoucherReservation>;
+    promotionsVoucherReservationsUpdate(params: { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string, idempotencyKey?: string }): Promise<Models.VoucherReservation>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -1120,26 +1254,32 @@ export class PromotionsVouchers {
      * @param {string} expiresAt - When the hold stops counting. Empty is held until it is used or deleted.
      * @param {string} organizationId - Which company it is held for.
      * @param {string} voucherId - The code being held.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VoucherReservation>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVoucherReservationsUpdate(id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string): Promise<Models.VoucherReservation>;
+    promotionsVoucherReservationsUpdate(id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string, idempotencyKey?: string): Promise<Models.VoucherReservation>;
     promotionsVoucherReservationsUpdate(
-        paramsOrFirst: { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.VoucherReservation> {
-        let params: { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string };
+        let params: { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string };
+            params = (paramsOrFirst || {}) as { id: string, contactId?: string, expiresAt?: string, organizationId?: string, voucherId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 contactId: rest[0] as string,
                 expiresAt: rest[1] as string,
                 organizationId: rest[2] as string,
-                voucherId: rest[3] as string            
+                voucherId: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -1148,12 +1288,13 @@ export class PromotionsVouchers {
         const expiresAt = params.expiresAt;
         const organizationId = params.organizationId;
         const voucherId = params.voucherId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/voucher-reservations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/voucher-reservations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1170,7 +1311,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1200,9 +1345,9 @@ export class PromotionsVouchers {
      * @param {string} params.organizationId - Keep only rows whose `organization_id` equals this.
      * @param {string} params.reservationRequired - Keep only rows whose `reservation_required` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Voucher[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsVouchersList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, batchId?: string, code?: string, codeKey?: string, status?: string, usageLimit?: string, usageCount?: string, currency?: string, contactId?: string, organizationId?: string, reservationRequired?: string }): Promise<{}>;
+    promotionsVouchersList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, batchId?: string, code?: string, codeKey?: string, status?: string, usageLimit?: string, usageCount?: string, currency?: string, contactId?: string, organizationId?: string, reservationRequired?: string }): Promise<{ items?: Models.Voucher[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The codes buyers type. A voucher belongs to exactly one promotion and carries four independent limits — how often it may be redeemed, an amount spent down rather than used up, the buyer it was issued to, and its own validity window.
      *
@@ -1222,14 +1367,14 @@ export class PromotionsVouchers {
      * @param {string} organizationId - Keep only rows whose `organization_id` equals this.
      * @param {string} reservationRequired - Keep only rows whose `reservation_required` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Voucher[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVouchersList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, batchId?: string, code?: string, codeKey?: string, status?: string, usageLimit?: string, usageCount?: string, currency?: string, contactId?: string, organizationId?: string, reservationRequired?: string): Promise<{}>;
+    promotionsVouchersList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, batchId?: string, code?: string, codeKey?: string, status?: string, usageLimit?: string, usageCount?: string, currency?: string, contactId?: string, organizationId?: string, reservationRequired?: string): Promise<{ items?: Models.Voucher[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsVouchersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, batchId?: string, code?: string, codeKey?: string, status?: string, usageLimit?: string, usageCount?: string, currency?: string, contactId?: string, organizationId?: string, reservationRequired?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Voucher[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, batchId?: string, code?: string, codeKey?: string, status?: string, usageLimit?: string, usageCount?: string, currency?: string, contactId?: string, organizationId?: string, reservationRequired?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1273,54 +1418,25 @@ export class PromotionsVouchers {
 
         const apiPath = '/v1/promotions/vouchers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof promotionId !== 'undefined') {
-            apiPayload['promotion_id'] = promotionId;
-        }
-        if (typeof batchId !== 'undefined') {
-            apiPayload['batch_id'] = batchId;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof codeKey !== 'undefined') {
-            apiPayload['code_key'] = codeKey;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof usageLimit !== 'undefined') {
-            apiPayload['usage_limit'] = usageLimit;
-        }
-        if (typeof usageCount !== 'undefined') {
-            apiPayload['usage_count'] = usageCount;
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof reservationRequired !== 'undefined') {
-            apiPayload['reservation_required'] = reservationRequired;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "promotion_id", promotionId);
+        Client.appendQuery(uri, "batch_id", batchId);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "code_key", codeKey);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "usage_limit", usageLimit);
+        Client.appendQuery(uri, "usage_count", usageCount);
+        Client.appendQuery(uri, "currency", currency);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "reservation_required", reservationRequired);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1347,10 +1463,15 @@ export class PromotionsVouchers {
      * @param {string} params.startsAt - When the code becomes valid. Empty is bounded only by the promotion.
      * @param {PromotionsBatchesCreateStatus} params.status - A leaked code is `disabled`, not deleted: it has to stop working within the minute, and deleting it would take the evidence with it.
      * @param {number} params.usageLimit - How often the code may be redeemed. Zero is unlimited, though the promotion own limits still apply.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Voucher>}
      */
-    promotionsVouchersCreate(params: { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number }): Promise<Models.Voucher>;
+    promotionsVouchersCreate(params: { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string }): Promise<Models.Voucher>;
     /**
      *
      * @param {string} code - The code as it is printed and as a buyer types it.
@@ -1367,19 +1488,24 @@ export class PromotionsVouchers {
      * @param {string} startsAt - When the code becomes valid. Empty is bounded only by the promotion.
      * @param {PromotionsBatchesCreateStatus} status - A leaked code is `disabled`, not deleted: it has to stop working within the minute, and deleting it would take the evidence with it.
      * @param {number} usageLimit - How often the code may be redeemed. Zero is unlimited, though the promotion own limits still apply.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Voucher>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVouchersCreate(code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number): Promise<Models.Voucher>;
+    promotionsVouchersCreate(code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string): Promise<Models.Voucher>;
     promotionsVouchersCreate(
-        paramsOrFirst: { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?, (number)?, (boolean)?, (number)?, (string)?, (PromotionsBatchesCreateStatus)?, (number)?]    
+        paramsOrFirst: { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?, (number)?, (boolean)?, (number)?, (string)?, (PromotionsBatchesCreateStatus)?, (number)?, (string)?]    
     ): Promise<Models.Voucher> {
-        let params: { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number };
+        let params: { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number };
+            params = (paramsOrFirst || {}) as { code: string, promotionId: string, batchId?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -1395,7 +1521,8 @@ export class PromotionsVouchers {
                 residualValue: rest[9] as number,
                 startsAt: rest[10] as string,
                 status: rest[11] as PromotionsBatchesCreateStatus,
-                usageLimit: rest[12] as number            
+                usageLimit: rest[12] as number,
+                idempotencyKey: rest[13] as string            
             };
         }
         
@@ -1413,6 +1540,7 @@ export class PromotionsVouchers {
         const startsAt = params.startsAt;
         const status = params.status;
         const usageLimit = params.usageLimit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -1468,7 +1596,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1482,42 +1614,59 @@ export class PromotionsVouchers {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      */
-    promotionsVouchersDelete(params: { id: string }): Promise<Models.DeletedId>;
+    promotionsVouchersDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVouchersDelete(id: string): Promise<Models.DeletedId>;
+    promotionsVouchersDelete(id: string, idempotencyKey?: string): Promise<Models.DeletedId>;
     promotionsVouchersDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeletedId> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/vouchers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/vouchers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1562,11 +1711,12 @@ export class PromotionsVouchers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/vouchers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/vouchers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1594,10 +1744,15 @@ export class PromotionsVouchers {
      * @param {string} params.startsAt - When the code becomes valid. Empty is bounded only by the promotion.
      * @param {PromotionsBatchesCreateStatus} params.status - A leaked code is `disabled`, not deleted: it has to stop working within the minute, and deleting it would take the evidence with it.
      * @param {number} params.usageLimit - How often the code may be redeemed. Zero is unlimited, though the promotion own limits still apply.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Voucher>}
      */
-    promotionsVouchersUpdate(params: { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number }): Promise<Models.Voucher>;
+    promotionsVouchersUpdate(params: { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string }): Promise<Models.Voucher>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -1615,19 +1770,24 @@ export class PromotionsVouchers {
      * @param {string} startsAt - When the code becomes valid. Empty is bounded only by the promotion.
      * @param {PromotionsBatchesCreateStatus} status - A leaked code is `disabled`, not deleted: it has to stop working within the minute, and deleting it would take the evidence with it.
      * @param {number} usageLimit - How often the code may be redeemed. Zero is unlimited, though the promotion own limits still apply.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Voucher>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsVouchersUpdate(id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number): Promise<Models.Voucher>;
+    promotionsVouchersUpdate(id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string): Promise<Models.Voucher>;
     promotionsVouchersUpdate(
-        paramsOrFirst: { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?, (string)?, (number)?, (boolean)?, (number)?, (string)?, (PromotionsBatchesCreateStatus)?, (number)?]    
+        paramsOrFirst: { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?, (string)?, (number)?, (boolean)?, (number)?, (string)?, (PromotionsBatchesCreateStatus)?, (number)?, (string)?]    
     ): Promise<Models.Voucher> {
-        let params: { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number };
+        let params: { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number };
+            params = (paramsOrFirst || {}) as { id: string, batchId?: string, code?: string, contactId?: string, currency?: string, endsAt?: string, metadata?: any, organizationId?: string, promotionId?: string, reservationLimit?: number, reservationRequired?: boolean, residualValue?: number, startsAt?: string, status?: PromotionsBatchesCreateStatus, usageLimit?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1644,7 +1804,8 @@ export class PromotionsVouchers {
                 residualValue: rest[10] as number,
                 startsAt: rest[11] as string,
                 status: rest[12] as PromotionsBatchesCreateStatus,
-                usageLimit: rest[13] as number            
+                usageLimit: rest[13] as number,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -1663,12 +1824,13 @@ export class PromotionsVouchers {
         const startsAt = params.startsAt;
         const status = params.status;
         const usageLimit = params.usageLimit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/vouchers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/vouchers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof batchId !== 'undefined') {
             apiPayload['batch_id'] = batchId;
@@ -1715,7 +1877,11 @@ export class PromotionsVouchers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

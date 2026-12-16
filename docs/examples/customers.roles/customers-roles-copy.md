@@ -13,7 +13,8 @@ const result = await customersRoles.customersRolesCopy({
     key: 'buyer',
     title: 'Einkäufer Werk 2',
     description: '', // optional
-    keyBody: '' // optional
+    keyBody: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

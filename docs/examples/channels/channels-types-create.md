@@ -24,7 +24,8 @@ const result = await channels.channelsTypesCreate({
         "en": "Shop"
     }, // optional
     position: 1, // optional
-    tone: ChannelTypeTone.Neutral // optional
+    tone: ChannelTypeTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -35,9 +35,9 @@ export class AdsAccounts {
      * @param {string} params.trashBatch - Keep only rows whose `trash_batch` equals this.
      * @param {string} params.purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsAccountsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string }): Promise<{}>;
+    adsAccountsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string }): Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every ad account, without the trash unless `trashed` asks for it. Filter `?platform=`, `?status=connected`.
      *
@@ -60,14 +60,14 @@ export class AdsAccounts {
      * @param {string} trashBatch - Keep only rows whose `trash_batch` equals this.
      * @param {string} purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string): Promise<{}>;
+    adsAccountsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string): Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     adsAccountsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -117,63 +117,28 @@ export class AdsAccounts {
 
         const apiPath = '/v1/ads/accounts';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof platform !== 'undefined') {
-            apiPayload['platform'] = platform;
-        }
-        if (typeof externalAccountId !== 'undefined') {
-            apiPayload['external_account_id'] = externalAccountId;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof connectionRef !== 'undefined') {
-            apiPayload['connection_ref'] = connectionRef;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof lastError !== 'undefined') {
-            apiPayload['last_error'] = lastError;
-        }
-        if (typeof clicksTotal !== 'undefined') {
-            apiPayload['clicks_total'] = clicksTotal;
-        }
-        if (typeof conversionsTotal !== 'undefined') {
-            apiPayload['conversions_total'] = conversionsTotal;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "platform", platform);
+        Client.appendQuery(uri, "external_account_id", externalAccountId);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "connection_ref", connectionRef);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "currency", currency);
+        Client.appendQuery(uri, "last_error", lastError);
+        Client.appendQuery(uri, "clicks_total", clicksTotal);
+        Client.appendQuery(uri, "conversions_total", conversionsTotal);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -201,10 +166,15 @@ export class AdsAccounts {
      * @param {any} params.sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {number} params.spendTotal - All spend imported for the account, in its currency. Recounted by the hourly run and after each spend import; never written by a caller.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      */
-    adsAccountsCreate(params: { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number }): Promise<Models.AdAccount>;
+    adsAccountsCreate(params: { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string }): Promise<Models.AdAccount>;
     /**
      *
      * @param {string} externalAccountId - The account id on the platform (ad account, customer id, LinkedIn account).
@@ -222,19 +192,24 @@ export class AdsAccounts {
      * @param {any} sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {number} spendTotal - All spend imported for the account, in its currency. Recounted by the hourly run and after each spend import; never written by a caller.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsCreate(externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number): Promise<Models.AdAccount>;
+    adsAccountsCreate(externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string): Promise<Models.AdAccount>;
     adsAccountsCreate(
-        paramsOrFirst: { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number } | string,
-        ...rest: [(string)?, (Platform)?, (number)?, (string)?, (number)?, (number)?, (string)?, (any)?, (string)?, (any)?, (number)?, (any)?, (string)?, (number)?]    
+        paramsOrFirst: { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (Platform)?, (number)?, (string)?, (number)?, (number)?, (string)?, (any)?, (string)?, (any)?, (number)?, (any)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.AdAccount> {
-        let params: { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number };
+        let params: { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number };
+            params = (paramsOrFirst || {}) as { externalAccountId: string, name: string, platform: Platform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string };
         } else {
             params = {
                 externalAccountId: paramsOrFirst as string,
@@ -251,7 +226,8 @@ export class AdsAccounts {
                 roas: rest[10] as number,
                 sourceData: rest[11] as any,
                 sourceSyncedAt: rest[12] as string,
-                spendTotal: rest[13] as number            
+                spendTotal: rest[13] as number,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -270,6 +246,7 @@ export class AdsAccounts {
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
         const spendTotal = params.spendTotal;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof externalAccountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "externalAccountId"');
@@ -331,7 +308,11 @@ export class AdsAccounts {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -345,16 +326,53 @@ export class AdsAccounts {
     /**
      * Every ad account in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    adsAccountsEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    adsAccountsEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every ad account in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    adsAccountsEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    adsAccountsEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/ads/accounts/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -368,16 +386,53 @@ export class AdsAccounts {
     /**
      * What the nightly purge does, callable by hand: every ad account in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    adsAccountsPurge(): Promise<Models.TrashPurgeResult> {
+    adsAccountsPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every ad account in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    adsAccountsPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    adsAccountsPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/ads/accounts/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -392,43 +447,60 @@ export class AdsAccounts {
      * The first DELETE moves the ad account into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only an account that never booked spend or sent a conversion goes into the trash; one that did is refused (`trash_blocked`, blocker `has_history`) — disconnect it instead. Its audience syncs, conversion rules and campaign links stay untouched and do nothing while it is in the trash; they are deleted with it for good. A DELETE on a ad account already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    adsAccountsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    adsAccountsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the ad account into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only an account that never booked spend or sent a conversion goes into the trash; one that did is refused (`trash_blocked`, blocker `has_history`) — disconnect it instead. Its audience syncs, conversion rules and campaign links stay untouched and do nothing while it is in the trash; they are deleted with it for good. A DELETE on a ad account already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsDelete(id: string): Promise<Models.TrashDeleteResult>;
+    adsAccountsDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     adsAccountsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -473,11 +545,12 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -506,10 +579,15 @@ export class AdsAccounts {
      * @param {any} params.sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {number} params.spendTotal - All spend imported for the account, in its currency. Recounted by the hourly run and after each spend import; never written by a caller.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      */
-    adsAccountsUpdate(params: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number }): Promise<Models.AdAccount>;
+    adsAccountsUpdate(params: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string }): Promise<Models.AdAccount>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -528,19 +606,24 @@ export class AdsAccounts {
      * @param {any} sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {number} spendTotal - All spend imported for the account, in its currency. Recounted by the hourly run and after each spend import; never written by a caller.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsUpdate(id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number): Promise<Models.AdAccount>;
+    adsAccountsUpdate(id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string): Promise<Models.AdAccount>;
     adsAccountsUpdate(
-        paramsOrFirst: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number } | string,
-        ...rest: [(number)?, (string)?, (number)?, (number)?, (string)?, (string)?, (any)?, (string)?, (any)?, (string)?, (Platform)?, (number)?, (any)?, (string)?, (number)?]    
+        paramsOrFirst: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?, (number)?, (number)?, (string)?, (string)?, (any)?, (string)?, (any)?, (string)?, (Platform)?, (number)?, (any)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.AdAccount> {
-        let params: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number };
+        let params: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number };
+            params = (paramsOrFirst || {}) as { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: Platform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -558,7 +641,8 @@ export class AdsAccounts {
                 roas: rest[11] as number,
                 sourceData: rest[12] as any,
                 sourceSyncedAt: rest[13] as string,
-                spendTotal: rest[14] as number            
+                spendTotal: rest[14] as number,
+                idempotencyKey: rest[15] as string            
             };
         }
         
@@ -578,12 +662,13 @@ export class AdsAccounts {
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
         const spendTotal = params.spendTotal;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/accounts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof clicksTotal !== 'undefined') {
             apiPayload['clicks_total'] = clicksTotal;
@@ -633,7 +718,11 @@ export class AdsAccounts {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -648,43 +737,60 @@ export class AdsAccounts {
      * Clears the trash marks on the ad account. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    adsAccountsRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    adsAccountsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the ad account. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsRestore(id: string): Promise<Models.TrashRestoreResult>;
+    adsAccountsRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     adsAccountsRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/accounts/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -701,40 +807,52 @@ export class AdsAccounts {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {Status} params.status - 
      * @param {string} params.error - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      */
-    adsAccountsStatus(params: { id: string, status: Status, error?: string }): Promise<Models.AdAccount>;
+    adsAccountsStatus(params: { id: string, status: Status, error?: string, idempotencyKey?: string }): Promise<Models.AdAccount>;
     /**
      * Called by a connector workflow when a login expired or works again.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {Status} status - 
      * @param {string} error - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsAccountsStatus(id: string, status: Status, error?: string): Promise<Models.AdAccount>;
+    adsAccountsStatus(id: string, status: Status, error?: string, idempotencyKey?: string): Promise<Models.AdAccount>;
     adsAccountsStatus(
-        paramsOrFirst: { id: string, status: Status, error?: string } | string,
-        ...rest: [(Status)?, (string)?]    
+        paramsOrFirst: { id: string, status: Status, error?: string, idempotencyKey?: string } | string,
+        ...rest: [(Status)?, (string)?, (string)?]    
     ): Promise<Models.AdAccount> {
-        let params: { id: string, status: Status, error?: string };
+        let params: { id: string, status: Status, error?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, status: Status, error?: string };
+            params = (paramsOrFirst || {}) as { id: string, status: Status, error?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 status: rest[0] as Status,
-                error: rest[1] as string            
+                error: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const status = params.status;
         const error = params.error;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -743,7 +861,7 @@ export class AdsAccounts {
             throw new RevenexxException('Missing required parameter: "status"');
         }
 
-        const apiPath = '/v1/ads/accounts/{id}/status'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/accounts/{id}/status'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof error !== 'undefined') {
             apiPayload['error'] = error;
@@ -754,7 +872,11 @@ export class AdsAccounts {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

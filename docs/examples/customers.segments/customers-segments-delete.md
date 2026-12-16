@@ -10,7 +10,8 @@ const client = new Client()
 const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

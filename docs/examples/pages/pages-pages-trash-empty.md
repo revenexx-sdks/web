@@ -10,7 +10,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesPagesTrashEmpty({
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

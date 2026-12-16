@@ -33,10 +33,14 @@ export class InventoriesLocations {
      * @param {string} params.sourceData - Exact-match filter on `source_data`. What the source said about this row, kept as it said it. The WHOLE jsonb document is compared, serialized as JSON — this is equality, not a key lookup or a containment query, and a value that does not parse is answered 400.
      * @param {string} params.createdAt - Exact-match filter on `created_at`. When the row was created.
      * @param {string} params.updatedAt - Exact-match filter on `updated_at`. When the row was last written.
+     * @param {boolean} params.xpublic - Exact-match filter on `public`. Only locations that may be shown to shoppers. A storefront reads them from GET /inventories/stores.
+     * @param {string} params.openingHours - Exact-match filter on `opening_hours`. When the location is open, as two lists. The WHOLE jsonb document is compared, serialized as JSON — this is equality, not a key lookup or a containment query, and a value that does not parse is answered 400.
+     * @param {string} params.phone - Exact-match filter on `phone`. The phone number shoppers call to reach this location, with its country code where known.
+     * @param {string} params.email - Exact-match filter on `email`. The email address shoppers write to.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultLocationsFilter; items?: Models.Location[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    inventoriesLocationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    inventoriesLocationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, xpublic?: boolean, openingHours?: string, phone?: string, email?: string }): Promise<{ filter?: Models.DefaultLocationsFilter; items?: Models.Location[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A location is WHERE stock is kept — a warehouse, a shop floor, a supplier that dropships, or a virtual bucket for pre-orders and quarantine. It holds no quantity of its own: what is at it is a stock level. `type` is descriptive and nothing branches on it; `priority` is the number that decides which location a reservation is served from, and `enabled` decides whether it is offered at all. This is the list a `location_code` is resolved against on every stock call, so it is the first thing to read when a receipt answers "unknown location". It answers no quantities at all — how much is at a location is GET /inventories/stock?location_id=…, and what may still be sold is POST /inventories/availability. Filter `?enabled=true` for the operational subset: availability and reserve only ever look at enabled locations, so a disabled one is invisible to a shop while keeping every row that points at it.
      *
@@ -58,19 +62,23 @@ export class InventoriesLocations {
      * @param {string} sourceData - Exact-match filter on `source_data`. What the source said about this row, kept as it said it. The WHOLE jsonb document is compared, serialized as JSON — this is equality, not a key lookup or a containment query, and a value that does not parse is answered 400.
      * @param {string} createdAt - Exact-match filter on `created_at`. When the row was created.
      * @param {string} updatedAt - Exact-match filter on `updated_at`. When the row was last written.
+     * @param {boolean} xpublic - Exact-match filter on `public`. Only locations that may be shown to shoppers. A storefront reads them from GET /inventories/stores.
+     * @param {string} openingHours - Exact-match filter on `opening_hours`. When the location is open, as two lists. The WHOLE jsonb document is compared, serialized as JSON — this is equality, not a key lookup or a containment query, and a value that does not parse is answered 400.
+     * @param {string} phone - Exact-match filter on `phone`. The phone number shoppers call to reach this location, with its country code where known.
+     * @param {string} email - Exact-match filter on `email`. The email address shoppers write to.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultLocationsFilter; items?: Models.Location[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesLocationsList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    inventoriesLocationsList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, xpublic?: boolean, openingHours?: string, phone?: string, email?: string): Promise<{ filter?: Models.DefaultLocationsFilter; items?: Models.Location[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     inventoriesLocationsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (InventoriesLocationsListType)?, (number)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string };
+        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, xpublic?: boolean, openingHours?: string, phone?: string, email?: string } | number,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (InventoriesLocationsListType)?, (number)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (string)?]    
+    ): Promise<{ filter?: Models.DefaultLocationsFilter; items?: Models.Location[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, xpublic?: boolean, openingHours?: string, phone?: string, email?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string };
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, labels?: string, type?: InventoriesLocationsListType, priority?: number, enabled?: boolean, address?: string, metadata?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, xpublic?: boolean, openingHours?: string, phone?: string, email?: string };
         } else {
             params = {
                 limit: paramsOrFirst as number,
@@ -90,7 +98,11 @@ export class InventoriesLocations {
                 sourceSyncedAt: rest[13] as string,
                 sourceData: rest[14] as string,
                 createdAt: rest[15] as string,
-                updatedAt: rest[16] as string            
+                updatedAt: rest[16] as string,
+                xpublic: rest[17] as boolean,
+                openingHours: rest[18] as string,
+                phone: rest[19] as string,
+                email: rest[20] as string            
             };
         }
         
@@ -112,67 +124,40 @@ export class InventoriesLocations {
         const sourceData = params.sourceData;
         const createdAt = params.createdAt;
         const updatedAt = params.updatedAt;
+        const xpublic = params.xpublic;
+        const openingHours = params.openingHours;
+        const phone = params.phone;
+        const email = params.email;
 
 
         const apiPath = '/v1/inventories/locations';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof labels !== 'undefined') {
-            apiPayload['labels'] = labels;
-        }
-        if (typeof type !== 'undefined') {
-            apiPayload['type'] = type;
-        }
-        if (typeof priority !== 'undefined') {
-            apiPayload['priority'] = priority;
-        }
-        if (typeof enabled !== 'undefined') {
-            apiPayload['enabled'] = enabled;
-        }
-        if (typeof address !== 'undefined') {
-            apiPayload['address'] = address;
-        }
-        if (typeof metadata !== 'undefined') {
-            apiPayload['metadata'] = metadata;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof externalRefs !== 'undefined') {
-            apiPayload['external_refs'] = externalRefs;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof sourceData !== 'undefined') {
-            apiPayload['source_data'] = sourceData;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "labels", labels);
+        Client.appendQuery(uri, "type", type);
+        Client.appendQuery(uri, "priority", priority);
+        Client.appendQuery(uri, "enabled", enabled);
+        Client.appendQuery(uri, "address", address);
+        Client.appendQuery(uri, "public", xpublic);
+        Client.appendQuery(uri, "opening_hours", openingHours);
+        Client.appendQuery(uri, "phone", phone);
+        Client.appendQuery(uri, "email", email);
+        Client.appendQuery(uri, "metadata", metadata);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "external_refs", externalRefs);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "source_data", sourceData);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -194,10 +179,19 @@ export class InventoriesLocations {
      * @param {object} params.metadata - Free-form data the tenant keeps on the location — an ERP site number, a contact, a cut-off time. No route in this app reads it; it is stored and handed back unchanged.
      * @param {number} params.priority - Sourcing order for POST /inventories/reserve while `allocation_strategy` is 'priority': the enabled locations are walked ASCENDING and the first that can cover the item wins, so a LOWER number is preferred. Locations that tie keep the order the database returns them in — give every location a distinct priority if the order matters. Defaults to 0.
      * @param {LocationType} params.type - What kind of place holds the stock. 'warehouse' — own stock, the default. 'store' — a retail floor, the stock a click-and-collect order draws on. 'dropship' — a supplier ships it and this row tracks what they say they hold. 'virtual' — a bucket that is not a building (pre-orders, consignment, a quarantine shelf). Descriptive only: sourcing order comes from `priority`, and no route in this app treats one type differently from another. Defaults to 'warehouse'.
+     * @param {string} params.email - The email address shoppers write to. Trimmed, its domain stored in lower case. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {object} params.openingHours - When the location is open, as two lists. `weekly` holds the usual week: `{ days, opens, closes }`, a day with a break being two entries. `exceptions` holds single dates that replace that day's usual hours: `{ date, closed: true }`, or `{ date, opens, closes }`, each with an optional `note`. Times are HH:MM on the location's own clock and closing is later than opening, so hours past midnight are two entries. Entries that overlap are refused. Each entry is one schema.org OpeningHoursSpecification: `days` is `dayOfWeek`, `date` is `validFrom` and `validThrough`, and a closed day opens and closes at 00:00. Null when nobody stated any.
+     * @param {string} params.phone - The phone number shoppers call to reach this location, with its country code where known. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {boolean} params.xpublic - Whether this location may be shown to shoppers: in a store finder, as structured data, on a facts page. False until somebody switches it on, and it opens nothing here by itself — it says nothing about stock, and no route of this app answers differently for it. A reader shows a location only when `type` is 'store', `enabled` is true AND `public` is true. Defaults to false; null reads as false.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Location>}
      */
-    inventoriesLocationsCreate(params: { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType }): Promise<Models.Location>;
+    inventoriesLocationsCreate(params: { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string }): Promise<Models.Location>;
     /**
      * Registers a new place stock can be kept, and `type` says what kind of place it is: a warehouse of your own, a store whose shop floor a click-and-collect order draws on, a dropship supplier whose stock this row only tracks, or a virtual bucket that is not a building at all — pre-orders, consignment, a quarantine shelf. A create cannot omit `code` and `name`; every other column is optional or defaulted by the database. Two rows of this tenant may not share `code` and `external_id` — that is the 409, and it answers an update that moves a row onto a sibling's value exactly as it answers a second insert. A new location starts EMPTY and creating one moves nothing: stock arrives through POST /inventories/receive, or is transferred by two adjustments, one negative at the old location and one positive here. Mind the two columns that are not decoration — `priority` decides where a reservation is served from before `type` ever does (nothing branches on `type`), and `enabled` defaults to true, so a location created for a warehouse that has not opened yet starts being offered by availability and reserve immediately.
      *
@@ -209,19 +203,28 @@ export class InventoriesLocations {
      * @param {object} metadata - Free-form data the tenant keeps on the location — an ERP site number, a contact, a cut-off time. No route in this app reads it; it is stored and handed back unchanged.
      * @param {number} priority - Sourcing order for POST /inventories/reserve while `allocation_strategy` is 'priority': the enabled locations are walked ASCENDING and the first that can cover the item wins, so a LOWER number is preferred. Locations that tie keep the order the database returns them in — give every location a distinct priority if the order matters. Defaults to 0.
      * @param {LocationType} type - What kind of place holds the stock. 'warehouse' — own stock, the default. 'store' — a retail floor, the stock a click-and-collect order draws on. 'dropship' — a supplier ships it and this row tracks what they say they hold. 'virtual' — a bucket that is not a building (pre-orders, consignment, a quarantine shelf). Descriptive only: sourcing order comes from `priority`, and no route in this app treats one type differently from another. Defaults to 'warehouse'.
+     * @param {string} email - The email address shoppers write to. Trimmed, its domain stored in lower case. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {object} openingHours - When the location is open, as two lists. `weekly` holds the usual week: `{ days, opens, closes }`, a day with a break being two entries. `exceptions` holds single dates that replace that day's usual hours: `{ date, closed: true }`, or `{ date, opens, closes }`, each with an optional `note`. Times are HH:MM on the location's own clock and closing is later than opening, so hours past midnight are two entries. Entries that overlap are refused. Each entry is one schema.org OpeningHoursSpecification: `days` is `dayOfWeek`, `date` is `validFrom` and `validThrough`, and a closed day opens and closes at 00:00. Null when nobody stated any.
+     * @param {string} phone - The phone number shoppers call to reach this location, with its country code where known. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {boolean} xpublic - Whether this location may be shown to shoppers: in a store finder, as structured data, on a facts page. False until somebody switches it on, and it opens nothing here by itself — it says nothing about stock, and no route of this app answers differently for it. A reader shows a location only when `type` is 'store', `enabled` is true AND `public` is true. Defaults to false; null reads as false.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Location>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesLocationsCreate(code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType): Promise<Models.Location>;
+    inventoriesLocationsCreate(code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string): Promise<Models.Location>;
     inventoriesLocationsCreate(
-        paramsOrFirst: { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType } | string,
-        ...rest: [(string)?, (object)?, (boolean)?, (object)?, (object)?, (number)?, (LocationType)?]    
+        paramsOrFirst: { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object)?, (boolean)?, (object)?, (object)?, (number)?, (LocationType)?, (string)?, (object)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.Location> {
-        let params: { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType };
+        let params: { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType };
+            params = (paramsOrFirst || {}) as { code: string, name: string, address?: object, enabled?: boolean, labels?: object, metadata?: object, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -231,7 +234,12 @@ export class InventoriesLocations {
                 labels: rest[3] as object,
                 metadata: rest[4] as object,
                 priority: rest[5] as number,
-                type: rest[6] as LocationType            
+                type: rest[6] as LocationType,
+                email: rest[7] as string,
+                openingHours: rest[8] as object,
+                phone: rest[9] as string,
+                xpublic: rest[10] as boolean,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -243,6 +251,11 @@ export class InventoriesLocations {
         const metadata = params.metadata;
         const priority = params.priority;
         const type = params.type;
+        const email = params.email;
+        const openingHours = params.openingHours;
+        const phone = params.phone;
+        const xpublic = params.xpublic;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -259,6 +272,9 @@ export class InventoriesLocations {
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
         }
+        if (typeof email !== 'undefined') {
+            apiPayload['email'] = email;
+        }
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
         }
@@ -271,8 +287,17 @@ export class InventoriesLocations {
         if (typeof name !== 'undefined') {
             apiPayload['name'] = name;
         }
+        if (typeof openingHours !== 'undefined') {
+            apiPayload['opening_hours'] = openingHours;
+        }
+        if (typeof phone !== 'undefined') {
+            apiPayload['phone'] = phone;
+        }
         if (typeof priority !== 'undefined') {
             apiPayload['priority'] = priority;
+        }
+        if (typeof xpublic !== 'undefined') {
+            apiPayload['public'] = xpublic;
         }
         if (typeof type !== 'undefined') {
             apiPayload['type'] = type;
@@ -280,7 +305,11 @@ export class InventoriesLocations {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -294,16 +323,53 @@ export class InventoriesLocations {
     /**
      * Gives a tenant the two sets it cannot start without. First its first location, `main`, so the stock calls have somewhere to book into: `receive`, `adjust` and `restock` fall back to the `default_location_code` setting when a caller names no `location_code`, and a tenant with no location at all answers 400 on its first receipt. Then the four availability states this app ships with, reported under `availability_states` and kept out of the two lists above because a state is not a location. The platform already runs this on `app.installed`, so calling it by hand is the repair for an install that predates the event or a `main` somebody deleted. Idempotent by CODE, not by contents: a row already carrying that code is reported under `existing` and is NOT touched, so a renamed or disabled `main` stays renamed and disabled and a state whose `orderable` a merchant corrected keeps the correction. It creates nothing else and never removes anything.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ availability_states?: { created?: string[]; existing?: string[] }; created?: string[]; existing?: string[] }>}
      */
-    inventoriesLocationsDefaults(): Promise<{}> {
+    inventoriesLocationsDefaults(params?: { idempotencyKey?: string }): Promise<{ availability_states?: { created?: string[]; existing?: string[] }; created?: string[]; existing?: string[] }>;
+    /**
+     * Gives a tenant the two sets it cannot start without. First its first location, `main`, so the stock calls have somewhere to book into: `receive`, `adjust` and `restock` fall back to the `default_location_code` setting when a caller names no `location_code`, and a tenant with no location at all answers 400 on its first receipt. Then the four availability states this app ships with, reported under `availability_states` and kept out of the two lists above because a state is not a location. The platform already runs this on `app.installed`, so calling it by hand is the repair for an install that predates the event or a `main` somebody deleted. Idempotent by CODE, not by contents: a row already carrying that code is reported under `existing` and is NOT touched, so a renamed or disabled `main` stays renamed and disabled and a state whose `orderable` a merchant corrected keeps the correction. It creates nothing else and never removes anything.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ availability_states?: { created?: string[]; existing?: string[] }; created?: string[]; existing?: string[] }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    inventoriesLocationsDefaults(idempotencyKey?: string): Promise<{ availability_states?: { created?: string[]; existing?: string[] }; created?: string[]; existing?: string[] }>;
+    inventoriesLocationsDefaults(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<{ availability_states?: { created?: string[]; existing?: string[] }; created?: string[]; existing?: string[] }> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/inventories/locations/defaults';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -318,43 +384,60 @@ export class InventoriesLocations {
      * Deleting one takes every `stock_levels` row that points at it with it — the foreign key decides that, not this route. What the database does NOT clean up is everything else carrying the same id: `stock_movements.location_id` and `reservations.location_id` are plain uuid columns and not foreign keys, so those rows stay exactly where they are, pointing at a row that no longer exists, and nothing nulls the pointer. That asymmetry destroys the balances and keeps everything that refers to them, so the route REFUSES while anything still depends on the location and answers 409 with the count — taken here rather than left to whoever is about to click delete, because a client that pre-counts asks a second question whose answer disagrees the moment a receipt lands between the two calls. Two things block it. A stock row still carrying `on_hand`: the cascade would destroy recorded inventory and nothing in this app ever replays the ledger to rebuild a balance, so there is no undo. And a reservation still `active`: a promise to a customer must not outlive the row backing it — such a hold used to survive its stock row, after which /release lowered no `reserved` and still wrote its `release` booking, and /commit booked the whole quantity as a shortfall, neither of them an error. A stock row at zero does not block: it records no quantity. HISTORY never blocks, and is never deleted either — a movement is an accounting record and removing one would falsify it, so the bookings stay, naming a location that no longer resolves, BY DESIGN. A location that once had traffic and now holds nothing is exactly what a merchant closes. To get past the 409, adjust the stock to zero and release or commit the holds; where the location is merely out of service, PUT `enabled: false` keeps every row and can be undone.
      *
      * @param {string} params.id - The location.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    inventoriesLocationsDelete(params: { id: string }): Promise<{}>;
+    inventoriesLocationsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Deleting one takes every `stock_levels` row that points at it with it — the foreign key decides that, not this route. What the database does NOT clean up is everything else carrying the same id: `stock_movements.location_id` and `reservations.location_id` are plain uuid columns and not foreign keys, so those rows stay exactly where they are, pointing at a row that no longer exists, and nothing nulls the pointer. That asymmetry destroys the balances and keeps everything that refers to them, so the route REFUSES while anything still depends on the location and answers 409 with the count — taken here rather than left to whoever is about to click delete, because a client that pre-counts asks a second question whose answer disagrees the moment a receipt lands between the two calls. Two things block it. A stock row still carrying `on_hand`: the cascade would destroy recorded inventory and nothing in this app ever replays the ledger to rebuild a balance, so there is no undo. And a reservation still `active`: a promise to a customer must not outlive the row backing it — such a hold used to survive its stock row, after which /release lowered no `reserved` and still wrote its `release` booking, and /commit booked the whole quantity as a shortfall, neither of them an error. A stock row at zero does not block: it records no quantity. HISTORY never blocks, and is never deleted either — a movement is an accounting record and removing one would falsify it, so the bookings stay, naming a location that no longer resolves, BY DESIGN. A location that once had traffic and now holds nothing is exactly what a merchant closes. To get past the 409, adjust the stock to zero and release or commit the holds; where the location is merely out of service, PUT `enabled: false` keeps every row and can be undone.
      *
      * @param {string} id - The location.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesLocationsDelete(id: string): Promise<{}>;
+    inventoriesLocationsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     inventoriesLocationsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/locations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/inventories/locations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -401,11 +484,12 @@ export class InventoriesLocations {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/locations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/inventories/locations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -428,10 +512,19 @@ export class InventoriesLocations {
      * @param {string} params.name - What the place is called for an operator, in the tenant's working language. At least one character (CHECK `length(name) > 0`). It is a label only: nothing addresses a location by name.
      * @param {number} params.priority - Sourcing order for POST /inventories/reserve while `allocation_strategy` is 'priority': the enabled locations are walked ASCENDING and the first that can cover the item wins, so a LOWER number is preferred. Locations that tie keep the order the database returns them in — give every location a distinct priority if the order matters. Defaults to 0.
      * @param {LocationType} params.type - What kind of place holds the stock. 'warehouse' — own stock, the default. 'store' — a retail floor, the stock a click-and-collect order draws on. 'dropship' — a supplier ships it and this row tracks what they say they hold. 'virtual' — a bucket that is not a building (pre-orders, consignment, a quarantine shelf). Descriptive only: sourcing order comes from `priority`, and no route in this app treats one type differently from another. Defaults to 'warehouse'.
+     * @param {string} params.email - The email address shoppers write to. Trimmed, its domain stored in lower case. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {object} params.openingHours - When the location is open, as two lists. `weekly` holds the usual week: `{ days, opens, closes }`, a day with a break being two entries. `exceptions` holds single dates that replace that day's usual hours: `{ date, closed: true }`, or `{ date, opens, closes }`, each with an optional `note`. Times are HH:MM on the location's own clock and closing is later than opening, so hours past midnight are two entries. Entries that overlap are refused. Each entry is one schema.org OpeningHoursSpecification: `days` is `dayOfWeek`, `date` is `validFrom` and `validThrough`, and a closed day opens and closes at 00:00. Null when nobody stated any.
+     * @param {string} params.phone - The phone number shoppers call to reach this location, with its country code where known. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {boolean} params.xpublic - Whether this location may be shown to shoppers: in a store finder, as structured data, on a facts page. False until somebody switches it on, and it opens nothing here by itself — it says nothing about stock, and no route of this app answers differently for it. A reader shows a location only when `type` is 'store', `enabled` is true AND `public` is true. Defaults to false; null reads as false.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Location>}
      */
-    inventoriesLocationsUpdate(params: { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType }): Promise<Models.Location>;
+    inventoriesLocationsUpdate(params: { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string }): Promise<Models.Location>;
     /**
      * Partial update: send the fields that change. The one with consequences is `enabled` — setting it to false is how a location is taken out of service WITHOUT losing anything. Availability and reserve stop looking at it, so its stock stops being sellable, while every stock row, ledger booking and reservation that points at it survives untouched and comes back the moment it is enabled again. That is the reversible alternative to DELETE, which is not reversible at all. Changing `code` is the other sharp edge: rows keep their `location_id` so nothing moves, but every caller that names the old code in `location_code` starts getting 400 "unknown location". Two rows of this tenant may not share `code` and `external_id` — that is the 409, and it answers an update that moves a row onto a sibling's value exactly as it answers a second insert.
      *
@@ -444,19 +537,28 @@ export class InventoriesLocations {
      * @param {string} name - What the place is called for an operator, in the tenant's working language. At least one character (CHECK `length(name) > 0`). It is a label only: nothing addresses a location by name.
      * @param {number} priority - Sourcing order for POST /inventories/reserve while `allocation_strategy` is 'priority': the enabled locations are walked ASCENDING and the first that can cover the item wins, so a LOWER number is preferred. Locations that tie keep the order the database returns them in — give every location a distinct priority if the order matters. Defaults to 0.
      * @param {LocationType} type - What kind of place holds the stock. 'warehouse' — own stock, the default. 'store' — a retail floor, the stock a click-and-collect order draws on. 'dropship' — a supplier ships it and this row tracks what they say they hold. 'virtual' — a bucket that is not a building (pre-orders, consignment, a quarantine shelf). Descriptive only: sourcing order comes from `priority`, and no route in this app treats one type differently from another. Defaults to 'warehouse'.
+     * @param {string} email - The email address shoppers write to. Trimmed, its domain stored in lower case. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {object} openingHours - When the location is open, as two lists. `weekly` holds the usual week: `{ days, opens, closes }`, a day with a break being two entries. `exceptions` holds single dates that replace that day's usual hours: `{ date, closed: true }`, or `{ date, opens, closes }`, each with an optional `note`. Times are HH:MM on the location's own clock and closing is later than opening, so hours past midnight are two entries. Entries that overlap are refused. Each entry is one schema.org OpeningHoursSpecification: `days` is `dayOfWeek`, `date` is `validFrom` and `validThrough`, and a closed day opens and closes at 00:00. Null when nobody stated any.
+     * @param {string} phone - The phone number shoppers call to reach this location, with its country code where known. Not the one in `address`: that is the carrier's, for a delivery.
+     * @param {boolean} xpublic - Whether this location may be shown to shoppers: in a store finder, as structured data, on a facts page. False until somebody switches it on, and it opens nothing here by itself — it says nothing about stock, and no route of this app answers differently for it. A reader shows a location only when `type` is 'store', `enabled` is true AND `public` is true. Defaults to false; null reads as false.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Location>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesLocationsUpdate(id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType): Promise<Models.Location>;
+    inventoriesLocationsUpdate(id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string): Promise<Models.Location>;
     inventoriesLocationsUpdate(
-        paramsOrFirst: { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType } | string,
-        ...rest: [(object)?, (string)?, (boolean)?, (object)?, (object)?, (string)?, (number)?, (LocationType)?]    
+        paramsOrFirst: { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?, (boolean)?, (object)?, (object)?, (string)?, (number)?, (LocationType)?, (string)?, (object)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.Location> {
-        let params: { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType };
+        let params: { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType };
+            params = (paramsOrFirst || {}) as { id: string, address?: object, code?: string, enabled?: boolean, labels?: object, metadata?: object, name?: string, priority?: number, type?: LocationType, email?: string, openingHours?: object, phone?: string, xpublic?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -467,7 +569,12 @@ export class InventoriesLocations {
                 metadata: rest[4] as object,
                 name: rest[5] as string,
                 priority: rest[6] as number,
-                type: rest[7] as LocationType            
+                type: rest[7] as LocationType,
+                email: rest[8] as string,
+                openingHours: rest[9] as object,
+                phone: rest[10] as string,
+                xpublic: rest[11] as boolean,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -480,18 +587,26 @@ export class InventoriesLocations {
         const name = params.name;
         const priority = params.priority;
         const type = params.type;
+        const email = params.email;
+        const openingHours = params.openingHours;
+        const phone = params.phone;
+        const xpublic = params.xpublic;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/locations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/inventories/locations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof address !== 'undefined') {
             apiPayload['address'] = address;
         }
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
+        }
+        if (typeof email !== 'undefined') {
+            apiPayload['email'] = email;
         }
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -505,8 +620,17 @@ export class InventoriesLocations {
         if (typeof name !== 'undefined') {
             apiPayload['name'] = name;
         }
+        if (typeof openingHours !== 'undefined') {
+            apiPayload['opening_hours'] = openingHours;
+        }
+        if (typeof phone !== 'undefined') {
+            apiPayload['phone'] = phone;
+        }
         if (typeof priority !== 'undefined') {
             apiPayload['priority'] = priority;
+        }
+        if (typeof xpublic !== 'undefined') {
+            apiPayload['public'] = xpublic;
         }
         if (typeof type !== 'undefined') {
             apiPayload['type'] = type;
@@ -514,11 +638,71 @@ export class InventoriesLocations {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
             'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The stores a storefront may show, for a store finder or a page with opening hours. A location is in it when its `type` is 'store', it is `enabled` and it is `public`. Each store answers its name, address, opening hours, phone and email and nothing else of the record: no id, no code, no metadata, no source data, and an address without the person or the carrier contact it may hold. Sorted by name. The market of the request decides what is seen: with `X-Revenexx-Market`, the stores of that market and those assigned to none; without it, only those assigned to none.
+     *
+     * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ items?: Models.PublicStore[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     */
+    inventoriesStoresList(params?: { limit?: number, offset?: number }): Promise<{ items?: Models.PublicStore[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    /**
+     * The stores a storefront may show, for a store finder or a page with opening hours. A location is in it when its `type` is 'store', it is `enabled` and it is `public`. Each store answers its name, address, opening hours, phone and email and nothing else of the record: no id, no code, no metadata, no source data, and an address without the person or the carrier contact it may hold. Sorted by name. The market of the request decides what is seen: with `X-Revenexx-Market`, the stores of that market and those assigned to none; without it, only those assigned to none.
+     *
+     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
+     * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ items?: Models.PublicStore[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    inventoriesStoresList(limit?: number, offset?: number): Promise<{ items?: Models.PublicStore[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    inventoriesStoresList(
+        paramsOrFirst?: { limit?: number, offset?: number } | number,
+        ...rest: [(number)?]    
+    ): Promise<{ items?: Models.PublicStore[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        let params: { limit?: number, offset?: number };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { limit?: number, offset?: number };
+        } else {
+            params = {
+                limit: paramsOrFirst as number,
+                offset: rest[0] as number            
+            };
+        }
+        
+        const limit = params.limit;
+        const offset = params.offset;
+
+
+        const apiPath = '/v1/inventories/stores';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

@@ -27,7 +27,11 @@ const result = await inventoriesLocations.inventoriesLocationsList({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     sourceData: '{}', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
-    updatedAt: '2026-01-01T12:00:00Z' // optional
+    updatedAt: '2026-01-01T12:00:00Z', // optional
+    public: true, // optional
+    openingHours: '{}', // optional
+    phone: '+49 421 5550100', // optional
+    email: 'bremen@example.com' // optional
 });
 
 console.log(result);

@@ -14,7 +14,8 @@ const result = await costCenters.costCentersConfirm({
     allocations: [], // optional
     currency: '', // optional
     note: '', // optional
-    orderId: '' // optional
+    orderId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

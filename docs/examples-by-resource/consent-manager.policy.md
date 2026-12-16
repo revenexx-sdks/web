@@ -39,7 +39,8 @@ const result = await consentManagerPolicy.consentManagerBannerUpdate({
     imprintUrl: '/impressum', // optional
     layout: Layout.Box, // optional
     privacyUrl: '/datenschutz', // optional
-    texts: {} // optional
+    texts: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -69,7 +70,8 @@ const result = await consentManagerPolicy.consentManagerBannerUpdateById({
     market: 'de', // optional
     privacyUrl: '/datenschutz', // optional
     texts: {}, // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -147,7 +149,8 @@ const client = new Client()
 const consentManagerPolicy = new ConsentManagerPolicy(client);
 
 const result = await consentManagerPolicy.consentManagerPolicyPreview({
-    ttlHours: 72 // optional
+    ttlHours: 72, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -170,7 +173,8 @@ const consentManagerPolicy = new ConsentManagerPolicy(client);
 
 const result = await consentManagerPolicy.consentManagerPolicyPublish({
     material: true, // optional
-    note: 'Added HubSpot under marketing' // optional
+    note: 'Added HubSpot under marketing', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

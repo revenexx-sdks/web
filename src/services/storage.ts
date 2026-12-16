@@ -25,9 +25,9 @@ export class Storage {
      *
      * @param {string} params.search - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource[]; links: { first: string | null; last: string | null; next: string | null; prev: string | null }; meta: { current_page: number; from: number | null; last_page: number; links: ({ active: boolean; label: string; url: string | null })[]; path: string | null; per_page: number; to: number | null; total: number } }>}
      */
-    assetIndex(params?: { search?: string }): Promise<{}>;
+    assetIndex(params?: { search?: string }): Promise<{ data: Models.AssetResource[]; links: { first: string | null; last: string | null; next: string | null; prev: string | null }; meta: { current_page: number; from: number | null; last_page: number; links: ({ active: boolean; label: string; url: string | null })[]; path: string | null; per_page: number; to: number | null; total: number } }>;
     /**
      * List the media assets in this tenant, newest first. Narrow the list with
      * `filter[folder_id]`, `filter[kind]`, `filter[status]` and a
@@ -42,13 +42,13 @@ export class Storage {
      *
      * @param {string} search - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource[]; links: { first: string | null; last: string | null; next: string | null; prev: string | null }; meta: { current_page: number; from: number | null; last_page: number; links: ({ active: boolean; label: string; url: string | null })[]; path: string | null; per_page: number; to: number | null; total: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetIndex(search?: string): Promise<{}>;
+    assetIndex(search?: string): Promise<{ data: Models.AssetResource[]; links: { first: string | null; last: string | null; next: string | null; prev: string | null }; meta: { current_page: number; from: number | null; last_page: number; links: ({ active: boolean; label: string; url: string | null })[]; path: string | null; per_page: number; to: number | null; total: number } }>;
     assetIndex(
         paramsOrFirst?: { search?: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AssetResource[]; links: { first: string | null; last: string | null; next: string | null; prev: string | null }; meta: { current_page: number; from: number | null; last_page: number; links: ({ active: boolean; label: string; url: string | null })[]; path: string | null; per_page: number; to: number | null; total: number } }> {
         let params: { search?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -64,12 +64,11 @@ export class Storage {
 
         const apiPath = '/v1/storage/assets';
         const apiPayload: Payload = {};
-        if (typeof search !== 'undefined') {
-            apiPayload['search'] = search;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "search", search);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -105,9 +104,9 @@ export class Storage {
      * @param {boolean} params.unpack - Archives only: unpack the members after upload (see AssetController).
      * @param {AssetStoreVisibility} params.visibility - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      */
-    assetStore(params: { file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility, onProgress?: (progress: UploadProgress) => void }): Promise<{}>;
+    assetStore(params: { file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility, onProgress?: (progress: UploadProgress) => void }): Promise<{ data: Models.AssetResource }>;
     /**
      * Upload one file into this tenant's media library. The file is checked
      * against the tenant's single-file limit and its remaining storage quota,
@@ -133,20 +132,20 @@ export class Storage {
      * @param {boolean} unpack - Archives only: unpack the members after upload (see AssetController).
      * @param {AssetStoreVisibility} visibility - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetStore(file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility, onProgress?: (progress: UploadProgress) => void): Promise<{}>;
+    assetStore(file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility, onProgress?: (progress: UploadProgress) => void): Promise<{ data: Models.AssetResource }>;
     assetStore(
         paramsOrFirst: { file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility, onProgress?: (progress: UploadProgress) => void } | File,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (boolean)?, (string[])?, (boolean)?, (AssetStoreVisibility)?,((progress: UploadProgress) => void)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AssetResource }> {
         let params: { file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility };
         let onProgress: ((progress: UploadProgress) => void);
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('file' in paramsOrFirst || 'altText' in paramsOrFirst || 'description' in paramsOrFirst || 'displayName' in paramsOrFirst || 'folderId' in paramsOrFirst || 'keepArchive' in paramsOrFirst || 'tags' in paramsOrFirst || 'unpack' in paramsOrFirst || 'visibility' in paramsOrFirst || 'onProgress' in paramsOrFirst))) {
             params = (paramsOrFirst || {}) as { file: File, altText?: string, description?: string, displayName?: string, folderId?: string, keepArchive?: boolean, tags?: string[], unpack?: boolean, visibility?: AssetStoreVisibility };
-            onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void }).onProgress as ((progress: UploadProgress) => void);
+            onProgress = (paramsOrFirst as { onProgress?: (progress: UploadProgress) => void } | undefined)?.onProgress as ((progress: UploadProgress) => void);
         } else {
             params = {
                 file: paramsOrFirst as File,
@@ -208,7 +207,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'multipart/form-data',
+            "content-type": "multipart/form-data",
+            "accept": "application/json",
         }
 
         return this.client.chunkedUpload(
@@ -236,9 +236,9 @@ export class Storage {
      * @param {string} params.folderId - 
      * @param {string} params.visibility - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ results: ({ asset: Models.AssetResource; status: 'created' } | { error: { code: string; details: string; message: string }; filename: string; status: 'failed' })[] }>}
      */
-    assetBulk(params?: { folderId?: string, visibility?: string }): Promise<{}>;
+    assetBulk(params?: { folderId?: string, visibility?: string }): Promise<{ results: ({ asset: Models.AssetResource; status: 'created' } | { error: { code: string; details: string; message: string }; filename: string; status: 'failed' })[] }>;
     /**
      * Upload a batch of files in one request under `files`, each ingested
      * exactly as `POST /assets` ingests a single file. The batch is rejected as
@@ -255,14 +255,14 @@ export class Storage {
      * @param {string} folderId - 
      * @param {string} visibility - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ results: ({ asset: Models.AssetResource; status: 'created' } | { error: { code: string; details: string; message: string }; filename: string; status: 'failed' })[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetBulk(folderId?: string, visibility?: string): Promise<{}>;
+    assetBulk(folderId?: string, visibility?: string): Promise<{ results: ({ asset: Models.AssetResource; status: 'created' } | { error: { code: string; details: string; message: string }; filename: string; status: 'failed' })[] }>;
     assetBulk(
         paramsOrFirst?: { folderId?: string, visibility?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ results: ({ asset: Models.AssetResource; status: 'created' } | { error: { code: string; details: string; message: string }; filename: string; status: 'failed' })[] }> {
         let params: { folderId?: string, visibility?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -289,7 +289,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -350,7 +351,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -374,9 +375,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      */
-    assetShow(params: { id: string }): Promise<{}>;
+    assetShow(params: { id: string }): Promise<{ data: Models.AssetResource }>;
     /**
      * Fetch one asset's record by id: name, folder, media type, size, status,
      * tags, the extracted metadata and the delivery URL (null for a private
@@ -386,13 +387,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetShow(id: string): Promise<{}>;
+    assetShow(id: string): Promise<{ data: Models.AssetResource }>;
     assetShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AssetResource }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -409,11 +410,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -443,9 +445,9 @@ export class Storage {
      * @param {string[]} params.tags - 
      * @param {AssetStoreVisibility} params.visibility - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      */
-    assetUpdate(params: { id: string, altText?: string, description?: string, displayName?: string, folderId?: string, name?: string, tags?: string[], visibility?: AssetStoreVisibility }): Promise<{}>;
+    assetUpdate(params: { id: string, altText?: string, description?: string, displayName?: string, folderId?: string, name?: string, tags?: string[], visibility?: AssetStoreVisibility }): Promise<{ data: Models.AssetResource }>;
     /**
      * Change an asset's metadata: `display_name`, `alt_text`, `description`,
      * `visibility` and `tags`. Sending `folder_id` moves it and sending `name`
@@ -465,14 +467,14 @@ export class Storage {
      * @param {string[]} tags - 
      * @param {AssetStoreVisibility} visibility - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetUpdate(id: string, altText?: string, description?: string, displayName?: string, folderId?: string, name?: string, tags?: string[], visibility?: AssetStoreVisibility): Promise<{}>;
+    assetUpdate(id: string, altText?: string, description?: string, displayName?: string, folderId?: string, name?: string, tags?: string[], visibility?: AssetStoreVisibility): Promise<{ data: Models.AssetResource }>;
     assetUpdate(
         paramsOrFirst: { id: string, altText?: string, description?: string, displayName?: string, folderId?: string, name?: string, tags?: string[], visibility?: AssetStoreVisibility } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string[])?, (AssetStoreVisibility)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AssetResource }> {
         let params: { id: string, altText?: string, description?: string, displayName?: string, folderId?: string, name?: string, tags?: string[], visibility?: AssetStoreVisibility };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -503,7 +505,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof altText !== 'undefined') {
             apiPayload['alt_text'] = altText;
@@ -529,7 +531,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -551,9 +554,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      */
-    assetDownload(params: { id: string }): Promise<{}>;
+    assetDownload(params: { id: string }): Promise<object>;
     /**
      * Stream the asset's original file back as an attachment, named after the
      * asset. This is the authenticated read path — every call carries the
@@ -565,13 +568,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetDownload(id: string): Promise<{}>;
+    assetDownload(id: string): Promise<object>;
     assetDownload(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<object> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -588,11 +591,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/download'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}/download'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -649,7 +653,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/permanent'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}/permanent'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -677,9 +681,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      */
-    assetReprocess(params: { id: string }): Promise<{}>;
+    assetReprocess(params: { id: string }): Promise<{ data: Models.AssetResource }>;
     /**
      * Re-run post-upload processing for one asset. It returns to
      * `pending_processing` and the job re-extracts its metadata — and, for a 3D
@@ -693,13 +697,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetReprocess(id: string): Promise<{}>;
+    assetReprocess(id: string): Promise<{ data: Models.AssetResource }>;
     assetReprocess(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AssetResource }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -716,11 +720,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/reprocess'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}/reprocess'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -741,9 +746,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      */
-    assetRestore(params: { id: string }): Promise<{}>;
+    assetRestore(params: { id: string }): Promise<{ data: Models.AssetResource }>;
     /**
      * Bring a soft-deleted asset back: the scheduled permanent deletion is
      * cleared and the asset returns to `available`, listed and served again
@@ -754,13 +759,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AssetResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetRestore(id: string): Promise<{}>;
+    assetRestore(id: string): Promise<{ data: Models.AssetResource }>;
     assetRestore(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AssetResource }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -777,11 +782,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -806,9 +812,9 @@ export class Storage {
      * @param {string} params.id - 
      * @param {number} params.ttlSeconds - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ expires_in: number; url: string }>}
      */
-    assetSign(params: { id: string, ttlSeconds?: number }): Promise<{}>;
+    assetSign(params: { id: string, ttlSeconds?: number }): Promise<{ expires_in: number; url: string }>;
     /**
      * Mint a time-limited URL that serves this asset without an API credential
      * — the way to hand a private asset to a browser, an email or a third
@@ -823,14 +829,14 @@ export class Storage {
      * @param {string} id - 
      * @param {number} ttlSeconds - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ expires_in: number; url: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetSign(id: string, ttlSeconds?: number): Promise<{}>;
+    assetSign(id: string, ttlSeconds?: number): Promise<{ expires_in: number; url: string }>;
     assetSign(
         paramsOrFirst: { id: string, ttlSeconds?: number } | string,
         ...rest: [(number)?]    
-    ): Promise<{}> {
+    ): Promise<{ expires_in: number; url: string }> {
         let params: { id: string, ttlSeconds?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -849,7 +855,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/sign'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}/sign'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof ttlSeconds !== 'undefined') {
             apiPayload['ttl_seconds'] = ttlSeconds;
@@ -857,7 +863,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -887,9 +894,9 @@ export class Storage {
      * @param {boolean} params.keepArchive - 
      * @param {string} params.targetFolderId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ asset_id: string; status: 'queued' }>}
      */
-    assetUnpack(params: { id: string, keepArchive?: boolean, targetFolderId?: string }): Promise<{}>;
+    assetUnpack(params: { id: string, keepArchive?: boolean, targetFolderId?: string }): Promise<{ asset_id: string; status: 'queued' }>;
     /**
      * Ingest the members of an already-uploaded archive as individual assets.
      * They land in a folder named after the archive, created under
@@ -909,14 +916,14 @@ export class Storage {
      * @param {boolean} keepArchive - 
      * @param {string} targetFolderId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ asset_id: string; status: 'queued' }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetUnpack(id: string, keepArchive?: boolean, targetFolderId?: string): Promise<{}>;
+    assetUnpack(id: string, keepArchive?: boolean, targetFolderId?: string): Promise<{ asset_id: string; status: 'queued' }>;
     assetUnpack(
         paramsOrFirst: { id: string, keepArchive?: boolean, targetFolderId?: string } | string,
         ...rest: [(boolean)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ asset_id: string; status: 'queued' }> {
         let params: { id: string, keepArchive?: boolean, targetFolderId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -937,7 +944,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/assets/{id}/unpack'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/assets/{id}/unpack'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof keepArchive !== 'undefined') {
             apiPayload['keep_archive'] = keepArchive;
@@ -948,7 +955,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -968,15 +976,16 @@ export class Storage {
      * `GET /assets` and `filter[folder_id]`.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource[] }>}
      */
-    folderIndex(): Promise<{}> {
+    folderIndex(): Promise<{ data: Models.FolderResource[] }> {
 
         const apiPath = '/v1/storage/folders';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1000,9 +1009,9 @@ export class Storage {
      * @param {string} params.name - 
      * @param {string} params.parentId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource }>}
      */
-    folderStore(params: { name: string, parentId?: string }): Promise<{}>;
+    folderStore(params: { name: string, parentId?: string }): Promise<{ data: Models.FolderResource }>;
     /**
      * Create a folder under `parent_id`, or at the library root when it is
      * omitted. The `name` is slugged into a path segment and appended to the
@@ -1016,14 +1025,14 @@ export class Storage {
      * @param {string} name - 
      * @param {string} parentId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    folderStore(name: string, parentId?: string): Promise<{}>;
+    folderStore(name: string, parentId?: string): Promise<{ data: Models.FolderResource }>;
     folderStore(
         paramsOrFirst: { name: string, parentId?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.FolderResource }> {
         let params: { name: string, parentId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1053,7 +1062,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1119,12 +1129,10 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof recursive !== 'undefined') {
-            apiPayload['recursive'] = recursive;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "recursive", recursive);
 
         const apiHeaders: { [header: string]: string } = {
         }
@@ -1147,9 +1155,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource }>}
      */
-    folderShow(params: { id: string }): Promise<{}>;
+    folderShow(params: { id: string }): Promise<{ data: Models.FolderResource }>;
     /**
      * Fetch one folder's record by id: its name, its parent, the materialized
      * path assets inside it are delivered under, and whether it is a system
@@ -1160,13 +1168,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    folderShow(id: string): Promise<{}>;
+    folderShow(id: string): Promise<{ data: Models.FolderResource }>;
     folderShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.FolderResource }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1183,11 +1191,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1214,9 +1223,9 @@ export class Storage {
      * @param {string} params.name - 
      * @param {string} params.parentId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource }>}
      */
-    folderUpdate(params: { id: string, name?: string, parentId?: string }): Promise<{}>;
+    folderUpdate(params: { id: string, name?: string, parentId?: string }): Promise<{ data: Models.FolderResource }>;
     /**
      * Rename a folder with `name`, move it under a different parent with
      * `parent_id` (null for the root), or both at once. Either rewrites the
@@ -1233,14 +1242,14 @@ export class Storage {
      * @param {string} name - 
      * @param {string} parentId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.FolderResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    folderUpdate(id: string, name?: string, parentId?: string): Promise<{}>;
+    folderUpdate(id: string, name?: string, parentId?: string): Promise<{ data: Models.FolderResource }>;
     folderUpdate(
         paramsOrFirst: { id: string, name?: string, parentId?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.FolderResource }> {
         let params: { id: string, name?: string, parentId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1261,7 +1270,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/folders/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof name !== 'undefined') {
             apiPayload['name'] = name;
@@ -1272,7 +1281,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1293,15 +1303,16 @@ export class Storage {
      * has actually transferred, see `GET /sftp/sync-history`.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource[] }>}
      */
-    syncRuleIndex(): Promise<{}> {
+    syncRuleIndex(): Promise<{ data: Models.SyncRuleResource[] }> {
 
         const apiPath = '/v1/storage/sftp/rules';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1337,9 +1348,9 @@ export class Storage {
      * @param {string} params.schedule - 
      * @param {string} params.targetFolderId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource }>}
      */
-    syncRuleStore(params: { sftpAccountId: string, sourcePath: string, enabled?: boolean, options?: string[], schedule?: string, targetFolderId?: string }): Promise<{}>;
+    syncRuleStore(params: { sftpAccountId: string, sourcePath: string, enabled?: boolean, options?: string[], schedule?: string, targetFolderId?: string }): Promise<{ data: Models.SyncRuleResource }>;
     /**
      * Schedule a recurring one-way pull from a directory on the tenant's SFTP
      * storage box into this media library. `sftp_account_id` selects the
@@ -1365,14 +1376,14 @@ export class Storage {
      * @param {string} schedule - 
      * @param {string} targetFolderId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    syncRuleStore(sftpAccountId: string, sourcePath: string, enabled?: boolean, options?: string[], schedule?: string, targetFolderId?: string): Promise<{}>;
+    syncRuleStore(sftpAccountId: string, sourcePath: string, enabled?: boolean, options?: string[], schedule?: string, targetFolderId?: string): Promise<{ data: Models.SyncRuleResource }>;
     syncRuleStore(
         paramsOrFirst: { sftpAccountId: string, sourcePath: string, enabled?: boolean, options?: string[], schedule?: string, targetFolderId?: string } | string,
         ...rest: [(string)?, (boolean)?, (string[])?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.SyncRuleResource }> {
         let params: { sftpAccountId: string, sourcePath: string, enabled?: boolean, options?: string[], schedule?: string, targetFolderId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1425,7 +1436,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1484,7 +1496,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1510,9 +1522,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource }>}
      */
-    syncRuleShow(params: { id: string }): Promise<{}>;
+    syncRuleShow(params: { id: string }): Promise<{ data: Models.SyncRuleResource }>;
     /**
      * Fetch one sync rule's configuration by id: the account and remote path it
      * pulls from, its target folder, its cron schedule, its `options` and
@@ -1524,13 +1536,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    syncRuleShow(id: string): Promise<{}>;
+    syncRuleShow(id: string): Promise<{ data: Models.SyncRuleResource }>;
     syncRuleShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.SyncRuleResource }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1547,11 +1559,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1580,9 +1593,9 @@ export class Storage {
      * @param {string} params.sourcePath - 
      * @param {string} params.targetFolderId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource }>}
      */
-    syncRuleUpdate(params: { id: string, enabled?: boolean, options?: string[], schedule?: string, sftpAccountId?: string, sourcePath?: string, targetFolderId?: string }): Promise<{}>;
+    syncRuleUpdate(params: { id: string, enabled?: boolean, options?: string[], schedule?: string, sftpAccountId?: string, sourcePath?: string, targetFolderId?: string }): Promise<{ data: Models.SyncRuleResource }>;
     /**
      * Change a sync rule in place: its account, remote path, target folder,
      * schedule or options, or `enabled` to pause and resume it without deleting
@@ -1601,14 +1614,14 @@ export class Storage {
      * @param {string} sourcePath - 
      * @param {string} targetFolderId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.SyncRuleResource }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    syncRuleUpdate(id: string, enabled?: boolean, options?: string[], schedule?: string, sftpAccountId?: string, sourcePath?: string, targetFolderId?: string): Promise<{}>;
+    syncRuleUpdate(id: string, enabled?: boolean, options?: string[], schedule?: string, sftpAccountId?: string, sourcePath?: string, targetFolderId?: string): Promise<{ data: Models.SyncRuleResource }>;
     syncRuleUpdate(
         paramsOrFirst: { id: string, enabled?: boolean, options?: string[], schedule?: string, sftpAccountId?: string, sourcePath?: string, targetFolderId?: string } | string,
         ...rest: [(boolean)?, (string[])?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.SyncRuleResource }> {
         let params: { id: string, enabled?: boolean, options?: string[], schedule?: string, sftpAccountId?: string, sourcePath?: string, targetFolderId?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1637,7 +1650,7 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/sftp/rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof enabled !== 'undefined') {
             apiPayload['enabled'] = enabled;
@@ -1660,7 +1673,8 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1683,9 +1697,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ rule_id: string; status: 'queued' }>}
      */
-    syncRuleRun(params: { id: string }): Promise<{}>;
+    syncRuleRun(params: { id: string }): Promise<{ rule_id: string; status: 'queued' }>;
     /**
      * Queue a run of this rule straight away, outside its schedule. Answers 202
      * with the rule id as soon as the job is queued — it does not wait for the
@@ -1698,13 +1712,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ rule_id: string; status: 'queued' }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    syncRuleRun(id: string): Promise<{}>;
+    syncRuleRun(id: string): Promise<{ rule_id: string; status: 'queued' }>;
     syncRuleRun(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ rule_id: string; status: 'queued' }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1721,11 +1735,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}/run'.replace('{id}', String(id));
+        const apiPath = '/v1/storage/sftp/rules/{id}/run'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1751,9 +1766,9 @@ export class Storage {
      * @param {string} params.id - 
      * @param {string} params.runId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ entries: Models.SyncHistory[]; rule_id: string; run_id: string; summary: Record<string, number> }>}
      */
-    syncRuleRunProtocol(params: { id: string, runId: string }): Promise<{}>;
+    syncRuleRunProtocol(params: { id: string, runId: string }): Promise<{ entries: Models.SyncHistory[]; rule_id: string; run_id: string; summary: Record<string, number> }>;
     /**
      * Return the per-file protocol of one run of one sync rule: every entry the
      * run recorded, oldest first, with the remote source path, the asset it
@@ -1769,14 +1784,14 @@ export class Storage {
      * @param {string} id - 
      * @param {string} runId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ entries: Models.SyncHistory[]; rule_id: string; run_id: string; summary: Record<string, number> }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    syncRuleRunProtocol(id: string, runId: string): Promise<{}>;
+    syncRuleRunProtocol(id: string, runId: string): Promise<{ entries: Models.SyncHistory[]; rule_id: string; run_id: string; summary: Record<string, number> }>;
     syncRuleRunProtocol(
         paramsOrFirst: { id: string, runId: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ entries: Models.SyncHistory[]; rule_id: string; run_id: string; summary: Record<string, number> }> {
         let params: { id: string, runId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1798,11 +1813,12 @@ export class Storage {
             throw new RevenexxException('Missing required parameter: "runId"');
         }
 
-        const apiPath = '/v1/storage/sftp/rules/{id}/runs/{runId}'.replace('{id}', String(id)).replace('{runId}', String(runId));
+        const apiPath = '/v1/storage/sftp/rules/{id}/runs/{runId}'.replace('{id}', encodeURIComponent(Client.simpleValue(id))).replace('{runId}', encodeURIComponent(Client.simpleValue(runId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1831,9 +1847,9 @@ export class Storage {
      * @param {string} params.from - Only runs recorded at or after this instant.
      * @param {string} params.to - Only runs recorded at or before this instant.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ current_page: number; data: Models.SyncHistory[]; first_page_url: string | null; from: number | null; last_page: number; last_page_url: string | null; links: ({ active: boolean; label: string; url: string | null })[]; next_page_url: string | null; path: string | null; per_page: number; prev_page_url: string | null; to: number | null; total: number }>}
      */
-    syncRuleHistory(params?: { ruleId?: string, from?: string, to?: string }): Promise<{}>;
+    syncRuleHistory(params?: { ruleId?: string, from?: string, to?: string }): Promise<{ current_page: number; data: Models.SyncHistory[]; first_page_url: string | null; from: number | null; last_page: number; last_page_url: string | null; links: ({ active: boolean; label: string; url: string | null })[]; next_page_url: string | null; path: string | null; per_page: number; prev_page_url: string | null; to: number | null; total: number }>;
     /**
      * Page through this tenant's per-file sync records across every rule,
      * newest first. Each entry names the run it belongs to, the rule, the
@@ -1852,14 +1868,14 @@ export class Storage {
      * @param {string} from - Only runs recorded at or after this instant.
      * @param {string} to - Only runs recorded at or before this instant.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ current_page: number; data: Models.SyncHistory[]; first_page_url: string | null; from: number | null; last_page: number; last_page_url: string | null; links: ({ active: boolean; label: string; url: string | null })[]; next_page_url: string | null; path: string | null; per_page: number; prev_page_url: string | null; to: number | null; total: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    syncRuleHistory(ruleId?: string, from?: string, to?: string): Promise<{}>;
+    syncRuleHistory(ruleId?: string, from?: string, to?: string): Promise<{ current_page: number; data: Models.SyncHistory[]; first_page_url: string | null; from: number | null; last_page: number; last_page_url: string | null; links: ({ active: boolean; label: string; url: string | null })[]; next_page_url: string | null; path: string | null; per_page: number; prev_page_url: string | null; to: number | null; total: number }>;
     syncRuleHistory(
         paramsOrFirst?: { ruleId?: string, from?: string, to?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ current_page: number; data: Models.SyncHistory[]; first_page_url: string | null; from: number | null; last_page: number; last_page_url: string | null; links: ({ active: boolean; label: string; url: string | null })[]; next_page_url: string | null; path: string | null; per_page: number; prev_page_url: string | null; to: number | null; total: number }> {
         let params: { ruleId?: string, from?: string, to?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1879,18 +1895,13 @@ export class Storage {
 
         const apiPath = '/v1/storage/sftp/sync-history';
         const apiPayload: Payload = {};
-        if (typeof ruleId !== 'undefined') {
-            apiPayload['rule_id'] = ruleId;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "rule_id", ruleId);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1912,15 +1923,16 @@ export class Storage {
      * `GET /tenant/usage` reports, so soft-deleted assets are counted in it.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ by_kind: Record<string, { bytes: number; count: number }>; tenant_id: string; total: { bytes: number; count: number } }>}
      */
-    tenantStats(): Promise<{}> {
+    tenantStats(): Promise<{ by_kind: Record<string, { bytes: number; count: number }>; tenant_id: string; total: { bytes: number; count: number } }> {
 
         const apiPath = '/v1/storage/tenant/stats';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1943,15 +1955,16 @@ export class Storage {
      * the breakdown by asset kind, see `GET /tenant/stats`.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ asset_count: number; storage_bytes_max: number | null; storage_bytes_used: number; tenant_id: string }>}
      */
-    tenantUsage(): Promise<{}> {
+    tenantUsage(): Promise<{ asset_count: number; storage_bytes_max: number | null; storage_bytes_used: number; tenant_id: string }> {
 
         const apiPath = '/v1/storage/tenant/usage';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

@@ -29,9 +29,9 @@ export class Messaging {
      * @param {string} params.subject - 
      * @param {number} params.limit - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AuditEntry[] }>}
      */
-    auditIndex(params?: { resourceType?: ResourceType, resourceId?: string, subject?: string, limit?: number }): Promise<{}>;
+    auditIndex(params?: { resourceType?: ResourceType, resourceId?: string, subject?: string, limit?: number }): Promise<{ data: Models.AuditEntry[] }>;
     /**
      * Filterable by `resource_type`, `resource_id` and `subject` — the last one
      * being the human-readable name a row was recorded under (a template's key,
@@ -46,14 +46,14 @@ export class Messaging {
      * @param {string} subject - 
      * @param {number} limit - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.AuditEntry[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    auditIndex(resourceType?: ResourceType, resourceId?: string, subject?: string, limit?: number): Promise<{}>;
+    auditIndex(resourceType?: ResourceType, resourceId?: string, subject?: string, limit?: number): Promise<{ data: Models.AuditEntry[] }>;
     auditIndex(
         paramsOrFirst?: { resourceType?: ResourceType, resourceId?: string, subject?: string, limit?: number } | ResourceType,
         ...rest: [(string)?, (string)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.AuditEntry[] }> {
         let params: { resourceType?: ResourceType, resourceId?: string, subject?: string, limit?: number };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('resourceType' in paramsOrFirst || 'resourceId' in paramsOrFirst || 'subject' in paramsOrFirst || 'limit' in paramsOrFirst))) {
@@ -75,21 +75,14 @@ export class Messaging {
 
         const apiPath = '/v1/messaging/audit';
         const apiPayload: Payload = {};
-        if (typeof resourceType !== 'undefined') {
-            apiPayload['resource_type'] = resourceType;
-        }
-        if (typeof resourceId !== 'undefined') {
-            apiPayload['resource_id'] = resourceId;
-        }
-        if (typeof subject !== 'undefined') {
-            apiPayload['subject'] = subject;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "resource_type", resourceType);
+        Client.appendQuery(uri, "resource_id", resourceId);
+        Client.appendQuery(uri, "subject", subject);
+        Client.appendQuery(uri, "limit", limit);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -106,22 +99,22 @@ export class Messaging {
      *
      * @param {string} params.eventTopic - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Binding[] }>}
      */
-    bindingIndex(params?: { eventTopic?: string }): Promise<{}>;
+    bindingIndex(params?: { eventTopic?: string }): Promise<{ data: Models.Binding[] }>;
     /**
      * `?event_topic=` narrows to one topic, which is the question worth asking
      * of this list: "what does this event actually do".
      *
      * @param {string} eventTopic - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Binding[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    bindingIndex(eventTopic?: string): Promise<{}>;
+    bindingIndex(eventTopic?: string): Promise<{ data: Models.Binding[] }>;
     bindingIndex(
         paramsOrFirst?: { eventTopic?: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Binding[] }> {
         let params: { eventTopic?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -137,12 +130,11 @@ export class Messaging {
 
         const apiPath = '/v1/messaging/bindings';
         const apiPayload: Payload = {};
-        if (typeof eventTopic !== 'undefined') {
-            apiPayload['event_topic'] = eventTopic;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "event_topic", eventTopic);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -174,9 +166,9 @@ route speaks, and it outranks the tenant's own default
 (LocaleResolver). "No opinion" has to be expressible, or a route
 nobody made a language decision about silently makes one.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Binding }>}
      */
-    bindingStore(params: { channel: string, eventTopic: string, recipient: string, templateKey: string, enabled?: boolean, fallbackOrder?: number, locale?: string }): Promise<{}>;
+    bindingStore(params: { channel: string, eventTopic: string, recipient: string, templateKey: string, enabled?: boolean, fallbackOrder?: number, locale?: string }): Promise<{ data: Models.Binding }>;
     /**
      * `recipient` is a template, not an address: `{{ customer.email }}` is
      * rendered against the event payload when the event arrives, which is the
@@ -198,14 +190,14 @@ route speaks, and it outranks the tenant's own default
 (LocaleResolver). "No opinion" has to be expressible, or a route
 nobody made a language decision about silently makes one.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Binding }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    bindingStore(channel: string, eventTopic: string, recipient: string, templateKey: string, enabled?: boolean, fallbackOrder?: number, locale?: string): Promise<{}>;
+    bindingStore(channel: string, eventTopic: string, recipient: string, templateKey: string, enabled?: boolean, fallbackOrder?: number, locale?: string): Promise<{ data: Models.Binding }>;
     bindingStore(
         paramsOrFirst: { channel: string, eventTopic: string, recipient: string, templateKey: string, enabled?: boolean, fallbackOrder?: number, locale?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (boolean)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Binding }> {
         let params: { channel: string, eventTopic: string, recipient: string, templateKey: string, enabled?: boolean, fallbackOrder?: number, locale?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -269,7 +261,8 @@ nobody made a language decision about silently makes one.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -318,7 +311,7 @@ nobody made a language decision about silently makes one.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -339,22 +332,22 @@ nobody made a language decision about silently makes one.
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    bindingShow(params: { id: string }): Promise<{}>;
+    bindingShow(params: { id: string }): Promise<{ data: string }>;
     /**
      * 404 for a binding belonging to another tenant, not 403 — an id that
      * answered differently would say whether it exists.
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    bindingShow(id: string): Promise<{}>;
+    bindingShow(id: string): Promise<{ data: string }>;
     bindingShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -371,11 +364,12 @@ nobody made a language decision about silently makes one.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -406,9 +400,9 @@ nobody made a language decision about silently makes one.
      * @param {string} params.recipient - 
      * @param {string} params.templateKey - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    bindingUpdatePatch(params: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string }): Promise<{}>;
+    bindingUpdatePatch(params: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string }): Promise<{ data: string }>;
     /**
      * Every field is optional; only what is sent is written. `enabled: false`
      * is how a binding is taken out of service without losing what it said —
@@ -429,14 +423,14 @@ nobody made a language decision about silently makes one.
      * @param {string} recipient - 
      * @param {string} templateKey - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    bindingUpdatePatch(id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string): Promise<{}>;
+    bindingUpdatePatch(id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string): Promise<{ data: string }>;
     bindingUpdatePatch(
         paramsOrFirst: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string } | string,
         ...rest: [(string)?, (boolean)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -467,7 +461,7 @@ nobody made a language decision about silently makes one.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof channel !== 'undefined') {
             apiPayload['channel'] = channel;
@@ -493,7 +487,8 @@ nobody made a language decision about silently makes one.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -524,9 +519,9 @@ nobody made a language decision about silently makes one.
      * @param {string} params.recipient - 
      * @param {string} params.templateKey - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    bindingUpdate(params: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string }): Promise<{}>;
+    bindingUpdate(params: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string }): Promise<{ data: string }>;
     /**
      * Every field is optional; only what is sent is written. `enabled: false`
      * is how a binding is taken out of service without losing what it said —
@@ -547,14 +542,14 @@ nobody made a language decision about silently makes one.
      * @param {string} recipient - 
      * @param {string} templateKey - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    bindingUpdate(id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string): Promise<{}>;
+    bindingUpdate(id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string): Promise<{ data: string }>;
     bindingUpdate(
         paramsOrFirst: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string } | string,
         ...rest: [(string)?, (boolean)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string, channel?: string, enabled?: boolean, eventTopic?: string, fallbackOrder?: number, locale?: string, recipient?: string, templateKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -585,7 +580,7 @@ nobody made a language decision about silently makes one.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/bindings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof channel !== 'undefined') {
             apiPayload['channel'] = channel;
@@ -611,7 +606,8 @@ nobody made a language decision about silently makes one.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -658,9 +654,9 @@ The override entries carry no `providers` catalogue, `enabled` flag or `markets`
 Those are properties of the channel, identical in every market, and repeating
 twenty-six providers' field specifications per market would be most of the response.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    channelCredentialIndex(params?: { market?: string, markets?: string }): Promise<{}>;
+    channelCredentialIndex(params?: { market?: string, markets?: string }): Promise<{ data: string }>;
     /**
      * Answers per channel with: which fields the chosen provider wants and
      * which of them are SET (never their values — secrets go in and do not come
@@ -697,14 +693,14 @@ The override entries carry no `providers` catalogue, `enabled` flag or `markets`
 Those are properties of the channel, identical in every market, and repeating
 twenty-six providers' field specifications per market would be most of the response.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    channelCredentialIndex(market?: string, markets?: string): Promise<{}>;
+    channelCredentialIndex(market?: string, markets?: string): Promise<{ data: string }>;
     channelCredentialIndex(
         paramsOrFirst?: { market?: string, markets?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { market?: string, markets?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -722,15 +718,12 @@ twenty-six providers' field specifications per market would be most of the respo
 
         const apiPath = '/v1/messaging/channel-credentials';
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof markets !== 'undefined') {
-            apiPayload['markets'] = markets;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "markets", markets);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -812,12 +805,10 @@ they had not.
             throw new RevenexxException('Missing required parameter: "channel"');
         }
 
-        const apiPath = '/v1/messaging/channel-credentials/{channel}'.replace('{channel}', String(channel));
+        const apiPath = '/v1/messaging/channel-credentials/{channel}'.replace('{channel}', encodeURIComponent(Client.simpleValue(channel)));
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
 
         const apiHeaders: { [header: string]: string } = {
         }
@@ -865,9 +856,9 @@ point every market's traffic at one market's provider while looking at a screen 
 they had not.
      * @param {string} params.driver - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>}
      */
-    channelCredentialUpdatePatch(params: { channel: string, market?: string, driver?: string }): Promise<{}>;
+    channelCredentialUpdatePatch(params: { channel: string, market?: string, driver?: string }): Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>;
     /**
      * A PATCH in spirit whichever verb is used: only the fields present in the
      * body are written, and the answer says which of them actually CHANGED, so
@@ -903,14 +894,14 @@ point every market's traffic at one market's provider while looking at a screen 
 they had not.
      * @param {string} driver - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    channelCredentialUpdatePatch(channel: string, market?: string, driver?: string): Promise<{}>;
+    channelCredentialUpdatePatch(channel: string, market?: string, driver?: string): Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>;
     channelCredentialUpdatePatch(
         paramsOrFirst: { channel: string, market?: string, driver?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }> {
         let params: { channel: string, market?: string, driver?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -931,18 +922,17 @@ they had not.
             throw new RevenexxException('Missing required parameter: "channel"');
         }
 
-        const apiPath = '/v1/messaging/channel-credentials/{channel}'.replace('{channel}', String(channel));
+        const apiPath = '/v1/messaging/channel-credentials/{channel}'.replace('{channel}', encodeURIComponent(Client.simpleValue(channel)));
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
         if (typeof driver !== 'undefined') {
             apiPayload['driver'] = driver;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -988,9 +978,9 @@ point every market's traffic at one market's provider while looking at a screen 
 they had not.
      * @param {string} params.driver - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>}
      */
-    channelCredentialUpdate(params: { channel: string, market?: string, driver?: string }): Promise<{}>;
+    channelCredentialUpdate(params: { channel: string, market?: string, driver?: string }): Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>;
     /**
      * A PATCH in spirit whichever verb is used: only the fields present in the
      * body are written, and the answer says which of them actually CHANGED, so
@@ -1026,14 +1016,14 @@ point every market's traffic at one market's provider while looking at a screen 
 they had not.
      * @param {string} driver - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    channelCredentialUpdate(channel: string, market?: string, driver?: string): Promise<{}>;
+    channelCredentialUpdate(channel: string, market?: string, driver?: string): Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }>;
     channelCredentialUpdate(
         paramsOrFirst: { channel: string, market?: string, driver?: string } | string,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { changed: string[]; channel: string; fields: Record<string, any>; market: string | null } }> {
         let params: { channel: string, market?: string, driver?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1054,18 +1044,17 @@ they had not.
             throw new RevenexxException('Missing required parameter: "channel"');
         }
 
-        const apiPath = '/v1/messaging/channel-credentials/{channel}'.replace('{channel}', String(channel));
+        const apiPath = '/v1/messaging/channel-credentials/{channel}'.replace('{channel}', encodeURIComponent(Client.simpleValue(channel)));
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
         if (typeof driver !== 'undefined') {
             apiPayload['driver'] = driver;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1101,9 +1090,9 @@ mirrored exactly). A code that does not match is refused with 422 rather than re
 point every market's traffic at one market's provider while looking at a screen that said
 they had not.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { message: string; ok: boolean } }>}
      */
-    channelCredentialVerify(params: { channel: string, market?: string }): Promise<{}>;
+    channelCredentialVerify(params: { channel: string, market?: string }): Promise<{ data: { message: string; ok: boolean } }>;
     /**
      * The one thing that turns this screen from a form into a tool. Credentials
      * that only fail at send time cost a customer their first order
@@ -1129,14 +1118,14 @@ mirrored exactly). A code that does not match is refused with 422 rather than re
 point every market's traffic at one market's provider while looking at a screen that said
 they had not.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { message: string; ok: boolean } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    channelCredentialVerify(channel: string, market?: string): Promise<{}>;
+    channelCredentialVerify(channel: string, market?: string): Promise<{ data: { message: string; ok: boolean } }>;
     channelCredentialVerify(
         paramsOrFirst: { channel: string, market?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { message: string; ok: boolean } }> {
         let params: { channel: string, market?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1155,14 +1144,13 @@ they had not.
             throw new RevenexxException('Missing required parameter: "channel"');
         }
 
-        const apiPath = '/v1/messaging/channel-credentials/{channel}/verify'.replace('{channel}', String(channel));
+        const apiPath = '/v1/messaging/channel-credentials/{channel}/verify'.replace('{channel}', encodeURIComponent(Client.simpleValue(channel)));
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1181,15 +1169,16 @@ they had not.
      * release of the client.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { driver: string; enabled: boolean; key: string }[] }>}
      */
-    channelIndex(): Promise<{}> {
+    channelIndex(): Promise<{ data: { driver: string; enabled: boolean; key: string }[] }> {
 
         const apiPath = '/v1/messaging/channels';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1212,15 +1201,16 @@ they had not.
      * on this one.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string | Models.TenantConfig; meta: { push_public_key: string | null } }>}
      */
-    configShow(): Promise<{}> {
+    configShow(): Promise<{ data: string | Models.TenantConfig; meta: { push_public_key: string | null } }> {
 
         const apiPath = '/v1/messaging/config';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1268,9 +1258,9 @@ other key in the bag along with it.
      * @param {string[]} params.quietHours - 
      * @param {string} params.supportEmail - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string | Models.TenantConfig }>}
      */
-    configUpdatePatch(params?: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string }): Promise<{}>;
+    configUpdatePatch(params?: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string }): Promise<{ data: string | Models.TenantConfig }>;
     /**
      * Reaches every message this tenant sends, including templates saved months
      * ago — content placeholders resolve at send time, not at save time — which
@@ -1308,14 +1298,14 @@ other key in the bag along with it.
      * @param {string[]} quietHours - 
      * @param {string} supportEmail - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string | Models.TenantConfig }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    configUpdatePatch(defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string): Promise<{}>;
+    configUpdatePatch(defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string): Promise<{ data: string | Models.TenantConfig }>;
     configUpdatePatch(
         paramsOrFirst?: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string } | string,
         ...rest: [(string[])?, (string)?, (string[])?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: string | Models.TenantConfig }> {
         let params: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1357,7 +1347,8 @@ other key in the bag along with it.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1405,9 +1396,9 @@ other key in the bag along with it.
      * @param {string[]} params.quietHours - 
      * @param {string} params.supportEmail - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string | Models.TenantConfig }>}
      */
-    configUpdate(params?: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string }): Promise<{}>;
+    configUpdate(params?: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string }): Promise<{ data: string | Models.TenantConfig }>;
     /**
      * Reaches every message this tenant sends, including templates saved months
      * ago — content placeholders resolve at send time, not at save time — which
@@ -1445,14 +1436,14 @@ other key in the bag along with it.
      * @param {string[]} quietHours - 
      * @param {string} supportEmail - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string | Models.TenantConfig }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    configUpdate(defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string): Promise<{}>;
+    configUpdate(defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string): Promise<{ data: string | Models.TenantConfig }>;
     configUpdate(
         paramsOrFirst?: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string } | string,
         ...rest: [(string[])?, (string)?, (string[])?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: string | Models.TenantConfig }> {
         let params: { defaultLocale?: string, defaults?: string[], product?: string, quietHours?: string[], supportEmail?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1494,7 +1485,8 @@ other key in the bag along with it.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1514,9 +1506,9 @@ other key in the bag along with it.
      *
      * @param {string} params.markets - Set to `all` for the unscoped read: every row whatever its markets, ignoring the `X-Revenexx-Market` header. The deliberate admin case, spelled in the query string so it is asked for rather than fallen into. No other value has any effect.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Layout[] }>}
      */
-    layoutIndex(params?: { markets?: string }): Promise<{}>;
+    layoutIndex(params?: { markets?: string }): Promise<{ data: Models.Layout[] }>;
     /**
      * The order is the list's purpose: it is a picker, and the entry most
      * templates are actually on belongs at the top of it.
@@ -1526,13 +1518,13 @@ other key in the bag along with it.
      *
      * @param {string} markets - Set to `all` for the unscoped read: every row whatever its markets, ignoring the `X-Revenexx-Market` header. The deliberate admin case, spelled in the query string so it is asked for rather than fallen into. No other value has any effect.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Layout[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    layoutIndex(markets?: string): Promise<{}>;
+    layoutIndex(markets?: string): Promise<{ data: Models.Layout[] }>;
     layoutIndex(
         paramsOrFirst?: { markets?: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Layout[] }> {
         let params: { markets?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1548,12 +1540,11 @@ other key in the bag along with it.
 
         const apiPath = '/v1/messaging/layouts';
         const apiPayload: Payload = {};
-        if (typeof markets !== 'undefined') {
-            apiPayload['markets'] = markets;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "markets", markets);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1576,15 +1567,16 @@ other key in the bag along with it.
      * from now, with nobody left who remembers typing the date.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Layout }>}
      */
-    layoutStore(): Promise<{}> {
+    layoutStore(): Promise<{ data: Models.Layout }> {
 
         const apiPath = '/v1/messaging/layouts';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1603,9 +1595,9 @@ other key in the bag along with it.
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { deleted: boolean; id: string; templates_reassigned: number } }>}
      */
-    layoutDestroy(params: { id: string }): Promise<{}>;
+    layoutDestroy(params: { id: string }): Promise<{ data: { deleted: boolean; id: string; templates_reassigned: number } }>;
     /**
      * Answers 200 with a body rather than the 204 the other resources use: the
      * count of reassigned templates is the part an operator needs, and a
@@ -1614,13 +1606,13 @@ other key in the bag along with it.
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { deleted: boolean; id: string; templates_reassigned: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    layoutDestroy(id: string): Promise<{}>;
+    layoutDestroy(id: string): Promise<{ data: { deleted: boolean; id: string; templates_reassigned: number } }>;
     layoutDestroy(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: { deleted: boolean; id: string; templates_reassigned: number } }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1637,11 +1629,12 @@ other key in the bag along with it.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/layouts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/layouts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1659,9 +1652,9 @@ other key in the bag along with it.
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    layoutShow(params: { id: string }): Promise<{}>;
+    layoutShow(params: { id: string }): Promise<{ data: string }>;
     /**
      * Not market-filtered, deliberately: market scoping is a browsing concern,
      * and somebody holding an id may read the row. A template pinned to a
@@ -1669,13 +1662,13 @@ other key in the bag along with it.
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    layoutShow(id: string): Promise<{}>;
+    layoutShow(id: string): Promise<{ data: string }>;
     layoutShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1692,11 +1685,12 @@ other key in the bag along with it.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/layouts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/layouts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1728,9 +1722,9 @@ other key in the bag along with it.
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    layoutUpdate(params: { id: string }): Promise<{}>;
+    layoutUpdate(params: { id: string }): Promise<{ data: string }>;
     /**
      * The change reaches every template on this layout, including ones saved
      * months ago and never opened since — which is exactly the change nobody
@@ -1752,13 +1746,13 @@ other key in the bag along with it.
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    layoutUpdate(id: string): Promise<{}>;
+    layoutUpdate(id: string): Promise<{ data: string }>;
     layoutUpdate(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1775,11 +1769,12 @@ other key in the bag along with it.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/layouts/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/layouts/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1798,9 +1793,9 @@ other key in the bag along with it.
      * @param {string} params.channel - 
      * @param {string} params.locale - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LibraryTemplate[] }>}
      */
-    libraryIndex(params?: { channel?: string, locale?: string }): Promise<{}>;
+    libraryIndex(params?: { channel?: string, locale?: string }): Promise<{ data: Models.LibraryTemplate[] }>;
     /**
      * What the Cockpit's "start from a template" gallery is built from. These
      * are not the tenant's rows and cannot be edited here: provisioning clones
@@ -1809,14 +1804,14 @@ other key in the bag along with it.
      * @param {string} channel - 
      * @param {string} locale - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.LibraryTemplate[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    libraryIndex(channel?: string, locale?: string): Promise<{}>;
+    libraryIndex(channel?: string, locale?: string): Promise<{ data: Models.LibraryTemplate[] }>;
     libraryIndex(
         paramsOrFirst?: { channel?: string, locale?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.LibraryTemplate[] }> {
         let params: { channel?: string, locale?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1834,15 +1829,12 @@ other key in the bag along with it.
 
         const apiPath = '/v1/messaging/library';
         const apiPayload: Payload = {};
-        if (typeof channel !== 'undefined') {
-            apiPayload['channel'] = channel;
-        }
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "channel", channel);
+        Client.appendQuery(uri, "locale", locale);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1864,9 +1856,9 @@ other key in the bag along with it.
      * @param {string} params.channel - 
      * @param {string} params.status - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Message[] }>}
      */
-    messageIndex(params?: { channel?: string, status?: string }): Promise<{}>;
+    messageIndex(params?: { channel?: string, status?: string }): Promise<{ data: Models.Message[] }>;
     /**
      * `?channel=` and `?status=` narrow it; `?limit=` is clamped to 200 and
      * defaults to 50. `?channel=inapp` is the tenant's in-app inbox — the
@@ -1878,14 +1870,14 @@ other key in the bag along with it.
      * @param {string} channel - 
      * @param {string} status - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Message[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    messageIndex(channel?: string, status?: string): Promise<{}>;
+    messageIndex(channel?: string, status?: string): Promise<{ data: Models.Message[] }>;
     messageIndex(
         paramsOrFirst?: { channel?: string, status?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Message[] }> {
         let params: { channel?: string, status?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1903,15 +1895,12 @@ other key in the bag along with it.
 
         const apiPath = '/v1/messaging/messages';
         const apiPayload: Payload = {};
-        if (typeof channel !== 'undefined') {
-            apiPayload['channel'] = channel;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "channel", channel);
+        Client.appendQuery(uri, "status", status);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1929,9 +1918,9 @@ other key in the bag along with it.
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    messageShow(params: { id: string }): Promise<{}>;
+    messageShow(params: { id: string }): Promise<{ data: string }>;
     /**
      * Carries the render model it was sent with, so "why did this mail say
      *      * that" is answerable after the fact. That is also why the row is personal
@@ -1939,13 +1928,13 @@ other key in the bag along with it.
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    messageShow(id: string): Promise<{}>;
+    messageShow(id: string): Promise<{ data: string }>;
     messageShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1962,11 +1951,12 @@ other key in the bag along with it.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/messages/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/messages/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1997,9 +1987,9 @@ Not the only source. A tenant's `defaults`, its layout, and the template's own
 still resolve. Anything named here wins over all of them.
      * @param {string} params.locale - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { html: string | null; locale: string; subject: string | null; text: string | null } }>}
      */
-    sendPreview(params: { channel: string, template: string, data?: object, locale?: string }): Promise<{}>;
+    sendPreview(params: { channel: string, template: string, data?: object, locale?: string }): Promise<{ data: { html: string | null; locale: string; subject: string | null; text: string | null } }>;
     /**
      * Answers with the resolved subject, HTML and text exactly as a real send
      * would produce them, so an editor can show a faithful preview without a
@@ -2020,14 +2010,14 @@ Not the only source. A tenant's `defaults`, its layout, and the template's own
 still resolve. Anything named here wins over all of them.
      * @param {string} locale - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { html: string | null; locale: string; subject: string | null; text: string | null } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    sendPreview(channel: string, template: string, data?: object, locale?: string): Promise<{}>;
+    sendPreview(channel: string, template: string, data?: object, locale?: string): Promise<{ data: { html: string | null; locale: string; subject: string | null; text: string | null } }>;
     sendPreview(
         paramsOrFirst: { channel: string, template: string, data?: object, locale?: string } | string,
         ...rest: [(string)?, (object)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { html: string | null; locale: string; subject: string | null; text: string | null } }> {
         let params: { channel: string, template: string, data?: object, locale?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2070,7 +2060,8 @@ still resolve. Anything named here wins over all of them.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2103,9 +2094,9 @@ still resolve. Anything named here wins over all of them.
 channel-shaped, and the suppression and token rows it has to line
 up with are keyed that way.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { channel: string; messages_deleted: any; suppressions_kept: any; suppressions_redacted: any; unsubscribe_tokens_deleted: any } }>}
      */
-    erasureStore(params: { address: string, channel: string }): Promise<{}>;
+    erasureStore(params: { address: string, channel: string }): Promise<{ data: { channel: string; messages_deleted: any; suppressions_kept: any; suppressions_redacted: any; unsubscribe_tokens_deleted: any } }>;
     /**
      * Per (channel, address), because an address is channel-shaped and the rows
      * it has to line up with are keyed that way. Matching is done on the
@@ -2128,14 +2119,14 @@ up with are keyed that way.
 channel-shaped, and the suppression and token rows it has to line
 up with are keyed that way.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { channel: string; messages_deleted: any; suppressions_kept: any; suppressions_redacted: any; unsubscribe_tokens_deleted: any } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    erasureStore(address: string, channel: string): Promise<{}>;
+    erasureStore(address: string, channel: string): Promise<{ data: { channel: string; messages_deleted: any; suppressions_kept: any; suppressions_redacted: any; unsubscribe_tokens_deleted: any } }>;
     erasureStore(
         paramsOrFirst: { address: string, channel: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { channel: string; messages_deleted: any; suppressions_kept: any; suppressions_redacted: any; unsubscribe_tokens_deleted: any } }> {
         let params: { address: string, channel: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2168,7 +2159,8 @@ up with are keyed that way.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2221,10 +2213,8 @@ up with are keyed that way.
 
         const apiPath = '/v1/messaging/push/subscriptions';
         const apiPayload: Payload = {};
-        if (typeof endpoint !== 'undefined') {
-            apiPayload['endpoint'] = endpoint;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "endpoint", endpoint);
 
         const apiHeaders: { [header: string]: string } = {
         }
@@ -2248,9 +2238,9 @@ up with are keyed that way.
      *
      * @param {string} params.subscriberId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.PushSubscription[] }>}
      */
-    pushSubscriptionIndex(params: { subscriberId: string }): Promise<{}>;
+    pushSubscriptionIndex(params: { subscriberId: string }): Promise<{ data: Models.PushSubscription[] }>;
     /**
      * `subscriber_id` is required: this is not a list of everybody, and there
      * is no route that is. The caller is a storefront acting for one visitor
@@ -2262,13 +2252,13 @@ up with are keyed that way.
      *
      * @param {string} subscriberId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.PushSubscription[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pushSubscriptionIndex(subscriberId: string): Promise<{}>;
+    pushSubscriptionIndex(subscriberId: string): Promise<{ data: Models.PushSubscription[] }>;
     pushSubscriptionIndex(
         paramsOrFirst: { subscriberId: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.PushSubscription[] }> {
         let params: { subscriberId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2287,12 +2277,11 @@ up with are keyed that way.
 
         const apiPath = '/v1/messaging/push/subscriptions';
         const apiPayload: Payload = {};
-        if (typeof subscriberId !== 'undefined') {
-            apiPayload['subscriber_id'] = subscriberId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "subscriber_id", subscriberId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2316,13 +2305,13 @@ up with are keyed that way.
      * thousand rows and push to it a thousand times.
      *
      * @param {string} params.endpoint - 
-     * @param {object} params.keys - 
+     * @param {{ auth: string; p256dh: string }} params.keys - 
      * @param {string} params.subscriberId - 
      * @param {string} params.userAgent - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      */
-    pushSubscriptionStore(params: { endpoint: string, keys: object, subscriberId: string, userAgent?: string }): Promise<{}>;
+    pushSubscriptionStore(params: { endpoint: string, keys: { auth: string; p256dh: string }, subscriberId: string, userAgent?: string }): Promise<string>;
     /**
      * Send what `PushManager.subscribe()` handed back — the endpoint and the
      * two keys — plus the id you know that person by. The VAPID public key the
@@ -2336,26 +2325,26 @@ up with are keyed that way.
      * thousand rows and push to it a thousand times.
      *
      * @param {string} endpoint - 
-     * @param {object} keys - 
+     * @param {{ auth: string; p256dh: string }} keys - 
      * @param {string} subscriberId - 
      * @param {string} userAgent - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pushSubscriptionStore(endpoint: string, keys: object, subscriberId: string, userAgent?: string): Promise<{}>;
+    pushSubscriptionStore(endpoint: string, keys: { auth: string; p256dh: string }, subscriberId: string, userAgent?: string): Promise<string>;
     pushSubscriptionStore(
-        paramsOrFirst: { endpoint: string, keys: object, subscriberId: string, userAgent?: string } | string,
-        ...rest: [(object)?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { endpoint: string, keys: object, subscriberId: string, userAgent?: string };
+        paramsOrFirst: { endpoint: string, keys: { auth: string; p256dh: string }, subscriberId: string, userAgent?: string } | string,
+        ...rest: [({ auth: string; p256dh: string })?, (string)?, (string)?]    
+    ): Promise<string> {
+        let params: { endpoint: string, keys: { auth: string; p256dh: string }, subscriberId: string, userAgent?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { endpoint: string, keys: object, subscriberId: string, userAgent?: string };
+            params = (paramsOrFirst || {}) as { endpoint: string, keys: { auth: string; p256dh: string }, subscriberId: string, userAgent?: string };
         } else {
             params = {
                 endpoint: paramsOrFirst as string,
-                keys: rest[0] as object,
+                keys: rest[0] as { auth: string; p256dh: string },
                 subscriberId: rest[1] as string,
                 userAgent: rest[2] as string            
             };
@@ -2393,7 +2382,8 @@ up with are keyed that way.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2431,7 +2421,7 @@ up with are keyed that way.
      * @param {string} params.channel - 
      * @param {string} params.template - 
      * @param {string} params.to - 
-     * @param {object[]} params.attachments - Files travelling with the message. Base64 content, never a URL:
+     * @param {({ content?: string; content_type?: string | null; filename?: string | null })[]} params.attachments - Files travelling with the message. Base64 content, never a URL:
 fetching an address that arrives in a request body would make
 this service a request-forwarder inside the platform network —
 see App\Support\Attachment.
@@ -2466,10 +2456,11 @@ nothing there for a market to change.
 client retrying a request it built ten minutes ago is asking for
 the same send, and refusing it turns a late retry into a lost
 message.
+     * @param {string} params.idempotencyKey - Makes this send retry-safe. Opaque to the service — a ULID, a UUID, an order number; only its length is our business, because it is a unique index (191 characters, truncated beyond that). A repeat of the same key with the same body answers 200 with the message the first call produced; the same key with a DIFFERENT body answers 422 `idempotency_key_reuse`. The body is compared by a hash of its recursively key-sorted form, so a client that serialises from a hash map is not punished for the order its keys came out in.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<({ data: Models.Message | null }) | { data: Models.Message }>}
      */
-    sendSend(params: { channel: string, template: string, to: string, attachments?: object[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string }): Promise<{}>;
+    sendSend(params: { channel: string, template: string, to: string, attachments?: ({ content?: string; content_type?: string | null; filename?: string | null })[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string, idempotencyKey?: string }): Promise<({ data: Models.Message | null }) | { data: Models.Message }>;
     /**
      * Renders a tenant template and dispatches it — now, at `send_at`, or at
      * the end of the tenant's quiet hours.
@@ -2497,7 +2488,7 @@ message.
      * @param {string} channel - 
      * @param {string} template - 
      * @param {string} to - 
-     * @param {object[]} attachments - Files travelling with the message. Base64 content, never a URL:
+     * @param {({ content?: string; content_type?: string | null; filename?: string | null })[]} attachments - Files travelling with the message. Base64 content, never a URL:
 fetching an address that arrives in a request body would make
 this service a request-forwarder inside the platform network —
 see App\Support\Attachment.
@@ -2532,30 +2523,32 @@ nothing there for a market to change.
 client retrying a request it built ten minutes ago is asking for
 the same send, and refusing it turns a late retry into a lost
 message.
+     * @param {string} idempotencyKey - Makes this send retry-safe. Opaque to the service — a ULID, a UUID, an order number; only its length is our business, because it is a unique index (191 characters, truncated beyond that). A repeat of the same key with the same body answers 200 with the message the first call produced; the same key with a DIFFERENT body answers 422 `idempotency_key_reuse`. The body is compared by a hash of its recursively key-sorted form, so a client that serialises from a hash map is not punished for the order its keys came out in.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<({ data: Models.Message | null }) | { data: Models.Message }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    sendSend(channel: string, template: string, to: string, attachments?: object[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string): Promise<{}>;
+    sendSend(channel: string, template: string, to: string, attachments?: ({ content?: string; content_type?: string | null; filename?: string | null })[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string, idempotencyKey?: string): Promise<({ data: Models.Message | null }) | { data: Models.Message }>;
     sendSend(
-        paramsOrFirst: { channel: string, template: string, to: string, attachments?: object[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string } | string,
-        ...rest: [(string)?, (string)?, (object[])?, (object)?, (boolean)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { channel: string, template: string, to: string, attachments?: object[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string };
+        paramsOrFirst: { channel: string, template: string, to: string, attachments?: ({ content?: string; content_type?: string | null; filename?: string | null })[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (({ content?: string; content_type?: string | null; filename?: string | null })[])?, (object)?, (boolean)?, (string)?, (string)?, (string)?, (string)?]    
+    ): Promise<({ data: Models.Message | null }) | { data: Models.Message }> {
+        let params: { channel: string, template: string, to: string, attachments?: ({ content?: string; content_type?: string | null; filename?: string | null })[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { channel: string, template: string, to: string, attachments?: object[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string };
+            params = (paramsOrFirst || {}) as { channel: string, template: string, to: string, attachments?: ({ content?: string; content_type?: string | null; filename?: string | null })[], data?: object, draft?: boolean, locale?: string, market?: string, sendAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 channel: paramsOrFirst as string,
                 template: rest[0] as string,
                 to: rest[1] as string,
-                attachments: rest[2] as object[],
+                attachments: rest[2] as ({ content?: string; content_type?: string | null; filename?: string | null })[],
                 data: rest[3] as object,
                 draft: rest[4] as boolean,
                 locale: rest[5] as string,
                 market: rest[6] as string,
-                sendAt: rest[7] as string            
+                sendAt: rest[7] as string,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -2568,6 +2561,7 @@ message.
         const locale = params.locale;
         const market = params.market;
         const sendAt = params.sendAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof channel === 'undefined') {
             throw new RevenexxException('Missing required parameter: "channel"');
@@ -2611,7 +2605,11 @@ message.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2664,9 +2662,9 @@ past today ends today — there is no data ahead of now, and a
 window with a future edge draws the series short against an axis
 claiming a month nobody has lived through.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { by_channel: { accepted: number; channel: string; failed: number; sent: number; suppressed: number }[]; by_day: { clicked: number; date: string; delivered: number; failed: number; measurable: number; opened: number; pending: number; sent: number; suppressed: number }[]; by_template: { accepted: number; channel: string; clicked: number; engagement_measurable: boolean; failed: number; opened: number; sent: number; template_key: string }[]; engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; failures: any[]; previous: ({ engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { days: number; from: string; to: string } }) | null; suppressions: { by_reason: Record<string, number>; total: number | number }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { clamped_by_retention: boolean; days: number; ends_at_now: boolean; from: string; requested_days: number; retention_days: number; to: string } } }>}
      */
-    statsIndex(params?: { days?: number, from?: string, to?: string }): Promise<{}>;
+    statsIndex(params?: { days?: number, from?: string, to?: string }): Promise<{ data: { by_channel: { accepted: number; channel: string; failed: number; sent: number; suppressed: number }[]; by_day: { clicked: number; date: string; delivered: number; failed: number; measurable: number; opened: number; pending: number; sent: number; suppressed: number }[]; by_template: { accepted: number; channel: string; clicked: number; engagement_measurable: boolean; failed: number; opened: number; sent: number; template_key: string }[]; engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; failures: any[]; previous: ({ engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { days: number; from: string; to: string } }) | null; suppressions: { by_reason: Record<string, number>; total: number | number }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { clamped_by_retention: boolean; days: number; ends_at_now: boolean; from: string; requested_days: number; retention_days: number; to: string } } }>;
     /**
      * Either `days` (a window ending now, default 30) or an explicit `from`/`to`
      * span. Both ends of the span or neither: `from` alone would be an open
@@ -2709,14 +2707,14 @@ past today ends today — there is no data ahead of now, and a
 window with a future edge draws the series short against an axis
 claiming a month nobody has lived through.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: { by_channel: { accepted: number; channel: string; failed: number; sent: number; suppressed: number }[]; by_day: { clicked: number; date: string; delivered: number; failed: number; measurable: number; opened: number; pending: number; sent: number; suppressed: number }[]; by_template: { accepted: number; channel: string; clicked: number; engagement_measurable: boolean; failed: number; opened: number; sent: number; template_key: string }[]; engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; failures: any[]; previous: ({ engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { days: number; from: string; to: string } }) | null; suppressions: { by_reason: Record<string, number>; total: number | number }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { clamped_by_retention: boolean; days: number; ends_at_now: boolean; from: string; requested_days: number; retention_days: number; to: string } } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    statsIndex(days?: number, from?: string, to?: string): Promise<{}>;
+    statsIndex(days?: number, from?: string, to?: string): Promise<{ data: { by_channel: { accepted: number; channel: string; failed: number; sent: number; suppressed: number }[]; by_day: { clicked: number; date: string; delivered: number; failed: number; measurable: number; opened: number; pending: number; sent: number; suppressed: number }[]; by_template: { accepted: number; channel: string; clicked: number; engagement_measurable: boolean; failed: number; opened: number; sent: number; template_key: string }[]; engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; failures: any[]; previous: ({ engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { days: number; from: string; to: string } }) | null; suppressions: { by_reason: Record<string, number>; total: number | number }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { clamped_by_retention: boolean; days: number; ends_at_now: boolean; from: string; requested_days: number; retention_days: number; to: string } } }>;
     statsIndex(
         paramsOrFirst?: { days?: number, from?: string, to?: string } | number,
         ...rest: [(string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: { by_channel: { accepted: number; channel: string; failed: number; sent: number; suppressed: number }[]; by_day: { clicked: number; date: string; delivered: number; failed: number; measurable: number; opened: number; pending: number; sent: number; suppressed: number }[]; by_template: { accepted: number; channel: string; clicked: number; engagement_measurable: boolean; failed: number; opened: number; sent: number; template_key: string }[]; engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; failures: any[]; previous: ({ engagement: { click_events: number; click_rate: number | null; clicked: number; measurable: number; open_events: number; open_rate: number | null; opened: number; opens_are_a_floor: boolean }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { days: number; from: string; to: string } }) | null; suppressions: { by_reason: Record<string, number>; total: number | number }; totals: { accepted: number | number; delivered: number; delivered_rate: number | null; delivery_rate: number | null; failed: number; queued: number; retrying: number; scheduled: number; sent: number; suppressed: number; test: number }; window: { clamped_by_retention: boolean; days: number; ends_at_now: boolean; from: string; requested_days: number; retention_days: number; to: string } } }> {
         let params: { days?: number, from?: string, to?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2736,18 +2734,13 @@ claiming a month nobody has lived through.
 
         const apiPath = '/v1/messaging/stats';
         const apiPayload: Payload = {};
-        if (typeof days !== 'undefined') {
-            apiPayload['days'] = days;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "days", days);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2771,9 +2764,9 @@ claiming a month nobody has lived through.
      * @param {string} params.address - 
      * @param {number} params.limit - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Suppression[] }>}
      */
-    suppressionIndex(params?: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number }): Promise<{}>;
+    suppressionIndex(params?: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number }): Promise<{ data: Models.Suppression[] }>;
     /**
      * Filterable by `channel`, `scope`, `reason` and `address`. The address
      * filter is looked up by FINGERPRINT rather than against the address
@@ -2787,14 +2780,14 @@ claiming a month nobody has lived through.
      * @param {string} address - 
      * @param {number} limit - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Suppression[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    suppressionIndex(channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number): Promise<{}>;
+    suppressionIndex(channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number): Promise<{ data: Models.Suppression[] }>;
     suppressionIndex(
         paramsOrFirst?: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number } | string,
         ...rest: [(SuppressionIndexScope)?, (SuppressionIndexReason)?, (string)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Suppression[] }> {
         let params: { channel?: string, scope?: SuppressionIndexScope, reason?: SuppressionIndexReason, address?: string, limit?: number };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2818,24 +2811,15 @@ claiming a month nobody has lived through.
 
         const apiPath = '/v1/messaging/suppressions';
         const apiPayload: Payload = {};
-        if (typeof channel !== 'undefined') {
-            apiPayload['channel'] = channel;
-        }
-        if (typeof scope !== 'undefined') {
-            apiPayload['scope'] = scope;
-        }
-        if (typeof reason !== 'undefined') {
-            apiPayload['reason'] = reason;
-        }
-        if (typeof address !== 'undefined') {
-            apiPayload['address'] = address;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "channel", channel);
+        Client.appendQuery(uri, "scope", scope);
+        Client.appendQuery(uri, "reason", reason);
+        Client.appendQuery(uri, "address", address);
+        Client.appendQuery(uri, "limit", limit);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2864,9 +2848,9 @@ claiming a month nobody has lived through.
      * @param {string} params.note - 
      * @param {SuppressionIndexScope} params.scope - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      */
-    suppressionStore(params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope }): Promise<{}>;
+    suppressionStore(params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope }): Promise<string>;
     /**
      * 201 for a row this call created, 200 for an address that was already on
      * the list — so a client can tell whether it changed anything.
@@ -2885,14 +2869,14 @@ claiming a month nobody has lived through.
      * @param {string} note - 
      * @param {SuppressionIndexScope} scope - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    suppressionStore(address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope): Promise<{}>;
+    suppressionStore(address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope): Promise<string>;
     suppressionStore(
         paramsOrFirst: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope } | string,
         ...rest: [(string)?, (SuppressionIndexReason)?, (string)?, (string)?, (SuppressionIndexScope)?]    
-    ): Promise<{}> {
+    ): Promise<string> {
         let params: { address: string, channel: string, reason: SuppressionIndexReason, expiresAt?: string, note?: string, scope?: SuppressionIndexScope };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2948,7 +2932,8 @@ claiming a month nobody has lived through.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3001,7 +2986,7 @@ claiming a month nobody has lived through.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/suppressions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/suppressions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -3023,9 +3008,9 @@ claiming a month nobody has lived through.
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    suppressionShow(params: { id: string }): Promise<{}>;
+    suppressionShow(params: { id: string }): Promise<{ data: string }>;
     /**
      * `address` may be null: that is a person who has been erased
      * (POST /v1/privacy/erasures). The row survives as a hash, which is the
@@ -3033,13 +3018,13 @@ claiming a month nobody has lived through.
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    suppressionShow(id: string): Promise<{}>;
+    suppressionShow(id: string): Promise<{ data: string }>;
     suppressionShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3056,11 +3041,12 @@ claiming a month nobody has lived through.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/suppressions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/suppressions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3081,9 +3067,9 @@ claiming a month nobody has lived through.
      * @param {string} params.channel - 
      * @param {string} params.markets - Set to `all` for the unscoped read: every row whatever its markets, ignoring the `X-Revenexx-Market` header. The deliberate admin case, spelled in the query string so it is asked for rather than fallen into. No other value has any effect.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Template[] }>}
      */
-    templateIndex(params?: { channel?: string, markets?: string }): Promise<{}>;
+    templateIndex(params?: { channel?: string, markets?: string }): Promise<{ data: Models.Template[] }>;
     /**
      * `?channel=` narrows to one channel. Market-scoped as a BROWSING filter:
      * with `X-Revenexx-Market` the list is the global rows plus that market's,
@@ -3094,14 +3080,14 @@ claiming a month nobody has lived through.
      * @param {string} channel - 
      * @param {string} markets - Set to `all` for the unscoped read: every row whatever its markets, ignoring the `X-Revenexx-Market` header. The deliberate admin case, spelled in the query string so it is asked for rather than fallen into. No other value has any effect.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Template[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateIndex(channel?: string, markets?: string): Promise<{}>;
+    templateIndex(channel?: string, markets?: string): Promise<{ data: Models.Template[] }>;
     templateIndex(
         paramsOrFirst?: { channel?: string, markets?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Template[] }> {
         let params: { channel?: string, markets?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3119,15 +3105,12 @@ claiming a month nobody has lived through.
 
         const apiPath = '/v1/messaging/templates';
         const apiPayload: Payload = {};
-        if (typeof channel !== 'undefined') {
-            apiPayload['channel'] = channel;
-        }
-        if (typeof markets !== 'undefined') {
-            apiPayload['markets'] = markets;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "channel", channel);
+        Client.appendQuery(uri, "markets", markets);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3203,9 +3186,9 @@ wrong on an invoice nobody reads until the quarter closes.
 Nullable: it is not a fact about an e-mail template, and what an
 unset one means is decided on read (Template::whatsappCategory).
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      */
-    templateStore(params: { channel: string, key: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, locale?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory }): Promise<{}>;
+    templateStore(params: { channel: string, key: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, locale?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory }): Promise<object>;
     /**
      * Send a `design` document and the service compiles it against the
      * template's layout — or send `body_html` and `body_text` yourself and skip
@@ -3271,14 +3254,14 @@ wrong on an invoice nobody reads until the quarter closes.
 Nullable: it is not a fact about an e-mail template, and what an
 unset one means is decided on read (Template::whatsappCategory).
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateStore(channel: string, key: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, locale?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory): Promise<{}>;
+    templateStore(channel: string, key: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, locale?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory): Promise<object>;
     templateStore(
         paramsOrFirst: { channel: string, key: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, locale?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (string)?, (string)?, (string[])?, (MessageClass)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string[])?, (string[])?, (WhatsappCategory)?]    
-    ): Promise<{}> {
+    ): Promise<object> {
         let params: { channel: string, key: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, locale?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3396,7 +3379,8 @@ unset one means is decided on read (Template::whatsappCategory).
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3449,7 +3433,7 @@ unset one means is decided on read (Template::whatsappCategory).
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -3474,9 +3458,9 @@ unset one means is decided on read (Template::whatsappCategory).
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    templateShow(params: { id: string }): Promise<{}>;
+    templateShow(params: { id: string }): Promise<{ data: string }>;
     /**
      * What customers are receiving is the published snapshot; see
      * `GET /v1/templates/{id}/versions`, whose `meta.has_unpublished_changes`
@@ -3487,13 +3471,13 @@ unset one means is decided on read (Template::whatsappCategory).
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateShow(id: string): Promise<{}>;
+    templateShow(id: string): Promise<{ data: string }>;
     templateShow(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3510,11 +3494,12 @@ unset one means is decided on read (Template::whatsappCategory).
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3569,9 +3554,9 @@ move templates between categories on their own schedule, and a
 row that could not follow them would go on quoting a price that
 stopped being true.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      */
-    templateUpdatePatch(params: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory }): Promise<{}>;
+    templateUpdatePatch(params: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory }): Promise<object>;
     /**
      * Only the fields sent are written, and the change is audited only when
      * something actually changed — a PATCH that resent the same values records
@@ -3616,14 +3601,14 @@ move templates between categories on their own schedule, and a
 row that could not follow them would go on quoting a price that
 stopped being true.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateUpdatePatch(id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory): Promise<{}>;
+    templateUpdatePatch(id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory): Promise<object>;
     templateUpdatePatch(
         paramsOrFirst: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory } | string,
         ...rest: [(string)?, (string)?, (string)?, (string[])?, (boolean)?, (string)?, (string[])?, (MessageClass)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string[])?, (string[])?, (WhatsappCategory)?]    
-    ): Promise<{}> {
+    ): Promise<object> {
         let params: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3672,7 +3657,7 @@ stopped being true.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof bodyHtml !== 'undefined') {
             apiPayload['body_html'] = bodyHtml;
@@ -3725,7 +3710,8 @@ stopped being true.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3780,9 +3766,9 @@ move templates between categories on their own schedule, and a
 row that could not follow them would go on quoting a price that
 stopped being true.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      */
-    templateUpdate(params: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory }): Promise<{}>;
+    templateUpdate(params: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory }): Promise<object>;
     /**
      * Only the fields sent are written, and the change is audited only when
      * something actually changed — a PATCH that resent the same values records
@@ -3827,14 +3813,14 @@ move templates between categories on their own schedule, and a
 row that could not follow them would go on quoting a price that
 stopped being true.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateUpdate(id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory): Promise<{}>;
+    templateUpdate(id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory): Promise<object>;
     templateUpdate(
         paramsOrFirst: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory } | string,
         ...rest: [(string)?, (string)?, (string)?, (string[])?, (boolean)?, (string)?, (string[])?, (MessageClass)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string[])?, (string[])?, (WhatsappCategory)?]    
-    ): Promise<{}> {
+    ): Promise<object> {
         let params: { id: string, bodyHtml?: string, bodyText?: string, contentSid?: string, design?: string[], enabled?: boolean, layoutId?: string, markets?: string[], messageClass?: MessageClass, subject?: string, testMode?: boolean, title?: string, validFrom?: string, validUntil?: string, variableDefaults?: string[], variables?: string[], whatsappCategory?: WhatsappCategory };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3883,7 +3869,7 @@ stopped being true.
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/messaging/templates/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof bodyHtml !== 'undefined') {
             apiPayload['body_html'] = bodyHtml;
@@ -3936,7 +3922,8 @@ stopped being true.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3955,9 +3942,9 @@ stopped being true.
      * @param {string} params.templateId - 
      * @param {string} params.note - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      */
-    templateVersionStore(params: { templateId: string, note?: string }): Promise<{}>;
+    templateVersionStore(params: { templateId: string, note?: string }): Promise<string>;
     /**
      * Answers 200 with the version already live when there was nothing to
      * publish, and 201 when a new one was written — so a client can tell
@@ -3966,14 +3953,14 @@ stopped being true.
      * @param {string} templateId - 
      * @param {string} note - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<string>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateVersionStore(templateId: string, note?: string): Promise<{}>;
+    templateVersionStore(templateId: string, note?: string): Promise<string>;
     templateVersionStore(
         paramsOrFirst: { templateId: string, note?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<string> {
         let params: { templateId: string, note?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -3992,7 +3979,7 @@ stopped being true.
             throw new RevenexxException('Missing required parameter: "templateId"');
         }
 
-        const apiPath = '/v1/messaging/templates/{templateId}/publish'.replace('{templateId}', String(templateId));
+        const apiPath = '/v1/messaging/templates/{templateId}/publish'.replace('{templateId}', encodeURIComponent(Client.simpleValue(templateId)));
         const apiPayload: Payload = {};
         if (typeof note !== 'undefined') {
             apiPayload['note'] = note;
@@ -4000,7 +3987,8 @@ stopped being true.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -4026,9 +4014,9 @@ stopped being true.
      *
      * @param {string} params.templateId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string; meta: { has_unpublished_changes: string; published_version_id: string } }>}
      */
-    templateVersionIndex(params: { templateId: string }): Promise<{}>;
+    templateVersionIndex(params: { templateId: string }): Promise<{ data: string; meta: { has_unpublished_changes: string; published_version_id: string } }>;
     /**
      * Summaries only: version, subject, message class, layout, who published it
      * and when, and their note. The BODIES are deliberately absent — a compiled
@@ -4044,13 +4032,13 @@ stopped being true.
      *
      * @param {string} templateId - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string; meta: { has_unpublished_changes: string; published_version_id: string } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateVersionIndex(templateId: string): Promise<{}>;
+    templateVersionIndex(templateId: string): Promise<{ data: string; meta: { has_unpublished_changes: string; published_version_id: string } }>;
     templateVersionIndex(
         paramsOrFirst: { templateId: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ data: string; meta: { has_unpublished_changes: string; published_version_id: string } }> {
         let params: { templateId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -4067,11 +4055,12 @@ stopped being true.
             throw new RevenexxException('Missing required parameter: "templateId"');
         }
 
-        const apiPath = '/v1/messaging/templates/{templateId}/versions'.replace('{templateId}', String(templateId));
+        const apiPath = '/v1/messaging/templates/{templateId}/versions'.replace('{templateId}', encodeURIComponent(Client.simpleValue(templateId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -4094,9 +4083,9 @@ stopped being true.
      * @param {string} params.templateId - 
      * @param {string} params.version - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      */
-    templateVersionShow(params: { templateId: string, version: string }): Promise<{}>;
+    templateVersionShow(params: { templateId: string, version: string }): Promise<{ data: string }>;
     /**
      * Addressed by its VERSION NUMBER — the small integer on the history row,
      * not the snapshot's id — because that is the number an author has in front
@@ -4109,14 +4098,14 @@ stopped being true.
      * @param {string} templateId - 
      * @param {string} version - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateVersionShow(templateId: string, version: string): Promise<{}>;
+    templateVersionShow(templateId: string, version: string): Promise<{ data: string }>;
     templateVersionShow(
         paramsOrFirst: { templateId: string, version: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: string }> {
         let params: { templateId: string, version: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -4138,11 +4127,12 @@ stopped being true.
             throw new RevenexxException('Missing required parameter: "version"');
         }
 
-        const apiPath = '/v1/messaging/templates/{templateId}/versions/{version}'.replace('{templateId}', String(templateId)).replace('{version}', String(version));
+        const apiPath = '/v1/messaging/templates/{templateId}/versions/{version}'.replace('{templateId}', encodeURIComponent(Client.simpleValue(templateId))).replace('{version}', encodeURIComponent(Client.simpleValue(version)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -4162,9 +4152,9 @@ stopped being true.
      * @param {string} params.version - 
      * @param {boolean} params.publish - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Template | null }>}
      */
-    templateVersionRestore(params: { templateId: string, version: string, publish?: boolean }): Promise<{}>;
+    templateVersionRestore(params: { templateId: string, version: string, publish?: boolean }): Promise<{ data: Models.Template | null }>;
     /**
      * `publish: true` makes it live in the same transaction — see
      * TemplatePublisher::restore for why that flag exists rather than asking
@@ -4174,14 +4164,14 @@ stopped being true.
      * @param {string} version - 
      * @param {boolean} publish - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ data: Models.Template | null }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    templateVersionRestore(templateId: string, version: string, publish?: boolean): Promise<{}>;
+    templateVersionRestore(templateId: string, version: string, publish?: boolean): Promise<{ data: Models.Template | null }>;
     templateVersionRestore(
         paramsOrFirst: { templateId: string, version: string, publish?: boolean } | string,
         ...rest: [(string)?, (boolean)?]    
-    ): Promise<{}> {
+    ): Promise<{ data: Models.Template | null }> {
         let params: { templateId: string, version: string, publish?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -4205,7 +4195,7 @@ stopped being true.
             throw new RevenexxException('Missing required parameter: "version"');
         }
 
-        const apiPath = '/v1/messaging/templates/{templateId}/versions/{version}/restore'.replace('{templateId}', String(templateId)).replace('{version}', String(version));
+        const apiPath = '/v1/messaging/templates/{templateId}/versions/{version}/restore'.replace('{templateId}', encodeURIComponent(Client.simpleValue(templateId))).replace('{version}', encodeURIComponent(Client.simpleValue(version)));
         const apiPayload: Payload = {};
         if (typeof publish !== 'undefined') {
             apiPayload['publish'] = publish;
@@ -4213,7 +4203,8 @@ stopped being true.
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(

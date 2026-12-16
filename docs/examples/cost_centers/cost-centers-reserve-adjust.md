@@ -14,7 +14,8 @@ const result = await costCenters.costCentersReserveAdjust({
     purchaseRequestId: '',
     contactId: '', // optional
     currency: '', // optional
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

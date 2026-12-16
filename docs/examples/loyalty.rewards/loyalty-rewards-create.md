@@ -23,7 +23,8 @@ const result = await loyaltyRewards.loyaltyRewardsCreate({
     minTierId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    voucherBatchId: '' // optional
+    voucherBatchId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

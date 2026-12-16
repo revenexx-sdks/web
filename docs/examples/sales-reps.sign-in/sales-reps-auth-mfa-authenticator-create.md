@@ -12,7 +12,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 const result = await salesRepsSignIn.salesRepsAuthMfaAuthenticatorCreate({
     challengeId: 'chl_19e0c4b7aa', // optional
     code: '492018', // optional
-    sessionSecret: '' // optional
+    sessionSecret: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

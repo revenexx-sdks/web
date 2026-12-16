@@ -12,7 +12,8 @@ const orders = new Orders(client);
 const result = await orders.ordersReturnsReceive({
     id: '',
     rid: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

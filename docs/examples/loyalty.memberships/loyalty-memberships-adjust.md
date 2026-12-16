@@ -13,7 +13,8 @@ const result = await loyaltyMemberships.loyaltyMembershipsAdjust({
     id: '',
     points: 1,
     reason: '',
-    key: '' // optional
+    key: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

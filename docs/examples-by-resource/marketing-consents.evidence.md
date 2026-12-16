@@ -103,7 +103,8 @@ const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 
 const result = await marketingConsentsEvidence.marketingConsentsContactsErase({
     contactId: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -189,7 +190,8 @@ const result = await marketingConsentsEvidence.marketingConsentsImportsCreate({
     rows: [],
     subscriptionType: 'newsletter',
     channel: AudiencesRulesCreateChannel.Email, // optional
-    fileRef: 'newsletter-export-2026-09.csv' // optional
+    fileRef: 'newsletter-export-2026-09.csv', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -233,7 +235,8 @@ const client = new Client()
 const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 
 const result = await marketingConsentsEvidence.marketingConsentsIpRetentionRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -255,7 +258,8 @@ const client = new Client()
 const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 
 const result = await marketingConsentsEvidence.marketingConsentsLapseRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -277,7 +281,8 @@ const client = new Client()
 const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
 
 const result = await marketingConsentsEvidence.marketingConsentsSweepRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

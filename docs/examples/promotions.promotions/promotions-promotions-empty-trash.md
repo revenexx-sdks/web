@@ -9,7 +9,9 @@ const client = new Client()
 
 const promotionsPromotions = new PromotionsPromotions(client);
 
-const result = await promotionsPromotions.promotionsPromotionsEmptyTrash();
+const result = await promotionsPromotions.promotionsPromotionsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

@@ -25,9 +25,9 @@ export class CampaignsAssets {
      * @param {string} params.claim - Keep only rows whose `claim` equals this.
      * @param {string} params.addedBy - Keep only rows whose `added_by` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CampaignAsset[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    campaignsAssetsList(params?: { limit?: number, offset?: number, order?: string, id?: string, campaignId?: string, assetApp?: string, assetEntity?: string, assetId?: string, label?: string, claim?: string, addedBy?: string }): Promise<{}>;
+    campaignsAssetsList(params?: { limit?: number, offset?: number, order?: string, id?: string, campaignId?: string, assetApp?: string, assetEntity?: string, assetId?: string, label?: string, claim?: string, addedBy?: string }): Promise<{ items?: Models.CampaignAsset[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?campaign_id=` for one campaign, `?asset_app=&asset_id=` for the campaign that holds an asset. Written only through attach and detach.
      *
@@ -43,14 +43,14 @@ export class CampaignsAssets {
      * @param {string} claim - Keep only rows whose `claim` equals this.
      * @param {string} addedBy - Keep only rows whose `added_by` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CampaignAsset[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsAssetsList(limit?: number, offset?: number, order?: string, id?: string, campaignId?: string, assetApp?: string, assetEntity?: string, assetId?: string, label?: string, claim?: string, addedBy?: string): Promise<{}>;
+    campaignsAssetsList(limit?: number, offset?: number, order?: string, id?: string, campaignId?: string, assetApp?: string, assetEntity?: string, assetId?: string, label?: string, claim?: string, addedBy?: string): Promise<{ items?: Models.CampaignAsset[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     campaignsAssetsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, campaignId?: string, assetApp?: string, assetEntity?: string, assetId?: string, label?: string, claim?: string, addedBy?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.CampaignAsset[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, campaignId?: string, assetApp?: string, assetEntity?: string, assetId?: string, label?: string, claim?: string, addedBy?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -86,42 +86,21 @@ export class CampaignsAssets {
 
         const apiPath = '/v1/campaigns/assets';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof campaignId !== 'undefined') {
-            apiPayload['campaign_id'] = campaignId;
-        }
-        if (typeof assetApp !== 'undefined') {
-            apiPayload['asset_app'] = assetApp;
-        }
-        if (typeof assetEntity !== 'undefined') {
-            apiPayload['asset_entity'] = assetEntity;
-        }
-        if (typeof assetId !== 'undefined') {
-            apiPayload['asset_id'] = assetId;
-        }
-        if (typeof label !== 'undefined') {
-            apiPayload['label'] = label;
-        }
-        if (typeof claim !== 'undefined') {
-            apiPayload['claim'] = claim;
-        }
-        if (typeof addedBy !== 'undefined') {
-            apiPayload['added_by'] = addedBy;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "campaign_id", campaignId);
+        Client.appendQuery(uri, "asset_app", assetApp);
+        Client.appendQuery(uri, "asset_entity", assetEntity);
+        Client.appendQuery(uri, "asset_id", assetId);
+        Client.appendQuery(uri, "label", label);
+        Client.appendQuery(uri, "claim", claim);
+        Client.appendQuery(uri, "added_by", addedBy);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -166,11 +145,12 @@ export class CampaignsAssets {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/campaigns/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -186,37 +166,49 @@ export class CampaignsAssets {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignAssetDetached>}
      */
-    campaignsAssetsDetach(params: { id: string, data: object }): Promise<Models.CampaignAssetDetached>;
+    campaignsAssetsDetach(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.CampaignAssetDetached>;
     /**
      * The same as detaching from the campaign, addressed by the asset row — what a list row offers.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignAssetDetached>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    campaignsAssetsDetach(id: string, data: object): Promise<Models.CampaignAssetDetached>;
+    campaignsAssetsDetach(id: string, data: object, idempotencyKey?: string): Promise<Models.CampaignAssetDetached>;
     campaignsAssetsDetach(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.CampaignAssetDetached> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -225,7 +217,7 @@ export class CampaignsAssets {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/campaigns/assets/{id}/detach'.replace('{id}', String(id));
+        const apiPath = '/v1/campaigns/assets/{id}/detach'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -233,7 +225,11 @@ export class CampaignsAssets {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

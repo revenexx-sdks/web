@@ -11,7 +11,8 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsRestoreAccess({
     contactId: '',
-    actor: '' // optional
+    actor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -24,9 +24,9 @@ export class JourneysTemplates {
      * @param {string} params.position - Keep only rows whose `position` equals this.
      * @param {string} params.active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.JourneyTemplate[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    journeysTemplatesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, tier?: string, availability?: string, triggerKind?: string, position?: string, active?: string }): Promise<{}>;
+    journeysTemplatesList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, tier?: string, availability?: string, triggerKind?: string, position?: string, active?: string }): Promise<{ items?: Models.JourneyTemplate[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * List the shipped flows
      *
@@ -41,14 +41,14 @@ export class JourneysTemplates {
      * @param {string} position - Keep only rows whose `position` equals this.
      * @param {string} active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.JourneyTemplate[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysTemplatesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, tier?: string, availability?: string, triggerKind?: string, position?: string, active?: string): Promise<{}>;
+    journeysTemplatesList(limit?: number, offset?: number, order?: string, id?: string, code?: string, tier?: string, availability?: string, triggerKind?: string, position?: string, active?: string): Promise<{ items?: Models.JourneyTemplate[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     journeysTemplatesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, tier?: string, availability?: string, triggerKind?: string, position?: string, active?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.JourneyTemplate[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, tier?: string, availability?: string, triggerKind?: string, position?: string, active?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -82,39 +82,20 @@ export class JourneysTemplates {
 
         const apiPath = '/v1/journeys/templates';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof tier !== 'undefined') {
-            apiPayload['tier'] = tier;
-        }
-        if (typeof availability !== 'undefined') {
-            apiPayload['availability'] = availability;
-        }
-        if (typeof triggerKind !== 'undefined') {
-            apiPayload['trigger_kind'] = triggerKind;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "tier", tier);
+        Client.appendQuery(uri, "availability", availability);
+        Client.appendQuery(uri, "trigger_kind", triggerKind);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "active", active);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -129,33 +110,46 @@ export class JourneysTemplates {
      * Deprecated since 0.4.1: use `POST /journeys/templates/ensure` (`journeys.templates.ensure`). This alias runs the same handler and gives the same answer. Idempotent: writes every shipped template that has no row and corrects one whose flow changed. A template another request wrote in the meantime is answered as existing. Always runs on real time, never backdated.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyTemplateDefaults>}
      */
-    journeysTemplatesDefaults(params: { data: object }): Promise<Models.JourneyTemplateDefaults>;
+    journeysTemplatesDefaults(params: { data: object, idempotencyKey?: string }): Promise<Models.JourneyTemplateDefaults>;
     /**
      * Deprecated since 0.4.1: use `POST /journeys/templates/ensure` (`journeys.templates.ensure`). This alias runs the same handler and gives the same answer. Idempotent: writes every shipped template that has no row and corrects one whose flow changed. A template another request wrote in the meantime is answered as existing. Always runs on real time, never backdated.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyTemplateDefaults>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysTemplatesDefaults(data: object): Promise<Models.JourneyTemplateDefaults>;
+    journeysTemplatesDefaults(data: object, idempotencyKey?: string): Promise<Models.JourneyTemplateDefaults>;
     journeysTemplatesDefaults(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.JourneyTemplateDefaults> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -169,7 +163,11 @@ export class JourneysTemplates {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -184,33 +182,46 @@ export class JourneysTemplates {
      * Idempotent: writes every shipped template that has no row and corrects one whose flow changed. Installing the app does the same; this is the write for a tenant installed without them. Reading the template list never writes. A template another request wrote in the meantime is answered as existing. Always runs on real time, never backdated.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyTemplateEnsure>}
      */
-    journeysTemplatesEnsure(params: { data: object }): Promise<Models.JourneyTemplateEnsure>;
+    journeysTemplatesEnsure(params: { data: object, idempotencyKey?: string }): Promise<Models.JourneyTemplateEnsure>;
     /**
      * Idempotent: writes every shipped template that has no row and corrects one whose flow changed. Installing the app does the same; this is the write for a tenant installed without them. Reading the template list never writes. A template another request wrote in the meantime is answered as existing. Always runs on real time, never backdated.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.JourneyTemplateEnsure>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysTemplatesEnsure(data: object): Promise<Models.JourneyTemplateEnsure>;
+    journeysTemplatesEnsure(data: object, idempotencyKey?: string): Promise<Models.JourneyTemplateEnsure>;
     journeysTemplatesEnsure(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.JourneyTemplateEnsure> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -224,7 +235,11 @@ export class JourneysTemplates {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -240,45 +255,57 @@ export class JourneysTemplates {
      * @param {string} params.code - e.g. cart_recovery
      * @param {string} params.campaignRef - The campaign the copy belongs to, when a campaign creates it.
      * @param {string} params.name - Defaults to the template name.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      */
-    journeysTemplatesCopy(params: { code: string, campaignRef?: string, name?: string }): Promise<Models.Journey>;
+    journeysTemplatesCopy(params: { code: string, campaignRef?: string, name?: string, idempotencyKey?: string }): Promise<Models.Journey>;
     /**
      *
      * @param {string} code - e.g. cart_recovery
      * @param {string} campaignRef - The campaign the copy belongs to, when a campaign creates it.
      * @param {string} name - Defaults to the template name.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Journey>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysTemplatesCopy(code: string, campaignRef?: string, name?: string): Promise<Models.Journey>;
+    journeysTemplatesCopy(code: string, campaignRef?: string, name?: string, idempotencyKey?: string): Promise<Models.Journey>;
     journeysTemplatesCopy(
-        paramsOrFirst: { code: string, campaignRef?: string, name?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { code: string, campaignRef?: string, name?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.Journey> {
-        let params: { code: string, campaignRef?: string, name?: string };
+        let params: { code: string, campaignRef?: string, name?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, campaignRef?: string, name?: string };
+            params = (paramsOrFirst || {}) as { code: string, campaignRef?: string, name?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 campaignRef: rest[0] as string,
-                name: rest[1] as string            
+                name: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const code = params.code;
         const campaignRef = params.campaignRef;
         const name = params.name;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/journeys/templates/{code}/copy'.replace('{code}', String(code));
+        const apiPath = '/v1/journeys/templates/{code}/copy'.replace('{code}', encodeURIComponent(Client.simpleValue(code)));
         const apiPayload: Payload = {};
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
@@ -289,7 +316,11 @@ export class JourneysTemplates {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -334,11 +365,12 @@ export class JourneysTemplates {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/templates/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/templates/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

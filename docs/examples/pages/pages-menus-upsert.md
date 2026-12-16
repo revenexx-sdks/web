@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,9 @@ const result = await pages.pagesMenusUpsert({
     label: 'Main navigation',
     menuKey: 'main',
     actor: {}, // optional
-    items: [] // optional
+    items: [], // optional
+    site: PageSite.Shop, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

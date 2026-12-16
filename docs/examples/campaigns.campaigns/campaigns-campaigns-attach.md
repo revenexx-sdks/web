@@ -21,7 +21,8 @@ const result = await campaignsCampaigns.campaignsCampaignsAttach({
     libraryItemId: '', // optional
     mailingId: '', // optional
     pageId: '', // optional
-    promotionId: '' // optional
+    promotionId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

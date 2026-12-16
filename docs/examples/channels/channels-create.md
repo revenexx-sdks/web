@@ -20,7 +20,8 @@ const result = await channels.channelsCreate({
     position: 1, // optional
     status: ChannelStatus.Active, // optional
     type: 'storefront', // optional
-    unassignedVisibility: ChannelUnassignedVisibility.Inherit // optional
+    unassignedVisibility: ChannelUnassignedVisibility.Inherit, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -20,7 +20,8 @@ const result = await markets.marketsTaxClassesCreate({
         "en-GB": "Standard rate"
     }, // optional
     position: 0, // optional
-    rate: 20 // optional
+    rate: 20, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

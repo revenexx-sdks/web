@@ -30,7 +30,8 @@ const result = await markets.marketsList({
     updatedAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: 'position.asc' // optional
+    order: 'position.asc', // optional
+    seller: 'northwind-gmbh' // optional
 });
 
 console.log(result);
@@ -63,7 +64,9 @@ const result = await markets.marketsCreate({
     position: 0, // optional
     shipFromCountry: 'DE', // optional
     shipFromCountryReview: false, // optional
-    status: MarketStatus.Active // optional
+    status: MarketStatus.Active, // optional
+    seller: 'northwind-gmbh', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -85,7 +88,8 @@ const client = new Client()
 const markets = new Markets(client);
 
 const result = await markets.marketsDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -189,7 +193,8 @@ const client = new Client()
 const markets = new Markets(client);
 
 const result = await markets.marketsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -245,7 +250,9 @@ const result = await markets.marketsUpdate({
     position: 0, // optional
     shipFromCountry: 'DE', // optional
     shipFromCountryReview: false, // optional
-    status: MarketStatus.Active // optional
+    status: MarketStatus.Active, // optional
+    seller: 'northwind-gmbh', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -268,7 +275,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsActivate({
     id: 'northwind',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -294,7 +302,8 @@ const result = await markets.marketsBackfill({
     source: 'northwind',
     currencies: true, // optional
     locales: true, // optional
-    taxClasses: true // optional
+    taxClasses: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -324,7 +333,8 @@ const result = await markets.marketsClone({
     currency: 'EUR', // optional
     name: 'Northwind B2B', // optional
     shipFromCountry: 'DE', // optional
-    status: MarketStatus.Active // optional
+    status: MarketStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -347,7 +357,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsConfirmShipFrom({
     id: 'northwind',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -392,7 +403,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsMakeDefault({
     id: 'northwind',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -472,7 +484,8 @@ const result = await markets.marketsCurrenciesCreate({
     code: 'EUR',
     active: true, // optional
     isDefault: true, // optional
-    position: 0 // optional
+    position: 0, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -495,7 +508,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsCurrenciesDelete({
     marketId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -545,7 +559,8 @@ const result = await markets.marketsCurrenciesUpdate({
     active: true, // optional
     code: 'EUR', // optional
     isDefault: true, // optional
-    position: 0 // optional
+    position: 0, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -607,7 +622,8 @@ const result = await markets.marketsLocalesCreate({
     isDefault: true, // optional
     language: 'de', // optional
     position: 0, // optional
-    status: MarketsLocalesCreateStatus.Active // optional
+    status: MarketsLocalesCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -630,7 +646,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsLocalesDelete({
     marketId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -682,7 +699,8 @@ const result = await markets.marketsLocalesUpdate({
     isDefault: true, // optional
     language: 'de', // optional
     position: 0, // optional
-    status: 'active' // optional
+    status: 'active', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -749,7 +767,8 @@ const result = await markets.marketsTaxClassesCreate({
         "en-GB": "Standard rate"
     }, // optional
     position: 0, // optional
-    rate: 20 // optional
+    rate: 20, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -772,7 +791,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsTaxClassesDelete({
     marketId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -828,7 +848,8 @@ const result = await markets.marketsTaxClassesUpdate({
     }, // optional
     name: 'Standard rate', // optional
     position: 0, // optional
-    rate: 20 // optional
+    rate: 20, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

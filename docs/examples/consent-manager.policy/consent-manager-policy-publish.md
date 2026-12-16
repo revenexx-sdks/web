@@ -11,7 +11,8 @@ const consentManagerPolicy = new ConsentManagerPolicy(client);
 
 const result = await consentManagerPolicy.consentManagerPolicyPublish({
     material: true, // optional
-    note: 'Added HubSpot under marketing' // optional
+    note: 'Added HubSpot under marketing', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

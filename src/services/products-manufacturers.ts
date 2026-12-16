@@ -61,9 +61,9 @@ export class ProductsManufacturers {
      * @param {string} params.purgeAt - Exact match on `purge_at`. When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Exact match on `purge_blocked_reason`. Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultManufacturersFilter; items?: Models.Manufacturers[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsManufacturersList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, name?: string, aliases?: string, descriptions?: string, logo?: string, website?: string, legalName?: string, street?: string, postalCode?: string, city?: string, country?: string, email?: string, eeaResponsibleName?: string, eeaResponsibleStreet?: string, eeaResponsiblePostalCode?: string, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, postalAddress?: string, eeaResponsibleAddress?: string, gpsrComplete?: boolean, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
+    productsManufacturersList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, name?: string, aliases?: string, descriptions?: string, logo?: string, website?: string, legalName?: string, street?: string, postalCode?: string, city?: string, country?: string, email?: string, eeaResponsibleName?: string, eeaResponsibleStreet?: string, eeaResponsiblePostalCode?: string, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, postalAddress?: string, eeaResponsibleAddress?: string, gpsrComplete?: boolean, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{ filter?: Models.DefaultManufacturersFilter; items?: Models.Manufacturers[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A manufacturer is the company a product is made by, kept once and pointed at by every product it makes (`products.manufacturer_id`) instead of repeated as free text on each. It carries what a brand page shows (name, logo, a description per language, website) and what the EU General Product Safety Regulation requires an offer to name: the legal name, postal address and e-mail address of the manufacturer, and for one outside the European Economic Area the responsible person in the EEA. `gpsr_complete` says whether those are all there. A manufacturer is maintained globally — visible in every market — and can be restricted to markets like a category.
      * 
@@ -114,14 +114,14 @@ export class ProductsManufacturers {
      * @param {string} purgeAt - Exact match on `purge_at`. When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Exact match on `purge_blocked_reason`. Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultManufacturersFilter; items?: Models.Manufacturers[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, name?: string, aliases?: string, descriptions?: string, logo?: string, website?: string, legalName?: string, street?: string, postalCode?: string, city?: string, country?: string, email?: string, eeaResponsibleName?: string, eeaResponsibleStreet?: string, eeaResponsiblePostalCode?: string, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, postalAddress?: string, eeaResponsibleAddress?: string, gpsrComplete?: boolean, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
+    productsManufacturersList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, name?: string, aliases?: string, descriptions?: string, logo?: string, website?: string, legalName?: string, street?: string, postalCode?: string, city?: string, country?: string, email?: string, eeaResponsibleName?: string, eeaResponsibleStreet?: string, eeaResponsiblePostalCode?: string, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, postalAddress?: string, eeaResponsibleAddress?: string, gpsrComplete?: boolean, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{ filter?: Models.DefaultManufacturersFilter; items?: Models.Manufacturers[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsManufacturersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, name?: string, aliases?: string, descriptions?: string, logo?: string, website?: string, legalName?: string, street?: string, postalCode?: string, city?: string, country?: string, email?: string, eeaResponsibleName?: string, eeaResponsibleStreet?: string, eeaResponsiblePostalCode?: string, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, postalAddress?: string, eeaResponsibleAddress?: string, gpsrComplete?: boolean, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
         ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultManufacturersFilter; items?: Models.Manufacturers[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, name?: string, aliases?: string, descriptions?: string, logo?: string, website?: string, legalName?: string, street?: string, postalCode?: string, city?: string, country?: string, email?: string, eeaResponsibleName?: string, eeaResponsibleStreet?: string, eeaResponsiblePostalCode?: string, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, postalAddress?: string, eeaResponsibleAddress?: string, gpsrComplete?: boolean, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -215,129 +215,50 @@ export class ProductsManufacturers {
 
         const apiPath = '/v1/products/manufacturers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof aliases !== 'undefined') {
-            apiPayload['aliases'] = aliases;
-        }
-        if (typeof descriptions !== 'undefined') {
-            apiPayload['descriptions'] = descriptions;
-        }
-        if (typeof logo !== 'undefined') {
-            apiPayload['logo'] = logo;
-        }
-        if (typeof website !== 'undefined') {
-            apiPayload['website'] = website;
-        }
-        if (typeof legalName !== 'undefined') {
-            apiPayload['legal_name'] = legalName;
-        }
-        if (typeof street !== 'undefined') {
-            apiPayload['street'] = street;
-        }
-        if (typeof postalCode !== 'undefined') {
-            apiPayload['postal_code'] = postalCode;
-        }
-        if (typeof city !== 'undefined') {
-            apiPayload['city'] = city;
-        }
-        if (typeof country !== 'undefined') {
-            apiPayload['country'] = country;
-        }
-        if (typeof email !== 'undefined') {
-            apiPayload['email'] = email;
-        }
-        if (typeof eeaResponsibleName !== 'undefined') {
-            apiPayload['eea_responsible_name'] = eeaResponsibleName;
-        }
-        if (typeof eeaResponsibleStreet !== 'undefined') {
-            apiPayload['eea_responsible_street'] = eeaResponsibleStreet;
-        }
-        if (typeof eeaResponsiblePostalCode !== 'undefined') {
-            apiPayload['eea_responsible_postal_code'] = eeaResponsiblePostalCode;
-        }
-        if (typeof eeaResponsibleCity !== 'undefined') {
-            apiPayload['eea_responsible_city'] = eeaResponsibleCity;
-        }
-        if (typeof eeaResponsibleCountry !== 'undefined') {
-            apiPayload['eea_responsible_country'] = eeaResponsibleCountry;
-        }
-        if (typeof eeaResponsibleEmail !== 'undefined') {
-            apiPayload['eea_responsible_email'] = eeaResponsibleEmail;
-        }
-        if (typeof postalAddress !== 'undefined') {
-            apiPayload['postal_address'] = postalAddress;
-        }
-        if (typeof eeaResponsibleAddress !== 'undefined') {
-            apiPayload['eea_responsible_address'] = eeaResponsibleAddress;
-        }
-        if (typeof gpsrComplete !== 'undefined') {
-            apiPayload['gpsr_complete'] = gpsrComplete;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof externalRefs !== 'undefined') {
-            apiPayload['external_refs'] = externalRefs;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof sourceData !== 'undefined') {
-            apiPayload['source_data'] = sourceData;
-        }
-        if (typeof metadata !== 'undefined') {
-            apiPayload['metadata'] = metadata;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof deletedAt !== 'undefined') {
-            apiPayload['deleted_at'] = deletedAt;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeAt !== 'undefined') {
-            apiPayload['purge_at'] = purgeAt;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "aliases", aliases);
+        Client.appendQuery(uri, "descriptions", descriptions);
+        Client.appendQuery(uri, "logo", logo);
+        Client.appendQuery(uri, "website", website);
+        Client.appendQuery(uri, "legal_name", legalName);
+        Client.appendQuery(uri, "street", street);
+        Client.appendQuery(uri, "postal_code", postalCode);
+        Client.appendQuery(uri, "city", city);
+        Client.appendQuery(uri, "country", country);
+        Client.appendQuery(uri, "email", email);
+        Client.appendQuery(uri, "eea_responsible_name", eeaResponsibleName);
+        Client.appendQuery(uri, "eea_responsible_street", eeaResponsibleStreet);
+        Client.appendQuery(uri, "eea_responsible_postal_code", eeaResponsiblePostalCode);
+        Client.appendQuery(uri, "eea_responsible_city", eeaResponsibleCity);
+        Client.appendQuery(uri, "eea_responsible_country", eeaResponsibleCountry);
+        Client.appendQuery(uri, "eea_responsible_email", eeaResponsibleEmail);
+        Client.appendQuery(uri, "postal_address", postalAddress);
+        Client.appendQuery(uri, "eea_responsible_address", eeaResponsibleAddress);
+        Client.appendQuery(uri, "gpsr_complete", gpsrComplete);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "external_refs", externalRefs);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "source_data", sourceData);
+        Client.appendQuery(uri, "metadata", metadata);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "deleted_at", deletedAt);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_at", purgeAt);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -359,13 +280,13 @@ export class ProductsManufacturers {
      * @param {string | null} params.country - GPSR: where the manufacturer is established — ISO 3166-1 alpha-2 in capitals (`DE`, `CN`, `TW`). Required on every create through this API (400 `invalid_country` otherwise). It decides whether a responsible person in the EEA is required: GPSR applies across the European Economic Area (EU plus Iceland, Liechtenstein, Norway), and a manufacturer outside it needs one. Null only on a record the free-text migration founded, which knew nothing but a name.
      * @param {string} params.name - The name the manufacturer trades under, as a buyer reads it on a product page — "Paul Horn", not the registered legal form. One spelling for every language: a brand name is not translated.
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
-     * @param {object} params.aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
+     * @param {object | any[]} params.aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
      * @param {string} params.city - GPSR: city of the manufacturer's postal address.
      * @param {string} params.deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} params.deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
-     * @param {object} params.descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
-     * @param {object} params.eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
+     * @param {object | any[]} params.descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
+     * @param {object | any[]} params.eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
      * @param {string} params.eeaResponsibleCity - GPSR: city of the responsible person in the EEA.
      * @param {string} params.eeaResponsibleCountry - GPSR: country of the responsible person in the EEA, ISO 3166-1 alpha-2 in upper case.
      * @param {string} params.eeaResponsibleEmail - GPSR: the electronic address of the responsible person in the EEA.
@@ -374,23 +295,28 @@ export class ProductsManufacturers {
      * @param {string} params.eeaResponsibleStreet - GPSR: street and house number of the responsible person in the EEA.
      * @param {string} params.email - GPSR: the e-mail address a buyer reaches the manufacturer at — the electronic contact GPSR requires. One `@`, no whitespace; the database refuses anything else.
      * @param {string} params.externalId - The key this manufacturer has in the system that owns it — a supplier number in the ERP, a GLN, the `MANUFACTURER_IDREF` of a BMEcat party. Unique per tenant where set.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.legalName - GPSR: the registered name of the manufacturer, legal form included — what the EU General Product Safety Regulation (Art. 19) requires an online offer to show. Often differs from `name`.
      * @param {string} params.logo - The logo, linked like a product's media: an asset code from `assets` (what `PUT /products/manufacturers/{id}/logo` and an import write; the search index resolves it to the asset's current address), or a delivery path in this platform's storage or an https URL (what the Cockpit's media picker writes). Null is no logo.
-     * @param {object} params.metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
-     * @param {object} params.postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
+     * @param {object | any[]} params.metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
+     * @param {object | any[]} params.postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
      * @param {string} params.postalCode - GPSR: postal code of the manufacturer's postal address.
      * @param {string} params.purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
-     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} params.street - GPSR: street and house number of the manufacturer's postal address.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} params.website - The manufacturer's public website. An http(s) URL with no whitespace; the database refuses anything else.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      */
-    productsManufacturersCreate(params: { code: string, country: string | null, name: string, active?: boolean, aliases?: object, city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string }): Promise<Models.Manufacturers>;
+    productsManufacturersCreate(params: { code: string, country: string | null, name: string, active?: boolean, aliases?: object | any[], city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string }): Promise<Models.Manufacturers>;
     /**
      * Creates one manufacturer and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -402,13 +328,13 @@ export class ProductsManufacturers {
      * @param {string | null} country - GPSR: where the manufacturer is established — ISO 3166-1 alpha-2 in capitals (`DE`, `CN`, `TW`). Required on every create through this API (400 `invalid_country` otherwise). It decides whether a responsible person in the EEA is required: GPSR applies across the European Economic Area (EU plus Iceland, Liechtenstein, Norway), and a manufacturer outside it needs one. Null only on a record the free-text migration founded, which knew nothing but a name.
      * @param {string} name - The name the manufacturer trades under, as a buyer reads it on a product page — "Paul Horn", not the registered legal form. One spelling for every language: a brand name is not translated.
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
-     * @param {object} aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
+     * @param {object | any[]} aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
      * @param {string} city - GPSR: city of the manufacturer's postal address.
      * @param {string} deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
-     * @param {object} descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
-     * @param {object} eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
+     * @param {object | any[]} descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
+     * @param {object | any[]} eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
      * @param {string} eeaResponsibleCity - GPSR: city of the responsible person in the EEA.
      * @param {string} eeaResponsibleCountry - GPSR: country of the responsible person in the EEA, ISO 3166-1 alpha-2 in upper case.
      * @param {string} eeaResponsibleEmail - GPSR: the electronic address of the responsible person in the EEA.
@@ -417,45 +343,50 @@ export class ProductsManufacturers {
      * @param {string} eeaResponsibleStreet - GPSR: street and house number of the responsible person in the EEA.
      * @param {string} email - GPSR: the e-mail address a buyer reaches the manufacturer at — the electronic contact GPSR requires. One `@`, no whitespace; the database refuses anything else.
      * @param {string} externalId - The key this manufacturer has in the system that owns it — a supplier number in the ERP, a GLN, the `MANUFACTURER_IDREF` of a BMEcat party. Unique per tenant where set.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} legalName - GPSR: the registered name of the manufacturer, legal form included — what the EU General Product Safety Regulation (Art. 19) requires an online offer to show. Often differs from `name`.
      * @param {string} logo - The logo, linked like a product's media: an asset code from `assets` (what `PUT /products/manufacturers/{id}/logo` and an import write; the search index resolves it to the asset's current address), or a delivery path in this platform's storage or an https URL (what the Cockpit's media picker writes). Null is no logo.
-     * @param {object} metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
-     * @param {object} postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
+     * @param {object | any[]} metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
+     * @param {object | any[]} postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
      * @param {string} postalCode - GPSR: postal code of the manufacturer's postal address.
      * @param {string} purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
-     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} street - GPSR: street and house number of the manufacturer's postal address.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} website - The manufacturer's public website. An http(s) URL with no whitespace; the database refuses anything else.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersCreate(code: string, country: string | null, name: string, active?: boolean, aliases?: object, city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string): Promise<Models.Manufacturers>;
+    productsManufacturersCreate(code: string, country: string | null, name: string, active?: boolean, aliases?: object | any[], city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string): Promise<Models.Manufacturers>;
     productsManufacturersCreate(
-        paramsOrFirst: { code: string, country: string | null, name: string, active?: boolean, aliases?: object, city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string } | string,
-        ...rest: [(string | null)?, (string)?, (boolean)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, country: string | null, name: string, active?: boolean, aliases?: object | any[], city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string } | string,
+        ...rest: [(string | null)?, (string)?, (boolean)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (string)?, (string)?, (object | any[])?, (object | any[])?, (string)?, (string)?, (string)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Manufacturers> {
-        let params: { code: string, country: string | null, name: string, active?: boolean, aliases?: object, city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string };
+        let params: { code: string, country: string | null, name: string, active?: boolean, aliases?: object | any[], city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, country: string | null, name: string, active?: boolean, aliases?: object, city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string };
+            params = (paramsOrFirst || {}) as { code: string, country: string | null, name: string, active?: boolean, aliases?: object | any[], city?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 country: rest[0] as string | null,
                 name: rest[1] as string,
                 active: rest[2] as boolean,
-                aliases: rest[3] as object,
+                aliases: rest[3] as object | any[],
                 city: rest[4] as string,
                 deletedAt: rest[5] as string,
                 deletedBy: rest[6] as string,
                 deletedById: rest[7] as string,
-                descriptions: rest[8] as object,
-                eeaResponsibleAddress: rest[9] as object,
+                descriptions: rest[8] as object | any[],
+                eeaResponsibleAddress: rest[9] as object | any[],
                 eeaResponsibleCity: rest[10] as string,
                 eeaResponsibleCountry: rest[11] as string,
                 eeaResponsibleEmail: rest[12] as string,
@@ -464,19 +395,20 @@ export class ProductsManufacturers {
                 eeaResponsibleStreet: rest[15] as string,
                 email: rest[16] as string,
                 externalId: rest[17] as string,
-                externalRefs: rest[18] as object,
+                externalRefs: rest[18] as object | any[],
                 legalName: rest[19] as string,
                 logo: rest[20] as string,
-                metadata: rest[21] as object,
-                postalAddress: rest[22] as object,
+                metadata: rest[21] as object | any[],
+                postalAddress: rest[22] as object | any[],
                 postalCode: rest[23] as string,
                 purgeAt: rest[24] as string,
                 purgeBlockedReason: rest[25] as string,
-                sourceData: rest[26] as object,
+                sourceData: rest[26] as object | any[],
                 sourceSyncedAt: rest[27] as string,
                 street: rest[28] as string,
                 trashBatch: rest[29] as string,
-                website: rest[30] as string            
+                website: rest[30] as string,
+                idempotencyKey: rest[31] as string            
             };
         }
         
@@ -512,6 +444,7 @@ export class ProductsManufacturers {
         const street = params.street;
         const trashBatch = params.trashBatch;
         const website = params.website;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -624,7 +557,11 @@ export class ProductsManufacturers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -646,10 +583,15 @@ export class ProductsManufacturers {
      *
      * @param {string} params.cursor - The `cursor` the previous call answered — a product id — to continue where it stopped. Omitted or null starts at the first product.
      * @param {boolean} params.dryRun - True (the default) writes nothing. False creates the records and links the products.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ created?: Models.MigrationCreated[]; cursor?: string | null; done?: boolean; dry_run?: boolean; linked?: number; manufacturers?: Models.MigrationManufacturer[]; scanned?: number; to_create?: Models.MigrationManufacturer[]; without_manufacturer?: number; would_link?: number }>}
      */
-    productsManufacturersMigrate(params?: { cursor?: string, dryRun?: boolean }): Promise<{}>;
+    productsManufacturersMigrate(params?: { cursor?: string, dryRun?: boolean, idempotencyKey?: string }): Promise<{ created?: Models.MigrationCreated[]; cursor?: string | null; done?: boolean; dry_run?: boolean; linked?: number; manufacturers?: Models.MigrationManufacturer[]; scanned?: number; to_create?: Models.MigrationManufacturer[]; without_manufacturer?: number; would_link?: number }>;
     /**
      * Moves a catalog from the free text `attribute_values.common.manufacturer` to manufacturer records: one record per distinct name (trimmed, whitespace collapsed, case ignored — 'Paul Horn' and 'PAUL HORN' are one), each product linked through `manufacturer_id`. A name an existing record already carries — by name, or by the code it would get — is linked to that record instead of founding a second one. The free text is left where it is.
      * 
@@ -661,28 +603,35 @@ export class ProductsManufacturers {
      *
      * @param {string} cursor - The `cursor` the previous call answered — a product id — to continue where it stopped. Omitted or null starts at the first product.
      * @param {boolean} dryRun - True (the default) writes nothing. False creates the records and links the products.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ created?: Models.MigrationCreated[]; cursor?: string | null; done?: boolean; dry_run?: boolean; linked?: number; manufacturers?: Models.MigrationManufacturer[]; scanned?: number; to_create?: Models.MigrationManufacturer[]; without_manufacturer?: number; would_link?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersMigrate(cursor?: string, dryRun?: boolean): Promise<{}>;
+    productsManufacturersMigrate(cursor?: string, dryRun?: boolean, idempotencyKey?: string): Promise<{ created?: Models.MigrationCreated[]; cursor?: string | null; done?: boolean; dry_run?: boolean; linked?: number; manufacturers?: Models.MigrationManufacturer[]; scanned?: number; to_create?: Models.MigrationManufacturer[]; without_manufacturer?: number; would_link?: number }>;
     productsManufacturersMigrate(
-        paramsOrFirst?: { cursor?: string, dryRun?: boolean } | string,
-        ...rest: [(boolean)?]    
-    ): Promise<{}> {
-        let params: { cursor?: string, dryRun?: boolean };
+        paramsOrFirst?: { cursor?: string, dryRun?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?]    
+    ): Promise<{ created?: Models.MigrationCreated[]; cursor?: string | null; done?: boolean; dry_run?: boolean; linked?: number; manufacturers?: Models.MigrationManufacturer[]; scanned?: number; to_create?: Models.MigrationManufacturer[]; without_manufacturer?: number; would_link?: number }> {
+        let params: { cursor?: string, dryRun?: boolean, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean };
+            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 cursor: paramsOrFirst as string,
-                dryRun: rest[0] as boolean            
+                dryRun: rest[0] as boolean,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const cursor = params.cursor;
         const dryRun = params.dryRun;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/products/manufacturers/migrate';
@@ -696,7 +645,11 @@ export class ProductsManufacturers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -714,10 +667,15 @@ export class ProductsManufacturers {
      *
      * @param {string} params.name - The manufacturer's name as the source spells it.
      * @param {object} params.postalAddress - The manufacturer's postal address as the platform's address type (`country_code`, `organization_name`, `address_line1`, `postal_code`, `locality`, …). Optional; when sent it founds the record with it, or updates a matched record whose address differs.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ created?: boolean; manufacturer?: Models.Manufacturers; resolved?: 'created' | 'updated' | 'matched'; updated?: boolean }>}
      */
-    productsManufacturersResolve(params: { name: string, postalAddress?: object }): Promise<{}>;
+    productsManufacturersResolve(params: { name: string, postalAddress?: object, idempotencyKey?: string }): Promise<{ created?: boolean; manufacturer?: Models.Manufacturers; resolved?: 'created' | 'updated' | 'matched'; updated?: boolean }>;
     /**
      * The manufacturer record a name names — what an import calls instead of founding manufacturers its own way. The name is matched the way the migration matches it: trimmed, whitespace collapsed, case ignored, so 'Paul Horn' and 'PAUL HORN' are one; failing that, a record whose code the name would become. Nothing matches → the record is founded, assigned to no market. It matches and `postal_address` differs from the stored one → that address is written, with every check a manufacturer write applies. It matches and nothing differs → nothing is written. A second identical call therefore changes nothing and answers `resolved: matched`.
      * 
@@ -725,28 +683,35 @@ export class ProductsManufacturers {
      *
      * @param {string} name - The manufacturer's name as the source spells it.
      * @param {object} postalAddress - The manufacturer's postal address as the platform's address type (`country_code`, `organization_name`, `address_line1`, `postal_code`, `locality`, …). Optional; when sent it founds the record with it, or updates a matched record whose address differs.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ created?: boolean; manufacturer?: Models.Manufacturers; resolved?: 'created' | 'updated' | 'matched'; updated?: boolean }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersResolve(name: string, postalAddress?: object): Promise<{}>;
+    productsManufacturersResolve(name: string, postalAddress?: object, idempotencyKey?: string): Promise<{ created?: boolean; manufacturer?: Models.Manufacturers; resolved?: 'created' | 'updated' | 'matched'; updated?: boolean }>;
     productsManufacturersResolve(
-        paramsOrFirst: { name: string, postalAddress?: object } | string,
-        ...rest: [(object)?]    
-    ): Promise<{}> {
-        let params: { name: string, postalAddress?: object };
+        paramsOrFirst: { name: string, postalAddress?: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
+    ): Promise<{ created?: boolean; manufacturer?: Models.Manufacturers; resolved?: 'created' | 'updated' | 'matched'; updated?: boolean }> {
+        let params: { name: string, postalAddress?: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, postalAddress?: object };
+            params = (paramsOrFirst || {}) as { name: string, postalAddress?: object, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
-                postalAddress: rest[0] as object            
+                postalAddress: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const name = params.name;
         const postalAddress = params.postalAddress;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -763,7 +728,11 @@ export class ProductsManufacturers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -777,16 +746,53 @@ export class ProductsManufacturers {
     /**
      * Deletes the manufacturers in the trash for good, oldest first, up to 200 per call, each through the same checks as a second `DELETE`. One that is held is reported with its reason and the rest go on; `more` says another call has work left. Refused with 403 for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>}
      */
-    productsManufacturersEmptyTrash(): Promise<{}> {
+    productsManufacturersEmptyTrash(params?: { idempotencyKey?: string }): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>;
+    /**
+     * Deletes the manufacturers in the trash for good, oldest first, up to 200 per call, each through the same checks as a second `DELETE`. One that is held is reported with its reason and the rest go on; `more` says another call has work left. Refused with 403 for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsManufacturersEmptyTrash(idempotencyKey?: string): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>;
+    productsManufacturersEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/products/manufacturers/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -807,10 +813,15 @@ export class ProductsManufacturers {
      * An id no manufacturer of this tenant carries answers 404.
      *
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>}
      */
-    productsManufacturersDelete(params: { id: string }): Promise<{}>;
+    productsManufacturersDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>;
     /**
      * Moves one manufacturer to the trash — or, called on one that is already there, deletes it for good.
      * 
@@ -821,35 +832,47 @@ export class ProductsManufacturers {
      * An id no manufacturer of this tenant carries answers 404.
      *
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersDelete(id: string): Promise<{}>;
+    productsManufacturersDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>;
     productsManufacturersDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -908,11 +931,12 @@ export class ProductsManufacturers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -932,15 +956,15 @@ export class ProductsManufacturers {
      *
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {boolean} params.active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
-     * @param {object} params.aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
+     * @param {object | any[]} params.aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
      * @param {string} params.city - GPSR: city of the manufacturer's postal address.
      * @param {string} params.code - The manufacturer's stable identifier — what an import joins on and what survives a change of `name`. Unique per tenant. The migration from `attribute_values.common.manufacturer` derives it from the name (lower case, ASCII, underscores).
      * @param {string} params.country - GPSR: where the manufacturer is established — ISO 3166-1 alpha-2 in capitals (`DE`, `CN`, `TW`). Required on every create through this API (400 `invalid_country` otherwise). It decides whether a responsible person in the EEA is required: GPSR applies across the European Economic Area (EU plus Iceland, Liechtenstein, Norway), and a manufacturer outside it needs one. Null only on a record the free-text migration founded, which knew nothing but a name.
      * @param {string} params.deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} params.deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
-     * @param {object} params.descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
-     * @param {object} params.eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
+     * @param {object | any[]} params.descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
+     * @param {object | any[]} params.eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
      * @param {string} params.eeaResponsibleCity - GPSR: city of the responsible person in the EEA.
      * @param {string} params.eeaResponsibleCountry - GPSR: country of the responsible person in the EEA, ISO 3166-1 alpha-2 in upper case.
      * @param {string} params.eeaResponsibleEmail - GPSR: the electronic address of the responsible person in the EEA.
@@ -949,24 +973,29 @@ export class ProductsManufacturers {
      * @param {string} params.eeaResponsibleStreet - GPSR: street and house number of the responsible person in the EEA.
      * @param {string} params.email - GPSR: the e-mail address a buyer reaches the manufacturer at — the electronic contact GPSR requires. One `@`, no whitespace; the database refuses anything else.
      * @param {string} params.externalId - The key this manufacturer has in the system that owns it — a supplier number in the ERP, a GLN, the `MANUFACTURER_IDREF` of a BMEcat party. Unique per tenant where set.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.legalName - GPSR: the registered name of the manufacturer, legal form included — what the EU General Product Safety Regulation (Art. 19) requires an online offer to show. Often differs from `name`.
      * @param {string} params.logo - The logo, linked like a product's media: an asset code from `assets` (what `PUT /products/manufacturers/{id}/logo` and an import write; the search index resolves it to the asset's current address), or a delivery path in this platform's storage or an https URL (what the Cockpit's media picker writes). Null is no logo.
-     * @param {object} params.metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
+     * @param {object | any[]} params.metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
      * @param {string} params.name - The name the manufacturer trades under, as a buyer reads it on a product page — "Paul Horn", not the registered legal form. One spelling for every language: a brand name is not translated.
-     * @param {object} params.postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
+     * @param {object | any[]} params.postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
      * @param {string} params.postalCode - GPSR: postal code of the manufacturer's postal address.
      * @param {string} params.purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
-     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} params.street - GPSR: street and house number of the manufacturer's postal address.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} params.website - The manufacturer's public website. An http(s) URL with no whitespace; the database refuses anything else.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      */
-    productsManufacturersUpdate(params: { id: string, active?: boolean, aliases?: object, city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, name?: string, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string }): Promise<Models.Manufacturers>;
+    productsManufacturersUpdate(params: { id: string, active?: boolean, aliases?: object | any[], city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], name?: string, postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string }): Promise<Models.Manufacturers>;
     /**
      * Updates one manufacturer by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -976,15 +1005,15 @@ export class ProductsManufacturers {
      *
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {boolean} active - False when the merchant retired this entry. Records that already carry it keep it and every read still answers it, so a stored reference keeps resolving. It is no longer assigned anew: a write that newly names it answers 409 `entry_inactive`, and choice lists leave it out — filter a list with `?active=true` to build a picker. Default true.
-     * @param {object} aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
+     * @param {object | any[]} aliases - The other names this manufacturer is known by — spellings an import or an old catalog uses, such as 'F-tronic GmbH' for 'f-tronic'. `POST /products/manufacturers/resolve` and the migration match an alias like the name, so the old spelling lands on this record and founds no second one. A merge adds the merged records' names here. A list of names or null; each is trimmed, a repeat up to case and spacing is dropped, and anything else is refused with 400 `invalid_aliases`.
      * @param {string} city - GPSR: city of the manufacturer's postal address.
      * @param {string} code - The manufacturer's stable identifier — what an import joins on and what survives a change of `name`. Unique per tenant. The migration from `attribute_values.common.manufacturer` derives it from the name (lower case, ASCII, underscores).
      * @param {string} country - GPSR: where the manufacturer is established — ISO 3166-1 alpha-2 in capitals (`DE`, `CN`, `TW`). Required on every create through this API (400 `invalid_country` otherwise). It decides whether a responsible person in the EEA is required: GPSR applies across the European Economic Area (EU plus Iceland, Liechtenstein, Norway), and a manufacturer outside it needs one. Null only on a record the free-text migration founded, which knew nothing but a name.
      * @param {string} deletedAt - When the record went to the trash; null while it is live. A record in the trash acts nowhere — lists leave it out unless asked with `trashed`, and the grid, the batch read and the category rules ignore it — but a read by its id still answers it, so every reference to it keeps resolving. Written by `DELETE` and cleared by `POST …/{id}/restore`, never by an update.
      * @param {string} deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
-     * @param {object} descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
-     * @param {object} eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
+     * @param {object | any[]} descriptions - What the manufacturer is, for a brand page or a product page, one text per locale key. A locale key is the WRITE KEY of this tenant's locale policy (`GET /v1/markets/locale-policy`, `locales[].write`): the bare language (`de`) when the tenant keys translations by language, the full locale (`de-DE`) when it keys them by region. Another spelling of the same locale (`de_DE`, `de-de`, `deu`) is accepted and stored under that key; a language no market of the tenant configures is refused with 422 `unknown_locale`, a bare language two regional keys share with 422 `ambiguous_locale`, and anything that is not a language tag with 422 `invalid_locale`. The database refuses any key that is not `xx` or `xx-YY` whichever way it is written.
+     * @param {object | any[]} eeaResponsibleAddress - GPSR: the responsible person's postal address in the EEA as the platform's address type, kept in step with the flat `eea_responsible_street`, `eea_responsible_postal_code`, `eea_responsible_city`, `eea_responsible_country` the same way `postal_address` is with its columns; `organization_name` is `eea_responsible_name`. The e-mail stays in `eea_responsible_email`.
      * @param {string} eeaResponsibleCity - GPSR: city of the responsible person in the EEA.
      * @param {string} eeaResponsibleCountry - GPSR: country of the responsible person in the EEA, ISO 3166-1 alpha-2 in upper case.
      * @param {string} eeaResponsibleEmail - GPSR: the electronic address of the responsible person in the EEA.
@@ -993,46 +1022,51 @@ export class ProductsManufacturers {
      * @param {string} eeaResponsibleStreet - GPSR: street and house number of the responsible person in the EEA.
      * @param {string} email - GPSR: the e-mail address a buyer reaches the manufacturer at — the electronic contact GPSR requires. One `@`, no whitespace; the database refuses anything else.
      * @param {string} externalId - The key this manufacturer has in the system that owns it — a supplier number in the ERP, a GLN, the `MANUFACTURER_IDREF` of a BMEcat party. Unique per tenant where set.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} legalName - GPSR: the registered name of the manufacturer, legal form included — what the EU General Product Safety Regulation (Art. 19) requires an online offer to show. Often differs from `name`.
      * @param {string} logo - The logo, linked like a product's media: an asset code from `assets` (what `PUT /products/manufacturers/{id}/logo` and an import write; the search index resolves it to the asset's current address), or a delivery path in this platform's storage or an https URL (what the Cockpit's media picker writes). Null is no logo.
-     * @param {object} metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
+     * @param {object | any[]} metadata - Free-form jsonb this tenant owns, for anything about a manufacturer this app does not model. Nothing here reads it.
      * @param {string} name - The name the manufacturer trades under, as a buyer reads it on a product page — "Paul Horn", not the registered legal form. One spelling for every language: a brand name is not translated.
-     * @param {object} postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
+     * @param {object | any[]} postalAddress - GPSR: the manufacturer's postal address as the platform's address type (customers' `address.schema.json`, `$id` …/address/1.0.0): `country_code`, `organization_name`, `address_line1`–`3`, `postal_code`, `locality`, a region, and `formatted`, the lines as an offer prints them (Latin layout, country last). A write may send this OR the flat `street`, `postal_code`, `city`, `country`; both are stored in step. Sent here it is validated in full against the country's rules; the flat columns are then written from it, and `organization_name` becomes `legal_name`. A read answers it for every row: one written before the type existed gets it mapped from the flat columns, without the row being rewritten. Sending back what a read answered counts as not sending it. Null while the record holds no street, postal code or city. Refused with 400 `invalid_address`, naming the field.
      * @param {string} postalCode - GPSR: postal code of the manufacturer's postal address.
      * @param {string} purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
-     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} street - GPSR: street and house number of the manufacturer's postal address.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} website - The manufacturer's public website. An http(s) URL with no whitespace; the database refuses anything else.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersUpdate(id: string, active?: boolean, aliases?: object, city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, name?: string, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string): Promise<Models.Manufacturers>;
+    productsManufacturersUpdate(id: string, active?: boolean, aliases?: object | any[], city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], name?: string, postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string): Promise<Models.Manufacturers>;
     productsManufacturersUpdate(
-        paramsOrFirst: { id: string, active?: boolean, aliases?: object, city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, name?: string, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string } | string,
-        ...rest: [(boolean)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, aliases?: object | any[], city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], name?: string, postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (string)?, (string)?, (object | any[])?, (string)?, (object | any[])?, (string)?, (string)?, (string)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Manufacturers> {
-        let params: { id: string, active?: boolean, aliases?: object, city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, name?: string, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string };
+        let params: { id: string, active?: boolean, aliases?: object | any[], city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], name?: string, postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, aliases?: object, city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object, eeaResponsibleAddress?: object, eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object, legalName?: string, logo?: string, metadata?: object, name?: string, postalAddress?: object, postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object, sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, aliases?: object | any[], city?: string, code?: string, country?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, descriptions?: object | any[], eeaResponsibleAddress?: object | any[], eeaResponsibleCity?: string, eeaResponsibleCountry?: string, eeaResponsibleEmail?: string, eeaResponsibleName?: string, eeaResponsiblePostalCode?: string, eeaResponsibleStreet?: string, email?: string, externalId?: string, externalRefs?: object | any[], legalName?: string, logo?: string, metadata?: object | any[], name?: string, postalAddress?: object | any[], postalCode?: string, purgeAt?: string, purgeBlockedReason?: string, sourceData?: object | any[], sourceSyncedAt?: string, street?: string, trashBatch?: string, website?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 active: rest[0] as boolean,
-                aliases: rest[1] as object,
+                aliases: rest[1] as object | any[],
                 city: rest[2] as string,
                 code: rest[3] as string,
                 country: rest[4] as string,
                 deletedAt: rest[5] as string,
                 deletedBy: rest[6] as string,
                 deletedById: rest[7] as string,
-                descriptions: rest[8] as object,
-                eeaResponsibleAddress: rest[9] as object,
+                descriptions: rest[8] as object | any[],
+                eeaResponsibleAddress: rest[9] as object | any[],
                 eeaResponsibleCity: rest[10] as string,
                 eeaResponsibleCountry: rest[11] as string,
                 eeaResponsibleEmail: rest[12] as string,
@@ -1041,20 +1075,21 @@ export class ProductsManufacturers {
                 eeaResponsibleStreet: rest[15] as string,
                 email: rest[16] as string,
                 externalId: rest[17] as string,
-                externalRefs: rest[18] as object,
+                externalRefs: rest[18] as object | any[],
                 legalName: rest[19] as string,
                 logo: rest[20] as string,
-                metadata: rest[21] as object,
+                metadata: rest[21] as object | any[],
                 name: rest[22] as string,
-                postalAddress: rest[23] as object,
+                postalAddress: rest[23] as object | any[],
                 postalCode: rest[24] as string,
                 purgeAt: rest[25] as string,
                 purgeBlockedReason: rest[26] as string,
-                sourceData: rest[27] as object,
+                sourceData: rest[27] as object | any[],
                 sourceSyncedAt: rest[28] as string,
                 street: rest[29] as string,
                 trashBatch: rest[30] as string,
-                website: rest[31] as string            
+                website: rest[31] as string,
+                idempotencyKey: rest[32] as string            
             };
         }
         
@@ -1091,12 +1126,13 @@ export class ProductsManufacturers {
         const street = params.street;
         const trashBatch = params.trashBatch;
         const website = params.website;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1197,7 +1233,11 @@ export class ProductsManufacturers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1213,21 +1253,21 @@ export class ProductsManufacturers {
      *
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ address_lines?: string[] | null; code?: string; complete?: boolean; eea_responsible_address_lines?: string[] | null; eea_responsible_required?: boolean | null; id?: string; missing?: string[] }>}
      */
-    productsManufacturersGpsr(params: { id: string }): Promise<{}>;
+    productsManufacturersGpsr(params: { id: string }): Promise<{ address_lines?: string[] | null; code?: string; complete?: boolean; eea_responsible_address_lines?: string[] | null; eea_responsible_required?: boolean | null; id?: string; missing?: string[] }>;
     /**
      * Which of the data the EU General Product Safety Regulation (GPSR) requires an online offer to name about its manufacturer this record carries, and which it is missing: the legal name, a postal address with country and an e-mail address, always; and for a manufacturer outside the European Economic Area (EU plus Iceland, Liechtenstein, Norway) the responsible person in the EEA with address and e-mail. The same rule as the stored `gpsr_complete` column, spelled out per field so a form can say what to fill in. It also answers both addresses as an offer prints them (`address_lines`, `eea_responsible_address_lines`), so a product page or a printout shows the lines rather than assembling them. Writes nothing.
      *
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ address_lines?: string[] | null; code?: string; complete?: boolean; eea_responsible_address_lines?: string[] | null; eea_responsible_required?: boolean | null; id?: string; missing?: string[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersGpsr(id: string): Promise<{}>;
+    productsManufacturersGpsr(id: string): Promise<{ address_lines?: string[] | null; code?: string; complete?: boolean; eea_responsible_address_lines?: string[] | null; eea_responsible_required?: boolean | null; id?: string; missing?: string[] }>;
     productsManufacturersGpsr(
         paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
+    ): Promise<{ address_lines?: string[] | null; code?: string; complete?: boolean; eea_responsible_address_lines?: string[] | null; eea_responsible_required?: boolean | null; id?: string; missing?: string[] }> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1244,11 +1284,12 @@ export class ProductsManufacturers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}/gpsr'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}/gpsr'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1263,43 +1304,60 @@ export class ProductsManufacturers {
      * Clears the manufacturer's `logo`, so a brand page shows its name instead. Reach for it when a logo is wrong or outdated and there is no replacement yet; to swap one logo for another, set the new one directly. The asset or the stored file it pointed at is left alone — other records, or a product's media, may still show it.
      *
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      */
-    productsManufacturersLogoRemove(params: { id: string }): Promise<Models.Manufacturers>;
+    productsManufacturersLogoRemove(params: { id: string, idempotencyKey?: string }): Promise<Models.Manufacturers>;
     /**
      * Clears the manufacturer's `logo`, so a brand page shows its name instead. Reach for it when a logo is wrong or outdated and there is no replacement yet; to swap one logo for another, set the new one directly. The asset or the stored file it pointed at is left alone — other records, or a product's media, may still show it.
      *
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersLogoRemove(id: string): Promise<Models.Manufacturers>;
+    productsManufacturersLogoRemove(id: string, idempotencyKey?: string): Promise<Models.Manufacturers>;
     productsManufacturersLogoRemove(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.Manufacturers> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}/logo'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}/logo'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1316,46 +1374,58 @@ export class ProductsManufacturers {
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} params.assetId - An asset of this catalog; its code becomes the logo link. It needs a delivery path or an external URL already.
      * @param {string} params.xpath - A delivery path in the platform storage, or an https URL.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      */
-    productsManufacturersLogoSet(params: { id: string, assetId?: string, xpath?: string }): Promise<Models.Manufacturers>;
+    productsManufacturersLogoSet(params: { id: string, assetId?: string, xpath?: string, idempotencyKey?: string }): Promise<Models.Manufacturers>;
     /**
      * Links the manufacturer's `logo` to an asset of this catalog by its code — the search index resolves it to the asset's current delivery path or URL, so a moved logo follows on its own — or sets a path or https URL given directly. Uploading the bytes is the storage service's job (the Cockpit's media picker does it and writes the path through the plain update); this call is for a logo that already exists as an asset, which is the case after an import.
      *
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} assetId - An asset of this catalog; its code becomes the logo link. It needs a delivery path or an external URL already.
      * @param {string} xpath - A delivery path in the platform storage, or an https URL.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Manufacturers>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersLogoSet(id: string, assetId?: string, xpath?: string): Promise<Models.Manufacturers>;
+    productsManufacturersLogoSet(id: string, assetId?: string, xpath?: string, idempotencyKey?: string): Promise<Models.Manufacturers>;
     productsManufacturersLogoSet(
-        paramsOrFirst: { id: string, assetId?: string, xpath?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { id: string, assetId?: string, xpath?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.Manufacturers> {
-        let params: { id: string, assetId?: string, xpath?: string };
+        let params: { id: string, assetId?: string, xpath?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, assetId?: string, xpath?: string };
+            params = (paramsOrFirst || {}) as { id: string, assetId?: string, xpath?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 assetId: rest[0] as string,
-                xpath: rest[1] as string            
+                xpath: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const assetId = params.assetId;
         const xpath = params.xpath;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}/logo'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}/logo'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof assetId !== 'undefined') {
             apiPayload['asset_id'] = assetId;
@@ -1366,7 +1436,11 @@ export class ProductsManufacturers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1391,10 +1465,15 @@ export class ProductsManufacturers {
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string[]} params.from - The manufacturers to merge into the one in the path, in the order their data fills its gaps.
      * @param {boolean} params.dryRun - True (the default) writes nothing. False merges.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ aliases?: string[]; conflicts?: Models.MergeConflict[]; done?: boolean; dry_run?: boolean; fill?: Models.MergeFill[]; moved?: number; remaining?: number; sources?: Models.MergeSource[]; target?: Models.MergeTarget; trashed?: string[]; would_move?: number; would_trash?: string[] }>}
      */
-    productsManufacturersMerge(params: { id: string, from: string[], dryRun?: boolean }): Promise<{}>;
+    productsManufacturersMerge(params: { id: string, from: string[], dryRun?: boolean, idempotencyKey?: string }): Promise<{ aliases?: string[]; conflicts?: Models.MergeConflict[]; done?: boolean; dry_run?: boolean; fill?: Models.MergeFill[]; moved?: number; remaining?: number; sources?: Models.MergeSource[]; target?: Models.MergeTarget; trashed?: string[]; would_move?: number; would_trash?: string[] }>;
     /**
      * Folds the manufacturers named in `from` into the one in the path, which stays. The way to clean up records of one manufacturer founded in several spellings — 'f-tronic' and 'F-tronic GmbH' — after a migration or an import.
      * 
@@ -1409,30 +1488,37 @@ export class ProductsManufacturers {
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string[]} from - The manufacturers to merge into the one in the path, in the order their data fills its gaps.
      * @param {boolean} dryRun - True (the default) writes nothing. False merges.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ aliases?: string[]; conflicts?: Models.MergeConflict[]; done?: boolean; dry_run?: boolean; fill?: Models.MergeFill[]; moved?: number; remaining?: number; sources?: Models.MergeSource[]; target?: Models.MergeTarget; trashed?: string[]; would_move?: number; would_trash?: string[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersMerge(id: string, from: string[], dryRun?: boolean): Promise<{}>;
+    productsManufacturersMerge(id: string, from: string[], dryRun?: boolean, idempotencyKey?: string): Promise<{ aliases?: string[]; conflicts?: Models.MergeConflict[]; done?: boolean; dry_run?: boolean; fill?: Models.MergeFill[]; moved?: number; remaining?: number; sources?: Models.MergeSource[]; target?: Models.MergeTarget; trashed?: string[]; would_move?: number; would_trash?: string[] }>;
     productsManufacturersMerge(
-        paramsOrFirst: { id: string, from: string[], dryRun?: boolean } | string,
-        ...rest: [(string[])?, (boolean)?]    
-    ): Promise<{}> {
-        let params: { id: string, from: string[], dryRun?: boolean };
+        paramsOrFirst: { id: string, from: string[], dryRun?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (boolean)?, (string)?]    
+    ): Promise<{ aliases?: string[]; conflicts?: Models.MergeConflict[]; done?: boolean; dry_run?: boolean; fill?: Models.MergeFill[]; moved?: number; remaining?: number; sources?: Models.MergeSource[]; target?: Models.MergeTarget; trashed?: string[]; would_move?: number; would_trash?: string[] }> {
+        let params: { id: string, from: string[], dryRun?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, from: string[], dryRun?: boolean };
+            params = (paramsOrFirst || {}) as { id: string, from: string[], dryRun?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 from: rest[0] as string[],
-                dryRun: rest[1] as boolean            
+                dryRun: rest[1] as boolean,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const from = params.from;
         const dryRun = params.dryRun;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1441,7 +1527,7 @@ export class ProductsManufacturers {
             throw new RevenexxException('Missing required parameter: "from"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}/merge'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}/merge'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof dryRun !== 'undefined') {
             apiPayload['dry_run'] = dryRun;
@@ -1452,7 +1538,11 @@ export class ProductsManufacturers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1471,9 +1561,9 @@ export class ProductsManufacturers {
      * @param {number} params.offset - Rows to skip. Default 0.
      * @param {string} params.order - One column and a direction, `column.asc` or `column.desc`. Default `sku.asc`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ManufacturerProduct[]; manufacturer?: Models.ManufacturerRef; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsManufacturersProducts(params: { id: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    productsManufacturersProducts(params: { id: string, limit?: number, offset?: number, order?: string }): Promise<{ items?: Models.ManufacturerProduct[]; manufacturer?: Models.ManufacturerRef; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The products linked to one manufacturer through `products.manufacturer_id`, paged — what a brand page lists and what an operator checks before deleting a manufacturer. A product that still names the manufacturer only in the older free text `attribute_values.common.manufacturer` is not listed: it is not linked yet, and `POST /products/manufacturers/migrate` is what links it. Answers the short product shape; read a product by id for the whole row.
      *
@@ -1482,14 +1572,14 @@ export class ProductsManufacturers {
      * @param {number} offset - Rows to skip. Default 0.
      * @param {string} order - One column and a direction, `column.asc` or `column.desc`. Default `sku.asc`.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.ManufacturerProduct[]; manufacturer?: Models.ManufacturerRef; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersProducts(id: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    productsManufacturersProducts(id: string, limit?: number, offset?: number, order?: string): Promise<{ items?: Models.ManufacturerProduct[]; manufacturer?: Models.ManufacturerRef; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsManufacturersProducts(
         paramsOrFirst: { id: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.ManufacturerProduct[]; manufacturer?: Models.ManufacturerRef; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id: string, limit?: number, offset?: number, order?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1512,20 +1602,15 @@ export class ProductsManufacturers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}/products'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}/products'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1542,45 +1627,62 @@ export class ProductsManufacturers {
      * Restoring needs the same right as deleting.
      *
      * @param {string} params.id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ id?: string; restored?: string[]; status?: 'restored' }>}
      */
-    productsManufacturersRestore(params: { id: string }): Promise<{}>;
+    productsManufacturersRestore(params: { id: string, idempotencyKey?: string }): Promise<{ id?: string; restored?: string[]; status?: 'restored' }>;
     /**
      * Brings a manufacturer back from the trash, together with every record that went with it (its `trash_batch`). A record trashed on its own before stays in the trash. Everything that pointed at it acts again as it did, because nothing was changed when it went.
      * 
      * Restoring needs the same right as deleting.
      *
      * @param {string} id - The `manufacturers` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/manufacturers`. An id no manufacturer of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ id?: string; restored?: string[]; status?: 'restored' }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsManufacturersRestore(id: string): Promise<{}>;
+    productsManufacturersRestore(id: string, idempotencyKey?: string): Promise<{ id?: string; restored?: string[]; status?: 'restored' }>;
     productsManufacturersRestore(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ id?: string; restored?: string[]; status?: 'restored' }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/manufacturers/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/products/manufacturers/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

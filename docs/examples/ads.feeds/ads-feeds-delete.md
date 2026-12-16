@@ -10,7 +10,8 @@ const client = new Client()
 const adsFeeds = new AdsFeeds(client);
 
 const result = await adsFeeds.adsFeedsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

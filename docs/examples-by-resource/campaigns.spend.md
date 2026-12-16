@@ -48,7 +48,8 @@ const client = new Client()
 const campaignsSpend = new CampaignsSpend(client);
 
 const result = await campaignsSpend.campaignsSpendImport({
-    rows: []
+    rows: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

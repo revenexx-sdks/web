@@ -24,7 +24,8 @@ const result = await customersValueLists.customersPaymentTermsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Net 30 days', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

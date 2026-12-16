@@ -13,7 +13,8 @@ const result = await costCenters.costCentersContactLimitsCreate({
     contactId: '',
     currency: '', // optional
     metadata: {}, // optional
-    monetaryLimit: 9.99 // optional
+    monetaryLimit: 9.99, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

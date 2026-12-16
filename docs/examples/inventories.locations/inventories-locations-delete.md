@@ -10,7 +10,8 @@ const client = new Client()
 const inventoriesLocations = new InventoriesLocations(client);
 
 const result = await inventoriesLocations.inventoriesLocationsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

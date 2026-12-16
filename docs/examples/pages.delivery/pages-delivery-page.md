@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PagesDelivery } from "@revenexx/sdk";
+import { Client, PagesDelivery, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,9 @@ const result = await pagesDelivery.pagesDeliveryPage({
     id: '', // optional
     langcode: 'de', // optional
     audiences: 'newsletter-de,stammkunden', // optional
-    consents: 'marketing,analytics' // optional
+    consents: 'marketing,analytics', // optional
+    route: '/', // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);

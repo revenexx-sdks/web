@@ -10,7 +10,8 @@ const client = new Client()
 const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorTakeOwnership({
-    pageId: ''
+    pageId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

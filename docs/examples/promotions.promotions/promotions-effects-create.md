@@ -29,7 +29,8 @@ const result = await promotionsPromotions.promotionsEffectsCreate({
     targetScope: TargetScope.UnitPrice, // optional
     unitChoice: UnitChoice.Cheapest, // optional
     unitPosition: 1, // optional
-    valueType: ValueType.Percentage // optional
+    valueType: ValueType.Percentage, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

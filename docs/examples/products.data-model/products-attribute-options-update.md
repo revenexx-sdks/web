@@ -38,7 +38,8 @@ const result = await productsDataModel.productsAttributeOptionsUpdate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     swatch: {
         "hex": "#c0c0c0"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

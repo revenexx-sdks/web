@@ -12,7 +12,8 @@ const pagesEditor = new PagesEditor(client);
 const result = await pagesEditor.pagesEditorPreviewGrant({
     pageId: '',
     actor: {}, // optional
-    ttlHours: 1 // optional
+    ttlHours: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

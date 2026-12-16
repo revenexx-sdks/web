@@ -22,7 +22,8 @@ const result = await tagManagerTags.tagManagerTagsCreate({
     purposeCode: '', // optional
     registryKey: '', // optional
     scriptUrl: '', // optional
-    vendorCode: '' // optional
+    vendorCode: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const journeysTemplates = new JourneysTemplates(client);
 
 const result = await journeysTemplates.journeysTemplatesEnsure({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

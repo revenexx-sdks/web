@@ -81,7 +81,8 @@ const result = await campaignsCampaigns.campaignsCampaignsCreate({
     startsAt: '2026-01-01T12:00:00Z', // optional
     status: CampaignsCampaignsCreateStatus.Draft, // optional
     tags: null, // optional
-    utmCampaign: '' // optional
+    utmCampaign: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -102,7 +103,9 @@ const client = new Client()
 
 const campaignsCampaigns = new CampaignsCampaigns(client);
 
-const result = await campaignsCampaigns.campaignsCampaignsEmptyTrash();
+const result = await campaignsCampaigns.campaignsCampaignsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -122,7 +125,9 @@ const client = new Client()
 
 const campaignsCampaigns = new CampaignsCampaigns(client);
 
-const result = await campaignsCampaigns.campaignsCampaignsPurge();
+const result = await campaignsCampaigns.campaignsCampaignsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -143,7 +148,8 @@ const client = new Client()
 const campaignsCampaigns = new CampaignsCampaigns(client);
 
 const result = await campaignsCampaigns.campaignsCampaignsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -207,7 +213,8 @@ const result = await campaignsCampaigns.campaignsCampaignsUpdate({
     startsAt: '2026-01-01T12:00:00Z', // optional
     status: CampaignsCampaignsCreateStatus.Draft, // optional
     tags: null, // optional
-    utmCampaign: '' // optional
+    utmCampaign: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -240,7 +247,8 @@ const result = await campaignsCampaigns.campaignsCampaignsAttach({
     libraryItemId: '', // optional
     mailingId: '', // optional
     pageId: '', // optional
-    promotionId: '' // optional
+    promotionId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -263,7 +271,8 @@ const campaignsCampaigns = new CampaignsCampaigns(client);
 
 const result = await campaignsCampaigns.campaignsCampaignsCollect({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -296,7 +305,8 @@ const result = await campaignsCampaigns.campaignsCampaignsDetach({
     libraryItemId: '', // optional
     mailingId: '', // optional
     pageId: '', // optional
-    promotionId: '' // optional
+    promotionId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -323,7 +333,8 @@ const result = await campaignsCampaigns.campaignsCampaignsLinks({
     url: '',
     content: '', // optional
     source: '', // optional
-    term: '' // optional
+    term: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -368,7 +379,8 @@ const client = new Client()
 const campaignsCampaigns = new CampaignsCampaigns(client);
 
 const result = await campaignsCampaigns.campaignsCampaignsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

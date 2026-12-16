@@ -60,9 +60,9 @@ export class ProductsAssets {
      * @param {string} params.purgeAt - Exact match on `purge_at`. When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Exact match on `purge_blocked_reason`. Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultAssetsFilter; items?: Models.Assets[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsAssetsList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, assetFamilyId?: string, code?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, fileName?: string, fileFormat?: string, fileSize?: number, fileSizeLabel?: string, rightsHolder?: string, license?: License, usageRights?: string, licenseValidFrom?: string, licenseValidUntil?: string, copyrightNotice?: string, rightsOrigin?: string, attributeValues?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
+    productsAssetsList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, assetFamilyId?: string, code?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, fileName?: string, fileFormat?: string, fileSize?: number, fileSizeLabel?: string, rightsHolder?: string, license?: License, usageRights?: string, licenseValidFrom?: string, licenseValidUntil?: string, copyrightNotice?: string, rightsOrigin?: string, attributeValues?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{ filter?: Models.DefaultAssetsFilter; items?: Models.Assets[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One piece of media in the decoupled asset domain. The bytes live either in this platform's object store (`source: "storage"` with a `storage_asset_id` that survives a rename) or on somebody else's host (`source: "external"` with an `external_url`), and the database enforces the pair so neither half can be stored alone. A product points at an asset by its code through a media attribute; there is no product-to-asset link table in this app.
      * 
@@ -108,14 +108,14 @@ export class ProductsAssets {
      * @param {string} purgeAt - Exact match on `purge_at`. When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Exact match on `purge_blocked_reason`. Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultAssetsFilter; items?: Models.Assets[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsAssetsList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, assetFamilyId?: string, code?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, fileName?: string, fileFormat?: string, fileSize?: number, fileSizeLabel?: string, rightsHolder?: string, license?: License, usageRights?: string, licenseValidFrom?: string, licenseValidUntil?: string, copyrightNotice?: string, rightsOrigin?: string, attributeValues?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
+    productsAssetsList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, assetFamilyId?: string, code?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, fileName?: string, fileFormat?: string, fileSize?: number, fileSizeLabel?: string, rightsHolder?: string, license?: License, usageRights?: string, licenseValidFrom?: string, licenseValidUntil?: string, copyrightNotice?: string, rightsOrigin?: string, attributeValues?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{ filter?: Models.DefaultAssetsFilter; items?: Models.Assets[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsAssetsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, assetFamilyId?: string, code?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, fileName?: string, fileFormat?: string, fileSize?: number, fileSizeLabel?: string, rightsHolder?: string, license?: License, usageRights?: string, licenseValidFrom?: string, licenseValidUntil?: string, copyrightNotice?: string, rightsOrigin?: string, attributeValues?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
         ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (string)?, (DocumentsDocumentsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (License)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultAssetsFilter; items?: Models.Assets[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, assetFamilyId?: string, code?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, fileName?: string, fileFormat?: string, fileSize?: number, fileSizeLabel?: string, rightsHolder?: string, license?: License, usageRights?: string, licenseValidFrom?: string, licenseValidUntil?: string, copyrightNotice?: string, rightsOrigin?: string, attributeValues?: string, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -199,114 +199,45 @@ export class ProductsAssets {
 
         const apiPath = '/v1/products/assets';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof assetFamilyId !== 'undefined') {
-            apiPayload['asset_family_id'] = assetFamilyId;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof storageAssetId !== 'undefined') {
-            apiPayload['storage_asset_id'] = storageAssetId;
-        }
-        if (typeof deliveryPath !== 'undefined') {
-            apiPayload['delivery_path'] = deliveryPath;
-        }
-        if (typeof externalUrl !== 'undefined') {
-            apiPayload['external_url'] = externalUrl;
-        }
-        if (typeof fileName !== 'undefined') {
-            apiPayload['file_name'] = fileName;
-        }
-        if (typeof fileFormat !== 'undefined') {
-            apiPayload['file_format'] = fileFormat;
-        }
-        if (typeof fileSize !== 'undefined') {
-            apiPayload['file_size'] = fileSize;
-        }
-        if (typeof fileSizeLabel !== 'undefined') {
-            apiPayload['file_size_label'] = fileSizeLabel;
-        }
-        if (typeof rightsHolder !== 'undefined') {
-            apiPayload['rights_holder'] = rightsHolder;
-        }
-        if (typeof license !== 'undefined') {
-            apiPayload['license'] = license;
-        }
-        if (typeof usageRights !== 'undefined') {
-            apiPayload['usage_rights'] = usageRights;
-        }
-        if (typeof licenseValidFrom !== 'undefined') {
-            apiPayload['license_valid_from'] = licenseValidFrom;
-        }
-        if (typeof licenseValidUntil !== 'undefined') {
-            apiPayload['license_valid_until'] = licenseValidUntil;
-        }
-        if (typeof copyrightNotice !== 'undefined') {
-            apiPayload['copyright_notice'] = copyrightNotice;
-        }
-        if (typeof rightsOrigin !== 'undefined') {
-            apiPayload['rights_origin'] = rightsOrigin;
-        }
-        if (typeof attributeValues !== 'undefined') {
-            apiPayload['attribute_values'] = attributeValues;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof externalRefs !== 'undefined') {
-            apiPayload['external_refs'] = externalRefs;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof sourceData !== 'undefined') {
-            apiPayload['source_data'] = sourceData;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof deletedAt !== 'undefined') {
-            apiPayload['deleted_at'] = deletedAt;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeAt !== 'undefined') {
-            apiPayload['purge_at'] = purgeAt;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "asset_family_id", assetFamilyId);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "storage_asset_id", storageAssetId);
+        Client.appendQuery(uri, "delivery_path", deliveryPath);
+        Client.appendQuery(uri, "external_url", externalUrl);
+        Client.appendQuery(uri, "file_name", fileName);
+        Client.appendQuery(uri, "file_format", fileFormat);
+        Client.appendQuery(uri, "file_size", fileSize);
+        Client.appendQuery(uri, "file_size_label", fileSizeLabel);
+        Client.appendQuery(uri, "rights_holder", rightsHolder);
+        Client.appendQuery(uri, "license", license);
+        Client.appendQuery(uri, "usage_rights", usageRights);
+        Client.appendQuery(uri, "license_valid_from", licenseValidFrom);
+        Client.appendQuery(uri, "license_valid_until", licenseValidUntil);
+        Client.appendQuery(uri, "copyright_notice", copyrightNotice);
+        Client.appendQuery(uri, "rights_origin", rightsOrigin);
+        Client.appendQuery(uri, "attribute_values", attributeValues);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "external_refs", externalRefs);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "source_data", sourceData);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "deleted_at", deletedAt);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_at", purgeAt);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -326,7 +257,7 @@ export class ProductsAssets {
      *
      * @param {string} params.assetFamilyId - The asset family this asset belongs to — which attributes it carries and how its file is named. A create falls back to the `default_asset_family` tenant setting when the body names none.
      * @param {string} params.code - The asset's stable identifier within its family — the value a product's media attribute stores. Unique per family.
-     * @param {object} params.attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
+     * @param {object | any[]} params.attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
 
 Four buckets, and an attribute's own flags decide which one it writes to:
 
@@ -354,7 +285,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} params.deliveryPath - The path the CDN serves this asset under — the convenient value for rendering. It changes when the file is moved, so never join on it.
      * @param {string} params.externalId - The key this asset has in the DAM that owns it, and what a media import upserts on. Neither of the other two ids can serve: `code` is unique only within its asset family, and `storage_asset_id` names the BYTES in this platform's store rather than the record in somebody else's system. Unique per tenant where set.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.externalUrl - Absolute URL of an externally hosted file. Required when `source` is `external`, and accepted only when the tenant has `allow_external_media` on and the host is on its `external_media_allowed_hosts` list — `POST /products/assets` is the only place an external URL can enter the catalog, so it is the only place those are enforced.
      * @param {string} params.fileFormat - The file's format in capitals, from the extension of `file_name` when the caller sends none — what a media list shows in its format column.
      * @param {string} params.fileName - The file name, as a person reads it in a list of media. Sent by the caller, or taken from the last segment of `delivery_path` (an external asset: of `external_url`) on a write through this app that leaves it out.
@@ -367,15 +298,20 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} params.rightsHolder - Who made the asset or holds its rights — a photographer, an agency, the manufacturer.
      * @param {string} params.rightsOrigin - Where the asset was obtained — the agency, portal or contract it came from.
      * @param {AssetsSource} params.source - Where the bytes live: 'storage' is this platform's object store and needs `storage_asset_id`, 'external' is somebody else's host and needs `external_url`. The database enforces the pair, so neither half can be stored on its own.
-     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} params.storageAssetId - The stable `ast_…` id of the storage object. It survives a rename or a folder move, which is exactly why it and not the delivery path is the identifier. Required when `source` is `storage`.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} params.usageRights - What the licence allows and forbids, in words — media, regions, channels, an embargo.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assets>}
      */
-    productsAssetsCreate(params: { assetFamilyId: string, code: string, attributeValues?: object, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string }): Promise<Models.Assets>;
+    productsAssetsCreate(params: { assetFamilyId: string, code: string, attributeValues?: object | any[], copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string }): Promise<Models.Assets>;
     /**
      * Creates one asset and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -385,7 +321,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      *
      * @param {string} assetFamilyId - The asset family this asset belongs to — which attributes it carries and how its file is named. A create falls back to the `default_asset_family` tenant setting when the body names none.
      * @param {string} code - The asset's stable identifier within its family — the value a product's media attribute stores. Unique per family.
-     * @param {object} attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
+     * @param {object | any[]} attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
 
 Four buckets, and an attribute's own flags decide which one it writes to:
 
@@ -413,7 +349,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} deliveryPath - The path the CDN serves this asset under — the convenient value for rendering. It changes when the file is moved, so never join on it.
      * @param {string} externalId - The key this asset has in the DAM that owns it, and what a media import upserts on. Neither of the other two ids can serve: `code` is unique only within its asset family, and `storage_asset_id` names the BYTES in this platform's store rather than the record in somebody else's system. Unique per tenant where set.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} externalUrl - Absolute URL of an externally hosted file. Required when `source` is `external`, and accepted only when the tenant has `allow_external_media` on and the host is on its `external_media_allowed_hosts` list — `POST /products/assets` is the only place an external URL can enter the catalog, so it is the only place those are enforced.
      * @param {string} fileFormat - The file's format in capitals, from the extension of `file_name` when the caller sends none — what a media list shows in its format column.
      * @param {string} fileName - The file name, as a person reads it in a list of media. Sent by the caller, or taken from the last segment of `delivery_path` (an external asset: of `external_url`) on a write through this app that leaves it out.
@@ -426,36 +362,41 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} rightsHolder - Who made the asset or holds its rights — a photographer, an agency, the manufacturer.
      * @param {string} rightsOrigin - Where the asset was obtained — the agency, portal or contract it came from.
      * @param {AssetsSource} source - Where the bytes live: 'storage' is this platform's object store and needs `storage_asset_id`, 'external' is somebody else's host and needs `external_url`. The database enforces the pair, so neither half can be stored on its own.
-     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} storageAssetId - The stable `ast_…` id of the storage object. It survives a rename or a folder move, which is exactly why it and not the delivery path is the identifier. Required when `source` is `storage`.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} usageRights - What the licence allows and forbids, in words — media, regions, channels, an embargo.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assets>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsAssetsCreate(assetFamilyId: string, code: string, attributeValues?: object, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string): Promise<Models.Assets>;
+    productsAssetsCreate(assetFamilyId: string, code: string, attributeValues?: object | any[], copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string): Promise<Models.Assets>;
     productsAssetsCreate(
-        paramsOrFirst: { assetFamilyId: string, code: string, attributeValues?: object, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string } | string,
-        ...rest: [(string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (number)?, (AssetsLicense)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (AssetsSource)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { assetFamilyId: string, code: string, attributeValues?: object | any[], copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (string)?, (string)?, (string)?, (number)?, (AssetsLicense)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (AssetsSource)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Assets> {
-        let params: { assetFamilyId: string, code: string, attributeValues?: object, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string };
+        let params: { assetFamilyId: string, code: string, attributeValues?: object | any[], copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { assetFamilyId: string, code: string, attributeValues?: object, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string };
+            params = (paramsOrFirst || {}) as { assetFamilyId: string, code: string, attributeValues?: object | any[], copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string };
         } else {
             params = {
                 assetFamilyId: paramsOrFirst as string,
                 code: rest[0] as string,
-                attributeValues: rest[1] as object,
+                attributeValues: rest[1] as object | any[],
                 copyrightNotice: rest[2] as string,
                 deletedAt: rest[3] as string,
                 deletedBy: rest[4] as string,
                 deletedById: rest[5] as string,
                 deliveryPath: rest[6] as string,
                 externalId: rest[7] as string,
-                externalRefs: rest[8] as object,
+                externalRefs: rest[8] as object | any[],
                 externalUrl: rest[9] as string,
                 fileFormat: rest[10] as string,
                 fileName: rest[11] as string,
@@ -468,11 +409,12 @@ Which attributes an asset of this family has comes from `attributes` rows with `
                 rightsHolder: rest[18] as string,
                 rightsOrigin: rest[19] as string,
                 source: rest[20] as AssetsSource,
-                sourceData: rest[21] as object,
+                sourceData: rest[21] as object | any[],
                 sourceSyncedAt: rest[22] as string,
                 storageAssetId: rest[23] as string,
                 trashBatch: rest[24] as string,
-                usageRights: rest[25] as string            
+                usageRights: rest[25] as string,
+                idempotencyKey: rest[26] as string            
             };
         }
         
@@ -503,6 +445,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
         const storageAssetId = params.storageAssetId;
         const trashBatch = params.trashBatch;
         const usageRights = params.usageRights;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof assetFamilyId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "assetFamilyId"');
@@ -597,7 +540,11 @@ Which attributes an asset of this family has comes from `attributes` rows with `
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -611,16 +558,53 @@ Which attributes an asset of this family has comes from `attributes` rows with `
     /**
      * Deletes the assets in the trash for good, oldest first, up to 200 per call, each through the same checks as a second `DELETE`. One that is held is reported with its reason and the rest go on; `more` says another call has work left. Refused with 403 for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>}
      */
-    productsAssetsEmptyTrash(): Promise<{}> {
+    productsAssetsEmptyTrash(params?: { idempotencyKey?: string }): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>;
+    /**
+     * Deletes the assets in the trash for good, oldest first, up to 200 per call, each through the same checks as a second `DELETE`. One that is held is reported with its reason and the rest go on; `more` says another call has work left. Refused with 403 for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsAssetsEmptyTrash(idempotencyKey?: string): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>;
+    productsAssetsEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/products/assets/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -641,10 +625,15 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * An id no asset of this tenant carries answers 404.
      *
      * @param {string} params.id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; storage?: { file?: 'deleted' | 'already_gone' | 'kept' | 'none'; reason?: string; storage_asset_id?: string }; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>}
      */
-    productsAssetsDelete(params: { id: string }): Promise<{}>;
+    productsAssetsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; storage?: { file?: 'deleted' | 'already_gone' | 'kept' | 'none'; reason?: string; storage_asset_id?: string }; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>;
     /**
      * Moves one asset to the trash — or, called on one that is already there, deletes it for good.
      * 
@@ -655,35 +644,47 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * An id no asset of this tenant carries answers 404.
      *
      * @param {string} id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; storage?: { file?: 'deleted' | 'already_gone' | 'kept' | 'none'; reason?: string; storage_asset_id?: string }; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsAssetsDelete(id: string): Promise<{}>;
+    productsAssetsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; storage?: { file?: 'deleted' | 'already_gone' | 'kept' | 'none'; reason?: string; storage_asset_id?: string }; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>;
     productsAssetsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; storage?: { file?: 'deleted' | 'already_gone' | 'kept' | 'none'; reason?: string; storage_asset_id?: string }; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -742,11 +743,12 @@ Which attributes an asset of this family has comes from `attributes` rows with `
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -766,7 +768,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      *
      * @param {string} params.id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} params.assetFamilyId - The asset family this asset belongs to — which attributes it carries and how its file is named. A create falls back to the `default_asset_family` tenant setting when the body names none.
-     * @param {object} params.attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
+     * @param {object | any[]} params.attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
 
 Four buckets, and an attribute's own flags decide which one it writes to:
 
@@ -795,7 +797,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} params.deliveryPath - The path the CDN serves this asset under — the convenient value for rendering. It changes when the file is moved, so never join on it.
      * @param {string} params.externalId - The key this asset has in the DAM that owns it, and what a media import upserts on. Neither of the other two ids can serve: `code` is unique only within its asset family, and `storage_asset_id` names the BYTES in this platform's store rather than the record in somebody else's system. Unique per tenant where set.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} params.externalUrl - Absolute URL of an externally hosted file. Required when `source` is `external`, and accepted only when the tenant has `allow_external_media` on and the host is on its `external_media_allowed_hosts` list — `POST /products/assets` is the only place an external URL can enter the catalog, so it is the only place those are enforced.
      * @param {string} params.fileFormat - The file's format in capitals, from the extension of `file_name` when the caller sends none — what a media list shows in its format column.
      * @param {string} params.fileName - The file name, as a person reads it in a list of media. Sent by the caller, or taken from the last segment of `delivery_path` (an external asset: of `external_url`) on a write through this app that leaves it out.
@@ -808,15 +810,20 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} params.rightsHolder - Who made the asset or holds its rights — a photographer, an agency, the manufacturer.
      * @param {string} params.rightsOrigin - Where the asset was obtained — the agency, portal or contract it came from.
      * @param {AssetsSource} params.source - Where the bytes live: 'storage' is this platform's object store and needs `storage_asset_id`, 'external' is somebody else's host and needs `external_url`. The database enforces the pair, so neither half can be stored on its own.
-     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} params.storageAssetId - The stable `ast_…` id of the storage object. It survives a rename or a folder move, which is exactly why it and not the delivery path is the identifier. Required when `source` is `storage`.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} params.usageRights - What the licence allows and forbids, in words — media, regions, channels, an embargo.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assets>}
      */
-    productsAssetsUpdate(params: { id: string, assetFamilyId?: string, attributeValues?: object, code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string }): Promise<Models.Assets>;
+    productsAssetsUpdate(params: { id: string, assetFamilyId?: string, attributeValues?: object | any[], code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string }): Promise<Models.Assets>;
     /**
      * Updates one asset by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -826,7 +833,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      *
      * @param {string} id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} assetFamilyId - The asset family this asset belongs to — which attributes it carries and how its file is named. A create falls back to the `default_asset_family` tenant setting when the body names none.
-     * @param {object} attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
+     * @param {object | any[]} attributeValues - Every attribute value the record carries, in ONE jsonb document — the core of an attribute-driven PIM. A record's properties are not columns here: they are rows in `attributes`, selected per family by `family_attributes`, and their values live under their attribute CODE inside this object.
 
 Four buckets, and an attribute's own flags decide which one it writes to:
 
@@ -855,7 +862,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} deliveryPath - The path the CDN serves this asset under — the convenient value for rendering. It changes when the file is moved, so never join on it.
      * @param {string} externalId - The key this asset has in the DAM that owns it, and what a media import upserts on. Neither of the other two ids can serve: `code` is unique only within its asset family, and `storage_asset_id` names the BYTES in this platform's store rather than the record in somebody else's system. Unique per tenant where set.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
      * @param {string} externalUrl - Absolute URL of an externally hosted file. Required when `source` is `external`, and accepted only when the tenant has `allow_external_media` on and the host is on its `external_media_allowed_hosts` list — `POST /products/assets` is the only place an external URL can enter the catalog, so it is the only place those are enforced.
      * @param {string} fileFormat - The file's format in capitals, from the extension of `file_name` when the caller sends none — what a media list shows in its format column.
      * @param {string} fileName - The file name, as a person reads it in a list of media. Sent by the caller, or taken from the last segment of `delivery_path` (an external asset: of `external_url`) on a write through this app that leaves it out.
@@ -868,29 +875,34 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * @param {string} rightsHolder - Who made the asset or holds its rights — a photographer, an agency, the manufacturer.
      * @param {string} rightsOrigin - Where the asset was obtained — the agency, portal or contract it came from.
      * @param {AssetsSource} source - Where the bytes live: 'storage' is this platform's object store and needs `storage_asset_id`, 'external' is somebody else's host and needs `external_url`. The database enforces the pair, so neither half can be stored on its own.
-     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} storageAssetId - The stable `ast_…` id of the storage object. It survives a rename or a folder move, which is exactly why it and not the delivery path is the identifier. Required when `source` is `storage`.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
      * @param {string} usageRights - What the licence allows and forbids, in words — media, regions, channels, an embargo.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assets>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsAssetsUpdate(id: string, assetFamilyId?: string, attributeValues?: object, code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string): Promise<Models.Assets>;
+    productsAssetsUpdate(id: string, assetFamilyId?: string, attributeValues?: object | any[], code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string): Promise<Models.Assets>;
     productsAssetsUpdate(
-        paramsOrFirst: { id: string, assetFamilyId?: string, attributeValues?: object, code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string } | string,
-        ...rest: [(string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (number)?, (AssetsLicense)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (AssetsSource)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, assetFamilyId?: string, attributeValues?: object | any[], code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (string)?, (string)?, (string)?, (number)?, (AssetsLicense)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (AssetsSource)?, (object | any[])?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Assets> {
-        let params: { id: string, assetFamilyId?: string, attributeValues?: object, code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string };
+        let params: { id: string, assetFamilyId?: string, attributeValues?: object | any[], code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, assetFamilyId?: string, attributeValues?: object, code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object, externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string };
+            params = (paramsOrFirst || {}) as { id: string, assetFamilyId?: string, attributeValues?: object | any[], code?: string, copyrightNotice?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, deliveryPath?: string, externalId?: string, externalRefs?: object | any[], externalUrl?: string, fileFormat?: string, fileName?: string, fileSize?: number, license?: AssetsLicense, licenseValidFrom?: string, licenseValidUntil?: string, purgeAt?: string, purgeBlockedReason?: string, rightsHolder?: string, rightsOrigin?: string, source?: AssetsSource, sourceData?: object | any[], sourceSyncedAt?: string, storageAssetId?: string, trashBatch?: string, usageRights?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 assetFamilyId: rest[0] as string,
-                attributeValues: rest[1] as object,
+                attributeValues: rest[1] as object | any[],
                 code: rest[2] as string,
                 copyrightNotice: rest[3] as string,
                 deletedAt: rest[4] as string,
@@ -898,7 +910,7 @@ Which attributes an asset of this family has comes from `attributes` rows with `
                 deletedById: rest[6] as string,
                 deliveryPath: rest[7] as string,
                 externalId: rest[8] as string,
-                externalRefs: rest[9] as object,
+                externalRefs: rest[9] as object | any[],
                 externalUrl: rest[10] as string,
                 fileFormat: rest[11] as string,
                 fileName: rest[12] as string,
@@ -911,11 +923,12 @@ Which attributes an asset of this family has comes from `attributes` rows with `
                 rightsHolder: rest[19] as string,
                 rightsOrigin: rest[20] as string,
                 source: rest[21] as AssetsSource,
-                sourceData: rest[22] as object,
+                sourceData: rest[22] as object | any[],
                 sourceSyncedAt: rest[23] as string,
                 storageAssetId: rest[24] as string,
                 trashBatch: rest[25] as string,
-                usageRights: rest[26] as string            
+                usageRights: rest[26] as string,
+                idempotencyKey: rest[27] as string            
             };
         }
         
@@ -947,12 +960,13 @@ Which attributes an asset of this family has comes from `attributes` rows with `
         const storageAssetId = params.storageAssetId;
         const trashBatch = params.trashBatch;
         const usageRights = params.usageRights;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/assets/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/assets/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof assetFamilyId !== 'undefined') {
             apiPayload['asset_family_id'] = assetFamilyId;
@@ -1038,7 +1052,11 @@ Which attributes an asset of this family has comes from `attributes` rows with `
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1055,45 +1073,62 @@ Which attributes an asset of this family has comes from `attributes` rows with `
      * Restoring needs the same right as deleting.
      *
      * @param {string} params.id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ id?: string; restored?: string[]; status?: 'restored' }>}
      */
-    productsAssetsRestore(params: { id: string }): Promise<{}>;
+    productsAssetsRestore(params: { id: string, idempotencyKey?: string }): Promise<{ id?: string; restored?: string[]; status?: 'restored' }>;
     /**
      * Brings a asset back from the trash, together with every record that went with it (its `trash_batch`). A record trashed on its own before stays in the trash. Everything that pointed at it acts again as it did, because nothing was changed when it went.
      * 
      * Restoring needs the same right as deleting.
      *
      * @param {string} id - The `assets` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/assets`. An id no asset of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ id?: string; restored?: string[]; status?: 'restored' }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsAssetsRestore(id: string): Promise<{}>;
+    productsAssetsRestore(id: string, idempotencyKey?: string): Promise<{ id?: string; restored?: string[]; status?: 'restored' }>;
     productsAssetsRestore(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ id?: string; restored?: string[]; status?: 'restored' }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/assets/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/products/assets/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1140,11 +1175,12 @@ Which attributes an asset of this family has comes from `attributes` rows with `
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/assets/{id}/usage'.replace('{id}', String(id));
+        const apiPath = '/v1/products/assets/{id}/usage'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

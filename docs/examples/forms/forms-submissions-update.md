@@ -20,7 +20,8 @@ const result = await forms.formsSubmissionsUpdate({
     formSlug: 'contact', // optional
     metadata: {}, // optional
     source: '/contact', // optional
-    status: FormSubmissionStatus.New // optional
+    status: FormSubmissionStatus.New, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

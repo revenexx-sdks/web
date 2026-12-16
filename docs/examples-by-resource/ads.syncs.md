@@ -60,7 +60,8 @@ const result = await adsSyncs.adsSyncsCreate({
     active: true, // optional
     audienceCode: '', // optional
     externalAudienceId: '', // optional
-    metadata: null // optional
+    metadata: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -82,7 +83,8 @@ const client = new Client()
 const adsSyncs = new AdsSyncs(client);
 
 const result = await adsSyncs.adsSyncsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -133,7 +135,8 @@ const result = await adsSyncs.adsSyncsUpdate({
     audienceId: '', // optional
     externalAudienceId: '', // optional
     metadata: null, // optional
-    subscriptionType: '' // optional
+    subscriptionType: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -180,7 +183,8 @@ const adsSyncs = new AdsSyncs(client);
 
 const result = await adsSyncs.adsSyncsRequest({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -209,7 +213,8 @@ const result = await adsSyncs.adsSyncsResult({
     memberCount: 1, // optional
     ok: true, // optional
     skippedCount: 1, // optional
-    uploadedCount: 1 // optional
+    uploadedCount: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

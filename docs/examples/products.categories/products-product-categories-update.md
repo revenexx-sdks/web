@@ -14,7 +14,8 @@ const result = await productsCategories.productsProductCategoriesUpdate({
     categoryId: '', // optional
     position: 1, // optional
     productId: '', // optional
-    source: ProductCategoriesSource.Manual // optional
+    source: ProductCategoriesSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

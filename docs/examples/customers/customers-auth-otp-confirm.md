@@ -11,7 +11,8 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthOtpConfirm({
     email: 'einkauf@example.com',
-    secret: ''
+    secret: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

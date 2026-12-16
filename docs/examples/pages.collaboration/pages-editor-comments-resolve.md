@@ -11,7 +11,8 @@ const pagesCollaboration = new PagesCollaboration(client);
 
 const result = await pagesCollaboration.pagesEditorCommentsResolve({
     pageId: '',
-    uuid: ''
+    uuid: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

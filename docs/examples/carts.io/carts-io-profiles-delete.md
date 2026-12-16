@@ -10,7 +10,8 @@ const client = new Client()
 const cartsIo = new CartsIo(client);
 
 const result = await cartsIo.cartsIoProfilesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

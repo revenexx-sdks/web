@@ -10,7 +10,8 @@ const client = new Client()
 const consentManagerPolicy = new ConsentManagerPolicy(client);
 
 const result = await consentManagerPolicy.consentManagerPolicyPreview({
-    ttlHours: 72 // optional
+    ttlHours: 72, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

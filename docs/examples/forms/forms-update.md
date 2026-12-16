@@ -18,7 +18,8 @@ const result = await forms.formsUpdate({
     name: 'Price request', // optional
     settings: {}, // optional
     slug: 'price-request', // optional
-    status: FormStatus.Draft // optional
+    status: FormStatus.Draft, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,7 @@ const reviewsReviews = new ReviewsReviews(client);
 
 const result = await reviewsReviews.reviewsReviewsCreate({
     productId: '',
-    rating: 1,
+    rating: '1',
     authorFirstName: '', // optional
     authorLastName: '', // optional
     body: '', // optional
@@ -28,7 +28,8 @@ const result = await reviewsReviews.reviewsReviewsCreate({
     sourceData: {}, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     state: ReviewsReviewsCreateState.Pending, // optional
-    title: '' // optional
+    title: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

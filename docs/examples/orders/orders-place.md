@@ -101,7 +101,9 @@ const result = await orders.ordersPlace({
         "campaign": "spring-catalogue",
         "requested_date": "2026-03-17",
         "source": "webshop"
-    } // optional
+    }, // optional
+    surcharges: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

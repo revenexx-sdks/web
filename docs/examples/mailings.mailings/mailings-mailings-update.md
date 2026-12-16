@@ -32,7 +32,8 @@ const result = await mailingsMailings.mailingsMailingsUpdate({
     subscriptionType: '', // optional
     templateKey: '', // optional
     timezoneMode: TimezoneMode.Tenant, // optional
-    voucherBatchId: '' // optional
+    voucherBatchId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

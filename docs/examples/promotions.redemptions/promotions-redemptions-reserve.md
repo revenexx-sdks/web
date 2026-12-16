@@ -16,7 +16,8 @@ const result = await promotionsRedemptions.promotionsRedemptionsReserve({
     fromCartId: '', // optional
     organizationId: '', // optional
     promotions: [], // optional
-    redeemedBy: '' // optional
+    redeemedBy: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

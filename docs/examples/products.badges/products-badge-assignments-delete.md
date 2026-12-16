@@ -10,7 +10,8 @@ const client = new Client()
 const productsBadges = new ProductsBadges(client);
 
 const result = await productsBadges.productsBadgeAssignmentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

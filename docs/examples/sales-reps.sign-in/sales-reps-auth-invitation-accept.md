@@ -12,7 +12,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 const result = await salesRepsSignIn.salesRepsAuthInvitationAccept({
     secret: '',
     userId: 'usr_7c19f4a2e0',
-    password: '' // optional
+    password: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

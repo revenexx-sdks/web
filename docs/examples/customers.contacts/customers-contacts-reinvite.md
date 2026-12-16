@@ -11,7 +11,8 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsReinvite({
     contactId: '',
-    url: 'https://example.com' // optional
+    url: 'https://example.com', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

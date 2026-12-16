@@ -78,7 +78,8 @@ const result = await paymentsProviders.paymentsProvidersCreate({
     }, // optional
     publicKey: '', // optional
     testMode: true, // optional
-    webhookSecret: '' // optional
+    webhookSecret: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -120,7 +121,8 @@ const client = new Client()
 const paymentsProviders = new PaymentsProviders(client);
 
 const result = await paymentsProviders.paymentsProvidersDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -177,7 +179,8 @@ const result = await paymentsProviders.paymentsProvidersUpdate({
     provider: 'stripe', // optional
     publicKey: '', // optional
     testMode: true, // optional
-    webhookSecret: '' // optional
+    webhookSecret: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -199,7 +202,8 @@ const client = new Client()
 const paymentsProviders = new PaymentsProviders(client);
 
 const result = await paymentsProviders.paymentsProvidersCheck({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

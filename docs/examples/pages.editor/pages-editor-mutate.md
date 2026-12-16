@@ -14,7 +14,8 @@ const result = await pagesEditor.pagesEditorMutate({
     plugin: 'add',
     actor: {}, // optional
     langcode: 'de', // optional
-    payload: {} // optional
+    payload: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

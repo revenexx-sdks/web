@@ -12,7 +12,8 @@ const productsCategories = new ProductsCategories(client);
 const result = await productsCategories.productsCategoriesRulesPreview({
     categoryId: '',
     conditions: [],
-    ruleMatch: CategoryRuleMatch.All // optional
+    ruleMatch: CategoryRuleMatch.All, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

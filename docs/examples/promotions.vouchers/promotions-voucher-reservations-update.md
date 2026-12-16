@@ -14,7 +14,8 @@ const result = await promotionsVouchers.promotionsVoucherReservationsUpdate({
     contactId: '', // optional
     expiresAt: '2026-01-01T12:00:00Z', // optional
     organizationId: '', // optional
-    voucherId: '' // optional
+    voucherId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

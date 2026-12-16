@@ -10,7 +10,8 @@ const client = new Client()
 const carts = new Carts(client);
 
 const result = await carts.cartsMaintenanceRun({
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

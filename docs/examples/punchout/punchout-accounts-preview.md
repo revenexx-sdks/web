@@ -11,7 +11,8 @@ const punchout = new Punchout(client);
 
 const result = await punchout.punchoutAccountsPreview({
     id: '',
-    cartId: ''
+    cartId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -25,6 +25,7 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -71,11 +72,12 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "collection"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}'.replace('{collection}', String(collection));
+        const apiPath = '/v1/search/collections/{collection}'.replace('{collection}', encodeURIComponent(Client.simpleValue(collection)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -179,53 +181,26 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "collection"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', String(collection));
+        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', encodeURIComponent(Client.simpleValue(collection)));
         const apiPayload: Payload = {};
-        if (typeof q !== 'undefined') {
-            apiPayload['q'] = q;
-        }
-        if (typeof queryBy !== 'undefined') {
-            apiPayload['query_by'] = queryBy;
-        }
-        if (typeof filterBy !== 'undefined') {
-            apiPayload['filter_by'] = filterBy;
-        }
-        if (typeof sortBy !== 'undefined') {
-            apiPayload['sort_by'] = sortBy;
-        }
-        if (typeof facetBy !== 'undefined') {
-            apiPayload['facet_by'] = facetBy;
-        }
-        if (typeof maxFacetValues !== 'undefined') {
-            apiPayload['max_facet_values'] = maxFacetValues;
-        }
-        if (typeof groupBy !== 'undefined') {
-            apiPayload['group_by'] = groupBy;
-        }
-        if (typeof includeFields !== 'undefined') {
-            apiPayload['include_fields'] = includeFields;
-        }
-        if (typeof excludeFields !== 'undefined') {
-            apiPayload['exclude_fields'] = excludeFields;
-        }
-        if (typeof highlightFullFields !== 'undefined') {
-            apiPayload['highlight_full_fields'] = highlightFullFields;
-        }
-        if (typeof numTypos !== 'undefined') {
-            apiPayload['num_typos'] = numTypos;
-        }
-        if (typeof prefix !== 'undefined') {
-            apiPayload['prefix'] = prefix;
-        }
-        if (typeof page !== 'undefined') {
-            apiPayload['page'] = page;
-        }
-        if (typeof perPage !== 'undefined') {
-            apiPayload['per_page'] = perPage;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "q", q);
+        Client.appendQuery(uri, "query_by", queryBy);
+        Client.appendQuery(uri, "filter_by", filterBy);
+        Client.appendQuery(uri, "sort_by", sortBy);
+        Client.appendQuery(uri, "facet_by", facetBy);
+        Client.appendQuery(uri, "max_facet_values", maxFacetValues);
+        Client.appendQuery(uri, "group_by", groupBy);
+        Client.appendQuery(uri, "include_fields", includeFields);
+        Client.appendQuery(uri, "exclude_fields", excludeFields);
+        Client.appendQuery(uri, "highlight_full_fields", highlightFullFields);
+        Client.appendQuery(uri, "num_typos", numTypos);
+        Client.appendQuery(uri, "prefix", prefix);
+        Client.appendQuery(uri, "page", page);
+        Client.appendQuery(uri, "per_page", perPage);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -329,7 +304,7 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "collection"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', String(collection));
+        const apiPath = '/v1/search/collections/{collection}/documents/search'.replace('{collection}', encodeURIComponent(Client.simpleValue(collection)));
         const apiPayload: Payload = {};
         if (typeof excludeFields !== 'undefined') {
             apiPayload['exclude_fields'] = excludeFields;
@@ -376,7 +351,8 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -393,23 +369,23 @@ export class Search {
      * @param {Collection} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} params.documentId - The document's `id` within the collection.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      */
-    searchGetDocument(params: { collection: Collection, documentId: string }): Promise<{}>;
+    searchGetDocument(params: { collection: Collection, documentId: string }): Promise<object>;
     /**
      * Fetch a single document by id. The document shape is the collection's own schema, so it is described as a free-form object. Requires the `documents:get` action.
      *
      * @param {Collection} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} documentId - The document's `id` within the collection.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<object>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchGetDocument(collection: Collection, documentId: string): Promise<{}>;
+    searchGetDocument(collection: Collection, documentId: string): Promise<object>;
     searchGetDocument(
         paramsOrFirst: { collection: Collection, documentId: string } | Collection,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<object> {
         let params: { collection: Collection, documentId: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('collection' in paramsOrFirst || 'documentId' in paramsOrFirst))) {
@@ -431,11 +407,12 @@ export class Search {
             throw new RevenexxException('Missing required parameter: "documentId"');
         }
 
-        const apiPath = '/v1/search/collections/{collection}/documents/{documentId}'.replace('{collection}', String(collection)).replace('{documentId}', String(documentId));
+        const apiPath = '/v1/search/collections/{collection}/documents/{documentId}'.replace('{collection}', encodeURIComponent(Client.simpleValue(collection))).replace('{documentId}', encodeURIComponent(Client.simpleValue(documentId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -460,10 +437,11 @@ export class Search {
      * @param {string} params.q - 
      * @param {string} params.queryId - The `query_id` of the search the event came from. Required for a click.
      * @param {string} params.userToken - Pseudonymous shopper id; stored salted and hashed.
+     * @param {string} params.xRevenexxLocale - Storefront locale, full (`de-DE`) or bare (`de`). Restricts the search to documents in that locale when the collection has a `locale` field. A bare `de` or `en` widens to `de-DE` / `en-US`. A malformed value is ignored.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ accepted: true }>}
      */
-    searchEvents(params: { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string }): Promise<{}>;
+    searchEvents(params: { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string, xRevenexxLocale?: string }): Promise<{ accepted: true }>;
     /**
      * A click on a result, an add-to-cart or a purchase, tied to the search it came from by `query_id` (from `/api/v1/query` or `/api/v1/suggest`). The search analytics count it per language and search type; with an events key configured the proxy also writes it to the collection's Typesense event log.
      * 
@@ -478,19 +456,20 @@ export class Search {
      * @param {string} q - 
      * @param {string} queryId - The `query_id` of the search the event came from. Required for a click.
      * @param {string} userToken - Pseudonymous shopper id; stored salted and hashed.
+     * @param {string} xRevenexxLocale - Storefront locale, full (`de-DE`) or bare (`de`). Restricts the search to documents in that locale when the collection has a `locale` field. A bare `de` or `en` widens to `de-DE` / `en-US`. A malformed value is ignored.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ accepted: true }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchEvents(collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string): Promise<{}>;
+    searchEvents(collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string, xRevenexxLocale?: string): Promise<{ accepted: true }>;
     searchEvents(
-        paramsOrFirst: { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string } | string,
-        ...rest: [(SearchEventsType)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
-        let params: { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string };
+        paramsOrFirst: { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string, xRevenexxLocale?: string } | string,
+        ...rest: [(SearchEventsType)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?]    
+    ): Promise<{ accepted: true }> {
+        let params: { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string, xRevenexxLocale?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string };
+            params = (paramsOrFirst || {}) as { collection: string, type: SearchEventsType, docId?: string, position?: number, q?: string, queryId?: string, userToken?: string, xRevenexxLocale?: string };
         } else {
             params = {
                 collection: paramsOrFirst as string,
@@ -499,7 +478,8 @@ export class Search {
                 position: rest[2] as number,
                 q: rest[3] as string,
                 queryId: rest[4] as string,
-                userToken: rest[5] as string            
+                userToken: rest[5] as string,
+                xRevenexxLocale: rest[6] as string            
             };
         }
         
@@ -510,6 +490,7 @@ export class Search {
         const q = params.q;
         const queryId = params.queryId;
         const userToken = params.userToken;
+        const xRevenexxLocale = params.xRevenexxLocale;
 
         if (typeof collection === 'undefined') {
             throw new RevenexxException('Missing required parameter: "collection"');
@@ -544,7 +525,11 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof xRevenexxLocale !== 'undefined') {
+            apiHeaders["X-Revenexx-Locale"] = Client.simpleValue(xRevenexxLocale, false, false);
         }
 
         return this.client.call(
@@ -581,9 +566,9 @@ export class Search {
      * @param {string} params.app - 
      * @param {string} params.vendor - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ apps: ({ app: string; collections: ({ added: string[]; collection: string; dropped: string[]; kept: string[]; nested_flag: 'unchanged' | 'needs_recreate'; reason?: string; skipped: boolean })[]; vendor: string })[]; tenant_slug: string }>}
      */
-    gatewayFacetResync(params?: { app?: string, vendor?: string }): Promise<{}>;
+    gatewayFacetResync(params?: { app?: string, vendor?: string }): Promise<{ apps: ({ app: string; collections: ({ added: string[]; collection: string; dropped: string[]; kept: string[]; nested_flag: 'unchanged' | 'needs_recreate'; reason?: string; skipped: boolean })[]; vendor: string })[]; tenant_slug: string }>;
     /**
      * Idempotent, and bounded by the tenant's own configuration: it can add
      * no field for an attribute the tenant has not marked `is_filterable`,
@@ -610,14 +595,14 @@ export class Search {
      * @param {string} app - 
      * @param {string} vendor - 
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ apps: ({ app: string; collections: ({ added: string[]; collection: string; dropped: string[]; kept: string[]; nested_flag: 'unchanged' | 'needs_recreate'; reason?: string; skipped: boolean })[]; vendor: string })[]; tenant_slug: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    gatewayFacetResync(app?: string, vendor?: string): Promise<{}>;
+    gatewayFacetResync(app?: string, vendor?: string): Promise<{ apps: ({ app: string; collections: ({ added: string[]; collection: string; dropped: string[]; kept: string[]; nested_flag: 'unchanged' | 'needs_recreate'; reason?: string; skipped: boolean })[]; vendor: string })[]; tenant_slug: string }>;
     gatewayFacetResync(
         paramsOrFirst?: { app?: string, vendor?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<{}> {
+    ): Promise<{ apps: ({ app: string; collections: ({ added: string[]; collection: string; dropped: string[]; kept: string[]; nested_flag: 'unchanged' | 'needs_recreate'; reason?: string; skipped: boolean })[]; vendor: string })[]; tenant_slug: string }> {
         let params: { app?: string, vendor?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -644,7 +629,8 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -703,7 +689,8 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -724,16 +711,18 @@ export class Search {
      * Answers 404 while the proxy runs without its metadata key, which callers should treat like a missing route and fall back to `multi_search`. Requires the `documents:search` action; a `revx_` key may query its own collection only.
      *
      * @param {string} params.collection - A collection the tenant owns, by its public name.
-     * @param {object} params.filters - Filters, ANDed across fields. A list matches any of its values; a scalar matches exactly; `{min, max}` is a range on a numeric field, either bound optional. Field names must exist in the collection schema and be filterable.
+     * @param {Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>} params.filters - Filters, ANDed across fields. A list matches any of its values; a scalar matches exactly; `{min, max}` is a range on a numeric field, either bound optional. Field names must exist in the collection schema and be filterable.
      * @param {number} params.page - 
      * @param {number} params.perPage - Hits per page. Defaults to the preset's, else the view's built-in default (20 for most views).
      * @param {string} params.q - Query text. Empty or `*` matches everything.
      * @param {string} params.sort - `relevance` (the preset decides), or `<field>_asc` / `<field>_desc` for a field with `sort: true` in the schema.
      * @param {string} params.view - What the result is for — `search`, `category`, `suggest`, `brand`, `listing`, or any other name a preset exists for. Selects the preset `<typesense_collection>__<view>`; without one, the built-in default of the view (a view without its own default behaves like `search`).
+     * @param {string} params.xRevenexxLocale - Storefront locale, full (`de-DE`) or bare (`de`). Restricts the search to documents in that locale when the collection has a `locale` field. A bare `de` or `en` widens to `de-DE` / `en-US`. A malformed value is ignored.
+     * @param {string} params.xRevenexxChannel - Sales channel code. Restricts the search to documents listing it in `channels` when the collection has that field.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QueryResult>}
      */
-    searchQuery(params: { collection: string, filters?: object, page?: number, perPage?: number, q?: string, sort?: string, view?: string }): Promise<Models.QueryResult>;
+    searchQuery(params: { collection: string, filters?: Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>, page?: number, perPage?: number, q?: string, sort?: string, view?: string, xRevenexxLocale?: string, xRevenexxChannel?: string }): Promise<Models.QueryResult>;
     /**
      * Search one collection by intent rather than by Typesense parameters. The caller says what to look for (`q`, `filters`, `sort`, paging) and which `view` it is rendering; how to search comes from the collection's preset for that view (`<typesense_collection>__<view>`, managed through the admin API) or, without one, from a built-in default per view.
      * 
@@ -744,34 +733,38 @@ export class Search {
      * Answers 404 while the proxy runs without its metadata key, which callers should treat like a missing route and fall back to `multi_search`. Requires the `documents:search` action; a `revx_` key may query its own collection only.
      *
      * @param {string} collection - A collection the tenant owns, by its public name.
-     * @param {object} filters - Filters, ANDed across fields. A list matches any of its values; a scalar matches exactly; `{min, max}` is a range on a numeric field, either bound optional. Field names must exist in the collection schema and be filterable.
+     * @param {Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>} filters - Filters, ANDed across fields. A list matches any of its values; a scalar matches exactly; `{min, max}` is a range on a numeric field, either bound optional. Field names must exist in the collection schema and be filterable.
      * @param {number} page - 
      * @param {number} perPage - Hits per page. Defaults to the preset's, else the view's built-in default (20 for most views).
      * @param {string} q - Query text. Empty or `*` matches everything.
      * @param {string} sort - `relevance` (the preset decides), or `<field>_asc` / `<field>_desc` for a field with `sort: true` in the schema.
      * @param {string} view - What the result is for — `search`, `category`, `suggest`, `brand`, `listing`, or any other name a preset exists for. Selects the preset `<typesense_collection>__<view>`; without one, the built-in default of the view (a view without its own default behaves like `search`).
+     * @param {string} xRevenexxLocale - Storefront locale, full (`de-DE`) or bare (`de`). Restricts the search to documents in that locale when the collection has a `locale` field. A bare `de` or `en` widens to `de-DE` / `en-US`. A malformed value is ignored.
+     * @param {string} xRevenexxChannel - Sales channel code. Restricts the search to documents listing it in `channels` when the collection has that field.
      * @throws {RevenexxException}
      * @returns {Promise<Models.QueryResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchQuery(collection: string, filters?: object, page?: number, perPage?: number, q?: string, sort?: string, view?: string): Promise<Models.QueryResult>;
+    searchQuery(collection: string, filters?: Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>, page?: number, perPage?: number, q?: string, sort?: string, view?: string, xRevenexxLocale?: string, xRevenexxChannel?: string): Promise<Models.QueryResult>;
     searchQuery(
-        paramsOrFirst: { collection: string, filters?: object, page?: number, perPage?: number, q?: string, sort?: string, view?: string } | string,
-        ...rest: [(object)?, (number)?, (number)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { collection: string, filters?: Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>, page?: number, perPage?: number, q?: string, sort?: string, view?: string, xRevenexxLocale?: string, xRevenexxChannel?: string } | string,
+        ...rest: [(Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.QueryResult> {
-        let params: { collection: string, filters?: object, page?: number, perPage?: number, q?: string, sort?: string, view?: string };
+        let params: { collection: string, filters?: Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>, page?: number, perPage?: number, q?: string, sort?: string, view?: string, xRevenexxLocale?: string, xRevenexxChannel?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { collection: string, filters?: object, page?: number, perPage?: number, q?: string, sort?: string, view?: string };
+            params = (paramsOrFirst || {}) as { collection: string, filters?: Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>, page?: number, perPage?: number, q?: string, sort?: string, view?: string, xRevenexxLocale?: string, xRevenexxChannel?: string };
         } else {
             params = {
                 collection: paramsOrFirst as string,
-                filters: rest[0] as object,
+                filters: rest[0] as Record<string, ((string | number | boolean)[]) | string | number | boolean | { max?: number; min?: number }>,
                 page: rest[1] as number,
                 perPage: rest[2] as number,
                 q: rest[3] as string,
                 sort: rest[4] as string,
-                view: rest[5] as string            
+                view: rest[5] as string,
+                xRevenexxLocale: rest[6] as string,
+                xRevenexxChannel: rest[7] as string            
             };
         }
         
@@ -782,6 +775,8 @@ export class Search {
         const q = params.q;
         const sort = params.sort;
         const view = params.view;
+        const xRevenexxLocale = params.xRevenexxLocale;
+        const xRevenexxChannel = params.xRevenexxChannel;
 
         if (typeof collection === 'undefined') {
             throw new RevenexxException('Missing required parameter: "collection"');
@@ -813,7 +808,14 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof xRevenexxLocale !== 'undefined') {
+            apiHeaders["X-Revenexx-Locale"] = Client.simpleValue(xRevenexxLocale, false, false);
+        }
+        if (typeof xRevenexxChannel !== 'undefined') {
+            apiHeaders["X-Revenexx-Channel"] = Client.simpleValue(xRevenexxChannel, false, false);
         }
 
         return this.client.call(
@@ -834,10 +836,12 @@ export class Search {
      * @param {string} params.q - What the shopper typed.
      * @param {string[]} params.collections - Collections to ask, in the order the groups should come back. Default: products, categories, manufacturers, pages.
      * @param {number} params.perPage - Hits per collection. Defaults to the preset's, else the built-in suggest default.
+     * @param {string} params.xRevenexxLocale - Storefront locale, full (`de-DE`) or bare (`de`). Restricts the search to documents in that locale when the collection has a `locale` field. A bare `de` or `en` widens to `de-DE` / `en-US`. A malformed value is ignored.
+     * @param {string} params.xRevenexxChannel - Sales channel code. Restricts the search to documents listing it in `channels` when the collection has that field.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SuggestResult>}
      */
-    searchSuggest(params: { q: string, collections?: string[], perPage?: number }): Promise<Models.SuggestResult>;
+    searchSuggest(params: { q: string, collections?: string[], perPage?: number, xRevenexxLocale?: string, xRevenexxChannel?: string }): Promise<Models.SuggestResult>;
     /**
      * One request for a quick search: products and the category, manufacturer and page tiles beside them. Every collection is searched with its `suggest` preset or, without one, the built-in suggest default (prefix matching, few hits), under the same mandatory filters as `/api/v1/query` (tenant, locale, channel, `enabled`).
      * 
@@ -848,30 +852,36 @@ export class Search {
      * @param {string} q - What the shopper typed.
      * @param {string[]} collections - Collections to ask, in the order the groups should come back. Default: products, categories, manufacturers, pages.
      * @param {number} perPage - Hits per collection. Defaults to the preset's, else the built-in suggest default.
+     * @param {string} xRevenexxLocale - Storefront locale, full (`de-DE`) or bare (`de`). Restricts the search to documents in that locale when the collection has a `locale` field. A bare `de` or `en` widens to `de-DE` / `en-US`. A malformed value is ignored.
+     * @param {string} xRevenexxChannel - Sales channel code. Restricts the search to documents listing it in `channels` when the collection has that field.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SuggestResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchSuggest(q: string, collections?: string[], perPage?: number): Promise<Models.SuggestResult>;
+    searchSuggest(q: string, collections?: string[], perPage?: number, xRevenexxLocale?: string, xRevenexxChannel?: string): Promise<Models.SuggestResult>;
     searchSuggest(
-        paramsOrFirst: { q: string, collections?: string[], perPage?: number } | string,
-        ...rest: [(string[])?, (number)?]    
+        paramsOrFirst: { q: string, collections?: string[], perPage?: number, xRevenexxLocale?: string, xRevenexxChannel?: string } | string,
+        ...rest: [(string[])?, (number)?, (string)?, (string)?]    
     ): Promise<Models.SuggestResult> {
-        let params: { q: string, collections?: string[], perPage?: number };
+        let params: { q: string, collections?: string[], perPage?: number, xRevenexxLocale?: string, xRevenexxChannel?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { q: string, collections?: string[], perPage?: number };
+            params = (paramsOrFirst || {}) as { q: string, collections?: string[], perPage?: number, xRevenexxLocale?: string, xRevenexxChannel?: string };
         } else {
             params = {
                 q: paramsOrFirst as string,
                 collections: rest[0] as string[],
-                perPage: rest[1] as number            
+                perPage: rest[1] as number,
+                xRevenexxLocale: rest[2] as string,
+                xRevenexxChannel: rest[3] as string            
             };
         }
         
         const q = params.q;
         const collections = params.collections;
         const perPage = params.perPage;
+        const xRevenexxLocale = params.xRevenexxLocale;
+        const xRevenexxChannel = params.xRevenexxChannel;
 
         if (typeof q === 'undefined') {
             throw new RevenexxException('Missing required parameter: "q"');
@@ -891,7 +901,14 @@ export class Search {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof xRevenexxLocale !== 'undefined') {
+            apiHeaders["X-Revenexx-Locale"] = Client.simpleValue(xRevenexxLocale, false, false);
+        }
+        if (typeof xRevenexxChannel !== 'undefined') {
+            apiHeaders["X-Revenexx-Channel"] = Client.simpleValue(xRevenexxChannel, false, false);
         }
 
         return this.client.call(

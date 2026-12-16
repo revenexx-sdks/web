@@ -11,7 +11,8 @@ const adsConversions = new AdsConversions(client);
 
 const result = await adsConversions.adsConversionsRetry({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

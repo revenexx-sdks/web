@@ -24,7 +24,8 @@ const result = await customersValueLists.customersLifecycleStagesCreate({
         "en": "Customer"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

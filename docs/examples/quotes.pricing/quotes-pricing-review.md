@@ -11,7 +11,8 @@ const quotesPricing = new QuotesPricing(client);
 
 const result = await quotesPricing.quotesPricingReview({
     id: '',
-    ownerId: '' // optional
+    ownerId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

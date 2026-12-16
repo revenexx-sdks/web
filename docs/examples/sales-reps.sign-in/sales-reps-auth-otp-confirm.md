@@ -11,7 +11,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthOtpConfirm({
     code: '',
-    email: 'jana.berger@example.com'
+    email: 'jana.berger@example.com',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

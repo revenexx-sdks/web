@@ -13,7 +13,8 @@ const result = await customersSegments.customersSegmentsRulesPreview({
     segmentId: '',
     conditions: [],
     ruleMatch: RuleMatch.All, // optional
-    target: Target.Organizations // optional
+    target: Target.Organizations, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

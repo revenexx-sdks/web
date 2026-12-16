@@ -38,9 +38,9 @@ export class MailingsMailings {
      * @param {string} params.scheduledFrom - Only mailings planned to go out at or after this ISO date or timestamp (`send_at`).
      * @param {string} params.scheduledTo - Only mailings planned to go out at or before this ISO date (the whole day) or timestamp.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Mailing[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    mailingsMailingsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string }): Promise<{}>;
+    mailingsMailingsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string }): Promise<{ items?: Models.Mailing[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every mailing of this tenant. Filter `?folder=drafts|scheduled|sent|archived` for the four views, `?campaign_ref=` for the mailings a campaign claimed, `?state=` for one state. `?sent_from=`/`?sent_to=` keep the mailings whose send started in a period, `?scheduled_from=`/`?scheduled_to=` those planned for one; a date alone is the whole day (UTC), and a period holding more than 150 mailings is refused with `period_too_wide`.
      *
@@ -64,14 +64,14 @@ export class MailingsMailings {
      * @param {string} scheduledFrom - Only mailings planned to go out at or after this ISO date or timestamp (`send_at`).
      * @param {string} scheduledTo - Only mailings planned to go out at or before this ISO date (the whole day) or timestamp.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Mailing[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string): Promise<{}>;
+    mailingsMailingsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string): Promise<{ items?: Models.Mailing[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     mailingsMailingsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Mailing[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, state?: string, folder?: string, campaignRef?: string, audienceId?: string, subscriptionType?: string, templateKey?: string, starter?: string, timezoneMode?: string, duplicatedFromId?: string, abStatus?: string, sentFrom?: string, sentTo?: string, scheduledFrom?: string, scheduledTo?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -123,66 +123,29 @@ export class MailingsMailings {
 
         const apiPath = '/v1/mailings/mailings';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
-        if (typeof folder !== 'undefined') {
-            apiPayload['folder'] = folder;
-        }
-        if (typeof campaignRef !== 'undefined') {
-            apiPayload['campaign_ref'] = campaignRef;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof subscriptionType !== 'undefined') {
-            apiPayload['subscription_type'] = subscriptionType;
-        }
-        if (typeof templateKey !== 'undefined') {
-            apiPayload['template_key'] = templateKey;
-        }
-        if (typeof starter !== 'undefined') {
-            apiPayload['starter'] = starter;
-        }
-        if (typeof timezoneMode !== 'undefined') {
-            apiPayload['timezone_mode'] = timezoneMode;
-        }
-        if (typeof duplicatedFromId !== 'undefined') {
-            apiPayload['duplicated_from_id'] = duplicatedFromId;
-        }
-        if (typeof abStatus !== 'undefined') {
-            apiPayload['ab_status'] = abStatus;
-        }
-        if (typeof sentFrom !== 'undefined') {
-            apiPayload['sent_from'] = sentFrom;
-        }
-        if (typeof sentTo !== 'undefined') {
-            apiPayload['sent_to'] = sentTo;
-        }
-        if (typeof scheduledFrom !== 'undefined') {
-            apiPayload['scheduled_from'] = scheduledFrom;
-        }
-        if (typeof scheduledTo !== 'undefined') {
-            apiPayload['scheduled_to'] = scheduledTo;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "folder", folder);
+        Client.appendQuery(uri, "campaign_ref", campaignRef);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "subscription_type", subscriptionType);
+        Client.appendQuery(uri, "template_key", templateKey);
+        Client.appendQuery(uri, "starter", starter);
+        Client.appendQuery(uri, "timezone_mode", timezoneMode);
+        Client.appendQuery(uri, "duplicated_from_id", duplicatedFromId);
+        Client.appendQuery(uri, "ab_status", abStatus);
+        Client.appendQuery(uri, "sent_from", sentFrom);
+        Client.appendQuery(uri, "sent_to", sentTo);
+        Client.appendQuery(uri, "scheduled_from", scheduledFrom);
+        Client.appendQuery(uri, "scheduled_to", scheduledTo);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -218,10 +181,15 @@ export class MailingsMailings {
      * @param {string} params.templateKey - The key of the sequencer template of message class marketing the mailing renders.
      * @param {TimezoneMode} params.timezoneMode - `tenant`: everybody at send_at. `recipient`: send_at read as wall-clock time and applied in each recipient market time zone.
      * @param {string} params.voucherBatchId - The promotions voucher batch every recipient draws one code from at send time.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsCreate(params: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string }): Promise<Models.Mailing>;
+    mailingsMailingsCreate(params: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      * A new draft. The sender and its name default to the market settings when not given.
      *
@@ -247,19 +215,24 @@ export class MailingsMailings {
      * @param {string} templateKey - The key of the sequencer template of message class marketing the mailing renders.
      * @param {TimezoneMode} timezoneMode - `tenant`: everybody at send_at. `recipient`: send_at read as wall-clock time and applied in each recipient market time zone.
      * @param {string} voucherBatchId - The promotions voucher batch every recipient draws one code from at send time.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsCreate(name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string): Promise<Models.Mailing>;
+    mailingsMailingsCreate(name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsCreate(
-        paramsOrFirst: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string } | string,
-        ...rest: [(number)?, (number)?, (AbWinnerRule)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?]    
+        paramsOrFirst: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (number)?, (AbWinnerRule)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+        let params: { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+            params = (paramsOrFirst || {}) as { name: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -283,7 +256,8 @@ export class MailingsMailings {
                 subscriptionType: rest[17] as string,
                 templateKey: rest[18] as string,
                 timezoneMode: rest[19] as TimezoneMode,
-                voucherBatchId: rest[20] as string            
+                voucherBatchId: rest[20] as string,
+                idempotencyKey: rest[21] as string            
             };
         }
         
@@ -309,6 +283,7 @@ export class MailingsMailings {
         const templateKey = params.templateKey;
         const timezoneMode = params.timezoneMode;
         const voucherBatchId = params.voucherBatchId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -385,7 +360,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -399,16 +378,53 @@ export class MailingsMailings {
     /**
      * Every mailing in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    mailingsMailingsEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    mailingsMailingsEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every mailing in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    mailingsMailingsEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    mailingsMailingsEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/mailings/mailings/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -422,16 +438,53 @@ export class MailingsMailings {
     /**
      * What the nightly purge does, callable by hand: every mailing in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    mailingsMailingsPurge(): Promise<Models.TrashPurgeResult> {
+    mailingsMailingsPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every mailing in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    mailingsMailingsPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    mailingsMailingsPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/mailings/mailings/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -446,43 +499,60 @@ export class MailingsMailings {
      * The first DELETE moves the mailing into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a mailing nobody received goes into the trash; a scheduled, sending or sent one is refused (`trash_blocked`, blocker `mailing_sent`) — cancel or archive it instead. A DELETE on a mailing already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    mailingsMailingsDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    mailingsMailingsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the mailing into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. Only a mailing nobody received goes into the trash; a scheduled, sending or sent one is refused (`trash_blocked`, blocker `mailing_sent`) — cancel or archive it instead. A DELETE on a mailing already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsDelete(id: string): Promise<Models.TrashDeleteResult>;
+    mailingsMailingsDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     mailingsMailingsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -527,11 +597,12 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -568,10 +639,15 @@ export class MailingsMailings {
      * @param {string} params.templateKey - The key of the sequencer template of message class marketing the mailing renders.
      * @param {TimezoneMode} params.timezoneMode - `tenant`: everybody at send_at. `recipient`: send_at read as wall-clock time and applied in each recipient market time zone.
      * @param {string} params.voucherBatchId - The promotions voucher batch every recipient draws one code from at send time.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsUpdate(params: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string }): Promise<Models.Mailing>;
+    mailingsMailingsUpdate(params: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      * A draft (or a cancelled or failed mailing nobody received) changes freely. In every other state only `name`, `campaign_ref` and `metadata` change — the campaigns app claims a mailing in any state.
      *
@@ -598,19 +674,24 @@ export class MailingsMailings {
      * @param {string} templateKey - The key of the sequencer template of message class marketing the mailing renders.
      * @param {TimezoneMode} timezoneMode - `tenant`: everybody at send_at. `recipient`: send_at read as wall-clock time and applied in each recipient market time zone.
      * @param {string} voucherBatchId - The promotions voucher batch every recipient draws one code from at send time.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsUpdate(id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string): Promise<Models.Mailing>;
+    mailingsMailingsUpdate(id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsUpdate(
-        paramsOrFirst: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string } | string,
-        ...rest: [(number)?, (number)?, (AbWinnerRule)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?]    
+        paramsOrFirst: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (number)?, (AbWinnerRule)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (number)?, (any)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (Starter)?, (string)?, (string)?, (string)?, (TimezoneMode)?, (string)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+        let params: { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string };
+            params = (paramsOrFirst || {}) as { id: string, abTestShare?: number, abWaitHours?: number, abWinnerRule?: AbWinnerRule, audienceId?: string, campaignRef?: string, currency?: string, excludeAudienceIds?: string[], graymail?: boolean, graymailSends?: number, metadata?: any, name?: string, previewText?: string, replyTo?: string, sendAt?: string, sender?: string, senderName?: string, starter?: Starter, subject?: string, subscriptionType?: string, templateKey?: string, timezoneMode?: TimezoneMode, voucherBatchId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -635,7 +716,8 @@ export class MailingsMailings {
                 subscriptionType: rest[18] as string,
                 templateKey: rest[19] as string,
                 timezoneMode: rest[20] as TimezoneMode,
-                voucherBatchId: rest[21] as string            
+                voucherBatchId: rest[21] as string,
+                idempotencyKey: rest[22] as string            
             };
         }
         
@@ -662,12 +744,13 @@ export class MailingsMailings {
         const templateKey = params.templateKey;
         const timezoneMode = params.timezoneMode;
         const voucherBatchId = params.voucherBatchId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof abTestShare !== 'undefined') {
             apiPayload['ab_test_share'] = abTestShare;
@@ -738,7 +821,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -790,14 +877,13 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/ab-split'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/ab-split'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof share !== 'undefined') {
-            apiPayload['share'] = share;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "share", share);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -844,11 +930,12 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/ab-test'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/ab-test'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -863,36 +950,48 @@ export class MailingsMailings {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsArchive(params: { id: string, data: object }): Promise<Models.Mailing>;
+    mailingsMailingsArchive(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsArchive(id: string, data: object): Promise<Models.Mailing>;
+    mailingsMailingsArchive(id: string, data: object, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsArchive(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -901,7 +1000,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/archive'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/archive'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -909,7 +1008,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -925,37 +1028,49 @@ export class MailingsMailings {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsCancel(params: { id: string, data: object }): Promise<Models.Mailing>;
+    mailingsMailingsCancel(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      * Nothing more is handed to the sequencer. Recipients already handed over keep their mail.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsCancel(id: string, data: object): Promise<Models.Mailing>;
+    mailingsMailingsCancel(id: string, data: object, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsCancel(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -964,7 +1079,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/cancel'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/cancel'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -972,7 +1087,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1019,11 +1138,12 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/checklist'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/checklist'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1039,37 +1159,49 @@ export class MailingsMailings {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsDuplicate(params: { id: string, data: object }): Promise<Models.Mailing>;
+    mailingsMailingsDuplicate(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      * Any mailing, sent ones included. The copy keeps content, audience and settings, and drops the send time and the campaign.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsDuplicate(id: string, data: object): Promise<Models.Mailing>;
+    mailingsMailingsDuplicate(id: string, data: object, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsDuplicate(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1078,7 +1210,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/duplicate'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/duplicate'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1086,7 +1218,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1133,11 +1269,12 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/inbox'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/inbox'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1160,10 +1297,15 @@ export class MailingsMailings {
      * @param {string} params.locale - 
      * @param {string} params.market - The market code to price and render for.
      * @param {string} params.variantId - Render one A/B variant of this mailing.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingPreview>}
      */
-    mailingsMailingsPreview(params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string }): Promise<Models.MailingPreview>;
+    mailingsMailingsPreview(params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string, idempotencyKey?: string }): Promise<Models.MailingPreview>;
     /**
      * Products priced for the market named, the footer of that market, a sample voucher code. No code is drawn and nothing is sent.
      *
@@ -1176,19 +1318,24 @@ export class MailingsMailings {
      * @param {string} locale - 
      * @param {string} market - The market code to price and render for.
      * @param {string} variantId - Render one A/B variant of this mailing.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingPreview>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsPreview(id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string): Promise<Models.MailingPreview>;
+    mailingsMailingsPreview(id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string, idempotencyKey?: string): Promise<Models.MailingPreview>;
     mailingsMailingsPreview(
-        paramsOrFirst: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string } | string,
-        ...rest: [(string)?, (Device)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (Device)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.MailingPreview> {
-        let params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string };
+        let params: { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string };
+            params = (paramsOrFirst || {}) as { id: string, contactId?: string, device?: Device, email?: string, firstName?: string, lastName?: string, locale?: string, market?: string, variantId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1199,7 +1346,8 @@ export class MailingsMailings {
                 lastName: rest[4] as string,
                 locale: rest[5] as string,
                 market: rest[6] as string,
-                variantId: rest[7] as string            
+                variantId: rest[7] as string,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -1212,12 +1360,13 @@ export class MailingsMailings {
         const locale = params.locale;
         const market = params.market;
         const variantId = params.variantId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/preview'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/preview'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1246,7 +1395,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1293,11 +1446,12 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/reach'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/reach'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1312,43 +1466,60 @@ export class MailingsMailings {
      * Clears the trash marks on the mailing. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    mailingsMailingsRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    mailingsMailingsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the mailing. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsRestore(id: string): Promise<Models.TrashRestoreResult>;
+    mailingsMailingsRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     mailingsMailingsRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1366,10 +1537,15 @@ export class MailingsMailings {
      * @param {string} params.sendAt - An ISO time, `now`, or null for at once. Omitted: the mailing own send_at.
      * @param {boolean} params.start - false leaves even a send-at-once mailing to the next pipeline run.
      * @param {TimezoneMode} params.timezoneMode - Overrides the mailing time zone mode.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsSchedule(params: { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode }): Promise<Models.Mailing>;
+    mailingsMailingsSchedule(params: { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      * Runs the checklist and refuses while an error stands. `send_at` empty or `now` sends at once (the first chunk is prepared in this call); a time sends then, in the shop or recipient time zone.
      *
@@ -1377,25 +1553,31 @@ export class MailingsMailings {
      * @param {string} sendAt - An ISO time, `now`, or null for at once. Omitted: the mailing own send_at.
      * @param {boolean} start - false leaves even a send-at-once mailing to the next pipeline run.
      * @param {TimezoneMode} timezoneMode - Overrides the mailing time zone mode.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsSchedule(id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode): Promise<Models.Mailing>;
+    mailingsMailingsSchedule(id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsSchedule(
-        paramsOrFirst: { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode } | string,
-        ...rest: [(string)?, (boolean)?, (TimezoneMode)?]    
+        paramsOrFirst: { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (TimezoneMode)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode };
+        let params: { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode };
+            params = (paramsOrFirst || {}) as { id: string, sendAt?: string, start?: boolean, timezoneMode?: TimezoneMode, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 sendAt: rest[0] as string,
                 start: rest[1] as boolean,
-                timezoneMode: rest[2] as TimezoneMode            
+                timezoneMode: rest[2] as TimezoneMode,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -1403,12 +1585,13 @@ export class MailingsMailings {
         const sendAt = params.sendAt;
         const start = params.start;
         const timezoneMode = params.timezoneMode;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/schedule'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/schedule'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof sendAt !== 'undefined') {
             apiPayload['send_at'] = sendAt;
@@ -1422,7 +1605,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1441,10 +1628,15 @@ export class MailingsMailings {
      * @param {string} params.market - 
      * @param {string[]} params.recipients - 
      * @param {string} params.variantId - Send one A/B variant of this mailing.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingTestResult>}
      */
-    mailingsMailingsTest(params: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string }): Promise<Models.MailingTestResult>;
+    mailingsMailingsTest(params: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string, idempotencyKey?: string }): Promise<Models.MailingTestResult>;
     /**
      * At most ten addresses, from the request or the test recipients setting. Marked as a test, with a sample voucher code; counts in no figure.
      *
@@ -1453,26 +1645,32 @@ export class MailingsMailings {
      * @param {string} market - 
      * @param {string[]} recipients - 
      * @param {string} variantId - Send one A/B variant of this mailing.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingTestResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsTest(id: string, locale?: string, market?: string, recipients?: string[], variantId?: string): Promise<Models.MailingTestResult>;
+    mailingsMailingsTest(id: string, locale?: string, market?: string, recipients?: string[], variantId?: string, idempotencyKey?: string): Promise<Models.MailingTestResult>;
     mailingsMailingsTest(
-        paramsOrFirst: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string } | string,
-        ...rest: [(string)?, (string)?, (string[])?, (string)?]    
+        paramsOrFirst: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string[])?, (string)?, (string)?]    
     ): Promise<Models.MailingTestResult> {
-        let params: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string };
+        let params: { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string };
+            params = (paramsOrFirst || {}) as { id: string, locale?: string, market?: string, recipients?: string[], variantId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 locale: rest[0] as string,
                 market: rest[1] as string,
                 recipients: rest[2] as string[],
-                variantId: rest[3] as string            
+                variantId: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -1481,12 +1679,13 @@ export class MailingsMailings {
         const market = params.market;
         const recipients = params.recipients;
         const variantId = params.variantId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/test'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/test'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof locale !== 'undefined') {
             apiPayload['locale'] = locale;
@@ -1503,7 +1702,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1518,36 +1721,48 @@ export class MailingsMailings {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      */
-    mailingsMailingsUnarchive(params: { id: string, data: object }): Promise<Models.Mailing>;
+    mailingsMailingsUnarchive(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Mailing>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Mailing>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsMailingsUnarchive(id: string, data: object): Promise<Models.Mailing>;
+    mailingsMailingsUnarchive(id: string, data: object, idempotencyKey?: string): Promise<Models.Mailing>;
     mailingsMailingsUnarchive(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Mailing> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1556,7 +1771,7 @@ export class MailingsMailings {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/mailings/mailings/{id}/unarchive'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/mailings/{id}/unarchive'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1564,7 +1779,11 @@ export class MailingsMailings {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

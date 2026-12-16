@@ -52,7 +52,8 @@ const result = await productsDataModel.productsAttributesUpdate({
     validation: {
         "max_length": 64,
         "min_length": 3
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

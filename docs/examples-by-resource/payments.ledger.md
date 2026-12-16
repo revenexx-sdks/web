@@ -84,7 +84,8 @@ const result = await paymentsLedger.paymentsCreate({
         },
         "system": "business-central"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKeyHeader: '' // optional
 });
 
 console.log(result);
@@ -105,7 +106,9 @@ const client = new Client()
 
 const paymentsLedger = new PaymentsLedger(client);
 
-const result = await paymentsLedger.paymentsDunningScan();
+const result = await paymentsLedger.paymentsDunningScan({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -127,7 +130,8 @@ const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsErrorsRedact({
     apply: true, // optional
-    limit: 500 // optional
+    limit: 500, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -151,7 +155,8 @@ const paymentsLedger = new PaymentsLedger(client);
 const result = await paymentsLedger.paymentsOrdersRelink({
     after: '2026-06-14T12:38:33.246Z', // optional
     apply: true, // optional
-    limit: 100 // optional
+    limit: 100, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -173,7 +178,8 @@ const client = new Client()
 const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsOrdersCapture({
-    orderRef: 'ORD-10042'
+    orderRef: 'ORD-10042',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -241,7 +247,8 @@ const result = await paymentsLedger.paymentsWebhooksIngest({
     id: null, // optional
     receivedAt: null, // optional
     request: {}, // optional
-    verified: null // optional
+    verified: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -286,7 +293,8 @@ const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsCancel({
     id: '',
-    reason: 'Buyer cancelled by phone' // optional
+    reason: 'Buyer cancelled by phone', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -308,7 +316,8 @@ const client = new Client()
 const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsCapture({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -337,7 +346,8 @@ const result = await paymentsLedger.paymentsConfirm({
         "status": "SUCCESS",
         "tid": "14500000000000001",
         "txn_secret": "\u2026"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -360,7 +370,8 @@ const paymentsLedger = new PaymentsLedger(client);
 
 const result = await paymentsLedger.paymentsRefund({
     id: '',
-    reason: 'Buyer cancelled by phone' // optional
+    reason: 'Buyer cancelled by phone', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const quotesReleases = new QuotesReleases(client);
 
 const result = await quotesReleases.quotesReleasesRelease({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

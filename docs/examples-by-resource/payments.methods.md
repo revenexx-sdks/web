@@ -69,7 +69,8 @@ const result = await paymentsMethods.paymentsMethodsCreate({
     position: 0, // optional
     provider: 'stripe', // optional
     providerMethod: 'card', // optional
-    segments: ["rechnungskauf"] // optional
+    segments: ["rechnungskauf"], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -93,7 +94,8 @@ const paymentsMethods = new PaymentsMethods(client);
 const result = await paymentsMethods.paymentsMethodsCleanup({
     after: '', // optional
     apply: true, // optional
-    limit: 200 // optional
+    limit: 200, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -114,7 +116,9 @@ const client = new Client()
 
 const paymentsMethods = new PaymentsMethods(client);
 
-const result = await paymentsMethods.paymentsMethodsDefaults();
+const result = await paymentsMethods.paymentsMethodsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -138,7 +142,8 @@ const result = await paymentsMethods.paymentsMethodsEligible({
     amount: 49.9, // optional
     country: 'DE', // optional
     currency: 'EUR', // optional
-    organizationId: '' // optional
+    organizationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -160,7 +165,8 @@ const client = new Client()
 const paymentsMethods = new PaymentsMethods(client);
 
 const result = await paymentsMethods.paymentsMethodsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -228,7 +234,8 @@ const result = await paymentsMethods.paymentsMethodsUpdate({
     position: 0, // optional
     provider: 'stripe', // optional
     providerMethod: 'card', // optional
-    segments: ["rechnungskauf"] // optional
+    segments: ["rechnungskauf"], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

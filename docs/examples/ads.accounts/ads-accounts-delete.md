@@ -10,7 +10,8 @@ const client = new Client()
 const adsAccounts = new AdsAccounts(client);
 
 const result = await adsAccounts.adsAccountsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

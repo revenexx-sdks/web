@@ -78,7 +78,8 @@ const result = await loyaltyPoints.loyaltyPointsAward({
     membershipId: '', // optional
     organizationId: '', // optional
     programCode: '', // optional
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -61,7 +61,8 @@ const result = await channels.channelsCreate({
     position: 1, // optional
     status: ChannelStatus.Active, // optional
     type: 'storefront', // optional
-    unassignedVisibility: ChannelUnassignedVisibility.Inherit // optional
+    unassignedVisibility: ChannelUnassignedVisibility.Inherit, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -104,7 +105,9 @@ const client = new Client()
 
 const channels = new Channels(client);
 
-const result = await channels.channelsDefaults();
+const result = await channels.channelsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -163,7 +166,8 @@ const result = await channels.channelsTypesCreate({
         "en": "Shop"
     }, // optional
     position: 1, // optional
-    tone: ChannelTypeTone.Neutral // optional
+    tone: ChannelTypeTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -185,7 +189,8 @@ const client = new Client()
 const channels = new Channels(client);
 
 const result = await channels.channelsTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -243,7 +248,8 @@ const result = await channels.channelsTypesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Product feed', // optional
-    tone: ChannelTypeTone.Neutral // optional
+    tone: ChannelTypeTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -267,7 +273,8 @@ const channels = new Channels(client);
 const result = await channels.channelsVisibility({
     items: [],
     channel: 'shop', // optional
-    channelBody: 'shop' // optional
+    channelBody: 'shop', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -331,7 +338,8 @@ const client = new Client()
 const channels = new Channels(client);
 
 const result = await channels.channelsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -386,7 +394,8 @@ const result = await channels.channelsUpdate({
     position: 1, // optional
     status: ChannelStatus.Active, // optional
     type: 'storefront', // optional
-    unassignedVisibility: ChannelUnassignedVisibility.Inherit // optional
+    unassignedVisibility: ChannelUnassignedVisibility.Inherit, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

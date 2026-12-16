@@ -24,7 +24,8 @@ const result = await customersContacts.customersContactsUpdate({
     phone: '+49 30 5550123', // optional
     role: 'buyer', // optional
     salutation: 'Frau', // optional
-    status: ContactStatus.Invited // optional
+    status: ContactStatus.Invited, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

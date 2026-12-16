@@ -15,7 +15,8 @@ const result = await customersLeads.customersContactsHandover({
     actor: '', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional
     note: '', // optional
-    subject: '' // optional
+    subject: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

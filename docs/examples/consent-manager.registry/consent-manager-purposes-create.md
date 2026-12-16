@@ -17,12 +17,13 @@ const result = await consentManagerRegistry.consentManagerPurposesCreate({
         "en": "Statistics"
     },
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     googleSignals: [GoogleSignals.AnalyticsStorage], // optional
     id: '', // optional
     isActive: true, // optional
     position: 1, // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

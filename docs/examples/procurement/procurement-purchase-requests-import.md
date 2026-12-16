@@ -12,7 +12,8 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsImport({
     rows: [],
     dryRun: true, // optional
-    unmatched: Unmatched.Reject // optional
+    unmatched: Unmatched.Reject, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

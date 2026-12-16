@@ -75,7 +75,8 @@ const result = await productsReferences.productsReferenceEntitiesCreate({
         },
         "system": "pim"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -97,7 +98,8 @@ const client = new Client()
 const productsReferences = new ProductsReferences(client);
 
 const result = await productsReferences.productsReferenceEntitiesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -165,7 +167,8 @@ const result = await productsReferences.productsReferenceEntitiesUpdate({
         },
         "system": "pim"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -253,7 +256,8 @@ const result = await productsReferences.productsReferenceEntityRecordsCreate({
         },
         "system": "pim"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -275,7 +279,8 @@ const client = new Client()
 const productsReferences = new ProductsReferences(client);
 
 const result = await productsReferences.productsReferenceEntityRecordsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -350,7 +355,8 @@ const result = await productsReferences.productsReferenceEntityRecordsUpdate({
         },
         "system": "pim"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

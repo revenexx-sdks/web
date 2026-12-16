@@ -11,7 +11,8 @@ const procurement = new Procurement(client);
 
 const result = await procurement.procurementPendingApprovalsDecline({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

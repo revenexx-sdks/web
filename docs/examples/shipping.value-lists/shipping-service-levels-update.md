@@ -24,7 +24,8 @@ const result = await shippingValueLists.shippingServiceLevelsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Night courier', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

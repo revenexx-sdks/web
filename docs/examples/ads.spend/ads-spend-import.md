@@ -10,7 +10,8 @@ const client = new Client()
 const adsSpend = new AdsSpend(client);
 
 const result = await adsSpend.adsSpendImport({
-    rows: []
+    rows: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

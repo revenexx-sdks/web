@@ -11,7 +11,8 @@ const shippingMethods = new ShippingMethods(client);
 
 const result = await shippingMethods.shippingTiersReplace({
     methodId: '',
-    tiers: []
+    tiers: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

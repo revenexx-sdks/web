@@ -10,7 +10,8 @@ const client = new Client()
 const journeysJobs = new JourneysJobs(client);
 
 const result = await journeysJobs.journeysJobsTriggers({
-    force: true // optional
+    force: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

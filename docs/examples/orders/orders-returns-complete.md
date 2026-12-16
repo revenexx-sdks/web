@@ -12,7 +12,8 @@ const orders = new Orders(client);
 const result = await orders.ordersReturnsComplete({
     id: '',
     rid: '',
-    resolution: OrderReturnSettlement.Refund // optional
+    resolution: OrderReturnSettlement.Refund, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

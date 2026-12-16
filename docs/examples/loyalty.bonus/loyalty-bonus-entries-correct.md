@@ -14,7 +14,8 @@ const result = await loyaltyBonus.loyaltyBonusEntriesCorrect({
     amount: 9.99,
     ref: '',
     at: '2026-01-01T12:00:00Z', // optional
-    key: '' // optional
+    key: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -14,7 +14,8 @@ const result = await costCenters.costCentersRestrictionsUpdate({
     active: true, // optional
     costCenterId: '', // optional
     parameters: {}, // optional
-    type: CostCentersRestrictionsCreateType.Contact // optional
+    type: CostCentersRestrictionsCreateType.Contact, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

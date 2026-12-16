@@ -9,7 +9,9 @@ const client = new Client()
 
 const customersSegments = new CustomersSegments(client);
 
-const result = await customersSegments.customersSegmentsTrashEmpty();
+const result = await customersSegments.customersSegmentsTrashEmpty({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

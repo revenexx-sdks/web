@@ -20,7 +20,7 @@ const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     company: 'Google Ireland Limited', // optional
     country: 'IE', // optional
     createdAt: '', // optional
-    description: {}, // optional
+    description: null, // optional
     dpaUrl: 'https://business.safety.google/adsprocessorterms/', // optional
     hosts: ["www.google-analytics.com"], // optional
     idBody: '', // optional
@@ -32,10 +32,11 @@ const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     privacyPolicyUrl: 'https://policies.google.com/privacy', // optional
     purposes: ["statistics"], // optional
     registryKey: 'googleAnalytics', // optional
-    retentionNote: {}, // optional
+    retentionNote: null, // optional
     thirdCountryTransfer: true, // optional
     transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses', // optional
-    updatedAt: '' // optional
+    updatedAt: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

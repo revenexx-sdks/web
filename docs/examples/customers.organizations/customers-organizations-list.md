@@ -56,7 +56,9 @@ const result = await customersOrganizations.customersOrganizationsList({
     trashed: Trashed.Exclude, // optional
     limit: 1, // optional
     offset: 1, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    customerGroup: 'electrical_installer', // optional
+    legalForm: 'gmbh' // optional
 });
 
 console.log(result);

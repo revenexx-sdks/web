@@ -11,7 +11,8 @@ const loyaltyBonus = new LoyaltyBonus(client);
 
 const result = await loyaltyBonus.loyaltyBonusForfeit({
     id: '',
-    reason: ''
+    reason: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

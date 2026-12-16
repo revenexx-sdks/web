@@ -31,9 +31,9 @@ export class AdsSyncs {
      * @param {string} params.skippedCount - Keep only rows whose `skipped_count` equals this.
      * @param {string} params.lastError - Keep only rows whose `last_error` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceSync[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsSyncsList(params?: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, audienceId?: string, audienceCode?: string, subscriptionType?: string, externalAudienceId?: string, state?: string, active?: string, stale?: string, memberCount?: string, matchedCount?: string, uploadedCount?: string, skippedCount?: string, lastError?: string }): Promise<{}>;
+    adsSyncsList(params?: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, audienceId?: string, audienceCode?: string, subscriptionType?: string, externalAudienceId?: string, state?: string, active?: string, stale?: string, memberCount?: string, matchedCount?: string, uploadedCount?: string, skippedCount?: string, lastError?: string }): Promise<{ items?: Models.AudienceSync[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?ad_account_id=`, `?audience_id=`, `?state=failed`.
      *
@@ -55,14 +55,14 @@ export class AdsSyncs {
      * @param {string} skippedCount - Keep only rows whose `skipped_count` equals this.
      * @param {string} lastError - Keep only rows whose `last_error` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceSync[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsSyncsList(limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, audienceId?: string, audienceCode?: string, subscriptionType?: string, externalAudienceId?: string, state?: string, active?: string, stale?: string, memberCount?: string, matchedCount?: string, uploadedCount?: string, skippedCount?: string, lastError?: string): Promise<{}>;
+    adsSyncsList(limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, audienceId?: string, audienceCode?: string, subscriptionType?: string, externalAudienceId?: string, state?: string, active?: string, stale?: string, memberCount?: string, matchedCount?: string, uploadedCount?: string, skippedCount?: string, lastError?: string): Promise<{ items?: Models.AudienceSync[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     adsSyncsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, audienceId?: string, audienceCode?: string, subscriptionType?: string, externalAudienceId?: string, state?: string, active?: string, stale?: string, memberCount?: string, matchedCount?: string, uploadedCount?: string, skippedCount?: string, lastError?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.AudienceSync[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, adAccountId?: string, audienceId?: string, audienceCode?: string, subscriptionType?: string, externalAudienceId?: string, state?: string, active?: string, stale?: string, memberCount?: string, matchedCount?: string, uploadedCount?: string, skippedCount?: string, lastError?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -110,60 +110,27 @@ export class AdsSyncs {
 
         const apiPath = '/v1/ads/audience-syncs';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof adAccountId !== 'undefined') {
-            apiPayload['ad_account_id'] = adAccountId;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof audienceCode !== 'undefined') {
-            apiPayload['audience_code'] = audienceCode;
-        }
-        if (typeof subscriptionType !== 'undefined') {
-            apiPayload['subscription_type'] = subscriptionType;
-        }
-        if (typeof externalAudienceId !== 'undefined') {
-            apiPayload['external_audience_id'] = externalAudienceId;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof stale !== 'undefined') {
-            apiPayload['stale'] = stale;
-        }
-        if (typeof memberCount !== 'undefined') {
-            apiPayload['member_count'] = memberCount;
-        }
-        if (typeof matchedCount !== 'undefined') {
-            apiPayload['matched_count'] = matchedCount;
-        }
-        if (typeof uploadedCount !== 'undefined') {
-            apiPayload['uploaded_count'] = uploadedCount;
-        }
-        if (typeof skippedCount !== 'undefined') {
-            apiPayload['skipped_count'] = skippedCount;
-        }
-        if (typeof lastError !== 'undefined') {
-            apiPayload['last_error'] = lastError;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "ad_account_id", adAccountId);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "audience_code", audienceCode);
+        Client.appendQuery(uri, "subscription_type", subscriptionType);
+        Client.appendQuery(uri, "external_audience_id", externalAudienceId);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "stale", stale);
+        Client.appendQuery(uri, "member_count", memberCount);
+        Client.appendQuery(uri, "matched_count", matchedCount);
+        Client.appendQuery(uri, "uploaded_count", uploadedCount);
+        Client.appendQuery(uri, "skipped_count", skippedCount);
+        Client.appendQuery(uri, "last_error", lastError);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -183,10 +150,15 @@ export class AdsSyncs {
      * @param {string} params.audienceCode - Its code, copied for display.
      * @param {string} params.externalAudienceId - The custom audience id on the platform, once the workflow created it.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      */
-    adsSyncsCreate(params: { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any }): Promise<Models.AudienceSync>;
+    adsSyncsCreate(params: { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any, idempotencyKey?: string }): Promise<Models.AudienceSync>;
     /**
      *
      * @param {string} adAccountId - The ad account this row belongs to.
@@ -196,19 +168,24 @@ export class AdsSyncs {
      * @param {string} audienceCode - Its code, copied for display.
      * @param {string} externalAudienceId - The custom audience id on the platform, once the workflow created it.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsSyncsCreate(adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any): Promise<Models.AudienceSync>;
+    adsSyncsCreate(adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any, idempotencyKey?: string): Promise<Models.AudienceSync>;
     adsSyncsCreate(
-        paramsOrFirst: { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any } | string,
-        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?]    
+        paramsOrFirst: { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (string)?]    
     ): Promise<Models.AudienceSync> {
-        let params: { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any };
+        let params: { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any };
+            params = (paramsOrFirst || {}) as { adAccountId: string, audienceId: string, subscriptionType: string, active?: boolean, audienceCode?: string, externalAudienceId?: string, metadata?: any, idempotencyKey?: string };
         } else {
             params = {
                 adAccountId: paramsOrFirst as string,
@@ -217,7 +194,8 @@ export class AdsSyncs {
                 active: rest[2] as boolean,
                 audienceCode: rest[3] as string,
                 externalAudienceId: rest[4] as string,
-                metadata: rest[5] as any            
+                metadata: rest[5] as any,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -228,6 +206,7 @@ export class AdsSyncs {
         const audienceCode = params.audienceCode;
         const externalAudienceId = params.externalAudienceId;
         const metadata = params.metadata;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof adAccountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "adAccountId"');
@@ -265,7 +244,11 @@ export class AdsSyncs {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -279,42 +262,59 @@ export class AdsSyncs {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedResult>}
      */
-    adsSyncsDelete(params: { id: string }): Promise<Models.DeletedResult>;
+    adsSyncsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeletedResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsSyncsDelete(id: string): Promise<Models.DeletedResult>;
+    adsSyncsDelete(id: string, idempotencyKey?: string): Promise<Models.DeletedResult>;
     adsSyncsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeletedResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/audience-syncs/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/audience-syncs/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -359,11 +359,12 @@ export class AdsSyncs {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/audience-syncs/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/audience-syncs/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -384,10 +385,15 @@ export class AdsSyncs {
      * @param {string} params.externalAudienceId - The custom audience id on the platform, once the workflow created it.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} params.subscriptionType - The marketing-consents subscription type whose confirmed consent covers uploading a member.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      */
-    adsSyncsUpdate(params: { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string }): Promise<Models.AudienceSync>;
+    adsSyncsUpdate(params: { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string, idempotencyKey?: string }): Promise<Models.AudienceSync>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -398,19 +404,24 @@ export class AdsSyncs {
      * @param {string} externalAudienceId - The custom audience id on the platform, once the workflow created it.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} subscriptionType - The marketing-consents subscription type whose confirmed consent covers uploading a member.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsSyncsUpdate(id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string): Promise<Models.AudienceSync>;
+    adsSyncsUpdate(id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string, idempotencyKey?: string): Promise<Models.AudienceSync>;
     adsSyncsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?, (string)?]    
     ): Promise<Models.AudienceSync> {
-        let params: { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string };
+        let params: { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, adAccountId?: string, audienceCode?: string, audienceId?: string, externalAudienceId?: string, metadata?: any, subscriptionType?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -420,7 +431,8 @@ export class AdsSyncs {
                 audienceId: rest[3] as string,
                 externalAudienceId: rest[4] as string,
                 metadata: rest[5] as any,
-                subscriptionType: rest[6] as string            
+                subscriptionType: rest[6] as string,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -432,12 +444,13 @@ export class AdsSyncs {
         const externalAudienceId = params.externalAudienceId;
         const metadata = params.metadata;
         const subscriptionType = params.subscriptionType;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/audience-syncs/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/audience-syncs/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -463,7 +476,11 @@ export class AdsSyncs {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -519,17 +536,14 @@ export class AdsSyncs {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/audience-syncs/{id}/members'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/audience-syncs/{id}/members'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof cursor !== 'undefined') {
-            apiPayload['cursor'] = cursor;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "cursor", cursor);
+        Client.appendQuery(uri, "limit", limit);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -545,37 +559,49 @@ export class AdsSyncs {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      */
-    adsSyncsRequest(params: { id: string, data: object }): Promise<Models.AudienceSync>;
+    adsSyncsRequest(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.AudienceSync>;
     /**
      * Announces `audience_sync.requested` for the workflow of the platform.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsSyncsRequest(id: string, data: object): Promise<Models.AudienceSync>;
+    adsSyncsRequest(id: string, data: object, idempotencyKey?: string): Promise<Models.AudienceSync>;
     adsSyncsRequest(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.AudienceSync> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -584,7 +610,7 @@ export class AdsSyncs {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/ads/audience-syncs/{id}/request'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/audience-syncs/{id}/request'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -592,7 +618,11 @@ export class AdsSyncs {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -613,10 +643,15 @@ export class AdsSyncs {
      * @param {boolean} params.ok - 
      * @param {number} params.skippedCount - 
      * @param {number} params.uploadedCount - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      */
-    adsSyncsResult(params: { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number }): Promise<Models.AudienceSync>;
+    adsSyncsResult(params: { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number, idempotencyKey?: string }): Promise<Models.AudienceSync>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -627,19 +662,24 @@ export class AdsSyncs {
      * @param {boolean} ok - 
      * @param {number} skippedCount - 
      * @param {number} uploadedCount - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceSync>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsSyncsResult(id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number): Promise<Models.AudienceSync>;
+    adsSyncsResult(id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number, idempotencyKey?: string): Promise<Models.AudienceSync>;
     adsSyncsResult(
-        paramsOrFirst: { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number } | string,
-        ...rest: [(string)?, (string)?, (number)?, (number)?, (boolean)?, (number)?, (number)?]    
+        paramsOrFirst: { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (number)?, (number)?, (boolean)?, (number)?, (number)?, (string)?]    
     ): Promise<Models.AudienceSync> {
-        let params: { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number };
+        let params: { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number };
+            params = (paramsOrFirst || {}) as { id: string, error?: string, externalAudienceId?: string, matchedCount?: number, memberCount?: number, ok?: boolean, skippedCount?: number, uploadedCount?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -649,7 +689,8 @@ export class AdsSyncs {
                 memberCount: rest[3] as number,
                 ok: rest[4] as boolean,
                 skippedCount: rest[5] as number,
-                uploadedCount: rest[6] as number            
+                uploadedCount: rest[6] as number,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -661,12 +702,13 @@ export class AdsSyncs {
         const ok = params.ok;
         const skippedCount = params.skippedCount;
         const uploadedCount = params.uploadedCount;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/audience-syncs/{id}/result'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/audience-syncs/{id}/result'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof error !== 'undefined') {
             apiPayload['error'] = error;
@@ -692,7 +734,11 @@ export class AdsSyncs {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

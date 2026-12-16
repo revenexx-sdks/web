@@ -10,7 +10,8 @@ const client = new Client()
 const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

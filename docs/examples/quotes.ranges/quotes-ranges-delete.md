@@ -10,7 +10,8 @@ const client = new Client()
 const quotesRanges = new QuotesRanges(client);
 
 const result = await quotesRanges.quotesRangesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

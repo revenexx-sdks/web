@@ -10,7 +10,8 @@ const client = new Client()
 const loyaltyTiers = new LoyaltyTiers(client);
 
 const result = await loyaltyTiers.loyaltyTiersRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

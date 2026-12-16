@@ -9,7 +9,9 @@ const client = new Client()
 
 const inventoriesLocations = new InventoriesLocations(client);
 
-const result = await inventoriesLocations.inventoriesLocationsDefaults();
+const result = await inventoriesLocations.inventoriesLocationsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

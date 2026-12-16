@@ -26,7 +26,8 @@ const result = await inventoriesStock.inventoriesAvailabilityStatesCreate({
     }, // optional
     orderable: true, // optional
     position: 1, // optional
-    tone: AvailabilityStateTone.Info // optional
+    tone: AvailabilityStateTone.Info, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

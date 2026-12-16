@@ -15,33 +15,46 @@ export class InventoriesReservations {
      * Call this when the goods leave the building, and not before. Reserving only promised them — `reserved` went up and `on_hand` did not move, because the stock was still on the shelf; committing is the moment they are gone, so it lowers BOTH on each stock row and writes one `shipment` booking per hold, with a SIGNED negative quantity, as the ledger's record that they left. It takes the whole `order_ref` and every hold still active on it: there is no partial commit and no per-line id, so a part shipment means reserving the parts separately in the first place. It is also final — 'committed' ends the lifecycle and nothing moves a hold out of it, so goods coming back are POST /inventories/restock (a new receipt), never an undo of this. An order with nothing active is a 422 rather than a quiet zero, because it means the hold was already released or already shipped; /release answers the same situation with a 200 on purpose, since cancelling twice is harmless and shipping twice is not.
      *
      * @param {string} params.orderRef - The order this hold belongs to. The caller supplies it — this app mints nothing — and it is the handle POST /inventories/release and POST /inventories/commit act on, so it has to be the same string the order carries elsewhere. At least one character (CHECK `length(order_ref) > 0`). Not unique: an order holds one reservation per item, and they are released or committed together. Every ACTIVE hold under this reference ships: `on_hand` and `reserved` both fall and a `shipment` booking is written for each. Unlike release, committing an order that has nothing active is a 422 — it means the hold was already released or already shipped, and shipping twice is worth saying out loud.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ committed?: number; short?: number }>}
      */
-    inventoriesCommit(params: { orderRef: string }): Promise<{}>;
+    inventoriesCommit(params: { orderRef: string, idempotencyKey?: string }): Promise<{ committed?: number; short?: number }>;
     /**
      * Call this when the goods leave the building, and not before. Reserving only promised them — `reserved` went up and `on_hand` did not move, because the stock was still on the shelf; committing is the moment they are gone, so it lowers BOTH on each stock row and writes one `shipment` booking per hold, with a SIGNED negative quantity, as the ledger's record that they left. It takes the whole `order_ref` and every hold still active on it: there is no partial commit and no per-line id, so a part shipment means reserving the parts separately in the first place. It is also final — 'committed' ends the lifecycle and nothing moves a hold out of it, so goods coming back are POST /inventories/restock (a new receipt), never an undo of this. An order with nothing active is a 422 rather than a quiet zero, because it means the hold was already released or already shipped; /release answers the same situation with a 200 on purpose, since cancelling twice is harmless and shipping twice is not.
      *
      * @param {string} orderRef - The order this hold belongs to. The caller supplies it — this app mints nothing — and it is the handle POST /inventories/release and POST /inventories/commit act on, so it has to be the same string the order carries elsewhere. At least one character (CHECK `length(order_ref) > 0`). Not unique: an order holds one reservation per item, and they are released or committed together. Every ACTIVE hold under this reference ships: `on_hand` and `reserved` both fall and a `shipment` booking is written for each. Unlike release, committing an order that has nothing active is a 422 — it means the hold was already released or already shipped, and shipping twice is worth saying out loud.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ committed?: number; short?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesCommit(orderRef: string): Promise<{}>;
+    inventoriesCommit(orderRef: string, idempotencyKey?: string): Promise<{ committed?: number; short?: number }>;
     inventoriesCommit(
-        paramsOrFirst: { orderRef: string } | string    
-    ): Promise<{}> {
-        let params: { orderRef: string };
+        paramsOrFirst: { orderRef: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ committed?: number; short?: number }> {
+        let params: { orderRef: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { orderRef: string };
+            params = (paramsOrFirst || {}) as { orderRef: string, idempotencyKey?: string };
         } else {
             params = {
-                orderRef: paramsOrFirst as string            
+                orderRef: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const orderRef = params.orderRef;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof orderRef === 'undefined') {
             throw new RevenexxException('Missing required parameter: "orderRef"');
@@ -55,7 +68,11 @@ export class InventoriesReservations {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -70,33 +87,46 @@ export class InventoriesReservations {
      * The cancellation end of the reserve → commit | release lifecycle: it takes an `order_ref`, ends every hold still active on it, gives the stock back and writes a 'release' booking for each one, exactly like the expiry sweeper. Idempotent: an order with nothing active answers released:0 — which is why it is a 200 and not the 422 commit answers.
      *
      * @param {string} params.orderRef - The order this hold belongs to. The caller supplies it — this app mints nothing — and it is the handle POST /inventories/release and POST /inventories/commit act on, so it has to be the same string the order carries elsewhere. At least one character (CHECK `length(order_ref) > 0`). Not unique: an order holds one reservation per item, and they are released or committed together. Every ACTIVE hold under this reference is given back; ones already committed or released are left alone. A reference no reservation carries releases nothing and answers `released: 0` — not an error, which is what makes a retried cancellation safe.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ released?: number }>}
      */
-    inventoriesRelease(params: { orderRef: string }): Promise<{}>;
+    inventoriesRelease(params: { orderRef: string, idempotencyKey?: string }): Promise<{ released?: number }>;
     /**
      * The cancellation end of the reserve → commit | release lifecycle: it takes an `order_ref`, ends every hold still active on it, gives the stock back and writes a 'release' booking for each one, exactly like the expiry sweeper. Idempotent: an order with nothing active answers released:0 — which is why it is a 200 and not the 422 commit answers.
      *
      * @param {string} orderRef - The order this hold belongs to. The caller supplies it — this app mints nothing — and it is the handle POST /inventories/release and POST /inventories/commit act on, so it has to be the same string the order carries elsewhere. At least one character (CHECK `length(order_ref) > 0`). Not unique: an order holds one reservation per item, and they are released or committed together. Every ACTIVE hold under this reference is given back; ones already committed or released are left alone. A reference no reservation carries releases nothing and answers `released: 0` — not an error, which is what makes a retried cancellation safe.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ released?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesRelease(orderRef: string): Promise<{}>;
+    inventoriesRelease(orderRef: string, idempotencyKey?: string): Promise<{ released?: number }>;
     inventoriesRelease(
-        paramsOrFirst: { orderRef: string } | string    
-    ): Promise<{}> {
-        let params: { orderRef: string };
+        paramsOrFirst: { orderRef: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ released?: number }> {
+        let params: { orderRef: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { orderRef: string };
+            params = (paramsOrFirst || {}) as { orderRef: string, idempotencyKey?: string };
         } else {
             params = {
-                orderRef: paramsOrFirst as string            
+                orderRef: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const orderRef = params.orderRef;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof orderRef === 'undefined') {
             throw new RevenexxException('Missing required parameter: "orderRef"');
@@ -110,7 +140,11 @@ export class InventoriesReservations {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -139,9 +173,9 @@ export class InventoriesReservations {
      * @param {string} params.createdAt - Exact-match filter on `created_at`. When the row was created.
      * @param {string} params.updatedAt - Exact-match filter on `updated_at`. When the hold last changed — in practice, when it moved out of `active`..
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultReservationsFilter; items?: Models.Reservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    inventoriesReservationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, quantity?: number, orderRef?: string, status?: InventoriesReservationsListStatus, expiresAt?: string, metadata?: string, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    inventoriesReservationsList(params?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, quantity?: number, orderRef?: string, status?: InventoriesReservationsListStatus, expiresAt?: string, metadata?: string, createdAt?: string, updatedAt?: string }): Promise<{ filter?: Models.DefaultReservationsFilter; items?: Models.Reservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A reservation is stock promised to an `order_ref`. It is created only by POST /inventories/reserve and moved only by /commit, /release and the expiry sweep — there is no create, update or delete route, because the lifecycle IS the API. Only an 'active' hold counts towards a stock row's `reserved`; 'released' and 'committed' rows stay for the audit trail and hold nothing. This is the answer to "what is this order actually holding" (`?order_ref=…`) and to "what is holding this stock" (`?status=active&location_id=…`) — the second is the only way to see WHY a row's `reserved` is what it is, since a stock row reports the total and never who asked for it. `expires_at` filters on an exact timestamp and not a range, so this cannot answer "what expires today"; the deadline is acted on by POST /inventories/reservations/sweep, not by reading it here.
      *
@@ -160,14 +194,14 @@ export class InventoriesReservations {
      * @param {string} createdAt - Exact-match filter on `created_at`. When the row was created.
      * @param {string} updatedAt - Exact-match filter on `updated_at`. When the hold last changed — in practice, when it moved out of `active`..
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultReservationsFilter; items?: Models.Reservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesReservationsList(limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, quantity?: number, orderRef?: string, status?: InventoriesReservationsListStatus, expiresAt?: string, metadata?: string, createdAt?: string, updatedAt?: string): Promise<{}>;
+    inventoriesReservationsList(limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, quantity?: number, orderRef?: string, status?: InventoriesReservationsListStatus, expiresAt?: string, metadata?: string, createdAt?: string, updatedAt?: string): Promise<{ filter?: Models.DefaultReservationsFilter; items?: Models.Reservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     inventoriesReservationsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, quantity?: number, orderRef?: string, status?: InventoriesReservationsListStatus, expiresAt?: string, metadata?: string, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (InventoriesReservationsListStatus)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultReservationsFilter; items?: Models.Reservation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, locationId?: string, productId?: string, sku?: string, quantity?: number, orderRef?: string, status?: InventoriesReservationsListStatus, expiresAt?: string, metadata?: string, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -209,51 +243,24 @@ export class InventoriesReservations {
 
         const apiPath = '/v1/inventories/reservations';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof locationId !== 'undefined') {
-            apiPayload['location_id'] = locationId;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof sku !== 'undefined') {
-            apiPayload['sku'] = sku;
-        }
-        if (typeof quantity !== 'undefined') {
-            apiPayload['quantity'] = quantity;
-        }
-        if (typeof orderRef !== 'undefined') {
-            apiPayload['order_ref'] = orderRef;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof expiresAt !== 'undefined') {
-            apiPayload['expires_at'] = expiresAt;
-        }
-        if (typeof metadata !== 'undefined') {
-            apiPayload['metadata'] = metadata;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "location_id", locationId);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "sku", sku);
+        Client.appendQuery(uri, "quantity", quantity);
+        Client.appendQuery(uri, "order_ref", orderRef);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "expires_at", expiresAt);
+        Client.appendQuery(uri, "metadata", metadata);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -268,33 +275,46 @@ export class InventoriesReservations {
      * The expiry sweeper, also run by the 'expire-reservations' schedule every 15 minutes. Releases reservations past their own expires_at and — once reservation_ttl_minutes is above 0 — reservations older than that lifetime which never carried a deadline. Each release gives the stock back and writes a 'release' booking, exactly like a cancellation. Idempotent: a second run finds nothing.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ReservationSweepResult>}
      */
-    inventoriesReservationsSweep(params: { data: object }): Promise<Models.ReservationSweepResult>;
+    inventoriesReservationsSweep(params: { data: object, idempotencyKey?: string }): Promise<Models.ReservationSweepResult>;
     /**
      * The expiry sweeper, also run by the 'expire-reservations' schedule every 15 minutes. Releases reservations past their own expires_at and — once reservation_ttl_minutes is above 0 — reservations older than that lifetime which never carried a deadline. Each release gives the stock back and writes a 'release' booking, exactly like a cancellation. Idempotent: a second run finds nothing.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ReservationSweepResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesReservationsSweep(data: object): Promise<Models.ReservationSweepResult>;
+    inventoriesReservationsSweep(data: object, idempotencyKey?: string): Promise<Models.ReservationSweepResult>;
     inventoriesReservationsSweep(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.ReservationSweepResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -308,7 +328,11 @@ export class InventoriesReservations {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -355,11 +379,12 @@ export class InventoriesReservations {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/inventories/reservations/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/inventories/reservations/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -381,10 +406,15 @@ export class InventoriesReservations {
      * @param {number} params.quantity - Inline single-item form: how many to hold. Positive — the hold is expressed as a positive reservation, while the ledger booking it writes carries the negative.
      * @param {object} params.shipTo - Where the order is going. Read ONLY when the tenant's `allocation_strategy` is 'nearest' — under 'priority' or 'single_location' it is accepted and ignored, so sending it is never wrong, it is just not always heard.
      * @param {string} params.sku - Inline single-item form: the article number to move (instead of `product_id`).
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ backordered?: number; expires_at?: string | null; reservations?: Models.Reservation[] }>}
      */
-    inventoriesReserve(params: { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string }): Promise<{}>;
+    inventoriesReserve(params: { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string, idempotencyKey?: string }): Promise<{ backordered?: number; expires_at?: string | null; reservations?: Models.Reservation[] }>;
     /**
      * Takes a hold against an `order_ref`, and plans the whole call before writing anything, so a reservation that cannot be satisfied changes nothing. WHICH location serves an item is not the caller's to choose: the tenant's allocation_strategy decides it ('priority', walking the enabled locations by their priority; 'nearest', matching ship_to against a location's country; or 'single_location' for the whole order); backorder_policy decides what happens when none can — refuse (422), or reserve anyway and let availability go negative. expires_at defaults from reservation_ttl_minutes and the sweeper enforces it. A second call under the same `order_ref` ADDS holds beside the ones already there — it never replaces them — and commit and release then act on every active hold of the reference.
      *
@@ -396,19 +426,24 @@ export class InventoriesReservations {
      * @param {number} quantity - Inline single-item form: how many to hold. Positive — the hold is expressed as a positive reservation, while the ledger booking it writes carries the negative.
      * @param {object} shipTo - Where the order is going. Read ONLY when the tenant's `allocation_strategy` is 'nearest' — under 'priority' or 'single_location' it is accepted and ignored, so sending it is never wrong, it is just not always heard.
      * @param {string} sku - Inline single-item form: the article number to move (instead of `product_id`).
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ backordered?: number; expires_at?: string | null; reservations?: Models.Reservation[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    inventoriesReserve(orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string): Promise<{}>;
+    inventoriesReserve(orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string, idempotencyKey?: string): Promise<{ backordered?: number; expires_at?: string | null; reservations?: Models.Reservation[] }>;
     inventoriesReserve(
-        paramsOrFirst: { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string } | string,
-        ...rest: [(string)?, (Models.InventoryStockItem[])?, (string)?, (string)?, (number)?, (object)?, (string)?]    
-    ): Promise<{}> {
-        let params: { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string };
+        paramsOrFirst: { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (Models.InventoryStockItem[])?, (string)?, (string)?, (number)?, (object)?, (string)?, (string)?]    
+    ): Promise<{ backordered?: number; expires_at?: string | null; reservations?: Models.Reservation[] }> {
+        let params: { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string };
+            params = (paramsOrFirst || {}) as { orderRef: string, expiresAt?: string, items?: Models.InventoryStockItem[], locationCode?: string, productId?: string, quantity?: number, shipTo?: object, sku?: string, idempotencyKey?: string };
         } else {
             params = {
                 orderRef: paramsOrFirst as string,
@@ -418,7 +453,8 @@ export class InventoriesReservations {
                 productId: rest[3] as string,
                 quantity: rest[4] as number,
                 shipTo: rest[5] as object,
-                sku: rest[6] as string            
+                sku: rest[6] as string,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -430,6 +466,7 @@ export class InventoriesReservations {
         const quantity = params.quantity;
         const shipTo = params.shipTo;
         const sku = params.sku;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof orderRef === 'undefined') {
             throw new RevenexxException('Missing required parameter: "orderRef"');
@@ -464,7 +501,11 @@ export class InventoriesReservations {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

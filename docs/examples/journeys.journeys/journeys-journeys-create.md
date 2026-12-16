@@ -21,7 +21,8 @@ const result = await journeysJourneys.journeysJourneysCreate({
     reenrolGapDays: 1, // optional
     steps: [], // optional
     triggerConfig: null, // optional
-    triggerKind: TriggerKind.Event // optional
+    triggerKind: TriggerKind.Event, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

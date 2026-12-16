@@ -5,7 +5,7 @@
 List bulk jobs for the tenant
 
 ```javascript
-import { Client, Io } from "@revenexx/sdk";
+import { Client, Io, ListBulkJobsType, ListBulkJobsStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,8 +16,8 @@ const client = new Client()
 const io = new Io(client);
 
 const result = await io.listBulkJobs({
-    type: null, // optional
-    status: null, // optional
+    type: ListBulkJobsType.Import, // optional
+    status: ListBulkJobsStatus.Pending, // optional
     vendor: '', // optional
     app: '', // optional
     entity: '', // optional
@@ -196,7 +196,7 @@ console.log(result);
 Create an import/export profile
 
 ```javascript
-import { Client, Io, CreateProfileDirection, ApplyMode } from "@revenexx/sdk";
+import { Client, Io, CreateProfileDirection, CreateProfileFormat, ApplyMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -210,7 +210,7 @@ const result = await io.createProfile({
     app: '',
     direction: CreateProfileDirection.Import,
     entity: '',
-    format: '',
+    format: CreateProfileFormat.Csv,
     name: '',
     vendor: '',
     applyMode: ApplyMode.Upsert, // optional
@@ -271,7 +271,7 @@ console.log(result);
 Update an import/export profile
 
 ```javascript
-import { Client, Io, CreateProfileDirection, ApplyMode } from "@revenexx/sdk";
+import { Client, Io, CreateProfileDirection, CreateProfileFormat, ApplyMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -286,7 +286,7 @@ const result = await io.updateProfile({
     app: '',
     direction: CreateProfileDirection.Import,
     entity: '',
-    format: '',
+    format: CreateProfileFormat.Csv,
     name: '',
     vendor: '',
     applyMode: ApplyMode.Upsert, // optional

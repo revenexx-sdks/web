@@ -10,7 +10,8 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementReconcile({
-    limit: 1 // optional
+    limit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

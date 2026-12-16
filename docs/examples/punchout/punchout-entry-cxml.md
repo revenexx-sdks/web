@@ -16,7 +16,8 @@ const result = await punchout.punchoutEntryCxml({
     clientIp: '', // optional
     contentType: '', // optional
     headers: {}, // optional
-    query: {} // optional
+    query: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

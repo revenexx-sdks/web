@@ -10,7 +10,8 @@ const client = new Client()
 const consentManagerRecords = new ConsentManagerRecords(client);
 
 const result = await consentManagerRecords.consentManagerRecordsUnlinkContact({
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

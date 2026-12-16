@@ -23,10 +23,15 @@ export class MarketingConsentsSubscriptions {
      * @param {string} params.ip - The person's IP address.
      * @param {string} params.pageUrl - The confirmation page.
      * @param {string} params.userAgent - The person's browser.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConfirmResponse>}
      */
-    marketingConsentsSubscriptionsConfirm(params: { token: string, ip?: string, pageUrl?: string, userAgent?: string }): Promise<Models.ConfirmResponse>;
+    marketingConsentsSubscriptionsConfirm(params: { token: string, ip?: string, pageUrl?: string, userAgent?: string, idempotencyKey?: string }): Promise<Models.ConfirmResponse>;
     /**
      * The double opt-in click, called by the storefront's confirmation page. Turns the pending subscription confirmed on the consent_doi basis and writes the proof with the person's IP and browser. A second click answers the same without writing anything. An expired link lapses the sign-up.
      *
@@ -34,25 +39,31 @@ export class MarketingConsentsSubscriptions {
      * @param {string} ip - The person's IP address.
      * @param {string} pageUrl - The confirmation page.
      * @param {string} userAgent - The person's browser.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConfirmResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsConfirm(token: string, ip?: string, pageUrl?: string, userAgent?: string): Promise<Models.ConfirmResponse>;
+    marketingConsentsSubscriptionsConfirm(token: string, ip?: string, pageUrl?: string, userAgent?: string, idempotencyKey?: string): Promise<Models.ConfirmResponse>;
     marketingConsentsSubscriptionsConfirm(
-        paramsOrFirst: { token: string, ip?: string, pageUrl?: string, userAgent?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?]    
+        paramsOrFirst: { token: string, ip?: string, pageUrl?: string, userAgent?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.ConfirmResponse> {
-        let params: { token: string, ip?: string, pageUrl?: string, userAgent?: string };
+        let params: { token: string, ip?: string, pageUrl?: string, userAgent?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { token: string, ip?: string, pageUrl?: string, userAgent?: string };
+            params = (paramsOrFirst || {}) as { token: string, ip?: string, pageUrl?: string, userAgent?: string, idempotencyKey?: string };
         } else {
             params = {
                 token: paramsOrFirst as string,
                 ip: rest[0] as string,
                 pageUrl: rest[1] as string,
-                userAgent: rest[2] as string            
+                userAgent: rest[2] as string,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -60,12 +71,13 @@ export class MarketingConsentsSubscriptions {
         const ip = params.ip;
         const pageUrl = params.pageUrl;
         const userAgent = params.userAgent;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof token === 'undefined') {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/marketing-consents/confirm/{token}'.replace('{token}', String(token));
+        const apiPath = '/v1/marketing-consents/confirm/{token}'.replace('{token}', encodeURIComponent(Client.simpleValue(token)));
         const apiPayload: Payload = {};
         if (typeof ip !== 'undefined') {
             apiPayload['ip'] = ip;
@@ -79,7 +91,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -94,33 +110,46 @@ export class MarketingConsentsSubscriptions {
      * Every subscription without a contact whose address exactly one customers contact holds gets that contact — the backfill for consents that came in before their contact existed. An address no contact or several contacts hold is left for a person ("Ohne Kontakt"); no contact is ever created. Idempotent; the hourly `sweep-events` schedule runs the same pass.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LinkRunResponse>}
      */
-    marketingConsentsContactsLinkRun(params: { data: object }): Promise<Models.LinkRunResponse>;
+    marketingConsentsContactsLinkRun(params: { data: object, idempotencyKey?: string }): Promise<Models.LinkRunResponse>;
     /**
      * Every subscription without a contact whose address exactly one customers contact holds gets that contact — the backfill for consents that came in before their contact existed. An address no contact or several contacts hold is left for a person ("Ohne Kontakt"); no contact is ever created. Idempotent; the hourly `sweep-events` schedule runs the same pass.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LinkRunResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsContactsLinkRun(data: object): Promise<Models.LinkRunResponse>;
+    marketingConsentsContactsLinkRun(data: object, idempotencyKey?: string): Promise<Models.LinkRunResponse>;
     marketingConsentsContactsLinkRun(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.LinkRunResponse> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -134,7 +163,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -148,43 +181,55 @@ export class MarketingConsentsSubscriptions {
     /**
      * The one call `mailings` and `journeys` make before every batch. Per recipient: allowed or not, with the legal basis or the reason. Only a confirmed subscription allows; `contract` never does; `existing_customer` only on a type that allows it; an erased address answers `erased`. At most 500 recipients per call. The sequencer's suppression stays the last refusal at send time.
      *
-     * @param {object[]} params.recipients - Up to 500 recipients.
+     * @param {{ address?: string; contact_id?: string }[]} params.recipients - Up to 500 recipients.
      * @param {string} params.subscriptionType - The code of the type the send is under.
      * @param {AudiencesRulesCreateChannel} params.channel - Defaults to email.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.EligibilityResponse>}
      */
-    marketingConsentsEligibilityCheck(params: { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel }): Promise<Models.EligibilityResponse>;
+    marketingConsentsEligibilityCheck(params: { recipients: { address?: string; contact_id?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, idempotencyKey?: string }): Promise<Models.EligibilityResponse>;
     /**
      * The one call `mailings` and `journeys` make before every batch. Per recipient: allowed or not, with the legal basis or the reason. Only a confirmed subscription allows; `contract` never does; `existing_customer` only on a type that allows it; an erased address answers `erased`. At most 500 recipients per call. The sequencer's suppression stays the last refusal at send time.
      *
-     * @param {object[]} recipients - Up to 500 recipients.
+     * @param {{ address?: string; contact_id?: string }[]} recipients - Up to 500 recipients.
      * @param {string} subscriptionType - The code of the type the send is under.
      * @param {AudiencesRulesCreateChannel} channel - Defaults to email.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.EligibilityResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsEligibilityCheck(recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel): Promise<Models.EligibilityResponse>;
+    marketingConsentsEligibilityCheck(recipients: { address?: string; contact_id?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, idempotencyKey?: string): Promise<Models.EligibilityResponse>;
     marketingConsentsEligibilityCheck(
-        paramsOrFirst: { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel } | object[],
-        ...rest: [(string)?, (AudiencesRulesCreateChannel)?]    
+        paramsOrFirst: { recipients: { address?: string; contact_id?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, idempotencyKey?: string } | { address?: string; contact_id?: string }[],
+        ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (string)?]    
     ): Promise<Models.EligibilityResponse> {
-        let params: { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel };
+        let params: { recipients: { address?: string; contact_id?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('recipients' in paramsOrFirst || 'subscriptionType' in paramsOrFirst || 'channel' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { recipients: object[], subscriptionType: string, channel?: AudiencesRulesCreateChannel };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('recipients' in paramsOrFirst || 'subscriptionType' in paramsOrFirst || 'channel' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { recipients: { address?: string; contact_id?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, idempotencyKey?: string };
         } else {
             params = {
-                recipients: paramsOrFirst as object[],
+                recipients: paramsOrFirst as { address?: string; contact_id?: string }[],
                 subscriptionType: rest[0] as string,
-                channel: rest[1] as AudiencesRulesCreateChannel            
+                channel: rest[1] as AudiencesRulesCreateChannel,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const recipients = params.recipients;
         const subscriptionType = params.subscriptionType;
         const channel = params.channel;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof recipients === 'undefined') {
             throw new RevenexxException('Missing required parameter: "recipients"');
@@ -207,7 +252,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -253,12 +302,11 @@ export class MarketingConsentsSubscriptions {
 
         const apiPath = '/v1/marketing-consents/overview';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -272,39 +320,51 @@ export class MarketingConsentsSubscriptions {
     /**
      * One stable personal link per address and channel, for the mandatory footer of every marketing message. The same address gets the same token every time. At most 500 per call.
      *
-     * @param {object[]} params.recipients - Up to 500.
+     * @param {{ address?: string; contact_id?: string }[]} params.recipients - Up to 500.
      * @param {AudiencesRulesCreateChannel} params.channel - Defaults to email.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PreferenceLinksResponse>}
      */
-    marketingConsentsPreferencesLinks(params: { recipients: object[], channel?: AudiencesRulesCreateChannel }): Promise<Models.PreferenceLinksResponse>;
+    marketingConsentsPreferencesLinks(params: { recipients: { address?: string; contact_id?: string }[], channel?: AudiencesRulesCreateChannel, idempotencyKey?: string }): Promise<Models.PreferenceLinksResponse>;
     /**
      * One stable personal link per address and channel, for the mandatory footer of every marketing message. The same address gets the same token every time. At most 500 per call.
      *
-     * @param {object[]} recipients - Up to 500.
+     * @param {{ address?: string; contact_id?: string }[]} recipients - Up to 500.
      * @param {AudiencesRulesCreateChannel} channel - Defaults to email.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PreferenceLinksResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsPreferencesLinks(recipients: object[], channel?: AudiencesRulesCreateChannel): Promise<Models.PreferenceLinksResponse>;
+    marketingConsentsPreferencesLinks(recipients: { address?: string; contact_id?: string }[], channel?: AudiencesRulesCreateChannel, idempotencyKey?: string): Promise<Models.PreferenceLinksResponse>;
     marketingConsentsPreferencesLinks(
-        paramsOrFirst: { recipients: object[], channel?: AudiencesRulesCreateChannel } | object[],
-        ...rest: [(AudiencesRulesCreateChannel)?]    
+        paramsOrFirst: { recipients: { address?: string; contact_id?: string }[], channel?: AudiencesRulesCreateChannel, idempotencyKey?: string } | { address?: string; contact_id?: string }[],
+        ...rest: [(AudiencesRulesCreateChannel)?, (string)?]    
     ): Promise<Models.PreferenceLinksResponse> {
-        let params: { recipients: object[], channel?: AudiencesRulesCreateChannel };
+        let params: { recipients: { address?: string; contact_id?: string }[], channel?: AudiencesRulesCreateChannel, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('recipients' in paramsOrFirst || 'channel' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { recipients: object[], channel?: AudiencesRulesCreateChannel };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('recipients' in paramsOrFirst || 'channel' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { recipients: { address?: string; contact_id?: string }[], channel?: AudiencesRulesCreateChannel, idempotencyKey?: string };
         } else {
             params = {
-                recipients: paramsOrFirst as object[],
-                channel: rest[0] as AudiencesRulesCreateChannel            
+                recipients: paramsOrFirst as { address?: string; contact_id?: string }[],
+                channel: rest[0] as AudiencesRulesCreateChannel,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const recipients = params.recipients;
         const channel = params.channel;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof recipients === 'undefined') {
             throw new RevenexxException('Missing required parameter: "recipients"');
@@ -321,7 +381,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -373,14 +437,13 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', String(token));
+        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', encodeURIComponent(Client.simpleValue(token)));
         const apiPayload: Payload = {};
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "locale", locale);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -395,45 +458,56 @@ export class MarketingConsentsSubscriptions {
      * Per type: `subscribed: false` withdraws at once (source preference_centre, pushed to the sequencer); `subscribed: true` signs up — with a confirmation first when the type requires double opt-in. `unsubscribe_all: true` withdraws every type of the channel. Answers the page as it now stands, with what changed.
      *
      * @param {string} params.token - The personal token.
-     * @param {object[]} params.choices - The choices.
+     * @param {{ consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[]} params.choices - The choices.
      * @param {string} params.ip - The person's IP address.
      * @param {string} params.locale - The language of the page.
      * @param {boolean} params.unsubscribeAll - Withdraw every type of the channel.
      * @param {string} params.userAgent - The person's browser.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PreferenceUpdateResponse>}
      */
-    marketingConsentsPreferencesUpdate(params: { token: string, choices?: object[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string }): Promise<Models.PreferenceUpdateResponse>;
+    marketingConsentsPreferencesUpdate(params: { token: string, choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string, idempotencyKey?: string }): Promise<Models.PreferenceUpdateResponse>;
     /**
      * Per type: `subscribed: false` withdraws at once (source preference_centre, pushed to the sequencer); `subscribed: true` signs up — with a confirmation first when the type requires double opt-in. `unsubscribe_all: true` withdraws every type of the channel. Answers the page as it now stands, with what changed.
      *
      * @param {string} token - The personal token.
-     * @param {object[]} choices - The choices.
+     * @param {{ consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[]} choices - The choices.
      * @param {string} ip - The person's IP address.
      * @param {string} locale - The language of the page.
      * @param {boolean} unsubscribeAll - Withdraw every type of the channel.
      * @param {string} userAgent - The person's browser.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PreferenceUpdateResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsPreferencesUpdate(token: string, choices?: object[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string): Promise<Models.PreferenceUpdateResponse>;
+    marketingConsentsPreferencesUpdate(token: string, choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string, idempotencyKey?: string): Promise<Models.PreferenceUpdateResponse>;
     marketingConsentsPreferencesUpdate(
-        paramsOrFirst: { token: string, choices?: object[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string } | string,
-        ...rest: [(object[])?, (string)?, (string)?, (boolean)?, (string)?]    
+        paramsOrFirst: { token: string, choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string, idempotencyKey?: string } | string,
+        ...rest: [({ consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[])?, (string)?, (string)?, (boolean)?, (string)?, (string)?]    
     ): Promise<Models.PreferenceUpdateResponse> {
-        let params: { token: string, choices?: object[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string };
+        let params: { token: string, choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { token: string, choices?: object[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string };
+            params = (paramsOrFirst || {}) as { token: string, choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string, idempotencyKey?: string };
         } else {
             params = {
                 token: paramsOrFirst as string,
-                choices: rest[0] as object[],
+                choices: rest[0] as { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[],
                 ip: rest[1] as string,
                 locale: rest[2] as string,
                 unsubscribeAll: rest[3] as boolean,
-                userAgent: rest[4] as string            
+                userAgent: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -443,12 +517,13 @@ export class MarketingConsentsSubscriptions {
         const locale = params.locale;
         const unsubscribeAll = params.unsubscribeAll;
         const userAgent = params.userAgent;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof token === 'undefined') {
             throw new RevenexxException('Missing required parameter: "token"');
         }
 
-        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', String(token));
+        const apiPath = '/v1/marketing-consents/preferences/{token}'.replace('{token}', encodeURIComponent(Client.simpleValue(token)));
         const apiPayload: Payload = {};
         if (typeof choices !== 'undefined') {
             apiPayload['choices'] = Client.toWireKeys(choices, {"consentTextId":{"wire":"consent_text_id","children":null},"subscriptionType":{"wire":"subscription_type","children":null}});
@@ -468,7 +543,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -512,9 +591,9 @@ export class MarketingConsentsSubscriptions {
      * @param {number} params.offset - Row offset (default 0).
      * @param {string} params.order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    marketingConsentsSubscriptionsList(params?: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    marketingConsentsSubscriptionsList(params?: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every subscription. Filter by `subscription_type_id`, `state`, `channel`, `contact_id`, `address`.
      *
@@ -548,14 +627,14 @@ export class MarketingConsentsSubscriptions {
      * @param {number} offset - Row offset (default 0).
      * @param {string} order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsList(id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    marketingConsentsSubscriptionsList(id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     marketingConsentsSubscriptionsList(
         paramsOrFirst?: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsListState)?, (MarketingConsentsConsentEventsListLegalBasis)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, contactId?: string, channel?: AudiencesRulesCreateChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -627,96 +706,39 @@ export class MarketingConsentsSubscriptions {
 
         const apiPath = '/v1/marketing-consents/subscriptions';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof channel !== 'undefined') {
-            apiPayload['channel'] = channel;
-        }
-        if (typeof address !== 'undefined') {
-            apiPayload['address'] = address;
-        }
-        if (typeof addressHash !== 'undefined') {
-            apiPayload['address_hash'] = addressHash;
-        }
-        if (typeof subscriptionTypeId !== 'undefined') {
-            apiPayload['subscription_type_id'] = subscriptionTypeId;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
-        if (typeof legalBasis !== 'undefined') {
-            apiPayload['legal_basis'] = legalBasis;
-        }
-        if (typeof consentTextId !== 'undefined') {
-            apiPayload['consent_text_id'] = consentTextId;
-        }
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof campaignRef !== 'undefined') {
-            apiPayload['campaign_ref'] = campaignRef;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof sourceRef !== 'undefined') {
-            apiPayload['source_ref'] = sourceRef;
-        }
-        if (typeof requestedAt !== 'undefined') {
-            apiPayload['requested_at'] = requestedAt;
-        }
-        if (typeof confirmationSentAt !== 'undefined') {
-            apiPayload['confirmation_sent_at'] = confirmationSentAt;
-        }
-        if (typeof confirmedAt !== 'undefined') {
-            apiPayload['confirmed_at'] = confirmedAt;
-        }
-        if (typeof withdrawnAt !== 'undefined') {
-            apiPayload['withdrawn_at'] = withdrawnAt;
-        }
-        if (typeof lapseAt !== 'undefined') {
-            apiPayload['lapse_at'] = lapseAt;
-        }
-        if (typeof erasedAt !== 'undefined') {
-            apiPayload['erased_at'] = erasedAt;
-        }
-        if (typeof suppressionWrittenAt !== 'undefined') {
-            apiPayload['suppression_written_at'] = suppressionWrittenAt;
-        }
-        if (typeof suppressionRef !== 'undefined') {
-            apiPayload['suppression_ref'] = suppressionRef;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "channel", channel);
+        Client.appendQuery(uri, "address", address);
+        Client.appendQuery(uri, "address_hash", addressHash);
+        Client.appendQuery(uri, "subscription_type_id", subscriptionTypeId);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "legal_basis", legalBasis);
+        Client.appendQuery(uri, "consent_text_id", consentTextId);
+        Client.appendQuery(uri, "locale", locale);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "campaign_ref", campaignRef);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "source_ref", sourceRef);
+        Client.appendQuery(uri, "requested_at", requestedAt);
+        Client.appendQuery(uri, "confirmation_sent_at", confirmationSentAt);
+        Client.appendQuery(uri, "confirmed_at", confirmedAt);
+        Client.appendQuery(uri, "withdrawn_at", withdrawnAt);
+        Client.appendQuery(uri, "lapse_at", lapseAt);
+        Client.appendQuery(uri, "erased_at", erasedAt);
+        Client.appendQuery(uri, "suppression_written_at", suppressionWrittenAt);
+        Client.appendQuery(uri, "suppression_ref", suppressionRef);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -747,10 +769,15 @@ export class MarketingConsentsSubscriptions {
      * @param {MarketingConsentsSubscriptionsRequestSource} params.source - Where the sign-up was made (default storefront).
      * @param {string} params.sourceRef - What exactly it came from: a form id, an order id, a message id, an import id.
      * @param {string} params.userAgent - The person's browser.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SubscriptionRequestResponse>}
      */
-    marketingConsentsSubscriptionsRequest(params: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string }): Promise<Models.SubscriptionRequestResponse>;
+    marketingConsentsSubscriptionsRequest(params: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string, idempotencyKey?: string }): Promise<Models.SubscriptionRequestResponse>;
     /**
      * Used by the forms listener and the storefront. Opens (or reopens) a pending subscription, creates the `customers` contact when the address has none (stage `subscriber`), writes the `requested` proof and asks the sequencer for the advertising-free confirmation. The token is in that message only — never in this answer. A confirmed address is answered as it is; a pending one asked again within ten minutes gets no second mail. A type without double opt-in is confirmed at once on the single-opt-in basis.
      *
@@ -771,19 +798,24 @@ export class MarketingConsentsSubscriptions {
      * @param {MarketingConsentsSubscriptionsRequestSource} source - Where the sign-up was made (default storefront).
      * @param {string} sourceRef - What exactly it came from: a form id, an order id, a message id, an import id.
      * @param {string} userAgent - The person's browser.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SubscriptionRequestResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsRequest(subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string): Promise<Models.SubscriptionRequestResponse>;
+    marketingConsentsSubscriptionsRequest(subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string, idempotencyKey?: string): Promise<Models.SubscriptionRequestResponse>;
     marketingConsentsSubscriptionsRequest(
-        paramsOrFirst: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string } | string,
-        ...rest: [(string)?, (object)?, (string)?, (AudiencesRulesCreateChannel)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsRequestSource)?, (string)?, (string)?]    
+        paramsOrFirst: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object)?, (string)?, (AudiencesRulesCreateChannel)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (MarketingConsentsSubscriptionsRequestSource)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.SubscriptionRequestResponse> {
-        let params: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string };
+        let params: { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string };
+            params = (paramsOrFirst || {}) as { subscriptionType: string, address?: string, attribution?: object, campaignRef?: string, channel?: AudiencesRulesCreateChannel, consentTextId?: string, contactId?: string, email?: string, firstName?: string, ip?: string, lastName?: string, locale?: string, pageUrl?: string, phone?: string, source?: MarketingConsentsSubscriptionsRequestSource, sourceRef?: string, userAgent?: string, idempotencyKey?: string };
         } else {
             params = {
                 subscriptionType: paramsOrFirst as string,
@@ -802,7 +834,8 @@ export class MarketingConsentsSubscriptions {
                 phone: rest[12] as string,
                 source: rest[13] as MarketingConsentsSubscriptionsRequestSource,
                 sourceRef: rest[14] as string,
-                userAgent: rest[15] as string            
+                userAgent: rest[15] as string,
+                idempotencyKey: rest[16] as string            
             };
         }
         
@@ -823,6 +856,7 @@ export class MarketingConsentsSubscriptions {
         const source = params.source;
         const sourceRef = params.sourceRef;
         const userAgent = params.userAgent;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof subscriptionType === 'undefined') {
             throw new RevenexxException('Missing required parameter: "subscriptionType"');
@@ -884,7 +918,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -931,11 +969,12 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -953,10 +992,15 @@ export class MarketingConsentsSubscriptions {
      * @param {string} params.firstName - First name, if known.
      * @param {string} params.lastName - Last name, if known.
      * @param {string} params.organizationId - The customers organisation the person works for, if any.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CreateContactResponse>}
      */
-    marketingConsentsSubscriptionsCreateContact(params: { id: string, firstName?: string, lastName?: string, organizationId?: string }): Promise<Models.CreateContactResponse>;
+    marketingConsentsSubscriptionsCreateContact(params: { id: string, firstName?: string, lastName?: string, organizationId?: string, idempotencyKey?: string }): Promise<Models.CreateContactResponse>;
     /**
      * "Kontakt anlegen": on a person's request in the back office, for an imported or older consent — imports and the linking run never create a contact (a real sign-up creates its own). Creates a customers contact with the subscription's address at lifecycle stage `subscriber` and links every subscription of that address to it. Refused when a contact already holds the address: that one is linked with `link-contact` instead, so an address never gets a second person.
      *
@@ -964,25 +1008,31 @@ export class MarketingConsentsSubscriptions {
      * @param {string} firstName - First name, if known.
      * @param {string} lastName - Last name, if known.
      * @param {string} organizationId - The customers organisation the person works for, if any.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CreateContactResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsCreateContact(id: string, firstName?: string, lastName?: string, organizationId?: string): Promise<Models.CreateContactResponse>;
+    marketingConsentsSubscriptionsCreateContact(id: string, firstName?: string, lastName?: string, organizationId?: string, idempotencyKey?: string): Promise<Models.CreateContactResponse>;
     marketingConsentsSubscriptionsCreateContact(
-        paramsOrFirst: { id: string, firstName?: string, lastName?: string, organizationId?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, firstName?: string, lastName?: string, organizationId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.CreateContactResponse> {
-        let params: { id: string, firstName?: string, lastName?: string, organizationId?: string };
+        let params: { id: string, firstName?: string, lastName?: string, organizationId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, firstName?: string, lastName?: string, organizationId?: string };
+            params = (paramsOrFirst || {}) as { id: string, firstName?: string, lastName?: string, organizationId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 firstName: rest[0] as string,
                 lastName: rest[1] as string,
-                organizationId: rest[2] as string            
+                organizationId: rest[2] as string,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -990,12 +1040,13 @@ export class MarketingConsentsSubscriptions {
         const firstName = params.firstName;
         const lastName = params.lastName;
         const organizationId = params.organizationId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}/create-contact'.replace('{id}', String(id));
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/create-contact'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof firstName !== 'undefined') {
             apiPayload['first_name'] = firstName;
@@ -1009,7 +1060,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1025,37 +1080,49 @@ export class MarketingConsentsSubscriptions {
      *
      * @param {string} params.id - The subscription.
      * @param {string} params.contactId - The customers contact this address belongs to.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LinkContactResponse>}
      */
-    marketingConsentsSubscriptionsLinkContact(params: { id: string, contactId: string }): Promise<Models.LinkContactResponse>;
+    marketingConsentsSubscriptionsLinkContact(params: { id: string, contactId: string, idempotencyKey?: string }): Promise<Models.LinkContactResponse>;
     /**
      * "Kontakt zuordnen": the back office names the customers contact an address belongs to. Every subscription of that address and channel without a contact gets it, as do their consent events and preference link without one; a contact already there is never replaced. The proof itself is not touched. Linking the same contact again changes nothing. customers' consent mirror and the audiences follow at their next hourly run.
      *
      * @param {string} id - The subscription.
      * @param {string} contactId - The customers contact this address belongs to.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LinkContactResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsLinkContact(id: string, contactId: string): Promise<Models.LinkContactResponse>;
+    marketingConsentsSubscriptionsLinkContact(id: string, contactId: string, idempotencyKey?: string): Promise<Models.LinkContactResponse>;
     marketingConsentsSubscriptionsLinkContact(
-        paramsOrFirst: { id: string, contactId: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, contactId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.LinkContactResponse> {
-        let params: { id: string, contactId: string };
+        let params: { id: string, contactId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId: string };
+            params = (paramsOrFirst || {}) as { id: string, contactId: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                contactId: rest[0] as string            
+                contactId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const contactId = params.contactId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1064,7 +1131,7 @@ export class MarketingConsentsSubscriptions {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}/link-contact'.replace('{id}', String(id));
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/link-contact'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1072,7 +1139,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1088,43 +1159,55 @@ export class MarketingConsentsSubscriptions {
      *
      * @param {string} params.id - The subscription.
      * @param {string} params.reason - Why, in the operator's words — kept as the proof's source reference.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.WithdrawResponse>}
      */
-    marketingConsentsSubscriptionsWithdraw(params: { id: string, reason?: string }): Promise<Models.WithdrawResponse>;
+    marketingConsentsSubscriptionsWithdraw(params: { id: string, reason?: string, idempotencyKey?: string }): Promise<Models.WithdrawResponse>;
     /**
      * Ends the subscription at once, writes the `withdrawn` proof (source admin) and pushes the address into the sequencer's suppression for the type. Withdrawing twice changes nothing.
      *
      * @param {string} id - The subscription.
      * @param {string} reason - Why, in the operator's words — kept as the proof's source reference.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.WithdrawResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    marketingConsentsSubscriptionsWithdraw(id: string, reason?: string): Promise<Models.WithdrawResponse>;
+    marketingConsentsSubscriptionsWithdraw(id: string, reason?: string, idempotencyKey?: string): Promise<Models.WithdrawResponse>;
     marketingConsentsSubscriptionsWithdraw(
-        paramsOrFirst: { id: string, reason?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, reason?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.WithdrawResponse> {
-        let params: { id: string, reason?: string };
+        let params: { id: string, reason?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, reason?: string };
+            params = (paramsOrFirst || {}) as { id: string, reason?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                reason: rest[0] as string            
+                reason: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const reason = params.reason;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/marketing-consents/subscriptions/{id}/withdraw'.replace('{id}', String(id));
+        const apiPath = '/v1/marketing-consents/subscriptions/{id}/withdraw'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;
@@ -1132,7 +1215,11 @@ export class MarketingConsentsSubscriptions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1187,18 +1274,13 @@ export class MarketingConsentsSubscriptions {
 
         const apiPath = '/v1/marketing-consents/summary';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

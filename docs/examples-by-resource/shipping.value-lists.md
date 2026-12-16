@@ -54,7 +54,8 @@ const result = await shippingValueLists.shippingServiceLevelsCreate({
         "en": "Night courier"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -76,7 +77,8 @@ const client = new Client()
 const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingServiceLevelsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -134,7 +136,8 @@ const result = await shippingValueLists.shippingServiceLevelsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Night courier', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -157,7 +160,8 @@ const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingServiceLevelsMakeDefault({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -260,7 +264,8 @@ const result = await shippingValueLists.shippingWeightUnitsCreate({
         "en": "Tonne"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -282,7 +287,8 @@ const client = new Client()
 const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingWeightUnitsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -341,7 +347,8 @@ const result = await shippingValueLists.shippingWeightUnitsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Tonne', // optional
-    tone: Tone.Neutral // optional
+    tone: Tone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -364,7 +371,8 @@ const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingWeightUnitsMakeBase({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -387,7 +395,8 @@ const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingWeightUnitsMakeDefault({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

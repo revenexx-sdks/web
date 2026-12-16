@@ -56,7 +56,8 @@ const result = await productsBadges.productsBadgeAssignmentsCreate({
     sourceRef: 'PROMO-2026-XMAS', // optional
     validFrom: '2026-01-01T12:00:00Z', // optional
     validUntil: '2026-01-01T12:00:00Z', // optional
-    whileInStock: false // optional
+    whileInStock: false, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -78,7 +79,8 @@ const client = new Client()
 const productsBadges = new ProductsBadges(client);
 
 const result = await productsBadges.productsBadgeAssignmentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -129,7 +131,8 @@ const result = await productsBadges.productsBadgeAssignmentsUpdate({
     sourceRef: 'PROMO-2026-XMAS', // optional
     validFrom: '2026-01-01T12:00:00Z', // optional
     validUntil: '2026-01-01T12:00:00Z', // optional
-    whileInStock: false // optional
+    whileInStock: false, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -221,7 +224,8 @@ const result = await productsBadges.productsBadgesCreate({
             }
         ]
     }, // optional
-    tone: BadgesTone.Sale // optional
+    tone: BadgesTone.Sale, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -243,7 +247,8 @@ const client = new Client()
 const productsBadges = new ProductsBadges(client);
 
 const result = await productsBadges.productsBadgesRecompute({
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -267,7 +272,8 @@ const productsBadges = new ProductsBadges(client);
 const result = await productsBadges.productsBadgesResolve({
     locale: 'de', // optional
     productIds: [], // optional
-    skus: [] // optional
+    skus: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -289,7 +295,8 @@ const client = new Client()
 const productsBadges = new ProductsBadges(client);
 
 const result = await productsBadges.productsBadgesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -366,7 +373,8 @@ const result = await productsBadges.productsBadgesUpdate({
             }
         ]
     }, // optional
-    tone: BadgesTone.Sale // optional
+    tone: BadgesTone.Sale, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -396,7 +404,8 @@ const result = await productsBadges.productsBadgesAssign({
     sourceRef: 'PROMO-2026-XMAS', // optional
     validFrom: '2026-01-01T12:00:00Z', // optional
     validUntil: '2026-01-01T12:00:00Z', // optional
-    whileInStock: true // optional
+    whileInStock: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -420,7 +429,8 @@ const productsBadges = new ProductsBadges(client);
 const result = await productsBadges.productsBadgesRulesPreview({
     id: '',
     conditions: [],
-    ruleMatch: BadgeRuleMatch.All // optional
+    ruleMatch: BadgeRuleMatch.All, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -446,7 +456,8 @@ const result = await productsBadges.productsBadgesUnassign({
     productIds: [], // optional
     skus: [], // optional
     source: 'promotions', // optional
-    sourceRef: 'PROMO-2026-XMAS' // optional
+    sourceRef: 'PROMO-2026-XMAS', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -63,7 +63,8 @@ const result = await loyaltyMemberships.loyaltyMembershipsCreate({
     organizationId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    status: LoyaltyMembershipsCreateStatus.Active // optional
+    status: LoyaltyMembershipsCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -108,7 +109,8 @@ const client = new Client()
 const loyaltyMemberships = new LoyaltyMemberships(client);
 
 const result = await loyaltyMemberships.loyaltyMembershipsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -162,7 +164,8 @@ const result = await loyaltyMemberships.loyaltyMembershipsUpdate({
     programId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    status: LoyaltyMembershipsCreateStatus.Active // optional
+    status: LoyaltyMembershipsCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -187,7 +190,8 @@ const result = await loyaltyMemberships.loyaltyMembershipsAdjust({
     id: '',
     points: 1,
     reason: '',
-    key: '' // optional
+    key: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -232,7 +236,8 @@ const loyaltyMemberships = new LoyaltyMemberships(client);
 
 const result = await loyaltyMemberships.loyaltyMembershipsReferralCode({
     id: '',
-    contactId: '' // optional
+    contactId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -13,7 +13,8 @@ const result = await customers.customersAuthMfaChallengeConfirm({
     challengeId: '',
     code: '',
     sessionSecret: '',
-    userId: '' // optional
+    userId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

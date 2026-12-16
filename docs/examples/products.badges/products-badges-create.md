@@ -42,7 +42,8 @@ const result = await productsBadges.productsBadgesCreate({
             }
         ]
     }, // optional
-    tone: BadgesTone.Sale // optional
+    tone: BadgesTone.Sale, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

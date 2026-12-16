@@ -27,9 +27,9 @@ export class LoyaltyPoints {
      * @param {string} params.redemptionId - Keep only rows whose `redemption_id` equals this.
      * @param {string} params.reason - Keep only rows whose `reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PointLedgerEntry[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    loyaltyPointsList(params?: { limit?: number, offset?: number, order?: string, id?: string, membershipId?: string, entryKey?: string, kind?: string, points?: string, remaining?: string, orderId?: string, rewardId?: string, redemptionId?: string, reason?: string }): Promise<{}>;
+    loyaltyPointsList(params?: { limit?: number, offset?: number, order?: string, id?: string, membershipId?: string, entryKey?: string, kind?: string, points?: string, remaining?: string, orderId?: string, rewardId?: string, redemptionId?: string, reason?: string }): Promise<{ items?: Models.PointLedgerEntry[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The ledger. Filter `?membership_id=`, `?kind=`, `?order_id=`. Read-only.
      *
@@ -47,14 +47,14 @@ export class LoyaltyPoints {
      * @param {string} redemptionId - Keep only rows whose `redemption_id` equals this.
      * @param {string} reason - Keep only rows whose `reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PointLedgerEntry[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyPointsList(limit?: number, offset?: number, order?: string, id?: string, membershipId?: string, entryKey?: string, kind?: string, points?: string, remaining?: string, orderId?: string, rewardId?: string, redemptionId?: string, reason?: string): Promise<{}>;
+    loyaltyPointsList(limit?: number, offset?: number, order?: string, id?: string, membershipId?: string, entryKey?: string, kind?: string, points?: string, remaining?: string, orderId?: string, rewardId?: string, redemptionId?: string, reason?: string): Promise<{ items?: Models.PointLedgerEntry[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     loyaltyPointsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, membershipId?: string, entryKey?: string, kind?: string, points?: string, remaining?: string, orderId?: string, rewardId?: string, redemptionId?: string, reason?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PointLedgerEntry[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, membershipId?: string, entryKey?: string, kind?: string, points?: string, remaining?: string, orderId?: string, rewardId?: string, redemptionId?: string, reason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -94,48 +94,23 @@ export class LoyaltyPoints {
 
         const apiPath = '/v1/loyalty/point-ledger';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof membershipId !== 'undefined') {
-            apiPayload['membership_id'] = membershipId;
-        }
-        if (typeof entryKey !== 'undefined') {
-            apiPayload['entry_key'] = entryKey;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof points !== 'undefined') {
-            apiPayload['points'] = points;
-        }
-        if (typeof remaining !== 'undefined') {
-            apiPayload['remaining'] = remaining;
-        }
-        if (typeof orderId !== 'undefined') {
-            apiPayload['order_id'] = orderId;
-        }
-        if (typeof rewardId !== 'undefined') {
-            apiPayload['reward_id'] = rewardId;
-        }
-        if (typeof redemptionId !== 'undefined') {
-            apiPayload['redemption_id'] = redemptionId;
-        }
-        if (typeof reason !== 'undefined') {
-            apiPayload['reason'] = reason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "membership_id", membershipId);
+        Client.appendQuery(uri, "entry_key", entryKey);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "points", points);
+        Client.appendQuery(uri, "remaining", remaining);
+        Client.appendQuery(uri, "order_id", orderId);
+        Client.appendQuery(uri, "reward_id", rewardId);
+        Client.appendQuery(uri, "redemption_id", redemptionId);
+        Client.appendQuery(uri, "reason", reason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -180,11 +155,12 @@ export class LoyaltyPoints {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/point-ledger/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/loyalty/point-ledger/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -205,10 +181,15 @@ export class LoyaltyPoints {
      * @param {string} params.organizationId - 
      * @param {string} params.programCode - 
      * @param {string} params.reason - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PointsAwardResult>}
      */
-    loyaltyPointsAward(params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string }): Promise<Models.PointsAwardResult>;
+    loyaltyPointsAward(params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string, idempotencyKey?: string }): Promise<Models.PointsAwardResult>;
     /**
      * What the journeys award_points step calls. Names the member by membership, contact or company (`program_code` when the holder collects in several programmes). A `key` makes a retry book once.
      *
@@ -219,19 +200,24 @@ export class LoyaltyPoints {
      * @param {string} organizationId - 
      * @param {string} programCode - 
      * @param {string} reason - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PointsAwardResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyPointsAward(points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string): Promise<Models.PointsAwardResult>;
+    loyaltyPointsAward(points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string, idempotencyKey?: string): Promise<Models.PointsAwardResult>;
     loyaltyPointsAward(
-        paramsOrFirst: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string } | number,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string, idempotencyKey?: string } | number,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PointsAwardResult> {
-        let params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string };
+        let params: { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string };
+            params = (paramsOrFirst || {}) as { points: number, contactId?: string, key?: string, membershipId?: string, organizationId?: string, programCode?: string, reason?: string, idempotencyKey?: string };
         } else {
             params = {
                 points: paramsOrFirst as number,
@@ -240,7 +226,8 @@ export class LoyaltyPoints {
                 membershipId: rest[2] as string,
                 organizationId: rest[3] as string,
                 programCode: rest[4] as string,
-                reason: rest[5] as string            
+                reason: rest[5] as string,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -251,6 +238,7 @@ export class LoyaltyPoints {
         const organizationId = params.organizationId;
         const programCode = params.programCode;
         const reason = params.reason;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof points === 'undefined') {
             throw new RevenexxException('Missing required parameter: "points"');
@@ -282,7 +270,11 @@ export class LoyaltyPoints {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

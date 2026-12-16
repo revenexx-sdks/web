@@ -14,7 +14,8 @@ const result = await markets.marketsCurrenciesCreate({
     code: 'EUR',
     active: true, // optional
     isDefault: true, // optional
-    position: 0 // optional
+    position: 0, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

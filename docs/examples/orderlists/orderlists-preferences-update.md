@@ -11,7 +11,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsPreferencesUpdate({
     contactId: '',
-    promotionAlerts: true
+    promotionAlerts: true,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const shippingValueLists = new ShippingValueLists(client);
 
 const result = await shippingValueLists.shippingWeightUnitsMakeBase({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

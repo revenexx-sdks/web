@@ -11,7 +11,8 @@ const quotesPricing = new QuotesPricing(client);
 
 const result = await quotesPricing.quotesPricingRemind({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

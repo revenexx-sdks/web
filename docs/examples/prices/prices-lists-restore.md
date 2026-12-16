@@ -11,7 +11,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesListsRestore({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

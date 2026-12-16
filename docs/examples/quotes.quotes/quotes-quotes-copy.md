@@ -11,7 +11,8 @@ const quotesQuotes = new QuotesQuotes(client);
 
 const result = await quotesQuotes.quotesQuotesCopy({
     id: '',
-    parts: [QuotesQuotesCopyParts.Items] // optional
+    parts: [QuotesQuotesCopyParts.Items], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

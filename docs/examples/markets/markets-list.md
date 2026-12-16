@@ -24,7 +24,8 @@ const result = await markets.marketsList({
     updatedAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: 'position.asc' // optional
+    order: 'position.asc', // optional
+    seller: 'northwind-gmbh' // optional
 });
 
 console.log(result);

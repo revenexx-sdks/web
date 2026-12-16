@@ -11,7 +11,8 @@ const forms = new Forms(client);
 
 const result = await forms.formsPreviewGrantsRevoke({
     id: '',
-    grantId: ''
+    grantId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

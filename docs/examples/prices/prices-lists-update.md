@@ -35,7 +35,8 @@ const result = await prices.pricesListsUpdate({
     taxBasis: PriceListTaxBasis.Net, // optional
     taxIncluded: true, // optional
     validFrom: '2026-01-01T00:00:00Z', // optional
-    validUntil: '2026-12-31T23:59:59Z' // optional
+    validUntil: '2026-12-31T23:59:59Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

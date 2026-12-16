@@ -13,7 +13,8 @@ const result = await products.productsAttributeSet({
     id: '',
     attribute: 'material',
     value: 'Edelstahl',
-    locale: 'de' // optional
+    locale: 'de', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

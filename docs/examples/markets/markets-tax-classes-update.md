@@ -21,7 +21,8 @@ const result = await markets.marketsTaxClassesUpdate({
     }, // optional
     name: 'Standard rate', // optional
     position: 0, // optional
-    rate: 20 // optional
+    rate: 20, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

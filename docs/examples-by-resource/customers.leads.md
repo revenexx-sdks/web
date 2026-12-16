@@ -15,7 +15,9 @@ const client = new Client()
 
 const customersLeads = new CustomersLeads(client);
 
-const result = await customersLeads.customersConsentMirrorRun();
+const result = await customersLeads.customersConsentMirrorRun({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -41,7 +43,8 @@ const result = await customersLeads.customersContactsHandover({
     actor: '', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional
     note: '', // optional
-    subject: '' // optional
+    subject: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -68,7 +71,8 @@ const result = await customersLeads.customersContactsLifecycle({
     actor: '', // optional
     leadSource: LeadSource.Form, // optional
     leadSourceRef: '', // optional
-    reason: 'Downloaded the catalogue twice' // optional
+    reason: 'Downloaded the catalogue twice', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

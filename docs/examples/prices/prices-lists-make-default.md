@@ -11,7 +11,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesListsMakeDefault({
     listId: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

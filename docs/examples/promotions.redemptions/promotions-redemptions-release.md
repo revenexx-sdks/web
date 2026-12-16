@@ -12,7 +12,8 @@ const promotionsRedemptions = new PromotionsRedemptions(client);
 const result = await promotionsRedemptions.promotionsRedemptionsRelease({
     cartId: '', // optional
     orderId: '', // optional
-    reason: PromotionsRedemptionsReleaseReason.CartReleased // optional
+    reason: PromotionsRedemptionsReleaseReason.CartReleased, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

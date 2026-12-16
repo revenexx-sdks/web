@@ -57,7 +57,8 @@ const result = await promotionsVouchers.promotionsBatchesCreate({
     pattern: '', // optional
     requestRef: '', // optional
     requested: 1, // optional
-    status: PromotionsBatchesCreateStatus.Active // optional
+    status: PromotionsBatchesCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -79,7 +80,8 @@ const client = new Client()
 const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsBatchesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -131,7 +133,8 @@ const result = await promotionsVouchers.promotionsBatchesUpdate({
     promotionId: '', // optional
     requestRef: '', // optional
     requested: 1, // optional
-    status: PromotionsBatchesCreateStatus.Active // optional
+    status: PromotionsBatchesCreateStatus.Active, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -153,7 +156,8 @@ const client = new Client()
 const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsBatchesDisable({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -197,7 +201,8 @@ const client = new Client()
 const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsBatchesExportFile({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -224,7 +229,8 @@ const result = await promotionsVouchers.promotionsBatchesGenerate({
     alphabet: '', // optional
     pattern: '', // optional
     requestRef: '', // optional
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -247,7 +253,8 @@ const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsBatchesGenerateFor({
     id: '',
-    recipients: []
+    recipients: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -271,7 +278,8 @@ const promotionsVouchers = new PromotionsVouchers(client);
 const result = await promotionsVouchers.promotionsBatchesImport({
     id: '',
     codes: [],
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -324,7 +332,8 @@ const result = await promotionsVouchers.promotionsVoucherReservationsCreate({
     voucherId: '',
     contactId: '', // optional
     expiresAt: '2026-01-01T12:00:00Z', // optional
-    organizationId: '' // optional
+    organizationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -346,7 +355,8 @@ const client = new Client()
 const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsVoucherReservationsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -394,7 +404,8 @@ const result = await promotionsVouchers.promotionsVoucherReservationsUpdate({
     contactId: '', // optional
     expiresAt: '2026-01-01T12:00:00Z', // optional
     organizationId: '', // optional
-    voucherId: '' // optional
+    voucherId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -465,7 +476,8 @@ const result = await promotionsVouchers.promotionsVouchersCreate({
     residualValue: 9.99, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
     status: PromotionsBatchesCreateStatus.Active, // optional
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -487,7 +499,8 @@ const client = new Client()
 const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsVouchersDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -545,7 +558,8 @@ const result = await promotionsVouchers.promotionsVouchersUpdate({
     residualValue: 9.99, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
     status: PromotionsBatchesCreateStatus.Active, // optional
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

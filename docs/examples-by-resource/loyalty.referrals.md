@@ -69,7 +69,8 @@ const loyaltyReferrals = new LoyaltyReferrals(client);
 
 const result = await loyaltyReferrals.loyaltyReferralsCodesDeactivate({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -126,7 +127,8 @@ const loyaltyReferrals = new LoyaltyReferrals(client);
 
 const result = await loyaltyReferrals.loyaltyReferralsClaim({
     code: '',
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -171,7 +173,8 @@ const loyaltyReferrals = new LoyaltyReferrals(client);
 
 const result = await loyaltyReferrals.loyaltyReferralsReject({
     id: '',
-    reason: ''
+    reason: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -194,7 +197,8 @@ const loyaltyReferrals = new LoyaltyReferrals(client);
 
 const result = await loyaltyReferrals.loyaltyReferralsReward({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

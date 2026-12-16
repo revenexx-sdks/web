@@ -11,7 +11,8 @@ const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersRemove({
     id: '',
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

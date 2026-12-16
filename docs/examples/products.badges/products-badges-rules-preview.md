@@ -12,7 +12,8 @@ const productsBadges = new ProductsBadges(client);
 const result = await productsBadges.productsBadgesRulesPreview({
     id: '',
     conditions: [],
-    ruleMatch: BadgeRuleMatch.All // optional
+    ruleMatch: BadgeRuleMatch.All, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

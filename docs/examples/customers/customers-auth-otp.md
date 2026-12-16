@@ -10,7 +10,8 @@ const client = new Client()
 const customers = new Customers(client);
 
 const result = await customers.customersAuthOtp({
-    email: 'einkauf@example.com'
+    email: 'einkauf@example.com',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

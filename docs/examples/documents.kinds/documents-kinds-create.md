@@ -24,7 +24,8 @@ const result = await documentsKinds.documentsKindsCreate({
         "en": "Invoice"
     }, // optional
     position: 0, // optional
-    tone: DocumentKindTone.Info // optional
+    tone: DocumentKindTone.Info, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

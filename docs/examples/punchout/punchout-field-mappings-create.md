@@ -21,7 +21,8 @@ const result = await punchout.punchoutFieldMappingsCreate({
     mutators: {}, // optional
     position: 1, // optional
     scope: '', // optional
-    sourceConfig: {} // optional
+    sourceConfig: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

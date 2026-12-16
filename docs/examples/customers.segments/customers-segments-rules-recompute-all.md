@@ -10,7 +10,8 @@ const client = new Client()
 const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsRulesRecomputeAll({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

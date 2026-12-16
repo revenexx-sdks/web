@@ -11,7 +11,8 @@ const promotionsVouchers = new PromotionsVouchers(client);
 
 const result = await promotionsVouchers.promotionsBatchesGenerateFor({
     id: '',
-    recipients: []
+    recipients: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

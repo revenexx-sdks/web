@@ -16,7 +16,8 @@ const client = new Client()
 const reviewsJobs = new ReviewsJobs(client);
 
 const result = await reviewsJobs.reviewsJobsMaintain({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

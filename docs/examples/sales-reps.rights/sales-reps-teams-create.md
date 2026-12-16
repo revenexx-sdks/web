@@ -12,7 +12,8 @@ const salesRepsRights = new SalesRepsRights(client);
 const result = await salesRepsRights.salesRepsTeamsCreate({
     code: 'NORD',
     name: 'Sales North',
-    description: 'Field and inside sales for the northern postcodes.' // optional
+    description: 'Field and inside sales for the northern postcodes.', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -13,7 +13,8 @@ const result = await pagesCollaboration.pagesEditorCommentsToggleTask({
     pageId: '',
     uuid: '',
     taskIndex: 1,
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

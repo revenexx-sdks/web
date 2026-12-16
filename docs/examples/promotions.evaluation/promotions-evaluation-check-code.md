@@ -11,7 +11,8 @@ const promotionsEvaluation = new PromotionsEvaluation(client);
 
 const result = await promotionsEvaluation.promotionsEvaluationCheckCode({
     code: '',
-    contactId: '' // optional
+    contactId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

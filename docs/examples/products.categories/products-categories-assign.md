@@ -12,7 +12,8 @@ const productsCategories = new ProductsCategories(client);
 const result = await productsCategories.productsCategoriesAssign({
     id: '',
     categoryId: '',
-    position: 1 // optional
+    position: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

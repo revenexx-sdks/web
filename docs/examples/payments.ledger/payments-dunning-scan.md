@@ -9,7 +9,9 @@ const client = new Client()
 
 const paymentsLedger = new PaymentsLedger(client);
 
-const result = await paymentsLedger.paymentsDunningScan();
+const result = await paymentsLedger.paymentsDunningScan({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

@@ -9,7 +9,9 @@ const client = new Client()
 
 const paymentsMethods = new PaymentsMethods(client);
 
-const result = await paymentsMethods.paymentsMethodsDefaults();
+const result = await paymentsMethods.paymentsMethodsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

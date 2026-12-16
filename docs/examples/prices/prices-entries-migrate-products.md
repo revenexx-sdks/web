@@ -11,7 +11,8 @@ const prices = new Prices(client);
 
 const result = await prices.pricesEntriesMigrateProducts({
     cursor: '', // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

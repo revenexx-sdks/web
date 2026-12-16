@@ -25,7 +25,8 @@ const result = await customersContacts.customersContactsCreate({
     registrationStatus: CustomersContactsCreateRegistrationStatus.Pending, // optional
     role: 'buyer', // optional
     salutation: 'Frau', // optional
-    status: ContactStatus.Invited // optional
+    status: ContactStatus.Invited, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

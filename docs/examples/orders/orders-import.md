@@ -11,7 +11,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersImport({
     rows: [],
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsTransferOwner({
     id: '',
-    ownerId: ''
+    ownerId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

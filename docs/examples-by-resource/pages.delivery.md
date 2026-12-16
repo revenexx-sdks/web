@@ -5,7 +5,7 @@
 List navigation menus for the renderer
 
 ```javascript
-import { Client, PagesDelivery } from "@revenexx/sdk";
+import { Client, PagesDelivery, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -18,7 +18,8 @@ const pagesDelivery = new PagesDelivery(client);
 const result = await pagesDelivery.pagesDeliveryMenus({
     limit: 1, // optional
     offset: 1, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -26,10 +27,10 @@ console.log(result);
 
 ## pages-delivery-page
 
-Resolve a published page by slug or id
+Resolve a published page by slug, route or id
 
 ```javascript
-import { Client, PagesDelivery } from "@revenexx/sdk";
+import { Client, PagesDelivery, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -44,7 +45,9 @@ const result = await pagesDelivery.pagesDeliveryPage({
     id: '', // optional
     langcode: 'de', // optional
     audiences: 'newsletter-de,stammkunden', // optional
-    consents: 'marketing,analytics' // optional
+    consents: 'marketing,analytics', // optional
+    route: '/', // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -55,7 +58,7 @@ console.log(result);
 List published pages
 
 ```javascript
-import { Client, PagesDelivery } from "@revenexx/sdk";
+import { Client, PagesDelivery, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -70,7 +73,8 @@ const result = await pagesDelivery.pagesDeliveryPages({
     offset: 1, // optional
     order: 'created_at.desc', // optional
     bundle: 'standard', // optional
-    updatedSince: '2026-11-18T00:00:00Z' // optional
+    updatedSince: '2026-11-18T00:00:00Z', // optional
+    site: PageSite.Shop // optional
 });
 
 console.log(result);
@@ -128,7 +132,7 @@ console.log(result);
 Read the site settings for rendering
 
 ```javascript
-import { Client, PagesDelivery } from "@revenexx/sdk";
+import { Client, PagesDelivery, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -138,7 +142,9 @@ const client = new Client()
 
 const pagesDelivery = new PagesDelivery(client);
 
-const result = await pagesDelivery.pagesDeliverySiteSettings();
+const result = await pagesDelivery.pagesDeliverySiteSettings({
+    site: PageSite.Shop // optional
+});
 
 console.log(result);
 ```

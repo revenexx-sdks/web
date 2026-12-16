@@ -11,7 +11,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthLogin({
     email: 'jana.berger@example.com',
-    password: ''
+    password: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

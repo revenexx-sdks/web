@@ -10,7 +10,8 @@ const client = new Client()
 const adsRules = new AdsRules(client);
 
 const result = await adsRules.adsRulesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const reviewsReviews = new ReviewsReviews(client);
 
 const result = await reviewsReviews.reviewsReviewsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

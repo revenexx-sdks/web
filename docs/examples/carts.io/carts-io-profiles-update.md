@@ -19,7 +19,8 @@ const result = await cartsIo.cartsIoProfilesUpdate({
     isTemplate: true, // optional
     mapping: {}, // optional
     name: 'cart-export-csv', // optional
-    options: {} // optional
+    options: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

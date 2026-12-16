@@ -13,7 +13,8 @@ const result = await customersContacts.customersContactsRevokeAccess({
     contactId: '',
     reason: Reason.LeftCompany,
     actor: '', // optional
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

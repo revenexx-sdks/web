@@ -10,7 +10,8 @@ const client = new Client()
 const tagManagerContainer = new TagManagerContainer(client);
 
 const result = await tagManagerContainer.tagManagerContainerRollback({
-    version: 1
+    version: 1,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

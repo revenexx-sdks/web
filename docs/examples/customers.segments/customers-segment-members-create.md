@@ -13,7 +13,8 @@ const result = await customersSegments.customersSegmentMembersCreate({
     organizationId: '',
     segmentId: '',
     createdAt: '2026-01-01T12:00:00Z', // optional
-    source: SegmentMemberSource.Manual // optional
+    source: SegmentMemberSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -67,7 +67,8 @@ const result = await orderlists.orderlistsCreate({
         },
         "system": "legacy_shop"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -90,7 +91,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsBackfillOwnerNames({
     limit: 1, // optional
-    offset: 1 // optional
+    offset: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -111,7 +113,9 @@ const client = new Client()
 
 const orderlists = new Orderlists(client);
 
-const result = await orderlists.orderlistsDefaults();
+const result = await orderlists.orderlistsDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -147,7 +151,10 @@ const result = await orderlists.orderlistsItemCreate({
         "erp_line_ref": "4711-01"
     }, // optional
     position: 0, // optional
-    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    positionTexts: [
+        "Deliver to bay 3",
+        "Engraving: Team A"
+    ], // optional
     price: 3.49, // optional
     productId: '', // optional
     quantity: 12, // optional
@@ -162,7 +169,8 @@ const result = await orderlists.orderlistsItemCreate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     subcategorySlug: 'paper', // optional
     taxRate: 19, // optional
-    unit: 'piece' // optional
+    unit: 'piece', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -184,7 +192,8 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsItemDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -221,7 +230,10 @@ const result = await orderlists.orderlistsItemUpdate({
     }, // optional
     name: 'Copy paper A4, 80 g/m², white', // optional
     position: 0, // optional
-    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    positionTexts: [
+        "Deliver to bay 3",
+        "Engraving: Team A"
+    ], // optional
     price: 3.49, // optional
     productId: '', // optional
     quantity: 12, // optional
@@ -236,7 +248,8 @@ const result = await orderlists.orderlistsItemUpdate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     subcategorySlug: 'paper', // optional
     taxRate: 19, // optional
-    unit: 'piece' // optional
+    unit: 'piece', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -296,7 +309,8 @@ const result = await orderlists.orderlistsKindsCreate({
         "en": "Reagent list"
     }, // optional
     position: 2, // optional
-    tone: OrderListKindTone.Neutral // optional
+    tone: OrderListKindTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -318,7 +332,8 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsKindsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -376,7 +391,8 @@ const result = await orderlists.orderlistsKindsUpdate({
     }, // optional
     position: 2, // optional
     title: 'Reagent list', // optional
-    tone: OrderListKindTone.Neutral // optional
+    tone: OrderListKindTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -399,7 +415,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsKindsMakeDefault({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -444,7 +461,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsPreferencesUpdate({
     contactId: '',
-    promotionAlerts: true
+    promotionAlerts: true,
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -466,7 +484,8 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsPromotionDigestRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -530,7 +549,8 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -596,7 +616,8 @@ const result = await orderlists.orderlistsUpdate({
         },
         "system": "legacy_shop"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -622,7 +643,8 @@ const result = await orderlists.orderlistsToCart({
     cartId: '', // optional
     currency: '', // optional
     market: 'de', // optional
-    mode: OrderListCartMode.Append // optional
+    mode: OrderListCartMode.Append, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -645,7 +667,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsTransferOwner({
     id: '',
-    ownerId: ''
+    ownerId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -730,7 +753,10 @@ const result = await orderlists.orderlistsItemsCreate({
         "erp_line_ref": "4711-01"
     }, // optional
     position: 0, // optional
-    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    positionTexts: [
+        "Deliver to bay 3",
+        "Engraving: Team A"
+    ], // optional
     price: 3.49, // optional
     productId: '', // optional
     quantity: 12, // optional
@@ -745,7 +771,8 @@ const result = await orderlists.orderlistsItemsCreate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     subcategorySlug: 'paper', // optional
     taxRate: 19, // optional
-    unit: 'piece' // optional
+    unit: 'piece', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -768,7 +795,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsItemsReplace({
     listId: '',
-    items: []
+    items: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -791,7 +819,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsItemsDelete({
     listId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -852,7 +881,10 @@ const result = await orderlists.orderlistsItemsUpdate({
     }, // optional
     name: 'Copy paper A4, 80 g/m², white', // optional
     position: 0, // optional
-    positionTexts: ["Deliver to bay 3","Engraving: Team A"], // optional
+    positionTexts: [
+        "Deliver to bay 3",
+        "Engraving: Team A"
+    ], // optional
     price: 3.49, // optional
     productId: '', // optional
     quantity: 12, // optional
@@ -867,7 +899,8 @@ const result = await orderlists.orderlistsItemsUpdate({
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     subcategorySlug: 'paper', // optional
     taxRate: 19, // optional
-    unit: 'piece' // optional
+    unit: 'piece', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

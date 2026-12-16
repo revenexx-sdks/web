@@ -10,7 +10,8 @@ const client = new Client()
 const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const pagesEditor = new PagesEditor(client);
 
 const result = await pagesEditor.pagesEditorUserSettingsPut({
     actor: {}, // optional
-    settings: {} // optional
+    settings: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -31,9 +31,9 @@ export class LoyaltyTiers {
      * @param {string} params.trashBatch - Keep only rows whose `trash_batch` equals this.
      * @param {string} params.purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.LoyaltyTier[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    loyaltyTiersList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, programId?: string, code?: string, position?: string, thresholdKind?: string, active?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string }): Promise<{}>;
+    loyaltyTiersList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, programId?: string, code?: string, position?: string, thresholdKind?: string, active?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string }): Promise<{ items?: Models.LoyaltyTier[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?program_id=` for one programme, `?code=` to find a tier by the code a promotion or an audience names.
      *
@@ -53,14 +53,14 @@ export class LoyaltyTiers {
      * @param {string} trashBatch - Keep only rows whose `trash_batch` equals this.
      * @param {string} purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.LoyaltyTier[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, programId?: string, code?: string, position?: string, thresholdKind?: string, active?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string): Promise<{}>;
+    loyaltyTiersList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, programId?: string, code?: string, position?: string, thresholdKind?: string, active?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string): Promise<{ items?: Models.LoyaltyTier[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     loyaltyTiersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, programId?: string, code?: string, position?: string, thresholdKind?: string, active?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.LoyaltyTier[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, programId?: string, code?: string, position?: string, thresholdKind?: string, active?: string, externalId?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -104,54 +104,25 @@ export class LoyaltyTiers {
 
         const apiPath = '/v1/loyalty/tiers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof programId !== 'undefined') {
-            apiPayload['program_id'] = programId;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof thresholdKind !== 'undefined') {
-            apiPayload['threshold_kind'] = thresholdKind;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "program_id", programId);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "threshold_kind", thresholdKind);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -179,10 +150,15 @@ export class LoyaltyTiers {
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {ThresholdKind} params.thresholdKind - `absolute`: points earned in the period, or turnover in the programme currency. `relative_to_base`: a percentage of an agreement base turnover (100 = last year reached).
      * @param {number} params.thresholdValue - The threshold. 0 makes an entry tier every member holds.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyTier>}
      */
-    loyaltyTiersCreate(params: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number }): Promise<Models.LoyaltyTier>;
+    loyaltyTiersCreate(params: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string }): Promise<Models.LoyaltyTier>;
     /**
      *
      * @param {any} labels - What it is called, as `{ de, en }`. A bare string is taken for both.
@@ -200,19 +176,24 @@ export class LoyaltyTiers {
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {ThresholdKind} thresholdKind - `absolute`: points earned in the period, or turnover in the programme currency. `relative_to_base`: a percentage of an agreement base turnover (100 = last year reached).
      * @param {number} thresholdValue - The threshold. 0 makes an entry tier every member holds.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyTier>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersCreate(labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number): Promise<Models.LoyaltyTier>;
+    loyaltyTiersCreate(labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string): Promise<Models.LoyaltyTier>;
     loyaltyTiersCreate(
-        paramsOrFirst: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number } | any,
-        ...rest: [(string)?, (boolean)?, (number)?, (string)?, (string)?, (any)?, (any)?, (any)?, (number)?, (number)?, (any)?, (string)?, (ThresholdKind)?, (number)?]    
+        paramsOrFirst: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string } | any,
+        ...rest: [(string)?, (boolean)?, (number)?, (string)?, (string)?, (any)?, (any)?, (any)?, (number)?, (number)?, (any)?, (string)?, (ThresholdKind)?, (number)?, (string)?]    
     ): Promise<Models.LoyaltyTier> {
-        let params: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
+        let params: { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('labels' in paramsOrFirst || 'programId' in paramsOrFirst || 'active' in paramsOrFirst || 'bonusPercent' in paramsOrFirst || 'code' in paramsOrFirst || 'externalId' in paramsOrFirst || 'externalRefs' in paramsOrFirst || 'metadata' in paramsOrFirst || 'perks' in paramsOrFirst || 'pointsMultiplier' in paramsOrFirst || 'position' in paramsOrFirst || 'sourceData' in paramsOrFirst || 'sourceSyncedAt' in paramsOrFirst || 'thresholdKind' in paramsOrFirst || 'thresholdValue' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('labels' in paramsOrFirst || 'programId' in paramsOrFirst || 'active' in paramsOrFirst || 'bonusPercent' in paramsOrFirst || 'code' in paramsOrFirst || 'externalId' in paramsOrFirst || 'externalRefs' in paramsOrFirst || 'metadata' in paramsOrFirst || 'perks' in paramsOrFirst || 'pointsMultiplier' in paramsOrFirst || 'position' in paramsOrFirst || 'sourceData' in paramsOrFirst || 'sourceSyncedAt' in paramsOrFirst || 'thresholdKind' in paramsOrFirst || 'thresholdValue' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { labels: any, programId: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string };
         } else {
             params = {
                 labels: paramsOrFirst as any,
@@ -229,7 +210,8 @@ export class LoyaltyTiers {
                 sourceData: rest[10] as any,
                 sourceSyncedAt: rest[11] as string,
                 thresholdKind: rest[12] as ThresholdKind,
-                thresholdValue: rest[13] as number            
+                thresholdValue: rest[13] as number,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -248,6 +230,7 @@ export class LoyaltyTiers {
         const sourceSyncedAt = params.sourceSyncedAt;
         const thresholdKind = params.thresholdKind;
         const thresholdValue = params.thresholdValue;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof labels === 'undefined') {
             throw new RevenexxException('Missing required parameter: "labels"');
@@ -306,7 +289,11 @@ export class LoyaltyTiers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -320,16 +307,53 @@ export class LoyaltyTiers {
     /**
      * Every tier in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    loyaltyTiersEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    loyaltyTiersEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every tier in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyTiersEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    loyaltyTiersEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/loyalty/tiers/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -343,16 +367,53 @@ export class LoyaltyTiers {
     /**
      * What the nightly purge does, callable by hand: every tier in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    loyaltyTiersPurge(): Promise<Models.TrashPurgeResult> {
+    loyaltyTiersPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every tier in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    loyaltyTiersPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    loyaltyTiersPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/loyalty/tiers/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -367,43 +428,60 @@ export class LoyaltyTiers {
      * The first DELETE moves the tier into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A tier active members hold is refused (`trash_blocked`, blocker `tier_in_use`). Restoring waits for its programme to be restored (`parent_in_trash`). A DELETE on a tier already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    loyaltyTiersDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    loyaltyTiersDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the tier into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. A tier active members hold is refused (`trash_blocked`, blocker `tier_in_use`). Restoring waits for its programme to be restored (`parent_in_trash`). A DELETE on a tier already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersDelete(id: string): Promise<Models.TrashDeleteResult>;
+    loyaltyTiersDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     loyaltyTiersDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -448,11 +526,12 @@ export class LoyaltyTiers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -481,10 +560,15 @@ export class LoyaltyTiers {
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {ThresholdKind} params.thresholdKind - `absolute`: points earned in the period, or turnover in the programme currency. `relative_to_base`: a percentage of an agreement base turnover (100 = last year reached).
      * @param {number} params.thresholdValue - The threshold. 0 makes an entry tier every member holds.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyTier>}
      */
-    loyaltyTiersUpdate(params: { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number }): Promise<Models.LoyaltyTier>;
+    loyaltyTiersUpdate(params: { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string }): Promise<Models.LoyaltyTier>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -503,19 +587,24 @@ export class LoyaltyTiers {
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
      * @param {ThresholdKind} thresholdKind - `absolute`: points earned in the period, or turnover in the programme currency. `relative_to_base`: a percentage of an agreement base turnover (100 = last year reached).
      * @param {number} thresholdValue - The threshold. 0 makes an entry tier every member holds.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyTier>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersUpdate(id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number): Promise<Models.LoyaltyTier>;
+    loyaltyTiersUpdate(id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string): Promise<Models.LoyaltyTier>;
     loyaltyTiersUpdate(
-        paramsOrFirst: { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number } | string,
-        ...rest: [(boolean)?, (number)?, (string)?, (string)?, (any)?, (any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (any)?, (string)?, (ThresholdKind)?, (number)?]    
+        paramsOrFirst: { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (number)?, (string)?, (string)?, (any)?, (any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (any)?, (string)?, (ThresholdKind)?, (number)?, (string)?]    
     ): Promise<Models.LoyaltyTier> {
-        let params: { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
+        let params: { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, bonusPercent?: number, code?: string, externalId?: string, externalRefs?: any, labels?: any, metadata?: any, perks?: any, pointsMultiplier?: number, position?: number, programId?: string, sourceData?: any, sourceSyncedAt?: string, thresholdKind?: ThresholdKind, thresholdValue?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -533,7 +622,8 @@ export class LoyaltyTiers {
                 sourceData: rest[11] as any,
                 sourceSyncedAt: rest[12] as string,
                 thresholdKind: rest[13] as ThresholdKind,
-                thresholdValue: rest[14] as number            
+                thresholdValue: rest[14] as number,
+                idempotencyKey: rest[15] as string            
             };
         }
         
@@ -553,12 +643,13 @@ export class LoyaltyTiers {
         const sourceSyncedAt = params.sourceSyncedAt;
         const thresholdKind = params.thresholdKind;
         const thresholdValue = params.thresholdValue;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/loyalty/tiers/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -608,7 +699,11 @@ export class LoyaltyTiers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -623,43 +718,60 @@ export class LoyaltyTiers {
      * Clears the trash marks on the tier. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    loyaltyTiersRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    loyaltyTiersRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the tier. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    loyaltyTiersRestore(id: string): Promise<Models.TrashRestoreResult>;
+    loyaltyTiersRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     loyaltyTiersRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/loyalty/tiers/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/loyalty/tiers/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

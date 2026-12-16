@@ -12,7 +12,8 @@ const customersOrganizations = new CustomersOrganizations(client);
 const result = await customersOrganizations.customersOrganizationMetricsRefresh({
     asOf: '2026-01-01T12:00:00Z', // optional
     cursor: '', // optional
-    organizationIds: [] // optional
+    organizationIds: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

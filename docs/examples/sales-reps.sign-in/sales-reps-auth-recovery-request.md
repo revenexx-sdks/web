@@ -11,7 +11,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthRecoveryRequest({
     email: 'jana.berger@example.com',
-    url: 'https://reps.example.com/sign-in' // optional
+    url: 'https://reps.example.com/sign-in', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

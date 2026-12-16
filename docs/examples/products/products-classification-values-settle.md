@@ -10,7 +10,8 @@ const client = new Client()
 const products = new Products(client);
 
 const result = await products.productsClassificationValuesSettle({
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

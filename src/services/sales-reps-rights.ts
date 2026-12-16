@@ -58,15 +58,12 @@ export class SalesRepsRights {
 
         const apiPath = '/v1/sales-reps/principal/holders';
         const apiPayload: Payload = {};
-        if (typeof permission !== 'undefined') {
-            apiPayload['permission'] = permission;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "permission", permission);
+        Client.appendQuery(uri, "organization_id", organizationId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -83,40 +80,52 @@ export class SalesRepsRights {
      * @param {string} params.dimension - What to list: `customers` or `owners`. Any other dimension is answered 422.
      * @param {string} params.repCode - The sales user the gateway resolved.
      * @param {SalesUserMembershipScope} params.scope - The scope to resolve. `all` needs no membership.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesUserMembership>}
      */
-    salesRepsPrincipalMembership(params: { dimension: string, repCode: string, scope: SalesUserMembershipScope }): Promise<Models.SalesUserMembership>;
+    salesRepsPrincipalMembership(params: { dimension: string, repCode: string, scope: SalesUserMembershipScope, idempotencyKey?: string }): Promise<Models.SalesUserMembership>;
     /**
      * The capability the API gateway calls for `GET /v1/scope/{dimension}` (`provides_roles.membership`, ADR-0148 §24a), and keeps the answer for 30 seconds. Apps never call it. Sent `{rep_code, dimension, scope}`, it answers `{ids}`: for `customers` the organization ids the person carries (`own`) or every member of their team carries (`team`; only their own without a team), for `owners` the principal references `rep:<code>` of the person or of their team's members.
      *
      * @param {string} dimension - What to list: `customers` or `owners`. Any other dimension is answered 422.
      * @param {string} repCode - The sales user the gateway resolved.
      * @param {SalesUserMembershipScope} scope - The scope to resolve. `all` needs no membership.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesUserMembership>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsPrincipalMembership(dimension: string, repCode: string, scope: SalesUserMembershipScope): Promise<Models.SalesUserMembership>;
+    salesRepsPrincipalMembership(dimension: string, repCode: string, scope: SalesUserMembershipScope, idempotencyKey?: string): Promise<Models.SalesUserMembership>;
     salesRepsPrincipalMembership(
-        paramsOrFirst: { dimension: string, repCode: string, scope: SalesUserMembershipScope } | string,
-        ...rest: [(string)?, (SalesUserMembershipScope)?]    
+        paramsOrFirst: { dimension: string, repCode: string, scope: SalesUserMembershipScope, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (SalesUserMembershipScope)?, (string)?]    
     ): Promise<Models.SalesUserMembership> {
-        let params: { dimension: string, repCode: string, scope: SalesUserMembershipScope };
+        let params: { dimension: string, repCode: string, scope: SalesUserMembershipScope, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { dimension: string, repCode: string, scope: SalesUserMembershipScope };
+            params = (paramsOrFirst || {}) as { dimension: string, repCode: string, scope: SalesUserMembershipScope, idempotencyKey?: string };
         } else {
             params = {
                 dimension: paramsOrFirst as string,
                 repCode: rest[0] as string,
-                scope: rest[1] as SalesUserMembershipScope            
+                scope: rest[1] as SalesUserMembershipScope,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const dimension = params.dimension;
         const repCode = params.repCode;
         const scope = params.scope;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof dimension === 'undefined') {
             throw new RevenexxException('Missing required parameter: "dimension"');
@@ -142,7 +151,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -170,9 +183,9 @@ export class SalesRepsRights {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.SalesRoleFilter; items?: Models.SalesRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsRolesList(params?: { id?: string, key?: string, title?: string, description?: string, scope?: SalesRepsRolesListScope, active?: boolean, isSystem?: boolean, position?: number, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsRolesList(params?: { id?: string, key?: string, title?: string, description?: string, scope?: SalesRepsRolesListScope, active?: boolean, isSystem?: boolean, position?: number, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.SalesRoleFilter; items?: Models.SalesRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. The rows, filterable and paged. A tenant that was never seeded reads an empty list here; the seed runs on install and upgrade, on POST /sales-reps/roles/defaults, and whenever a sales user's rights are read.
      *
@@ -190,14 +203,14 @@ export class SalesRepsRights {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.SalesRoleFilter; items?: Models.SalesRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesList(id?: string, key?: string, title?: string, description?: string, scope?: SalesRepsRolesListScope, active?: boolean, isSystem?: boolean, position?: number, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsRolesList(id?: string, key?: string, title?: string, description?: string, scope?: SalesRepsRolesListScope, active?: boolean, isSystem?: boolean, position?: number, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.SalesRoleFilter; items?: Models.SalesRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsRolesList(
         paramsOrFirst?: { id?: string, key?: string, title?: string, description?: string, scope?: SalesRepsRolesListScope, active?: boolean, isSystem?: boolean, position?: number, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (SalesRepsRolesListScope)?, (boolean)?, (boolean)?, (number)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.SalesRoleFilter; items?: Models.SalesRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, key?: string, title?: string, description?: string, scope?: SalesRepsRolesListScope, active?: boolean, isSystem?: boolean, position?: number, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -237,48 +250,23 @@ export class SalesRepsRights {
 
         const apiPath = '/v1/sales-reps/roles';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof key !== 'undefined') {
-            apiPayload['key'] = key;
-        }
-        if (typeof title !== 'undefined') {
-            apiPayload['title'] = title;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof scope !== 'undefined') {
-            apiPayload['scope'] = scope;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof isSystem !== 'undefined') {
-            apiPayload['is_system'] = isSystem;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "key", key);
+        Client.appendQuery(uri, "title", title);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "scope", scope);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "is_system", isSystem);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -298,14 +286,19 @@ export class SalesRepsRights {
      * @param {object} params.descriptions - The description per language tag, on the same rule as `labels`.
      * @param {string} params.key - The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out on a create, it is made from the title.
      * @param {object} params.labels - The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
-     * @param {object} params.limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
+     * @param {Record<string, number | null>} params.limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
      * @param {string[]} params.permissions - The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it. Sent, it replaces the whole set; defaults to none.
      * @param {number} params.position - Where this role sits in the order a list offers the roles, ascending. Presentation only. Defaults to 0.
      * @param {SalesRepsRolesListScope} params.scope - How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it. Defaults to own.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      */
-    salesRepsRolesCreate(params: { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope }): Promise<Models.SalesRole>;
+    salesRepsRolesCreate(params: { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, idempotencyKey?: string }): Promise<Models.SalesRole>;
     /**
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. `title` is owed; the key is made from it when left out. A new role grants nothing until it is given keys, and nobody holds it until a sales user's `roles` names it.
      *
@@ -315,23 +308,28 @@ export class SalesRepsRights {
      * @param {object} descriptions - The description per language tag, on the same rule as `labels`.
      * @param {string} key - The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out on a create, it is made from the title.
      * @param {object} labels - The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
-     * @param {object} limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
+     * @param {Record<string, number | null>} limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
      * @param {string[]} permissions - The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it. Sent, it replaces the whole set; defaults to none.
      * @param {number} position - Where this role sits in the order a list offers the roles, ascending. Presentation only. Defaults to 0.
      * @param {SalesRepsRolesListScope} scope - How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it. Defaults to own.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesCreate(title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope): Promise<Models.SalesRole>;
+    salesRepsRolesCreate(title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, idempotencyKey?: string): Promise<Models.SalesRole>;
     salesRepsRolesCreate(
-        paramsOrFirst: { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope } | string,
-        ...rest: [(boolean)?, (string)?, (object)?, (string)?, (object)?, (object)?, (string[])?, (number)?, (SalesRepsRolesListScope)?]    
+        paramsOrFirst: { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (object)?, (string)?, (object)?, (Record<string, number | null>)?, (string[])?, (number)?, (SalesRepsRolesListScope)?, (string)?]    
     ): Promise<Models.SalesRole> {
-        let params: { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope };
+        let params: { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope };
+            params = (paramsOrFirst || {}) as { title: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, idempotencyKey?: string };
         } else {
             params = {
                 title: paramsOrFirst as string,
@@ -340,10 +338,11 @@ export class SalesRepsRights {
                 descriptions: rest[2] as object,
                 key: rest[3] as string,
                 labels: rest[4] as object,
-                limits: rest[5] as object,
+                limits: rest[5] as Record<string, number | null>,
                 permissions: rest[6] as string[],
                 position: rest[7] as number,
-                scope: rest[8] as SalesRepsRolesListScope            
+                scope: rest[8] as SalesRepsRolesListScope,
+                idempotencyKey: rest[9] as string            
             };
         }
         
@@ -357,6 +356,7 @@ export class SalesRepsRights {
         const permissions = params.permissions;
         const position = params.position;
         const scope = params.scope;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof title === 'undefined') {
             throw new RevenexxException('Missing required parameter: "title"');
@@ -397,7 +397,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -412,33 +416,46 @@ export class SalesRepsRights {
      * Puts Read-only, Field sales, Inside sales and Sales management into a tenant that does not have them, and leaves the scope, limits and title of every one it does alone — idempotent by key. First it moves roles that still hold permission keys in their old names (without vendor and app) to the new names, and gives every built-in role the catalogue keys it lacks, on every call: a built-in role always holds at least its catalogue keys, so a catalogue key a tenant took from one comes back, and a tenant withholds a key with a role of its own. It never takes a key away and never touches a tenant's own role. The install and upgrade announcements run the same.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRoleDefaultsResponse>}
      */
-    salesRepsRolesDefaults(params: { data: object }): Promise<Models.SalesRoleDefaultsResponse>;
+    salesRepsRolesDefaults(params: { data: object, idempotencyKey?: string }): Promise<Models.SalesRoleDefaultsResponse>;
     /**
      * Puts Read-only, Field sales, Inside sales and Sales management into a tenant that does not have them, and leaves the scope, limits and title of every one it does alone — idempotent by key. First it moves roles that still hold permission keys in their old names (without vendor and app) to the new names, and gives every built-in role the catalogue keys it lacks, on every call: a built-in role always holds at least its catalogue keys, so a catalogue key a tenant took from one comes back, and a tenant withholds a key with a role of its own. It never takes a key away and never touches a tenant's own role. The install and upgrade announcements run the same.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRoleDefaultsResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesDefaults(data: object): Promise<Models.SalesRoleDefaultsResponse>;
+    salesRepsRolesDefaults(data: object, idempotencyKey?: string): Promise<Models.SalesRoleDefaultsResponse>;
     salesRepsRolesDefaults(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.SalesRoleDefaultsResponse> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -452,7 +469,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -467,43 +488,60 @@ export class SalesRepsRights {
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. Refused for a built-in role, which is switched off instead (the next upgrade would seed it again), and for a role a sales user still holds, whose list would then name nothing.
      *
      * @param {string} params.id - The row id of the role to remove.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    salesRepsRolesDelete(params: { id: string }): Promise<{}>;
+    salesRepsRolesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. Refused for a built-in role, which is switched off instead (the next upgrade would seed it again), and for a role a sales user still holds, whose list would then name nothing.
      *
      * @param {string} id - The row id of the role to remove.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesDelete(id: string): Promise<{}>;
+    salesRepsRolesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     salesRepsRolesDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/roles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/roles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -550,11 +588,12 @@ export class SalesRepsRights {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/roles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/roles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -574,15 +613,20 @@ export class SalesRepsRights {
      * @param {object} params.descriptions - The description per language tag, on the same rule as `labels`.
      * @param {string} params.key - The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out on a create, it is made from the title.
      * @param {object} params.labels - The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
-     * @param {object} params.limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
+     * @param {Record<string, number | null>} params.limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
      * @param {string[]} params.permissions - The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it. Sent, it replaces the whole set; defaults to none.
      * @param {number} params.position - Where this role sits in the order a list offers the roles, ascending. Presentation only. Defaults to 0.
      * @param {SalesRepsRolesListScope} params.scope - How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it. Defaults to own.
      * @param {string} params.title - What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      */
-    salesRepsRolesUpdate(params: { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string }): Promise<Models.SalesRole>;
+    salesRepsRolesUpdate(params: { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string, idempotencyKey?: string }): Promise<Models.SalesRole>;
     /**
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. A partial update. A change of keys, scope or limits reaches every sales user holding the role within 30 seconds, without a new sign-in, because the gateway asks on every call. A built-in role is changed like any other. `active: false` switches the role off: it then grants nothing, and is not given anew. The key is fixed. `permissions`, when sent, replaces the whole key set.
      *
@@ -592,24 +636,29 @@ export class SalesRepsRights {
      * @param {object} descriptions - The description per language tag, on the same rule as `labels`.
      * @param {string} key - The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out on a create, it is made from the title.
      * @param {object} labels - The title per language tag. Answered, and NOT a query parameter — see the note on `metadata`.
-     * @param {object} limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
+     * @param {Record<string, number | null>} limits - The named numbers this role states, limit name to number. At the start the only limit is `discount_percent`, the highest discount in percent a holder may give without a release. A role that states none leaves the limit to the person's other roles; when none of them states one, the app enforcing it (quotes) applies its central limit alone. The central limit always caps a role's. Answered, and NOT a query parameter. A null value, or null for the whole object, states no limit.
      * @param {string[]} permissions - The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it. Sent, it replaces the whole set; defaults to none.
      * @param {number} position - Where this role sits in the order a list offers the roles, ascending. Presentation only. Defaults to 0.
      * @param {SalesRepsRolesListScope} scope - How far this role's keys reach: `own` — the customers the person carries; `team` — the customers every member of the person's team carries (only their own when they have no team); `all` — every customer. It is an attribute of the role, never a key, and it is evaluated per key: a person holding two roles reaches, for each key, as far as the widest role granting it. Defaults to own.
      * @param {string} title - What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesUpdate(id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string): Promise<Models.SalesRole>;
+    salesRepsRolesUpdate(id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string, idempotencyKey?: string): Promise<Models.SalesRole>;
     salesRepsRolesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string } | string,
-        ...rest: [(boolean)?, (string)?, (object)?, (string)?, (object)?, (object)?, (string[])?, (number)?, (SalesRepsRolesListScope)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (object)?, (string)?, (object)?, (Record<string, number | null>)?, (string[])?, (number)?, (SalesRepsRolesListScope)?, (string)?, (string)?]    
     ): Promise<Models.SalesRole> {
-        let params: { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string };
+        let params: { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: object, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, description?: string, descriptions?: object, key?: string, labels?: object, limits?: Record<string, number | null>, permissions?: string[], position?: number, scope?: SalesRepsRolesListScope, title?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -618,11 +667,12 @@ export class SalesRepsRights {
                 descriptions: rest[2] as object,
                 key: rest[3] as string,
                 labels: rest[4] as object,
-                limits: rest[5] as object,
+                limits: rest[5] as Record<string, number | null>,
                 permissions: rest[6] as string[],
                 position: rest[7] as number,
                 scope: rest[8] as SalesRepsRolesListScope,
-                title: rest[9] as string            
+                title: rest[9] as string,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -637,12 +687,13 @@ export class SalesRepsRights {
         const position = params.position;
         const scope = params.scope;
         const title = params.title;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/roles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/roles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -677,7 +728,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -694,40 +749,52 @@ export class SalesRepsRights {
      * @param {string} params.id - The row id of the role to copy.
      * @param {string} params.title - What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
      * @param {string} params.key - The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out, it is made from the title.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      */
-    salesRepsRolesCopy(params: { id: string, title: string, key?: string }): Promise<Models.SalesRole>;
+    salesRepsRolesCopy(params: { id: string, title: string, key?: string, idempotencyKey?: string }): Promise<Models.SalesRole>;
     /**
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. The new role starts with the keys, scope and limits of this one, active and not built in, under the title sent and a key made from it (or the one sent).
      *
      * @param {string} id - The row id of the role to copy.
      * @param {string} title - What this role is called, as an administrator reads it when giving it. At least one character; the per-language forms are in `labels`.
      * @param {string} key - The role as STORED, and what a sales user's `roles` list carries. Lowercase letters, digits, '-' and '_', starting with a letter. FIXED once created: every sales user holding the role stores it, so an edit sending another key is refused with 400 `key_immutable` — copy the role under a new key instead. The four built-in roles are `read_only`, `field_sales`, `inside_sales` and `sales_management`. Left out, it is made from the title.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesCopy(id: string, title: string, key?: string): Promise<Models.SalesRole>;
+    salesRepsRolesCopy(id: string, title: string, key?: string, idempotencyKey?: string): Promise<Models.SalesRole>;
     salesRepsRolesCopy(
-        paramsOrFirst: { id: string, title: string, key?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { id: string, title: string, key?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.SalesRole> {
-        let params: { id: string, title: string, key?: string };
+        let params: { id: string, title: string, key?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, title: string, key?: string };
+            params = (paramsOrFirst || {}) as { id: string, title: string, key?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 title: rest[0] as string,
-                key: rest[1] as string            
+                key: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const title = params.title;
         const key = params.key;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -736,7 +803,7 @@ export class SalesRepsRights {
             throw new RevenexxException('Missing required parameter: "title"');
         }
 
-        const apiPath = '/v1/sales-reps/roles/{id}/copy'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/roles/{id}/copy'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof key !== 'undefined') {
             apiPayload['key'] = key;
@@ -747,7 +814,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -763,37 +834,49 @@ export class SalesRepsRights {
      *
      * @param {string} params.id - The row id of the role.
      * @param {string[]} params.permissions - The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      */
-    salesRepsRolesPermissions(params: { id: string, permissions: string[] }): Promise<Models.SalesRole>;
+    salesRepsRolesPermissions(params: { id: string, permissions: string[], idempotencyKey?: string }): Promise<Models.SalesRole>;
     /**
      * A role is a set of rights a tenant gives its sales users: the permission keys it grants, how far they reach (`own`, `team` or `all`) and the limits it states. A sales user holds several roles, and the union is what they may do. Four are built in — `read_only`, `field_sales`, `inside_sales`, `sales_management` — and a sales user's record stores the keys. The save of the Cockpit role editor, in the shape the customers app set for its roles: `{ permissions }` is the whole set, so a key left out is taken away. It reaches every holder within 30 seconds, without a new sign-in. The keys are kept as rows of `role_permissions`, which the editor reads.
      *
      * @param {string} id - The row id of the role.
      * @param {string[]} permissions - The permission keys this role grants, as the platform's ledger names them (`revenexx.orders.read`, `revenexx.sales_reps.act_for_buyer`), kept as rows of `role_permissions` — the shape the Cockpit role editor reads. Each key is defined once by the app that enforces it; this app checks only the shape of a key, because the ledger is the platform's. A key written in its old name, without vendor and app (`orders.read`), is stored in its new name. A key that does not apply to sales users is dropped by the gateway before any app sees it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesRole>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRolesPermissions(id: string, permissions: string[]): Promise<Models.SalesRole>;
+    salesRepsRolesPermissions(id: string, permissions: string[], idempotencyKey?: string): Promise<Models.SalesRole>;
     salesRepsRolesPermissions(
-        paramsOrFirst: { id: string, permissions: string[] } | string,
-        ...rest: [(string[])?]    
+        paramsOrFirst: { id: string, permissions: string[], idempotencyKey?: string } | string,
+        ...rest: [(string[])?, (string)?]    
     ): Promise<Models.SalesRole> {
-        let params: { id: string, permissions: string[] };
+        let params: { id: string, permissions: string[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, permissions: string[] };
+            params = (paramsOrFirst || {}) as { id: string, permissions: string[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                permissions: rest[0] as string[]            
+                permissions: rest[0] as string[],
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const permissions = params.permissions;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -802,7 +885,7 @@ export class SalesRepsRights {
             throw new RevenexxException('Missing required parameter: "permissions"');
         }
 
-        const apiPath = '/v1/sales-reps/roles/{id}/permissions'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/roles/{id}/permissions'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof permissions !== 'undefined') {
             apiPayload['permissions'] = permissions;
@@ -810,7 +893,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -834,9 +921,9 @@ export class SalesRepsRights {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.SalesTeamFilter; items?: Models.SalesTeam[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsTeamsList(params?: { id?: string, code?: string, name?: string, description?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsTeamsList(params?: { id?: string, code?: string, name?: string, description?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.SalesTeamFilter; items?: Models.SalesTeam[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A team groups sales users: a sales user belongs to at most one (`team_code` on their record), and the scope `team` reaches the customers every member carries. The members are the sales users whose `team_code` names the team: GET /sales-reps/reps?team_code=….
      *
@@ -850,14 +937,14 @@ export class SalesRepsRights {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.SalesTeamFilter; items?: Models.SalesTeam[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsTeamsList(id?: string, code?: string, name?: string, description?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsTeamsList(id?: string, code?: string, name?: string, description?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.SalesTeamFilter; items?: Models.SalesTeam[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsTeamsList(
         paramsOrFirst?: { id?: string, code?: string, name?: string, description?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.SalesTeamFilter; items?: Models.SalesTeam[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, code?: string, name?: string, description?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -889,36 +976,19 @@ export class SalesRepsRights {
 
         const apiPath = '/v1/sales-reps/teams';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -935,40 +1005,52 @@ export class SalesRepsRights {
      * @param {string} params.code - The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it.
      * @param {string} params.name - What the team is called, as a list shows it. At least one character.
      * @param {string} params.description - What the team is, in a sentence. Optional.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesTeam>}
      */
-    salesRepsTeamsCreate(params: { code: string, name: string, description?: string }): Promise<Models.SalesTeam>;
+    salesRepsTeamsCreate(params: { code: string, name: string, description?: string, idempotencyKey?: string }): Promise<Models.SalesTeam>;
     /**
      * A team groups sales users: a sales user belongs to at most one (`team_code` on their record), and the scope `team` reaches the customers every member carries. `code` and `name` are owed; the code is fixed once created.
      *
      * @param {string} code - The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it.
      * @param {string} name - What the team is called, as a list shows it. At least one character.
      * @param {string} description - What the team is, in a sentence. Optional.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesTeam>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsTeamsCreate(code: string, name: string, description?: string): Promise<Models.SalesTeam>;
+    salesRepsTeamsCreate(code: string, name: string, description?: string, idempotencyKey?: string): Promise<Models.SalesTeam>;
     salesRepsTeamsCreate(
-        paramsOrFirst: { code: string, name: string, description?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, description?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.SalesTeam> {
-        let params: { code: string, name: string, description?: string };
+        let params: { code: string, name: string, description?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, description?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, description?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
                 name: rest[0] as string,
-                description: rest[1] as string            
+                description: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const code = params.code;
         const name = params.name;
         const description = params.description;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -991,7 +1073,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1006,43 +1092,60 @@ export class SalesRepsRights {
      * A team groups sales users: a sales user belongs to at most one (`team_code` on their record), and the scope `team` reaches the customers every member carries. Refused while a sales user still belongs to it: move them to another team, or to none, first.
      *
      * @param {string} params.id - The row id of the team.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    salesRepsTeamsDelete(params: { id: string }): Promise<{}>;
+    salesRepsTeamsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * A team groups sales users: a sales user belongs to at most one (`team_code` on their record), and the scope `team` reaches the customers every member carries. Refused while a sales user still belongs to it: move them to another team, or to none, first.
      *
      * @param {string} id - The row id of the team.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsTeamsDelete(id: string): Promise<{}>;
+    salesRepsTeamsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     salesRepsTeamsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/teams/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/teams/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1089,11 +1192,12 @@ export class SalesRepsRights {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/teams/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/teams/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1111,10 +1215,15 @@ export class SalesRepsRights {
      * @param {string} params.code - The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it. May be sent only unchanged.
      * @param {string} params.description - What the team is, in a sentence. Optional.
      * @param {string} params.name - What the team is called, as a list shows it. At least one character.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesTeam>}
      */
-    salesRepsTeamsUpdate(params: { id: string, code?: string, description?: string, name?: string }): Promise<Models.SalesTeam>;
+    salesRepsTeamsUpdate(params: { id: string, code?: string, description?: string, name?: string, idempotencyKey?: string }): Promise<Models.SalesTeam>;
     /**
      * A team groups sales users: a sales user belongs to at most one (`team_code` on their record), and the scope `team` reaches the customers every member carries. A partial update of `name` and `description`. The code is fixed.
      *
@@ -1122,25 +1231,31 @@ export class SalesRepsRights {
      * @param {string} code - The team as STORED, and what a member's `team_code` carries. Letters, digits, '.', '-' and '_', starting with a letter or a digit. Fixed once created, because every member's record stores it. May be sent only unchanged.
      * @param {string} description - What the team is, in a sentence. Optional.
      * @param {string} name - What the team is called, as a list shows it. At least one character.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SalesTeam>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsTeamsUpdate(id: string, code?: string, description?: string, name?: string): Promise<Models.SalesTeam>;
+    salesRepsTeamsUpdate(id: string, code?: string, description?: string, name?: string, idempotencyKey?: string): Promise<Models.SalesTeam>;
     salesRepsTeamsUpdate(
-        paramsOrFirst: { id: string, code?: string, description?: string, name?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, code?: string, description?: string, name?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.SalesTeam> {
-        let params: { id: string, code?: string, description?: string, name?: string };
+        let params: { id: string, code?: string, description?: string, name?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, description?: string, name?: string };
+            params = (paramsOrFirst || {}) as { id: string, code?: string, description?: string, name?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
                 description: rest[1] as string,
-                name: rest[2] as string            
+                name: rest[2] as string,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -1148,12 +1263,13 @@ export class SalesRepsRights {
         const code = params.code;
         const description = params.description;
         const name = params.name;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/teams/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/teams/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1167,7 +1283,11 @@ export class SalesRepsRights {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

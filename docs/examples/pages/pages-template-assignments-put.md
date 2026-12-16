@@ -13,7 +13,8 @@ const result = await pages.pagesTemplateAssignmentsPut({
     resourceType: '',
     resourceId: '',
     pageSlug: 'product-detail',
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

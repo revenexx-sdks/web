@@ -10,7 +10,8 @@ const client = new Client()
 const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsPromotionDigestRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

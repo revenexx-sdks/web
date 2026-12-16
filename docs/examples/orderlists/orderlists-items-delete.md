@@ -11,7 +11,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsItemsDelete({
     listId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

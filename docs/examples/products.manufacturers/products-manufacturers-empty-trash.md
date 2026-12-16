@@ -9,7 +9,9 @@ const client = new Client()
 
 const productsManufacturers = new ProductsManufacturers(client);
 
-const result = await productsManufacturers.productsManufacturersEmptyTrash();
+const result = await productsManufacturers.productsManufacturersEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

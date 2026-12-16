@@ -14,7 +14,8 @@ const result = await loyaltyRewards.loyaltyRewardsRedeem({
     contactId: '', // optional
     key: '', // optional
     membershipId: '', // optional
-    organizationId: '' // optional
+    organizationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

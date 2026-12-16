@@ -1,3 +1,87 @@
+## v0.15.0
+- Breaking: argument order changed on 21 methods (only calls that pass arguments by position break): Customers.customersAuthRegister, CustomersOrganizations.customersOrganizationsCreate, CustomersOrganizations.customersOrganizationsList, CustomersOrganizations.customersOrganizationsOnboard, CustomersOrganizations.customersOrganizationsUpdate, InventoriesLocations.inventoriesLocationsCreate, InventoriesLocations.inventoriesLocationsList, InventoriesLocations.inventoriesLocationsUpdate, Markets.marketsCreate, Markets.marketsList, Markets.marketsUpdate, Orders.ordersCancel and 9 more
+- Breaking: parameter format type changed on Io.createProfile, Io.updateProfile
+- Breaking: parameter type type changed on Io.listBulkJobs
+- Breaking: parameter origin type changed on QuotesQuotes.quotesQuotesList
+- Breaking: parameter collection type changed on Search.searchGetCollection, Search.searchGetDocument, Search.searchSearchDocuments, Search.searchSearchDocumentsGet
+- Breaking: Models.AssignmentRoleDefaultsResponse lost field assignmentroles
+- Breaking: Models.Vocabularies lost field vocabularies
+- Breaking: Models.VocabularyValue lost fields description, final, key, title, tone
+- Breaking: parameter rows type changed on AdsSpend.adsSpendImport, AudiencesMembers.audiencesAudiencesImport, CampaignsSpend.campaignsSpendImport, LoyaltyBonus.loyaltyBonusImport, MarketingConsentsEvidence.marketingConsentsImportsCreate, Procurement.procurementPurchaseRequestsImport, Products.productsHighlightsAssign
+- Breaking: parameter rules type changed on AudiencesAudiences.audiencesAudiencesPreview
+- Breaking: parameter touches type changed on CampaignsTouches.campaignsTouchesIngest
+- Breaking: parameter discountLines type changed on Carts.cartsUpdate
+- Breaking: parameter status type changed on CartsIo.cartsExportAll, Io.listBulkJobs
+- Breaking: parameter options type changed on CartsIo.cartsIoProfilesCreate, CartsIo.cartsIoProfilesUpdate, PaymentsProviders.paymentsProvidersCreate, PaymentsProviders.paymentsProvidersUpdate
+- Breaking: parameter texts type changed on ConsentManagerPolicy.consentManagerBannerUpdate, ConsentManagerPolicy.consentManagerBannerUpdateById
+- Breaking: parameter decisions type changed on ConsentManagerRecords.consentManagerRecordsCreate
+- Breaking: parameter description type changed on ConsentManagerRegistry.consentManagerCookiesCreate, ConsentManagerRegistry.consentManagerCookiesUpdate, ConsentManagerRegistry.consentManagerPurposesCreate, ConsentManagerRegistry.consentManagerPurposesUpdate, ConsentManagerRegistry.consentManagerVendorsCreate, ConsentManagerRegistry.consentManagerVendorsUpdate
+- Breaking: parameter duration type changed on ConsentManagerRegistry.consentManagerCookiesCreate, ConsentManagerRegistry.consentManagerCookiesUpdate
+- Breaking: parameter name type changed on ConsentManagerRegistry.consentManagerPurposesCreate, ConsentManagerRegistry.consentManagerPurposesUpdate
+- Breaking: parameter retentionNote type changed on ConsentManagerRegistry.consentManagerVendorsCreate, ConsentManagerRegistry.consentManagerVendorsUpdate
+- Breaking: parameter allocations type changed on CostCenters.costCentersCommit, CostCenters.costCentersConfirm, CostCenters.costCentersRelease, CostCenters.costCentersReserve, CostCenters.costCentersReserveAdjust, CostCenters.costCentersWithdraw
+- Breaking: parameter lines type changed on CostCenters.costCentersUsable
+- Breaking: parameter billingAddress type changed on Customers.customersAuthRegister, Orders.ordersPlace, Orders.ordersUpdate
+- Breaking: parameter descriptions type changed on CustomersRoles.customersRolesCreate, CustomersRoles.customersRolesUpdate, CustomersValueLists.customersAddressTypesCreate, CustomersValueLists.customersAddressTypesUpdate, CustomersValueLists.customersContactEventKindsCreate, CustomersValueLists.customersContactEventKindsUpdate, CustomersValueLists.customersContactLifecycleStagesCreate, CustomersValueLists.customersContactLifecycleStagesUpdate, CustomersValueLists.customersContactPointKindsCreate, CustomersValueLists.customersContactPointKindsUpdate, CustomersValueLists.customersLifecycleStagesCreate, CustomersValueLists.customersLifecycleStagesUpdate and 10 more
+- Breaking: parameter labels type changed on CustomersRoles.customersRolesCreate, CustomersRoles.customersRolesUpdate, CustomersSegments.customersSegmentsCreate, CustomersSegments.customersSegmentsUpdate, CustomersValueLists.customersAddressTypesCreate, CustomersValueLists.customersAddressTypesUpdate, CustomersValueLists.customersContactEventKindsCreate, CustomersValueLists.customersContactEventKindsUpdate, CustomersValueLists.customersContactLifecycleStagesCreate, CustomersValueLists.customersContactLifecycleStagesUpdate, CustomersValueLists.customersContactPointKindsCreate, CustomersValueLists.customersContactPointKindsUpdate and 18 more
+- Breaking: parameter settings type changed on Forms.formsCreate, Forms.formsUpdate, Pages.pagesSeed
+- Breaking: parameter attribution type changed on Forms.formsSubmissionsCreate
+- Breaking: parameter triggers type changed on Integrations.integrationsCreateWorkflow, Integrations.integrationsUpdateWorkflow
+- Breaking: parameter mapping type changed on Io.createProfile, Io.updateProfile
+- Breaking: parameter steps type changed on JourneysJourneys.journeysJourneysCreate, JourneysJourneys.journeysJourneysSaveGraph
+- Breaking: parameter recipients type changed on MarketingConsentsSubscriptions.marketingConsentsEligibilityCheck, MarketingConsentsSubscriptions.marketingConsentsPreferencesLinks
+- Breaking: parameter choices type changed on MarketingConsentsSubscriptions.marketingConsentsPreferencesUpdate
+- Breaking: parameter similarGoodsNote type changed on MarketingConsentsTypes.marketingConsentsSubscriptionTypesCreate, MarketingConsentsTypes.marketingConsentsSubscriptionTypesUpdate
+- Breaking: parameter keys type changed on Messaging.pushSubscriptionStore
+- Breaking: parameter attachments type changed on Messaging.sendSend
+- Breaking: field descriptions type changed on Models.AddressTypeRowCreateRequest, Models.AddressTypeRowUpdateRequest, Models.ContactEventKindCreateRequest, Models.ContactEventKindUpdateRequest, Models.ContactLifecycleStageCreateRequest, Models.ContactLifecycleStageUpdateRequest, Models.ContactPointKindCreateRequest, Models.ContactPointKindUpdateRequest, Models.LifecycleStageCreateRequest, Models.LifecycleStageUpdateRequest, Models.OrderListKindCreateRequest, Models.OrderListKindUpdateRequest and 10 more
+- Breaking: field labels type changed on Models.AddressTypeRowCreateRequest, Models.AddressTypeRowUpdateRequest, Models.ContactEventKindCreateRequest, Models.ContactEventKindUpdateRequest, Models.ContactLifecycleStageCreateRequest, Models.ContactLifecycleStageUpdateRequest, Models.ContactPointKindCreateRequest, Models.ContactPointKindUpdateRequest, Models.LifecycleStageCreateRequest, Models.LifecycleStageUpdateRequest, Models.OrderListKindCreateRequest, Models.OrderListKindUpdateRequest and 18 more
+- Breaking: field label type changed on Models.AttributeType, Models.CartIoField, Models.ProductGridColumn, Models.ProductGridFilter
+- Breaking: field rows type changed on Models.AudienceImportRequest, Models.ConsentImportRequest, Models.HighlightsAssignRequest, Models.PurchaseRequestImportRequest
+- Breaking: field rules type changed on Models.AudiencePreviewRequest
+- Breaking: field billing_address type changed on Models.AuthRegisterRequest, Models.OrderPlaceRequest, Models.OrderUpdateRequest
+- Breaking: field value type changed on Models.BadgeRuleCondition, Models.CategoryRuleCondition, Models.SiteSetting
+- Breaking: field texts type changed on Models.BannerDraftUpdateByIdRequest, Models.BannerDraftUpdateRequest
+- Breaking: field description type changed on Models.CampaignsVocabulary, Models.CartVocabulary, Models.CartVocabularyRef, Models.CartVocabularyValue, Models.ChannelTypeRow, Models.ChannelVocabulary, Models.ChannelVocabularyRef, Models.ChannelVocabularyValue, Models.CookieCreateRequest, Models.CookieUpdateRequest, Models.CostCentersVocabulary, Models.CostCentersVocabularySummary and 43 more
+- Breaking: field title type changed on Models.CampaignsVocabulary, Models.CartVocabulary, Models.CartVocabularyRef, Models.CartVocabularyValue, Models.ChannelTypeRow, Models.ChannelVocabulary, Models.ChannelVocabularyRef, Models.ChannelVocabularyValue, Models.CostCentersVocabulary, Models.CostCentersVocabularySummary, Models.CostCentersVocabularyValue, Models.CustomersVocabulary and 37 more
+- Breaking: field price type changed on Models.CartItemSnapshot
+- Breaking: field unit_price type changed on Models.CartItemSnapshot
+- Breaking: field discount_lines type changed on Models.CartUpdateRequest
+- Breaking: field channel type changed on Models.ChannelContext, Models.ChannelVisibility
+- Breaking: field allocations type changed on Models.CommitRequest, Models.ConfirmRequest, Models.ReleaseRequest, Models.ReserveAdjustRequest, Models.ReserveRequest, Models.WithdrawRequest
+- Breaking: field decisions type changed on Models.ConsentRecordCreateRequest
+- Breaking: field duration type changed on Models.CookieCreateRequest, Models.CookieUpdateRequest
+- Breaking: field parts type changed on Models.CopyQuoteRequest, Models.PriceListCopyRequest, Models.ProductCopyRequest, Models.PromotionCopyRequest
+- Breaking: field recipients type changed on Models.EligibilityRequest, Models.PreferenceLinksRequest
+- Breaking: field conditions type changed on Models.EvaluateRequest
+- Breaking: field settings type changed on Models.FormCreateRequest, Models.FormUpdateRequest, Models.SeedRequest
+- Breaking: field children type changed on Models.FormKitNode
+- Breaking: field validation type changed on Models.FormKitNode
+- Breaking: field attribution type changed on Models.FormSubmissionCreateRequest
+- Breaking: field prefer type changed on Models.HighlightsAssignRequest
+- Breaking: field options type changed on Models.IoProfileCreateRequest, Models.IoProfileUpdateRequest, Models.PaymentProviderCreateRequest, Models.PaymentProviderUpdateRequest
+- Breaking: field kind type changed on Models.Link
+- Breaking: field _actor type changed on Models.MenuUpdateRequest, Models.MenuUpsertRequest, Models.MutationRequest, Models.PageCommentCreateRequest, Models.PageCommentTaskRequest, Models.PageCommentUpdateRequest, Models.PageCreateRequest, Models.PageDuplicateRequest, Models.PageHistoryRequest, Models.PageLibraryItemUpdateRequest, Models.PageMutationStatusRequest, Models.PagePopupCreateRequest and 15 more
+- Breaking: field statuses type changed on Models.OrderCustomerRollupRequest
+- Breaking: field position_texts type changed on Models.OrderListItemInput
+- Breaking: field buyer type changed on Models.OrderPlaceRequest, Models.OrderUpdateRequest
+- Breaking: field payment type changed on Models.OrderPlaceRequest
+- Breaking: field shipping type changed on Models.OrderPlaceRequest
+- Breaking: field shipping_address type changed on Models.OrderPlaceRequest, Models.OrderUpdateRequest
+- Breaking: field items type changed on Models.PageTranslateRequest
+- Breaking: field customer type changed on Models.PaymentCreateRequest
+- Breaking: field instrument type changed on Models.PaymentCreateRequest
+- Breaking: field request type changed on Models.PaymentWebhookIngestRequest
+- Breaking: field choices type changed on Models.PreferenceUpdateRequest
+- Breaking: field is_surcharge type changed on Models.PricedCartLine
+- Breaking: field surcharge_total type changed on Models.PricedCartLine
+- Breaking: field problems type changed on Models.PunchoutTransferCreateRequest, Models.PunchoutTransferUpdateRequest
+- Breaking: field google_signals type changed on Models.PurposeCreateRequest, Models.PurposeUpdateRequest
+- Breaking: field name type changed on Models.PurposeCreateRequest, Models.PurposeUpdateRequest
+- Breaking: field filters type changed on Models.QueryRequest
+- Breaking: field rating type changed on Models.ReviewWrite
+- Breaking: field limits type changed on Models
+
 ## v0.14.0
 - Breaking: per-app vocabulary types replace the shared Vocabulary and VocabularyIndex models (for example CampaignsVocabulary)
 - Breaking: the request bodies of marketing-consents confirm and withdraw, quotes review and quotes number-range defaults now list only the fields those endpoints accept

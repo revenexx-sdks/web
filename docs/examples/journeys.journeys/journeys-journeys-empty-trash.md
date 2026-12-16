@@ -9,7 +9,9 @@ const client = new Client()
 
 const journeysJourneys = new JourneysJourneys(client);
 
-const result = await journeysJourneys.journeysJourneysEmptyTrash();
+const result = await journeysJourneys.journeysJourneysEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

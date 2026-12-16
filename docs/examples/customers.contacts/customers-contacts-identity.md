@@ -11,7 +11,8 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsIdentity({
     contactId: '',
-    createdBy: '' // optional
+    createdBy: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

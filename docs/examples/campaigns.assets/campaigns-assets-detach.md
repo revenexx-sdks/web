@@ -11,7 +11,8 @@ const campaignsAssets = new CampaignsAssets(client);
 
 const result = await campaignsAssets.campaignsAssetsDetach({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

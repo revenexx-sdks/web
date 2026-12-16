@@ -59,9 +59,9 @@ export class ProductsCategories {
      * @param {string} params.purgeAt - Exact match on `purge_at`. When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Exact match on `purge_blocked_reason`. Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultCategoriesFilter; items?: Models.Categories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsCategoriesList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, parentId?: string, xpath?: string, position?: number, labels?: string, values?: string, rules?: string, ruleMatch?: RuleMatch, rulesComputedAt?: string, pathLabel?: string, earlierCodes?: string, membersDirect?: number, membersTotal?: number, countsComputedAt?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{}>;
+    productsCategoriesList(params?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, parentId?: string, xpath?: string, position?: number, labels?: string, values?: string, rules?: string, ruleMatch?: RuleMatch, rulesComputedAt?: string, pathLabel?: string, earlierCodes?: string, membersDirect?: number, membersTotal?: number, countsComputedAt?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string }): Promise<{ filter?: Models.DefaultCategoriesFilter; items?: Models.Categories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One node of the category tree. `parent_id` is the structure this app navigates — null is a root — while `path` is kept only for importers that carry one and nothing here reads or writes it. A category is hand-picked or RULE-DRIVEN: a non-null `rules` selector makes every matching product a `product_categories` row with source `rule`, alongside the hand-picked ones, and `rules_computed_at` says when that last completed.
      * 
@@ -105,14 +105,14 @@ export class ProductsCategories {
      * @param {string} purgeAt - Exact match on `purge_at`. When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Exact match on `purge_blocked_reason`. Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultCategoriesFilter; items?: Models.Categories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, parentId?: string, xpath?: string, position?: number, labels?: string, values?: string, rules?: string, ruleMatch?: RuleMatch, rulesComputedAt?: string, pathLabel?: string, earlierCodes?: string, membersDirect?: number, membersTotal?: number, countsComputedAt?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{}>;
+    productsCategoriesList(limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, parentId?: string, xpath?: string, position?: number, labels?: string, values?: string, rules?: string, ruleMatch?: RuleMatch, rulesComputedAt?: string, pathLabel?: string, earlierCodes?: string, membersDirect?: number, membersTotal?: number, countsComputedAt?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string): Promise<{ filter?: Models.DefaultCategoriesFilter; items?: Models.Categories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsCategoriesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, parentId?: string, xpath?: string, position?: number, labels?: string, values?: string, rules?: string, ruleMatch?: RuleMatch, rulesComputedAt?: string, pathLabel?: string, earlierCodes?: string, membersDirect?: number, membersTotal?: number, countsComputedAt?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string } | number,
         ...rest: [(number)?, (string)?, (ProductsListTrashed)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (RuleMatch)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultCategoriesFilter; items?: Models.Categories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: ProductsListTrashed, id?: string, code?: string, parentId?: string, xpath?: string, position?: number, labels?: string, values?: string, rules?: string, ruleMatch?: RuleMatch, rulesComputedAt?: string, pathLabel?: string, earlierCodes?: string, membersDirect?: number, membersTotal?: number, countsComputedAt?: string, active?: boolean, externalId?: string, externalRefs?: string, sourceSyncedAt?: string, sourceData?: string, metadata?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -192,108 +192,43 @@ export class ProductsCategories {
 
         const apiPath = '/v1/products/categories';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof parentId !== 'undefined') {
-            apiPayload['parent_id'] = parentId;
-        }
-        if (typeof xpath !== 'undefined') {
-            apiPayload['path'] = xpath;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof labels !== 'undefined') {
-            apiPayload['labels'] = labels;
-        }
-        if (typeof values !== 'undefined') {
-            apiPayload['values'] = values;
-        }
-        if (typeof rules !== 'undefined') {
-            apiPayload['rules'] = rules;
-        }
-        if (typeof ruleMatch !== 'undefined') {
-            apiPayload['rule_match'] = ruleMatch;
-        }
-        if (typeof rulesComputedAt !== 'undefined') {
-            apiPayload['rules_computed_at'] = rulesComputedAt;
-        }
-        if (typeof pathLabel !== 'undefined') {
-            apiPayload['path_label'] = pathLabel;
-        }
-        if (typeof earlierCodes !== 'undefined') {
-            apiPayload['earlier_codes'] = earlierCodes;
-        }
-        if (typeof membersDirect !== 'undefined') {
-            apiPayload['members_direct'] = membersDirect;
-        }
-        if (typeof membersTotal !== 'undefined') {
-            apiPayload['members_total'] = membersTotal;
-        }
-        if (typeof countsComputedAt !== 'undefined') {
-            apiPayload['counts_computed_at'] = countsComputedAt;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof externalRefs !== 'undefined') {
-            apiPayload['external_refs'] = externalRefs;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof sourceData !== 'undefined') {
-            apiPayload['source_data'] = sourceData;
-        }
-        if (typeof metadata !== 'undefined') {
-            apiPayload['metadata'] = metadata;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof deletedAt !== 'undefined') {
-            apiPayload['deleted_at'] = deletedAt;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeAt !== 'undefined') {
-            apiPayload['purge_at'] = purgeAt;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "parent_id", parentId);
+        Client.appendQuery(uri, "path", xpath);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "labels", labels);
+        Client.appendQuery(uri, "values", values);
+        Client.appendQuery(uri, "rules", rules);
+        Client.appendQuery(uri, "rule_match", ruleMatch);
+        Client.appendQuery(uri, "rules_computed_at", rulesComputedAt);
+        Client.appendQuery(uri, "path_label", pathLabel);
+        Client.appendQuery(uri, "earlier_codes", earlierCodes);
+        Client.appendQuery(uri, "members_direct", membersDirect);
+        Client.appendQuery(uri, "members_total", membersTotal);
+        Client.appendQuery(uri, "counts_computed_at", countsComputedAt);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "external_refs", externalRefs);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "source_data", sourceData);
+        Client.appendQuery(uri, "metadata", metadata);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "deleted_at", deletedAt);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_at", purgeAt);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -317,24 +252,29 @@ export class ProductsCategories {
      * @param {string} params.deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} params.externalId - The key this category has in the system that owns the classification — an ETIM or eCl@ss group, a BMEcat catalogue group, the ERP's own product group. Unique per tenant where set. `code` stays this app's identifier and a merchant may rename it; this is what the source calls the same node, which is what keeps the next import pointing at it.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
-     * @param {object} params.labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
-     * @param {object} params.metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
+     * @param {object | any[]} params.metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
      * @param {string} params.parentId - The category this one hangs under. Null is a root of the tree. Deleting a parent lifts its children to the root rather than deleting them, so a mis-click never takes a subtree with it.
      * @param {number} params.position - Order among the siblings under the same parent, ascending.
      * @param {string} params.purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @param {CategoriesRuleMatch} params.ruleMatch - How the conditions combine: 'all' ANDs them (the default), 'any' ORs them. It is a column of its own rather than a key of `rules` because the compiler reads the two separately.
-     * @param {object} params.rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
+     * @param {object | any[]} params.rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
      * @param {string} params.rulesComputedAt - When the rule last ran TO COMPLETION and its memberships were synced. Null means no pass has ever finished — a recompute is chunked, so a half-finished pass leaves this untouched.
-     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
-     * @param {object} params.values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {object | any[]} params.values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Categories>}
      */
-    productsCategoriesCreate(params: { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object }): Promise<Models.Categories>;
+    productsCategoriesCreate(params: { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string }): Promise<Models.Categories>;
     /**
      * Creates one category and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -348,33 +288,38 @@ export class ProductsCategories {
      * @param {string} deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} externalId - The key this category has in the system that owns the classification — an ETIM or eCl@ss group, a BMEcat catalogue group, the ERP's own product group. Unique per tenant where set. `code` stays this app's identifier and a merchant may rename it; this is what the source calls the same node, which is what keeps the next import pointing at it.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
-     * @param {object} labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
-     * @param {object} metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
+     * @param {object | any[]} metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
      * @param {string} parentId - The category this one hangs under. Null is a root of the tree. Deleting a parent lifts its children to the root rather than deleting them, so a mis-click never takes a subtree with it.
      * @param {number} position - Order among the siblings under the same parent, ascending.
      * @param {string} purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @param {CategoriesRuleMatch} ruleMatch - How the conditions combine: 'all' ANDs them (the default), 'any' ORs them. It is a column of its own rather than a key of `rules` because the compiler reads the two separately.
-     * @param {object} rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
+     * @param {object | any[]} rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
      * @param {string} rulesComputedAt - When the rule last ran TO COMPLETION and its memberships were synced. Null means no pass has ever finished — a recompute is chunked, so a half-finished pass leaves this untouched.
-     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
-     * @param {object} values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {object | any[]} values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Categories>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesCreate(code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object): Promise<Models.Categories>;
+    productsCategoriesCreate(code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string): Promise<Models.Categories>;
     productsCategoriesCreate(
-        paramsOrFirst: { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?, (number)?, (string)?, (string)?, (CategoriesRuleMatch)?, (object)?, (string)?, (object)?, (string)?, (string)?, (object)?]    
+        paramsOrFirst: { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (object | any[])?, (object | any[])?, (string)?, (number)?, (string)?, (string)?, (CategoriesRuleMatch)?, (object | any[])?, (string)?, (object | any[])?, (string)?, (string)?, (object | any[])?, (string)?]    
     ): Promise<Models.Categories> {
-        let params: { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object };
+        let params: { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object };
+            params = (paramsOrFirst || {}) as { code: string, active?: boolean, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -383,20 +328,21 @@ export class ProductsCategories {
                 deletedBy: rest[2] as string,
                 deletedById: rest[3] as string,
                 externalId: rest[4] as string,
-                externalRefs: rest[5] as object,
-                labels: rest[6] as object,
-                metadata: rest[7] as object,
+                externalRefs: rest[5] as object | any[],
+                labels: rest[6] as object | any[],
+                metadata: rest[7] as object | any[],
                 parentId: rest[8] as string,
                 position: rest[9] as number,
                 purgeAt: rest[10] as string,
                 purgeBlockedReason: rest[11] as string,
                 ruleMatch: rest[12] as CategoriesRuleMatch,
-                rules: rest[13] as object,
+                rules: rest[13] as object | any[],
                 rulesComputedAt: rest[14] as string,
-                sourceData: rest[15] as object,
+                sourceData: rest[15] as object | any[],
                 sourceSyncedAt: rest[16] as string,
                 trashBatch: rest[17] as string,
-                values: rest[18] as object            
+                values: rest[18] as object | any[],
+                idempotencyKey: rest[19] as string            
             };
         }
         
@@ -420,6 +366,7 @@ export class ProductsCategories {
         const sourceSyncedAt = params.sourceSyncedAt;
         const trashBatch = params.trashBatch;
         const values = params.values;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -490,7 +437,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -505,33 +456,46 @@ export class ProductsCategories {
      * What the nightly `recompute-category-rules` schedule calls, and the call to reach for after a bulk import has changed what the rules select. Same sync as the single-category recompute, applied to every category with non-null rules. The whole run shares ONE budget: a category the budget no longer reaches is reported as `skipped` and picked up by the next run, and a failing category is reported in its result entry instead of aborting the run.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ added?: number; categories?: Models.CategoryRecomputeSummary[]; done?: boolean; failed?: number; processed?: number; removed?: number; skipped?: number }>}
      */
-    productsCategoriesRulesRecomputeAll(params: { data: object }): Promise<{}>;
+    productsCategoriesRulesRecomputeAll(params: { data: object, idempotencyKey?: string }): Promise<{ added?: number; categories?: Models.CategoryRecomputeSummary[]; done?: boolean; failed?: number; processed?: number; removed?: number; skipped?: number }>;
     /**
      * What the nightly `recompute-category-rules` schedule calls, and the call to reach for after a bulk import has changed what the rules select. Same sync as the single-category recompute, applied to every category with non-null rules. The whole run shares ONE budget: a category the budget no longer reaches is reported as `skipped` and picked up by the next run, and a failing category is reported in its result entry instead of aborting the run.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ added?: number; categories?: Models.CategoryRecomputeSummary[]; done?: boolean; failed?: number; processed?: number; removed?: number; skipped?: number }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesRulesRecomputeAll(data: object): Promise<{}>;
+    productsCategoriesRulesRecomputeAll(data: object, idempotencyKey?: string): Promise<{ added?: number; categories?: Models.CategoryRecomputeSummary[]; done?: boolean; failed?: number; processed?: number; removed?: number; skipped?: number }>;
     productsCategoriesRulesRecomputeAll(
-        paramsOrFirst: { data: object } | object    
-    ): Promise<{}> {
-        let params: { data: object };
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
+    ): Promise<{ added?: number; categories?: Models.CategoryRecomputeSummary[]; done?: boolean; failed?: number; processed?: number; removed?: number; skipped?: number }> {
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -545,7 +509,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -559,16 +527,53 @@ export class ProductsCategories {
     /**
      * Deletes the categories in the trash for good, oldest first, up to 200 per call, each through the same checks as a second `DELETE`. One that is held is reported with its reason and the rest go on; `more` says another call has work left. Refused with 403 for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>}
      */
-    productsCategoriesEmptyTrash(): Promise<{}> {
+    productsCategoriesEmptyTrash(params?: { idempotencyKey?: string }): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>;
+    /**
+     * Deletes the categories in the trash for good, oldest first, up to 200 per call, each through the same checks as a second `DELETE`. One that is held is reported with its reason and the rest go on; `more` says another call has work left. Refused with 403 for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsCategoriesEmptyTrash(idempotencyKey?: string): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }>;
+    productsCategoriesEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<{ blocked?: { id?: string; reason?: string }[]; deleted?: string[]; more?: boolean }> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/products/categories/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -587,9 +592,9 @@ export class ProductsCategories {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {boolean} params.includeDescendants - Also read every category below this one. Default false: only what is filed into this category itself.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ category_id?: string; include_descendants?: boolean; items?: Models.CategoryProduct[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsCategoriesProducts(params: { categoryId: string, limit?: number, offset?: number, includeDescendants?: boolean }): Promise<{}>;
+    productsCategoriesProducts(params: { categoryId: string, limit?: number, offset?: number, includeDescendants?: boolean }): Promise<{ category_id?: string; include_descendants?: boolean; items?: Models.CategoryProduct[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The products filed into one category, as its memberships: hand-picked ones first, then those a rule filed, each group in `position` order — a merchant arranges a category by hand, and a rule never pushes the arranged products down. Only the category itself is read: a product filed into a child is not a member of the parent. With `include_descendants=true` every category below it is read too, and each item names the category it was filed into, so a product filed into two of them appears once per membership. A product in the trash keeps its memberships and is answered with `in_trash: true`. Paged; a query parameter it does not take is refused.
      *
@@ -598,14 +603,14 @@ export class ProductsCategories {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {boolean} includeDescendants - Also read every category below this one. Default false: only what is filed into this category itself.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ category_id?: string; include_descendants?: boolean; items?: Models.CategoryProduct[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesProducts(categoryId: string, limit?: number, offset?: number, includeDescendants?: boolean): Promise<{}>;
+    productsCategoriesProducts(categoryId: string, limit?: number, offset?: number, includeDescendants?: boolean): Promise<{ category_id?: string; include_descendants?: boolean; items?: Models.CategoryProduct[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsCategoriesProducts(
         paramsOrFirst: { categoryId: string, limit?: number, offset?: number, includeDescendants?: boolean } | string,
         ...rest: [(number)?, (number)?, (boolean)?]    
-    ): Promise<{}> {
+    ): Promise<{ category_id?: string; include_descendants?: boolean; items?: Models.CategoryProduct[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { categoryId: string, limit?: number, offset?: number, includeDescendants?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -628,20 +633,15 @@ export class ProductsCategories {
             throw new RevenexxException('Missing required parameter: "categoryId"');
         }
 
-        const apiPath = '/v1/products/categories/{category_id}/products'.replace('{category_id}', String(categoryId));
+        const apiPath = '/v1/products/categories/{category_id}/products'.replace('{category_id}', encodeURIComponent(Client.simpleValue(categoryId)));
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof includeDescendants !== 'undefined') {
-            apiPayload['include_descendants'] = includeDescendants;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "include_descendants", includeDescendants);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -658,40 +658,52 @@ export class ProductsCategories {
      * @param {string} params.categoryId - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {Models.CategoryRuleCondition[]} params.conditions - Between 1 and 25 conditions — a rule is a selector, not a query language. An empty list is a 400, not "everything".
      * @param {CategoryRuleMatch} params.ruleMatch - 'all' ANDs every condition (default), 'any' ORs them.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ cap?: number | null; capped?: boolean; category_id?: string; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.CategoryRuleSample[] }>}
      */
-    productsCategoriesRulesPreview(params: { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch }): Promise<{}>;
+    productsCategoriesRulesPreview(params: { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch, idempotencyKey?: string }): Promise<{ cap?: number | null; capped?: boolean; category_id?: string; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.CategoryRuleSample[] }>;
     /**
      * Dry-runs a rule: how many products it selects, plus a sample of up to ten, and it WRITES NOTHING. Evaluates the rule in the request body against the live catalog WITHOUT touching product_categories — this powers the cockpit's "matches N products" preview while an operator edits a rule. Soft-deleted products are excluded. Counting is delegated to the database, never enumerated: a rule that compiles to a single query is answered by one exact-count request whatever its match set. A rule that needs several queries (rule_match "any", or a repeated column such as a range) is combined in the app and stops at `cap` ids — check `capped` before showing `count` as a total.
      *
      * @param {string} categoryId - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {Models.CategoryRuleCondition[]} conditions - Between 1 and 25 conditions — a rule is a selector, not a query language. An empty list is a 400, not "everything".
      * @param {CategoryRuleMatch} ruleMatch - 'all' ANDs every condition (default), 'any' ORs them.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ cap?: number | null; capped?: boolean; category_id?: string; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.CategoryRuleSample[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesRulesPreview(categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch): Promise<{}>;
+    productsCategoriesRulesPreview(categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch, idempotencyKey?: string): Promise<{ cap?: number | null; capped?: boolean; category_id?: string; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.CategoryRuleSample[] }>;
     productsCategoriesRulesPreview(
-        paramsOrFirst: { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch } | string,
-        ...rest: [(Models.CategoryRuleCondition[])?, (CategoryRuleMatch)?]    
-    ): Promise<{}> {
-        let params: { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch };
+        paramsOrFirst: { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch, idempotencyKey?: string } | string,
+        ...rest: [(Models.CategoryRuleCondition[])?, (CategoryRuleMatch)?, (string)?]    
+    ): Promise<{ cap?: number | null; capped?: boolean; category_id?: string; count?: number; include_disabled?: boolean; rule_match?: 'all' | 'any'; sample?: Models.CategoryRuleSample[] }> {
+        let params: { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch };
+            params = (paramsOrFirst || {}) as { categoryId: string, conditions: Models.CategoryRuleCondition[], ruleMatch?: CategoryRuleMatch, idempotencyKey?: string };
         } else {
             params = {
                 categoryId: paramsOrFirst as string,
                 conditions: rest[0] as Models.CategoryRuleCondition[],
-                ruleMatch: rest[1] as CategoryRuleMatch            
+                ruleMatch: rest[1] as CategoryRuleMatch,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const categoryId = params.categoryId;
         const conditions = params.conditions;
         const ruleMatch = params.ruleMatch;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof categoryId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "categoryId"');
@@ -700,7 +712,7 @@ export class ProductsCategories {
             throw new RevenexxException('Missing required parameter: "conditions"');
         }
 
-        const apiPath = '/v1/products/categories/{category_id}/rules/preview'.replace('{category_id}', String(categoryId));
+        const apiPath = '/v1/products/categories/{category_id}/rules/preview'.replace('{category_id}', encodeURIComponent(Client.simpleValue(categoryId)));
         const apiPayload: Payload = {};
         if (typeof conditions !== 'undefined') {
             apiPayload['conditions'] = conditions;
@@ -711,7 +723,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -729,10 +745,15 @@ export class ProductsCategories {
      *
      * @param {string} params.categoryId - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} params.cursor - The `cursor` a previous call returned, to continue that pass. Send `null` explicitly to restart from the beginning; omit the field to let the app decide (resume if a pass is in flight, otherwise start fresh). Anything that is not a string or null is a 400.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CategoryRecomputeResult>}
      */
-    productsCategoriesRulesRecompute(params: { categoryId: string, cursor?: string }): Promise<Models.CategoryRecomputeResult>;
+    productsCategoriesRulesRecompute(params: { categoryId: string, cursor?: string, idempotencyKey?: string }): Promise<Models.CategoryRecomputeResult>;
     /**
      * Syncs one category's rule-derived memberships to what its stored rule selects today. Evaluates categories.rules (NOT the request body), then inserts the newly matching products as source='rule' rows and deletes the rule rows that no longer match. Manual (source='manual') memberships are never inserted, deleted or shadowed. Stamps categories.rules_computed_at.
      * 
@@ -740,34 +761,41 @@ export class ProductsCategories {
      *
      * @param {string} categoryId - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} cursor - The `cursor` a previous call returned, to continue that pass. Send `null` explicitly to restart from the beginning; omit the field to let the app decide (resume if a pass is in flight, otherwise start fresh). Anything that is not a string or null is a 400.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CategoryRecomputeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesRulesRecompute(categoryId: string, cursor?: string): Promise<Models.CategoryRecomputeResult>;
+    productsCategoriesRulesRecompute(categoryId: string, cursor?: string, idempotencyKey?: string): Promise<Models.CategoryRecomputeResult>;
     productsCategoriesRulesRecompute(
-        paramsOrFirst: { categoryId: string, cursor?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { categoryId: string, cursor?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.CategoryRecomputeResult> {
-        let params: { categoryId: string, cursor?: string };
+        let params: { categoryId: string, cursor?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { categoryId: string, cursor?: string };
+            params = (paramsOrFirst || {}) as { categoryId: string, cursor?: string, idempotencyKey?: string };
         } else {
             params = {
                 categoryId: paramsOrFirst as string,
-                cursor: rest[0] as string            
+                cursor: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const categoryId = params.categoryId;
         const cursor = params.cursor;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof categoryId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "categoryId"');
         }
 
-        const apiPath = '/v1/products/categories/{category_id}/rules/recompute'.replace('{category_id}', String(categoryId));
+        const apiPath = '/v1/products/categories/{category_id}/rules/recompute'.replace('{category_id}', encodeURIComponent(Client.simpleValue(categoryId)));
         const apiPayload: Payload = {};
         if (typeof cursor !== 'undefined') {
             apiPayload['cursor'] = cursor;
@@ -775,7 +803,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -796,10 +828,15 @@ export class ProductsCategories {
      * An id no category of this tenant carries answers 404.
      *
      * @param {string} params.id - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>}
      */
-    productsCategoriesDelete(params: { id: string }): Promise<{}>;
+    productsCategoriesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>;
     /**
      * Moves one category to the trash — or, called on one that is already there, deletes it for good.
      * 
@@ -810,35 +847,47 @@ export class ProductsCategories {
      * An id no category of this tenant carries answers 404.
      *
      * @param {string} id - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesDelete(id: string): Promise<{}>;
+    productsCategoriesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }>;
     productsCategoriesDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: string[]; deleted_at?: string; group?: string[]; id?: string; purge_at?: string; status?: 'trashed' | 'deleted'; trash_batch?: string; warnings?: { code?: string; count?: number; message?: string }[] }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/categories/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/categories/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -897,11 +946,12 @@ export class ProductsCategories {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/categories/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/categories/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -926,24 +976,29 @@ export class ProductsCategories {
      * @param {string} params.deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} params.deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} params.externalId - The key this category has in the system that owns the classification — an ETIM or eCl@ss group, a BMEcat catalogue group, the ERP's own product group. Unique per tenant where set. `code` stays this app's identifier and a merchant may rename it; this is what the source calls the same node, which is what keeps the next import pointing at it.
-     * @param {object} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
-     * @param {object} params.labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
-     * @param {object} params.metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
+     * @param {object | any[]} params.externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} params.labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
+     * @param {object | any[]} params.metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
      * @param {string} params.parentId - The category this one hangs under. Null is a root of the tree. Deleting a parent lifts its children to the root rather than deleting them, so a mis-click never takes a subtree with it.
      * @param {number} params.position - Order among the siblings under the same parent, ascending.
      * @param {string} params.purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} params.purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @param {CategoriesRuleMatch} params.ruleMatch - How the conditions combine: 'all' ANDs them (the default), 'any' ORs them. It is a column of its own rather than a key of `rules` because the compiler reads the two separately.
-     * @param {object} params.rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
+     * @param {object | any[]} params.rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
      * @param {string} params.rulesComputedAt - When the rule last ran TO COMPLETION and its memberships were synced. Null means no pass has ever finished — a recompute is chunked, so a half-finished pass leaves this untouched.
-     * @param {object} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} params.sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} params.sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} params.trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
-     * @param {object} params.values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {object | any[]} params.values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Categories>}
      */
-    productsCategoriesUpdate(params: { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object }): Promise<Models.Categories>;
+    productsCategoriesUpdate(params: { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string }): Promise<Models.Categories>;
     /**
      * Updates one category by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -958,33 +1013,38 @@ export class ProductsCategories {
      * @param {string} deletedBy - Who moved the record to the trash: the acting person's e-mail as the gateway stated it, `system` for a scheduled job. Attribution for a person reading the trash, not an identity to check against.
      * @param {string} deletedById - The platform subject of the person who moved the record to the trash — the stable id a privacy request pseudonymises, where `deleted_by` is only the name shown. Null for a scheduled job.
      * @param {string} externalId - The key this category has in the system that owns the classification — an ETIM or eCl@ss group, a BMEcat catalogue group, the ERP's own product group. Unique per tenant where set. `code` stays this app's identifier and a merchant may rename it; this is what the source calls the same node, which is what keeps the next import pointing at it.
-     * @param {object} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
-     * @param {object} labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
-     * @param {object} metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
+     * @param {object | any[]} externalRefs - Every OTHER system that knows this row, keyed by system name — a second PIM, a supplier's feed, a GTIN register. `external_id` is the system that OWNS the row; this is the rest, so the next identifier standard costs a key in here rather than a column and a migration. It filters the way every jsonb column of this app filters: the WHOLE document is compared, so there is no asking for one key — read the row by `external_id` and take this off the answer.
+     * @param {object | any[]} labels - The category name a person sees, per language tag. The catalog reads by name, not by code — a locale left blank falls back to the next filled one.
+     * @param {object | any[]} metadata - Free-form jsonb this tenant owns for the INTEGRATION's account of this node — kept apart from `values`, which is the catalog's own pocket and the one a merchant edits, so a sync and a person never overwrite each other. Nothing in this app reads either.
      * @param {string} parentId - The category this one hangs under. Null is a root of the tree. Deleting a parent lifts its children to the root rather than deleting them, so a mis-click never takes a subtree with it.
      * @param {number} position - Order among the siblings under the same parent, ascending.
      * @param {string} purgeAt - When the daily purge deletes the record for good: when it went to the trash plus the tenant's trash retention (90 days unless the tenant set another). The purge brings it in line when the retention changes.
      * @param {string} purgeBlockedReason - Why the daily purge could not delete the record for good — stock still on hand, an active promotion naming the category, a switched-on product still made by the manufacturer, or a check that could not be made. The record stays in the trash until the reason is gone; null when nothing held it.
      * @param {CategoriesRuleMatch} ruleMatch - How the conditions combine: 'all' ANDs them (the default), 'any' ORs them. It is a column of its own rather than a key of `rules` because the compiler reads the two separately.
-     * @param {object} rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
+     * @param {object | any[]} rules - The selector that makes this a RULE-DRIVEN category. Null means hand-picked. Matching products are MATERIALIZED as `product_categories` rows with source `rule`, next to the hand-picked ones a recompute never touches; `POST /products/categories/{category_id}/rules/preview` dry-runs this exact document before it is stored. Conditions address the `common` bucket of a product's values — a value held per locale or per channel has no single answer for a rule to test.
      * @param {string} rulesComputedAt - When the rule last ran TO COMPLETION and its memberships were synced. Null means no pass has ever finished — a recompute is chunked, so a half-finished pass leaves this untouched.
-     * @param {object} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
+     * @param {object | any[]} sourceData - What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to hand back in `If-Match`, and between two runs there is nowhere else to keep it. `raw` carries the source fields this app does not model, so they survive a round trip instead of being lost the first time somebody edits here. Written by whatever imports the row; nothing in this app reads or maintains it.
      * @param {string} sourceSyncedAt - When this row was last CONFIRMED against its source — not when it last changed. A delta run asks for everything it has not seen since its last pass, and over 25 000 products that is the difference between an index scan and reading the whole catalog, which is the reason the column is indexed. An edit made here leaves it alone, so a value that has stopped moving says the feed has gone quiet, not that nobody works the record. Null for a row no source owns.
      * @param {string} trashBatch - The group the record went to the trash with. One delete stamps the record and everything that goes with it — the variants of a model, the whole subtree of a category — with the same value, and a restore brings back exactly that group. A record trashed on its own earlier keeps its own.
-     * @param {object} values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {object | any[]} values - Whatever this catalog keeps on a category beyond the model. The keys belong to the tenant, with two exceptions. `image` is the category's image, the tile picture in the shop search. It links an asset the way a product's media attribute does: an asset code from `assets` (what an import writes), or a delivery key or https URL (what the Cockpit's media picker writes). `intro` is the category's introduction, shown above its products on the storefront's category page: plain text per language tag, a new line starting a new paragraph. Nothing else here is read by this app.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Categories>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesUpdate(id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object): Promise<Models.Categories>;
+    productsCategoriesUpdate(id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string): Promise<Models.Categories>;
     productsCategoriesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (object)?, (object)?, (string)?, (number)?, (string)?, (string)?, (CategoriesRuleMatch)?, (object)?, (string)?, (object)?, (string)?, (string)?, (object)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object | any[])?, (object | any[])?, (object | any[])?, (string)?, (number)?, (string)?, (string)?, (CategoriesRuleMatch)?, (object | any[])?, (string)?, (object | any[])?, (string)?, (string)?, (object | any[])?, (string)?]    
     ): Promise<Models.Categories> {
-        let params: { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object };
+        let params: { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object, labels?: object, metadata?: object, parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object, rulesComputedAt?: string, sourceData?: object, sourceSyncedAt?: string, trashBatch?: string, values?: object };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, externalId?: string, externalRefs?: object | any[], labels?: object | any[], metadata?: object | any[], parentId?: string, position?: number, purgeAt?: string, purgeBlockedReason?: string, ruleMatch?: CategoriesRuleMatch, rules?: object | any[], rulesComputedAt?: string, sourceData?: object | any[], sourceSyncedAt?: string, trashBatch?: string, values?: object | any[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -994,20 +1054,21 @@ export class ProductsCategories {
                 deletedBy: rest[3] as string,
                 deletedById: rest[4] as string,
                 externalId: rest[5] as string,
-                externalRefs: rest[6] as object,
-                labels: rest[7] as object,
-                metadata: rest[8] as object,
+                externalRefs: rest[6] as object | any[],
+                labels: rest[7] as object | any[],
+                metadata: rest[8] as object | any[],
                 parentId: rest[9] as string,
                 position: rest[10] as number,
                 purgeAt: rest[11] as string,
                 purgeBlockedReason: rest[12] as string,
                 ruleMatch: rest[13] as CategoriesRuleMatch,
-                rules: rest[14] as object,
+                rules: rest[14] as object | any[],
                 rulesComputedAt: rest[15] as string,
-                sourceData: rest[16] as object,
+                sourceData: rest[16] as object | any[],
                 sourceSyncedAt: rest[17] as string,
                 trashBatch: rest[18] as string,
-                values: rest[19] as object            
+                values: rest[19] as object | any[],
+                idempotencyKey: rest[20] as string            
             };
         }
         
@@ -1032,12 +1093,13 @@ export class ProductsCategories {
         const sourceSyncedAt = params.sourceSyncedAt;
         const trashBatch = params.trashBatch;
         const values = params.values;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/categories/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/categories/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1102,7 +1164,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1119,45 +1185,62 @@ export class ProductsCategories {
      * Restoring needs the same right as deleting.
      *
      * @param {string} params.id - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ id?: string; restored?: string[]; status?: 'restored' }>}
      */
-    productsCategoriesRestore(params: { id: string }): Promise<{}>;
+    productsCategoriesRestore(params: { id: string, idempotencyKey?: string }): Promise<{ id?: string; restored?: string[]; status?: 'restored' }>;
     /**
      * Brings a category back from the trash, together with every record that went with it (its `trash_batch`). A record trashed on its own before stays in the trash. Everything that pointed at it acts again as it did, because nothing was changed when it went.
      * 
      * Restoring needs the same right as deleting.
      *
      * @param {string} id - The `categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/categories`. An id no categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ id?: string; restored?: string[]; status?: 'restored' }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesRestore(id: string): Promise<{}>;
+    productsCategoriesRestore(id: string, idempotencyKey?: string): Promise<{ id?: string; restored?: string[]; status?: 'restored' }>;
     productsCategoriesRestore(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ id?: string; restored?: string[]; status?: 'restored' }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/categories/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/products/categories/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1186,9 +1269,9 @@ export class ProductsCategories {
      * @param {string} params.createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} params.updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultProductCategoriesFilter; items?: Models.ProductCategories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    productsProductCategoriesList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, categoryId?: string, position?: number, source?: ProductsProductCategoriesListSource, createdAt?: string, updatedAt?: string }): Promise<{}>;
+    productsProductCategoriesList(params?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, categoryId?: string, position?: number, source?: ProductsProductCategoriesListSource, createdAt?: string, updatedAt?: string }): Promise<{ filter?: Models.DefaultProductCategoriesFilter; items?: Models.ProductCategories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One membership: this product is filed in this category. `source` says how it got there — `manual` is hand-picked, `rule` was materialized by a category rule — and the two never touch each other: a recompute only ever inserts and deletes `rule` rows, so a hand-picked membership survives every pass. `POST /products/{id}/categories` is the friendlier way to create one, because it takes the product from the path and answers with the category code and the SKU.
      * 
@@ -1207,14 +1290,14 @@ export class ProductsCategories {
      * @param {string} createdAt - Exact match on `created_at`. When the row was created. Server-set — it is not part of any request body.
      * @param {string} updatedAt - Exact match on `updated_at`. When the row was last written. Server-set — it is not part of any request body.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultProductCategoriesFilter; items?: Models.ProductCategories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsProductCategoriesList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, categoryId?: string, position?: number, source?: ProductsProductCategoriesListSource, createdAt?: string, updatedAt?: string): Promise<{}>;
+    productsProductCategoriesList(limit?: number, offset?: number, order?: string, id?: string, productId?: string, categoryId?: string, position?: number, source?: ProductsProductCategoriesListSource, createdAt?: string, updatedAt?: string): Promise<{ filter?: Models.DefaultProductCategoriesFilter; items?: Models.ProductCategories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     productsProductCategoriesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, categoryId?: string, position?: number, source?: ProductsProductCategoriesListSource, createdAt?: string, updatedAt?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (ProductsProductCategoriesListSource)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultProductCategoriesFilter; items?: Models.ProductCategories[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, productId?: string, categoryId?: string, position?: number, source?: ProductsProductCategoriesListSource, createdAt?: string, updatedAt?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1248,39 +1331,20 @@ export class ProductsCategories {
 
         const apiPath = '/v1/products/product_categories';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof categoryId !== 'undefined') {
-            apiPayload['category_id'] = categoryId;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "category_id", categoryId);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1302,10 +1366,15 @@ export class ProductsCategories {
      * @param {string} params.productId - The product filed into the category. Deleting the product deletes the membership with it.
      * @param {number} params.position - Sort order of this product inside the category.
      * @param {ProductCategoriesSource} params.source - How the membership came about: 'manual' is hand-picked, 'rule' was materialized by a category rule. The two never touch each other — a recompute only ever inserts and deletes `rule` rows, so a hand-picked membership survives every pass.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ProductCategories>}
      */
-    productsProductCategoriesCreate(params: { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource }): Promise<Models.ProductCategories>;
+    productsProductCategoriesCreate(params: { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource, idempotencyKey?: string }): Promise<Models.ProductCategories>;
     /**
      * Creates one product category membership and answers 201 with the stored row, including the id and the timestamps the database filled in — a client never sends an id, it reads one back and uses it in the path of every later call.
      * 
@@ -1317,25 +1386,31 @@ export class ProductsCategories {
      * @param {string} productId - The product filed into the category. Deleting the product deletes the membership with it.
      * @param {number} position - Sort order of this product inside the category.
      * @param {ProductCategoriesSource} source - How the membership came about: 'manual' is hand-picked, 'rule' was materialized by a category rule. The two never touch each other — a recompute only ever inserts and deletes `rule` rows, so a hand-picked membership survives every pass.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ProductCategories>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsProductCategoriesCreate(categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource): Promise<Models.ProductCategories>;
+    productsProductCategoriesCreate(categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource, idempotencyKey?: string): Promise<Models.ProductCategories>;
     productsProductCategoriesCreate(
-        paramsOrFirst: { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource } | string,
-        ...rest: [(string)?, (number)?, (ProductCategoriesSource)?]    
+        paramsOrFirst: { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (ProductCategoriesSource)?, (string)?]    
     ): Promise<Models.ProductCategories> {
-        let params: { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource };
+        let params: { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource };
+            params = (paramsOrFirst || {}) as { categoryId: string, productId: string, position?: number, source?: ProductCategoriesSource, idempotencyKey?: string };
         } else {
             params = {
                 categoryId: paramsOrFirst as string,
                 productId: rest[0] as string,
                 position: rest[1] as number,
-                source: rest[2] as ProductCategoriesSource            
+                source: rest[2] as ProductCategoriesSource,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -1343,6 +1418,7 @@ export class ProductsCategories {
         const productId = params.productId;
         const position = params.position;
         const source = params.source;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof categoryId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "categoryId"');
@@ -1368,7 +1444,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1387,10 +1467,15 @@ export class ProductsCategories {
      * An id no product category membership of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
      * @param {string} params.id - The `product_categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_categories`. An id no product categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    productsProductCategoriesDelete(params: { id: string }): Promise<{}>;
+    productsProductCategoriesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Deletes one product category membership by id. It is a hard delete — the row is gone, and the answer is a confirmation rather than a result to branch on.
      * 
@@ -1399,35 +1484,47 @@ export class ProductsCategories {
      * An id no product category membership of this tenant carries answers 404; there is no 409, because every foreign key pointing at this entity resolves itself on delete rather than blocking one.
      *
      * @param {string} id - The `product_categories` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products/product_categories`. An id no product categorie of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsProductCategoriesDelete(id: string): Promise<{}>;
+    productsProductCategoriesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     productsProductCategoriesDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_categories/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/product_categories/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1486,11 +1583,12 @@ export class ProductsCategories {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_categories/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/product_categories/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1513,10 +1611,15 @@ export class ProductsCategories {
      * @param {number} params.position - Sort order of this product inside the category.
      * @param {string} params.productId - The product filed into the category. Deleting the product deletes the membership with it.
      * @param {ProductCategoriesSource} params.source - How the membership came about: 'manual' is hand-picked, 'rule' was materialized by a category rule. The two never touch each other — a recompute only ever inserts and deletes `rule` rows, so a hand-picked membership survives every pass.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ProductCategories>}
      */
-    productsProductCategoriesUpdate(params: { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource }): Promise<Models.ProductCategories>;
+    productsProductCategoriesUpdate(params: { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource, idempotencyKey?: string }): Promise<Models.ProductCategories>;
     /**
      * Updates one product category membership by id. A partial patch: the body names only the columns to change and every column it leaves out keeps its current value, so there is no read-modify-write and no way to blank a field by forgetting it.
      * 
@@ -1529,26 +1632,32 @@ export class ProductsCategories {
      * @param {number} position - Sort order of this product inside the category.
      * @param {string} productId - The product filed into the category. Deleting the product deletes the membership with it.
      * @param {ProductCategoriesSource} source - How the membership came about: 'manual' is hand-picked, 'rule' was materialized by a category rule. The two never touch each other — a recompute only ever inserts and deletes `rule` rows, so a hand-picked membership survives every pass.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ProductCategories>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsProductCategoriesUpdate(id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource): Promise<Models.ProductCategories>;
+    productsProductCategoriesUpdate(id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource, idempotencyKey?: string): Promise<Models.ProductCategories>;
     productsProductCategoriesUpdate(
-        paramsOrFirst: { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource } | string,
-        ...rest: [(string)?, (number)?, (string)?, (ProductCategoriesSource)?]    
+        paramsOrFirst: { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (string)?, (ProductCategoriesSource)?, (string)?]    
     ): Promise<Models.ProductCategories> {
-        let params: { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource };
+        let params: { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource };
+            params = (paramsOrFirst || {}) as { id: string, categoryId?: string, position?: number, productId?: string, source?: ProductCategoriesSource, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 categoryId: rest[0] as string,
                 position: rest[1] as number,
                 productId: rest[2] as string,
-                source: rest[3] as ProductCategoriesSource            
+                source: rest[3] as ProductCategoriesSource,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -1557,12 +1666,13 @@ export class ProductsCategories {
         const position = params.position;
         const productId = params.productId;
         const source = params.source;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/products/product_categories/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/products/product_categories/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof categoryId !== 'undefined') {
             apiPayload['category_id'] = categoryId;
@@ -1579,7 +1689,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1596,40 +1710,52 @@ export class ProductsCategories {
      * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} params.categoryId - The category to file the product into.
      * @param {number} params.position - Sort order inside the category. Default 0.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ category_code?: string | null; category_id?: string; created_at?: string; id?: string; position?: number; product_id?: string; sku?: string; source?: 'manual' | 'rule' }>}
      */
-    productsCategoriesAssign(params: { id: string, categoryId: string, position?: number }): Promise<{}>;
+    productsCategoriesAssign(params: { id: string, categoryId: string, position?: number, idempotencyKey?: string }): Promise<{ category_code?: string | null; category_id?: string; created_at?: string; id?: string; position?: number; product_id?: string; sku?: string; source?: 'manual' | 'rule' }>;
     /**
      * Files one product into one category by hand, and the membership is always `source: 'manual'` — a rule recompute never deletes or shadows it. product_categories holds 28 758 rows and had no write surface that named the product it was filing. This takes the product from the route and the category from the body, which is what a bulk 'add the selected products to …' needs. The membership is always source='manual', so a rule recompute never deletes or shadows it.
      *
      * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
      * @param {string} categoryId - The category to file the product into.
      * @param {number} position - Sort order inside the category. Default 0.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ category_code?: string | null; category_id?: string; created_at?: string; id?: string; position?: number; product_id?: string; sku?: string; source?: 'manual' | 'rule' }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsCategoriesAssign(id: string, categoryId: string, position?: number): Promise<{}>;
+    productsCategoriesAssign(id: string, categoryId: string, position?: number, idempotencyKey?: string): Promise<{ category_code?: string | null; category_id?: string; created_at?: string; id?: string; position?: number; product_id?: string; sku?: string; source?: 'manual' | 'rule' }>;
     productsCategoriesAssign(
-        paramsOrFirst: { id: string, categoryId: string, position?: number } | string,
-        ...rest: [(string)?, (number)?]    
-    ): Promise<{}> {
-        let params: { id: string, categoryId: string, position?: number };
+        paramsOrFirst: { id: string, categoryId: string, position?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (string)?]    
+    ): Promise<{ category_code?: string | null; category_id?: string; created_at?: string; id?: string; position?: number; product_id?: string; sku?: string; source?: 'manual' | 'rule' }> {
+        let params: { id: string, categoryId: string, position?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, categoryId: string, position?: number };
+            params = (paramsOrFirst || {}) as { id: string, categoryId: string, position?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 categoryId: rest[0] as string,
-                position: rest[1] as number            
+                position: rest[1] as number,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const categoryId = params.categoryId;
         const position = params.position;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1638,7 +1764,7 @@ export class ProductsCategories {
             throw new RevenexxException('Missing required parameter: "categoryId"');
         }
 
-        const apiPath = '/v1/products/{id}/categories'.replace('{id}', String(id));
+        const apiPath = '/v1/products/{id}/categories'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof categoryId !== 'undefined') {
             apiPayload['category_id'] = categoryId;
@@ -1649,7 +1775,11 @@ export class ProductsCategories {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

@@ -13,7 +13,8 @@ const result = await costCenters.costCentersWithdraw({
     purchaseRequestId: '',
     allocations: [], // optional
     currency: '', // optional
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

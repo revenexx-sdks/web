@@ -27,7 +27,8 @@ const result = await inventoriesStock.inventoriesAvailabilityStatesUpdate({
     orderable: true, // optional
     position: 1, // optional
     title: 'On order', // optional
-    tone: AvailabilityStateTone.Info // optional
+    tone: AvailabilityStateTone.Info, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

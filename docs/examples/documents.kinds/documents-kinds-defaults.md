@@ -10,7 +10,8 @@ const client = new Client()
 const documentsKinds = new DocumentsKinds(client);
 
 const result = await documentsKinds.documentsKindsDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

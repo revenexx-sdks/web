@@ -12,7 +12,8 @@ const productsManufacturers = new ProductsManufacturers(client);
 const result = await productsManufacturers.productsManufacturersLogoSet({
     id: '',
     assetId: '', // optional
-    path: 'manufacturers/paul_horn.svg' // optional
+    path: 'manufacturers/paul_horn.svg', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const mailingsMailings = new MailingsMailings(client);
 
 const result = await mailingsMailings.mailingsMailingsCancel({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

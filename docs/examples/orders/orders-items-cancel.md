@@ -14,7 +14,8 @@ const result = await orders.ordersItemsCancel({
     positions: [],
     cancelledBy: 'service-desk', // optional
     cancelledByOther: 'Außendienst Süd', // optional
-    reason: 'Out of stock, customer agreed' // optional
+    reason: 'Out of stock, customer agreed', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const loyaltyPrograms = new LoyaltyPrograms(client);
 
 const result = await loyaltyPrograms.loyaltyProgramsOpenPeriod({
     id: '',
-    period: '' // optional
+    period: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

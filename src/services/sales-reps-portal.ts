@@ -14,43 +14,60 @@ export class SalesRepsPortal {
      * Called by the shop's server when a handed-over buyer session ends — the buyer signed out, or the session ran out. The id is the `acting` value the shop received on the sign-in link. Only the buyer the entry names may end it; ending one already closed answers it unchanged.
      *
      * @param {string} params.id - The entry, as the sign-in link carried it in `acting`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Impersonation>}
      */
-    salesRepsActingEnd(params: { id: string }): Promise<Models.Impersonation>;
+    salesRepsActingEnd(params: { id: string, idempotencyKey?: string }): Promise<Models.Impersonation>;
     /**
      * Called by the shop's server when a handed-over buyer session ends — the buyer signed out, or the session ran out. The id is the `acting` value the shop received on the sign-in link. Only the buyer the entry names may end it; ending one already closed answers it unchanged.
      *
      * @param {string} id - The entry, as the sign-in link carried it in `acting`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Impersonation>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsActingEnd(id: string): Promise<Models.Impersonation>;
+    salesRepsActingEnd(id: string, idempotencyKey?: string): Promise<Models.Impersonation>;
     salesRepsActingEnd(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.Impersonation> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/acting/{id}/end'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/acting/{id}/end'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -64,16 +81,53 @@ export class SalesRepsPortal {
     /**
      * Leave the buyer's shop: every open entry of the signed-in rep is closed with this moment as its end. An entry already closed is left as it is, so a second call answers an empty list.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepLeft>}
      */
-    salesRepsMyActingLeave(): Promise<Models.RepLeft> {
+    salesRepsMyActingLeave(params?: { idempotencyKey?: string }): Promise<Models.RepLeft>;
+    /**
+     * Leave the buyer's shop: every open entry of the signed-in rep is closed with this moment as its end. An entry already closed is left as it is, so a second call answers an empty list.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepLeft>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsMyActingLeave(idempotencyKey?: string): Promise<Models.RepLeft>;
+    salesRepsMyActingLeave(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.RepLeft> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/sales-reps/my/acting/leave';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -124,15 +178,12 @@ export class SalesRepsPortal {
 
         const apiPath = '/v1/sales-reps/my/customers';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -188,17 +239,14 @@ export class SalesRepsPortal {
             throw new RevenexxException('Missing required parameter: "organizationId"');
         }
 
-        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts'.replace('{organization_id}', String(organizationId));
+        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts'.replace('{organization_id}', encodeURIComponent(Client.simpleValue(organizationId)));
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -215,40 +263,52 @@ export class SalesRepsPortal {
      * @param {string} params.organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {string} params.contactId - The person to act as. It has to belong to the customer in the path.
      * @param {string} params.reason - Why the rep acts for this buyer, recorded in the log.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepActed>}
      */
-    salesRepsMyCustomersContactsAct(params: { organizationId: string, contactId: string, reason?: string }): Promise<Models.RepActed>;
+    salesRepsMyCustomersContactsAct(params: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string }): Promise<Models.RepActed>;
     /**
      * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
      *
      * @param {string} organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {string} contactId - The person to act as. It has to belong to the customer in the path.
      * @param {string} reason - Why the rep acts for this buyer, recorded in the log.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepActed>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsMyCustomersContactsAct(organizationId: string, contactId: string, reason?: string): Promise<Models.RepActed>;
+    salesRepsMyCustomersContactsAct(organizationId: string, contactId: string, reason?: string, idempotencyKey?: string): Promise<Models.RepActed>;
     salesRepsMyCustomersContactsAct(
-        paramsOrFirst: { organizationId: string, contactId: string, reason?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.RepActed> {
-        let params: { organizationId: string, contactId: string, reason?: string };
+        let params: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, reason?: string };
+            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string };
         } else {
             params = {
                 organizationId: paramsOrFirst as string,
                 contactId: rest[0] as string,
-                reason: rest[1] as string            
+                reason: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const organizationId = params.organizationId;
         const contactId = params.contactId;
         const reason = params.reason;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof organizationId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "organizationId"');
@@ -257,7 +317,7 @@ export class SalesRepsPortal {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act'.replace('{organization_id}', String(organizationId)).replace('{contact_id}', String(contactId));
+        const apiPath = '/v1/sales-reps/my/customers/{organization_id}/contacts/{contact_id}/act'.replace('{organization_id}', encodeURIComponent(Client.simpleValue(organizationId))).replace('{contact_id}', encodeURIComponent(Client.simpleValue(contactId)));
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;
@@ -265,7 +325,11 @@ export class SalesRepsPortal {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -281,37 +345,49 @@ export class SalesRepsPortal {
      *
      * @param {boolean} params.showsEmail - Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown.
      * @param {boolean} params.showsPhone - Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BuyerRep>}
      */
-    salesRepsMyProfileUpdate(params?: { showsEmail?: boolean, showsPhone?: boolean }): Promise<Models.BuyerRep>;
+    salesRepsMyProfileUpdate(params?: { showsEmail?: boolean, showsPhone?: boolean, idempotencyKey?: string }): Promise<Models.BuyerRep>;
     /**
      * The rep's own choice of whether the buyers they carry see their address and their phone number. Only these two flags; anything else in the body is refused.
      *
      * @param {boolean} showsEmail - Whether a buyer of a customer this rep carries is shown the rep's `email` (GET /sales-reps/my/reps). False by default: the address is the rep's own to publish, so a rep or an operator switches it on. The name is always shown.
      * @param {boolean} showsPhone - Whether a buyer of a customer this rep carries is shown the rep's `phone` (GET /sales-reps/my/reps). False by default, for the same reason as `shows_email`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BuyerRep>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsMyProfileUpdate(showsEmail?: boolean, showsPhone?: boolean): Promise<Models.BuyerRep>;
+    salesRepsMyProfileUpdate(showsEmail?: boolean, showsPhone?: boolean, idempotencyKey?: string): Promise<Models.BuyerRep>;
     salesRepsMyProfileUpdate(
-        paramsOrFirst?: { showsEmail?: boolean, showsPhone?: boolean } | boolean,
-        ...rest: [(boolean)?]    
+        paramsOrFirst?: { showsEmail?: boolean, showsPhone?: boolean, idempotencyKey?: string } | boolean,
+        ...rest: [(boolean)?, (string)?]    
     ): Promise<Models.BuyerRep> {
-        let params: { showsEmail?: boolean, showsPhone?: boolean };
+        let params: { showsEmail?: boolean, showsPhone?: boolean, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { showsEmail?: boolean, showsPhone?: boolean };
+            params = (paramsOrFirst || {}) as { showsEmail?: boolean, showsPhone?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 showsEmail: paramsOrFirst as boolean,
-                showsPhone: rest[0] as boolean            
+                showsPhone: rest[0] as boolean,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const showsEmail = params.showsEmail;
         const showsPhone = params.showsPhone;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/sales-reps/my/profile';
@@ -325,7 +401,11 @@ export class SalesRepsPortal {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -337,7 +417,7 @@ export class SalesRepsPortal {
     }
 
     /**
-     * Who looks after the buyer's company: every active rep carrying it, the responsible one first, each with their name and only the contact details the rep chose to show. A buyer with no company, or a company nobody carries, gets an empty list.
+     * Who looks after the buyer's company: every active rep carrying it, the responsible one first, each with their name, their photo as a path on the merchant's own domain (`photo_path`, null without one), and only the contact details the rep chose to show. A buyer with no company, or a company nobody carries, gets an empty list.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.BuyerReps>}
@@ -349,6 +429,7 @@ export class SalesRepsPortal {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -363,33 +444,46 @@ export class SalesRepsPortal {
      * The capability the API gateway calls to turn `X-Revenexx-Principal: rep:<code>` into the caller it forwards (this app is the role provider for subject `sales_user`). Sent `{rep_code}`, it answers the person in the shape every role provider answers (ADR-0148 §22): `active` is true only for a sales user the merchant has not deactivated, and the gateway refuses an inactive one before any app runs. `permissions` is the union of the keys of the person's active roles; `roles` names those roles; `scope` maps each key to how far it reaches (`own`, `team`, `all` — the widest among the roles granting it), with `default` the narrowest of the person's roles and `team` their team code; `limits` holds each limit at the highest value a role states. The gateway asks on every call (30 seconds cached), so a change takes effect within half a minute. An inactive sales user holds nothing. The code is composed (Unicode NFC) before it is compared, as the stored code is.
      *
      * @param {string} params.repCode - The code the rep portal asserted.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepResolution>}
      */
-    salesRepsPrincipalResolve(params: { repCode: string }): Promise<Models.RepResolution>;
+    salesRepsPrincipalResolve(params: { repCode: string, idempotencyKey?: string }): Promise<Models.RepResolution>;
     /**
      * The capability the API gateway calls to turn `X-Revenexx-Principal: rep:<code>` into the caller it forwards (this app is the role provider for subject `sales_user`). Sent `{rep_code}`, it answers the person in the shape every role provider answers (ADR-0148 §22): `active` is true only for a sales user the merchant has not deactivated, and the gateway refuses an inactive one before any app runs. `permissions` is the union of the keys of the person's active roles; `roles` names those roles; `scope` maps each key to how far it reaches (`own`, `team`, `all` — the widest among the roles granting it), with `default` the narrowest of the person's roles and `team` their team code; `limits` holds each limit at the highest value a role states. The gateway asks on every call (30 seconds cached), so a change takes effect within half a minute. An inactive sales user holds nothing. The code is composed (Unicode NFC) before it is compared, as the stored code is.
      *
      * @param {string} repCode - The code the rep portal asserted.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepResolution>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsPrincipalResolve(repCode: string): Promise<Models.RepResolution>;
+    salesRepsPrincipalResolve(repCode: string, idempotencyKey?: string): Promise<Models.RepResolution>;
     salesRepsPrincipalResolve(
-        paramsOrFirst: { repCode: string } | string    
+        paramsOrFirst: { repCode: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.RepResolution> {
-        let params: { repCode: string };
+        let params: { repCode: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { repCode: string };
+            params = (paramsOrFirst || {}) as { repCode: string, idempotencyKey?: string };
         } else {
             params = {
-                repCode: paramsOrFirst as string            
+                repCode: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const repCode = params.repCode;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof repCode === 'undefined') {
             throw new RevenexxException('Missing required parameter: "repCode"');
@@ -403,7 +497,11 @@ export class SalesRepsPortal {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

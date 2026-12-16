@@ -12,7 +12,8 @@ const costCenters = new CostCenters(client);
 const result = await costCenters.costCentersBudgetsDiscard({
     id: '',
     actor: '', // optional
-    note: '' // optional
+    note: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

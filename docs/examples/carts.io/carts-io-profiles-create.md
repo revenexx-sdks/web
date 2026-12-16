@@ -18,7 +18,8 @@ const result = await cartsIo.cartsIoProfilesCreate({
     format: CartIoFormat.Json, // optional
     isTemplate: true, // optional
     mapping: {}, // optional
-    options: {} // optional
+    options: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

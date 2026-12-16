@@ -10,7 +10,8 @@ const client = new Client()
 const productsDataModel = new ProductsDataModel(client);
 
 const result = await productsDataModel.productsAssociationTypesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

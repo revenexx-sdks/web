@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Pages } from "@revenexx/sdk";
+import { Client, Pages, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,8 @@ const client = new Client()
 const pages = new Pages(client);
 
 const result = await pages.pagesSettingsSiteGet({
-    key: ''
+    key: '',
+    site: PageSite.Shop // optional
 });
 
 console.log(result);

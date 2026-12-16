@@ -10,7 +10,8 @@ const client = new Client()
 const productsManufacturers = new ProductsManufacturers(client);
 
 const result = await productsManufacturers.productsManufacturersLogoRemove({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

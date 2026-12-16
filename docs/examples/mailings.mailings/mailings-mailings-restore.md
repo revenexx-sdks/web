@@ -10,7 +10,8 @@ const client = new Client()
 const mailingsMailings = new MailingsMailings(client);
 
 const result = await mailingsMailings.mailingsMailingsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

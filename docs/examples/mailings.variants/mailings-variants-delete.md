@@ -10,7 +10,8 @@ const client = new Client()
 const mailingsVariants = new MailingsVariants(client);
 
 const result = await mailingsVariants.mailingsVariantsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

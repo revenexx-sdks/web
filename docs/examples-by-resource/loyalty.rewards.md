@@ -124,7 +124,8 @@ const result = await loyaltyRewards.loyaltyRewardsCreate({
     minTierId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    voucherBatchId: '' // optional
+    voucherBatchId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -145,7 +146,9 @@ const client = new Client()
 
 const loyaltyRewards = new LoyaltyRewards(client);
 
-const result = await loyaltyRewards.loyaltyRewardsEmptyTrash();
+const result = await loyaltyRewards.loyaltyRewardsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -165,7 +168,9 @@ const client = new Client()
 
 const loyaltyRewards = new LoyaltyRewards(client);
 
-const result = await loyaltyRewards.loyaltyRewardsPurge();
+const result = await loyaltyRewards.loyaltyRewardsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -186,7 +191,8 @@ const client = new Client()
 const loyaltyRewards = new LoyaltyRewards(client);
 
 const result = await loyaltyRewards.loyaltyRewardsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -244,7 +250,8 @@ const result = await loyaltyRewards.loyaltyRewardsUpdate({
     promotionId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    voucherBatchId: '' // optional
+    voucherBatchId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -270,7 +277,8 @@ const result = await loyaltyRewards.loyaltyRewardsRedeem({
     contactId: '', // optional
     key: '', // optional
     membershipId: '', // optional
-    organizationId: '' // optional
+    organizationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -292,7 +300,8 @@ const client = new Client()
 const loyaltyRewards = new LoyaltyRewards(client);
 
 const result = await loyaltyRewards.loyaltyRewardsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

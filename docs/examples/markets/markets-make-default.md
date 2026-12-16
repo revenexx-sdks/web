@@ -11,7 +11,8 @@ const markets = new Markets(client);
 
 const result = await markets.marketsMakeDefault({
     id: 'northwind',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

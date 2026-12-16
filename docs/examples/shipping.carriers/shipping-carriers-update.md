@@ -42,7 +42,8 @@ const result = await shippingCarriers.shippingCarriersUpdate({
     }, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     status: ShippingCarrierStatus.Active, // optional
-    trackingUrlTemplate: 'https://track.example.com/parcels/{tracking_code}' // optional
+    trackingUrlTemplate: 'https://track.example.com/parcels/{tracking_code}', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

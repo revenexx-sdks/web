@@ -13,7 +13,8 @@ const result = await audiencesMembers.audiencesAudiencesImport({
     id: '',
     emails: '', // optional
     filename: '', // optional
-    rows: [] // optional
+    rows: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -14,7 +14,8 @@ const result = await pagesEditor.pagesEditorMutationStatus({
     enabled: true,
     index: 1,
     actor: {}, // optional
-    langcode: 'de' // optional
+    langcode: 'de', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

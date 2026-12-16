@@ -10,7 +10,8 @@ const client = new Client()
 const productsReferences = new ProductsReferences(client);
 
 const result = await productsReferences.productsReferenceEntityRecordsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

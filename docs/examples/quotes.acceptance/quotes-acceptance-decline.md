@@ -11,7 +11,8 @@ const quotesAcceptance = new QuotesAcceptance(client);
 
 const result = await quotesAcceptance.quotesAcceptanceDecline({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

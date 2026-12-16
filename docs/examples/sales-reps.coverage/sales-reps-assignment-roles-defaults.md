@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsCoverage = new SalesRepsCoverage(client);
 
 const result = await salesRepsCoverage.salesRepsAssignmentRolesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

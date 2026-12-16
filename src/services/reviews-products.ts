@@ -62,23 +62,16 @@ export class ReviewsProducts {
             throw new RevenexxException('Missing required parameter: "productId"');
         }
 
-        const apiPath = '/v1/reviews/products/{product_id}'.replace('{product_id}', String(productId));
+        const apiPath = '/v1/reviews/products/{product_id}'.replace('{product_id}', encodeURIComponent(Client.simpleValue(productId)));
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof sort !== 'undefined') {
-            apiPayload['sort'] = sort;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "sort", sort);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

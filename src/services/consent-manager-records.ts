@@ -35,9 +35,9 @@ export class ConsentManagerRecords {
      * @param {number} params.offset - Row offset (default 0).
      * @param {string} params.order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { action?: string; client_ts?: string; consent_id?: string; contact_id?: string; created_at?: string; expires_at?: string; id?: string; locale?: string; market?: string; page_path?: string; policy_number?: string; policy_sha256?: string; policy_version_id?: string; recorded_at?: string; surface?: string; user_agent_class?: string }; items?: Models.ConsentRecord[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    consentManagerRecordsList(params?: { id?: string, consentId?: string, action?: Action, surface?: Surface, policyVersionId?: string, policyNumber?: number, policySha256?: string, locale?: string, market?: string, recordedAt?: string, clientTs?: string, expiresAt?: string, userAgentClass?: string, pagePath?: string, contactId?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    consentManagerRecordsList(params?: { id?: string, consentId?: string, action?: Action, surface?: Surface, policyVersionId?: string, policyNumber?: number, policySha256?: string, locale?: string, market?: string, recordedAt?: string, clientTs?: string, expiresAt?: string, userAgentClass?: string, pagePath?: string, contactId?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { action?: string; client_ts?: string; consent_id?: string; contact_id?: string; created_at?: string; expires_at?: string; id?: string; locale?: string; market?: string; page_path?: string; policy_number?: string; policy_sha256?: string; policy_version_id?: string; recorded_at?: string; surface?: string; user_agent_class?: string }; items?: Models.ConsentRecord[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every record, filterable by column. There is no route that edits one — an update answers 405.
      *
@@ -61,14 +61,14 @@ export class ConsentManagerRecords {
      * @param {number} offset - Row offset (default 0).
      * @param {string} order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { action?: string; client_ts?: string; consent_id?: string; contact_id?: string; created_at?: string; expires_at?: string; id?: string; locale?: string; market?: string; page_path?: string; policy_number?: string; policy_sha256?: string; policy_version_id?: string; recorded_at?: string; surface?: string; user_agent_class?: string }; items?: Models.ConsentRecord[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerRecordsList(id?: string, consentId?: string, action?: Action, surface?: Surface, policyVersionId?: string, policyNumber?: number, policySha256?: string, locale?: string, market?: string, recordedAt?: string, clientTs?: string, expiresAt?: string, userAgentClass?: string, pagePath?: string, contactId?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    consentManagerRecordsList(id?: string, consentId?: string, action?: Action, surface?: Surface, policyVersionId?: string, policyNumber?: number, policySha256?: string, locale?: string, market?: string, recordedAt?: string, clientTs?: string, expiresAt?: string, userAgentClass?: string, pagePath?: string, contactId?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: { action?: string; client_ts?: string; consent_id?: string; contact_id?: string; created_at?: string; expires_at?: string; id?: string; locale?: string; market?: string; page_path?: string; policy_number?: string; policy_sha256?: string; policy_version_id?: string; recorded_at?: string; surface?: string; user_agent_class?: string }; items?: Models.ConsentRecord[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     consentManagerRecordsList(
         paramsOrFirst?: { id?: string, consentId?: string, action?: Action, surface?: Surface, policyVersionId?: string, policyNumber?: number, policySha256?: string, locale?: string, market?: string, recordedAt?: string, clientTs?: string, expiresAt?: string, userAgentClass?: string, pagePath?: string, contactId?: string, createdAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (Action)?, (Surface)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: { action?: string; client_ts?: string; consent_id?: string; contact_id?: string; created_at?: string; expires_at?: string; id?: string; locale?: string; market?: string; page_path?: string; policy_number?: string; policy_sha256?: string; policy_version_id?: string; recorded_at?: string; surface?: string; user_agent_class?: string }; items?: Models.ConsentRecord[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, consentId?: string, action?: Action, surface?: Surface, policyVersionId?: string, policyNumber?: number, policySha256?: string, locale?: string, market?: string, recordedAt?: string, clientTs?: string, expiresAt?: string, userAgentClass?: string, pagePath?: string, contactId?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -120,66 +120,29 @@ export class ConsentManagerRecords {
 
         const apiPath = '/v1/consent-manager/records';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof consentId !== 'undefined') {
-            apiPayload['consent_id'] = consentId;
-        }
-        if (typeof action !== 'undefined') {
-            apiPayload['action'] = action;
-        }
-        if (typeof surface !== 'undefined') {
-            apiPayload['surface'] = surface;
-        }
-        if (typeof policyVersionId !== 'undefined') {
-            apiPayload['policy_version_id'] = policyVersionId;
-        }
-        if (typeof policyNumber !== 'undefined') {
-            apiPayload['policy_number'] = policyNumber;
-        }
-        if (typeof policySha256 !== 'undefined') {
-            apiPayload['policy_sha256'] = policySha256;
-        }
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof recordedAt !== 'undefined') {
-            apiPayload['recorded_at'] = recordedAt;
-        }
-        if (typeof clientTs !== 'undefined') {
-            apiPayload['client_ts'] = clientTs;
-        }
-        if (typeof expiresAt !== 'undefined') {
-            apiPayload['expires_at'] = expiresAt;
-        }
-        if (typeof userAgentClass !== 'undefined') {
-            apiPayload['user_agent_class'] = userAgentClass;
-        }
-        if (typeof pagePath !== 'undefined') {
-            apiPayload['page_path'] = pagePath;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "consent_id", consentId);
+        Client.appendQuery(uri, "action", action);
+        Client.appendQuery(uri, "surface", surface);
+        Client.appendQuery(uri, "policy_version_id", policyVersionId);
+        Client.appendQuery(uri, "policy_number", policyNumber);
+        Client.appendQuery(uri, "policy_sha256", policySha256);
+        Client.appendQuery(uri, "locale", locale);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "recorded_at", recordedAt);
+        Client.appendQuery(uri, "client_ts", clientTs);
+        Client.appendQuery(uri, "expires_at", expiresAt);
+        Client.appendQuery(uri, "user_agent_class", userAgentClass);
+        Client.appendQuery(uri, "page_path", pagePath);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -199,13 +162,18 @@ export class ConsentManagerRecords {
      * @param {string} params.policyVersionId - The published version the visitor was shown.
      * @param {Surface} params.surface - Where they did it: first_layer, preferences, privacy_link or content_gate.
      * @param {string} params.clientTs - The visitor's clock when they decided, kept as a hint — a record retried on a later page view carries it.
-     * @param {object} params.decisions - What was decided. Purposes and vendors by code, each granted, denied or objected. A consent purpose left out is stored denied.
+     * @param {{ purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }} params.decisions - What was decided. Purposes and vendors by code, each granted, denied or objected. A consent purpose left out is stored denied.
      * @param {string} params.pagePath - The page the decision was made on. Any query or fragment is cut off before storing.
      * @param {string} params.userAgentClass - The browser as family and major version. A longer value is reduced to that; a full user agent is never stored.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConsentRecord>}
      */
-    consentManagerRecordsCreate(params: { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: object, pagePath?: string, userAgentClass?: string }): Promise<Models.ConsentRecord>;
+    consentManagerRecordsCreate(params: { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: { purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }, pagePath?: string, userAgentClass?: string, idempotencyKey?: string }): Promise<Models.ConsentRecord>;
     /**
      * Stores one decision under the version that was shown. Every purpose of that version is stored explicitly — a consent purpose left out is denied. The contact comes from the identity the gateway injected, never from the body. No IP address, full user agent or query string is stored, whatever the request carries. Two identical decisions in a row under one version answer the existing record with 200 and `deduplicated: true`.
      *
@@ -215,22 +183,27 @@ export class ConsentManagerRecords {
      * @param {string} policyVersionId - The published version the visitor was shown.
      * @param {Surface} surface - Where they did it: first_layer, preferences, privacy_link or content_gate.
      * @param {string} clientTs - The visitor's clock when they decided, kept as a hint — a record retried on a later page view carries it.
-     * @param {object} decisions - What was decided. Purposes and vendors by code, each granted, denied or objected. A consent purpose left out is stored denied.
+     * @param {{ purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }} decisions - What was decided. Purposes and vendors by code, each granted, denied or objected. A consent purpose left out is stored denied.
      * @param {string} pagePath - The page the decision was made on. Any query or fragment is cut off before storing.
      * @param {string} userAgentClass - The browser as family and major version. A longer value is reduced to that; a full user agent is never stored.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConsentRecord>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerRecordsCreate(action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: object, pagePath?: string, userAgentClass?: string): Promise<Models.ConsentRecord>;
+    consentManagerRecordsCreate(action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: { purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }, pagePath?: string, userAgentClass?: string, idempotencyKey?: string): Promise<Models.ConsentRecord>;
     consentManagerRecordsCreate(
-        paramsOrFirst: { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: object, pagePath?: string, userAgentClass?: string } | Action,
-        ...rest: [(string)?, (string)?, (string)?, (Surface)?, (string)?, (object)?, (string)?, (string)?]    
+        paramsOrFirst: { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: { purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }, pagePath?: string, userAgentClass?: string, idempotencyKey?: string } | Action,
+        ...rest: [(string)?, (string)?, (string)?, (Surface)?, (string)?, ({ purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> })?, (string)?, (string)?, (string)?]    
     ): Promise<Models.ConsentRecord> {
-        let params: { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: object, pagePath?: string, userAgentClass?: string };
+        let params: { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: { purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }, pagePath?: string, userAgentClass?: string, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('action' in paramsOrFirst || 'consentId' in paramsOrFirst || 'locale' in paramsOrFirst || 'policyVersionId' in paramsOrFirst || 'surface' in paramsOrFirst || 'clientTs' in paramsOrFirst || 'decisions' in paramsOrFirst || 'pagePath' in paramsOrFirst || 'userAgentClass' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: object, pagePath?: string, userAgentClass?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('action' in paramsOrFirst || 'consentId' in paramsOrFirst || 'locale' in paramsOrFirst || 'policyVersionId' in paramsOrFirst || 'surface' in paramsOrFirst || 'clientTs' in paramsOrFirst || 'decisions' in paramsOrFirst || 'pagePath' in paramsOrFirst || 'userAgentClass' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { action: Action, consentId: string, locale: string, policyVersionId: string, surface: Surface, clientTs?: string, decisions?: { purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> }, pagePath?: string, userAgentClass?: string, idempotencyKey?: string };
         } else {
             params = {
                 action: paramsOrFirst as Action,
@@ -239,9 +212,10 @@ export class ConsentManagerRecords {
                 policyVersionId: rest[2] as string,
                 surface: rest[3] as Surface,
                 clientTs: rest[4] as string,
-                decisions: rest[5] as object,
+                decisions: rest[5] as { purposes?: Record<string, 'granted' | 'denied' | 'objected'>; vendors?: Record<string, 'granted' | 'denied' | 'objected'> },
                 pagePath: rest[6] as string,
-                userAgentClass: rest[7] as string            
+                userAgentClass: rest[7] as string,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -254,6 +228,7 @@ export class ConsentManagerRecords {
         const decisions = params.decisions;
         const pagePath = params.pagePath;
         const userAgentClass = params.userAgentClass;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof action === 'undefined') {
             throw new RevenexxException('Missing required parameter: "action"');
@@ -303,7 +278,11 @@ export class ConsentManagerRecords {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -350,11 +329,12 @@ export class ConsentManagerRecords {
             throw new RevenexxException('Missing required parameter: "consentId"');
         }
 
-        const apiPath = '/v1/consent-manager/records/by-consent/{consent_id}'.replace('{consent_id}', String(consentId));
+        const apiPath = '/v1/consent-manager/records/by-consent/{consent_id}'.replace('{consent_id}', encodeURIComponent(Client.simpleValue(consentId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -417,24 +397,15 @@ export class ConsentManagerRecords {
 
         const apiPath = '/v1/consent-manager/records/export';
         const apiPayload: Payload = {};
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -449,33 +420,46 @@ export class ConsentManagerRecords {
      * Deletes records that ended longer ago than `proof_retention_days` (never less than 365): superseded records from the time the same browser decided again, the newest one from its expiry. The newest record of a browser therefore stays while it is current. Previews unless `dry_run: false` is sent; the daily `prune-records` schedule runs it for real. Bounded per call — `has_more` says whether to call again.
      *
      * @param {boolean} params.dryRun - Defaults to true: report, delete nothing.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PruneResponse>}
      */
-    consentManagerRecordsPrune(params?: { dryRun?: boolean }): Promise<Models.PruneResponse>;
+    consentManagerRecordsPrune(params?: { dryRun?: boolean, idempotencyKey?: string }): Promise<Models.PruneResponse>;
     /**
      * Deletes records that ended longer ago than `proof_retention_days` (never less than 365): superseded records from the time the same browser decided again, the newest one from its expiry. The newest record of a browser therefore stays while it is current. Previews unless `dry_run: false` is sent; the daily `prune-records` schedule runs it for real. Bounded per call — `has_more` says whether to call again.
      *
      * @param {boolean} dryRun - Defaults to true: report, delete nothing.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PruneResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerRecordsPrune(dryRun?: boolean): Promise<Models.PruneResponse>;
+    consentManagerRecordsPrune(dryRun?: boolean, idempotencyKey?: string): Promise<Models.PruneResponse>;
     consentManagerRecordsPrune(
-        paramsOrFirst?: { dryRun?: boolean } | boolean    
+        paramsOrFirst?: { dryRun?: boolean, idempotencyKey?: string } | boolean,
+        ...rest: [(string)?]    
     ): Promise<Models.PruneResponse> {
-        let params: { dryRun?: boolean };
+        let params: { dryRun?: boolean, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { dryRun?: boolean };
+            params = (paramsOrFirst || {}) as { dryRun?: boolean, idempotencyKey?: string };
         } else {
             params = {
-                dryRun: paramsOrFirst as boolean            
+                dryRun: paramsOrFirst as boolean,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const dryRun = params.dryRun;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/consent-manager/records/prune';
@@ -486,7 +470,11 @@ export class ConsentManagerRecords {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -541,18 +529,13 @@ export class ConsentManagerRecords {
 
         const apiPath = '/v1/consent-manager/records/summary';
         const apiPayload: Payload = {};
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -567,33 +550,46 @@ export class ConsentManagerRecords {
      * An erasure request for a signed-in contact: sets `contact_id` to null on every record of that contact and changes nothing else. The proof stays, because it is kept for legal claims (Art. 17 (3) e GDPR). The only mutation a record ever sees.
      *
      * @param {string} params.contactId - The contact to unlink.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.UnlinkContactResponse>}
      */
-    consentManagerRecordsUnlinkContact(params: { contactId: string }): Promise<Models.UnlinkContactResponse>;
+    consentManagerRecordsUnlinkContact(params: { contactId: string, idempotencyKey?: string }): Promise<Models.UnlinkContactResponse>;
     /**
      * An erasure request for a signed-in contact: sets `contact_id` to null on every record of that contact and changes nothing else. The proof stays, because it is kept for legal claims (Art. 17 (3) e GDPR). The only mutation a record ever sees.
      *
      * @param {string} contactId - The contact to unlink.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.UnlinkContactResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    consentManagerRecordsUnlinkContact(contactId: string): Promise<Models.UnlinkContactResponse>;
+    consentManagerRecordsUnlinkContact(contactId: string, idempotencyKey?: string): Promise<Models.UnlinkContactResponse>;
     consentManagerRecordsUnlinkContact(
-        paramsOrFirst: { contactId: string } | string    
+        paramsOrFirst: { contactId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.UnlinkContactResponse> {
-        let params: { contactId: string };
+        let params: { contactId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string };
+            params = (paramsOrFirst || {}) as { contactId: string, idempotencyKey?: string };
         } else {
             params = {
-                contactId: paramsOrFirst as string            
+                contactId: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const contactId = params.contactId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -607,7 +603,11 @@ export class ConsentManagerRecords {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -654,11 +654,12 @@ export class ConsentManagerRecords {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/consent-manager/records/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/consent-manager/records/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

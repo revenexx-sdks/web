@@ -16,7 +16,8 @@ const client = new Client()
 const loyaltyJobs = new LoyaltyJobs(client);
 
 const result = await loyaltyJobs.loyaltyJobsRecalculate({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

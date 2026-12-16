@@ -34,9 +34,9 @@ export class AudiencesAudiences {
      * @param {string} params.recomputeError - Keep only rows whose `recompute_error` equals this.
      * @param {string} params.frozenFromId - Keep only rows whose `frozen_from_id` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Audience[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    audiencesAudiencesList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, description?: string, kind?: string, ruleMatch?: string, active?: string, memberCount?: string, eligibleCount?: string, rulesSummary?: string, recomputeState?: string, recomputeError?: string, frozenFromId?: string }): Promise<{}>;
+    audiencesAudiencesList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, description?: string, kind?: string, ruleMatch?: string, active?: string, memberCount?: string, eligibleCount?: string, rulesSummary?: string, recomputeState?: string, recomputeError?: string, frozenFromId?: string }): Promise<{ items?: Models.Audience[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every audience of this tenant, active and static, with its member count and how many of them someone may write to.
      *
@@ -57,14 +57,14 @@ export class AudiencesAudiences {
      * @param {string} recomputeError - Keep only rows whose `recompute_error` equals this.
      * @param {string} frozenFromId - Keep only rows whose `frozen_from_id` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Audience[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, description?: string, kind?: string, ruleMatch?: string, active?: string, memberCount?: string, eligibleCount?: string, rulesSummary?: string, recomputeState?: string, recomputeError?: string, frozenFromId?: string): Promise<{}>;
+    audiencesAudiencesList(limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, description?: string, kind?: string, ruleMatch?: string, active?: string, memberCount?: string, eligibleCount?: string, rulesSummary?: string, recomputeState?: string, recomputeError?: string, frozenFromId?: string): Promise<{ items?: Models.Audience[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     audiencesAudiencesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, description?: string, kind?: string, ruleMatch?: string, active?: string, memberCount?: string, eligibleCount?: string, rulesSummary?: string, recomputeState?: string, recomputeError?: string, frozenFromId?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Audience[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, code?: string, description?: string, kind?: string, ruleMatch?: string, active?: string, memberCount?: string, eligibleCount?: string, rulesSummary?: string, recomputeState?: string, recomputeError?: string, frozenFromId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -110,57 +110,26 @@ export class AudiencesAudiences {
 
         const apiPath = '/v1/audiences/audiences';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof ruleMatch !== 'undefined') {
-            apiPayload['rule_match'] = ruleMatch;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof memberCount !== 'undefined') {
-            apiPayload['member_count'] = memberCount;
-        }
-        if (typeof eligibleCount !== 'undefined') {
-            apiPayload['eligible_count'] = eligibleCount;
-        }
-        if (typeof rulesSummary !== 'undefined') {
-            apiPayload['rules_summary'] = rulesSummary;
-        }
-        if (typeof recomputeState !== 'undefined') {
-            apiPayload['recompute_state'] = recomputeState;
-        }
-        if (typeof recomputeError !== 'undefined') {
-            apiPayload['recompute_error'] = recomputeError;
-        }
-        if (typeof frozenFromId !== 'undefined') {
-            apiPayload['frozen_from_id'] = frozenFromId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "rule_match", ruleMatch);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "member_count", memberCount);
+        Client.appendQuery(uri, "eligible_count", eligibleCount);
+        Client.appendQuery(uri, "rules_summary", rulesSummary);
+        Client.appendQuery(uri, "recompute_state", recomputeState);
+        Client.appendQuery(uri, "recompute_error", recomputeError);
+        Client.appendQuery(uri, "frozen_from_id", frozenFromId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -184,10 +153,15 @@ export class AudiencesAudiences {
      * @param {RuleMatch} params.ruleMatch - How the top-level rules of an active audience are held together: `all` or `any`.
      * @param {any} params.sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Audience>}
      */
-    audiencesAudiencesCreate(params?: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string }): Promise<Models.Audience>;
+    audiencesAudiencesCreate(params?: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string }): Promise<Models.Audience>;
     /**
      *
      * @param {boolean} active - An inactive audience is not recomputed and is left out of a person's memberships; its members stay as they are.
@@ -201,19 +175,24 @@ export class AudiencesAudiences {
      * @param {RuleMatch} ruleMatch - How the top-level rules of an active audience are held together: `all` or `any`.
      * @param {any} sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Audience>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesCreate(active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string): Promise<Models.Audience>;
+    audiencesAudiencesCreate(active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string): Promise<Models.Audience>;
     audiencesAudiencesCreate(
-        paramsOrFirst?: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string } | boolean,
-        ...rest: [(string)?, (string)?, (string)?, (any)?, (Kind)?, (any)?, (any)?, (RuleMatch)?, (any)?, (string)?]    
+        paramsOrFirst?: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string } | boolean,
+        ...rest: [(string)?, (string)?, (string)?, (any)?, (Kind)?, (any)?, (any)?, (RuleMatch)?, (any)?, (string)?, (string)?]    
     ): Promise<Models.Audience> {
-        let params: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
+        let params: { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
+            params = (paramsOrFirst || {}) as { active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 active: paramsOrFirst as boolean,
@@ -226,7 +205,8 @@ export class AudiencesAudiences {
                 metadata: rest[6] as any,
                 ruleMatch: rest[7] as RuleMatch,
                 sourceData: rest[8] as any,
-                sourceSyncedAt: rest[9] as string            
+                sourceSyncedAt: rest[9] as string,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -241,6 +221,7 @@ export class AudiencesAudiences {
         const ruleMatch = params.ruleMatch;
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/audiences/audiences';
@@ -281,7 +262,11 @@ export class AudiencesAudiences {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -295,16 +280,53 @@ export class AudiencesAudiences {
     /**
      * What the hourly schedule runs, by hand: every active audience, unfinished passes first, one shared budget. One audience failing does not stop the others.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRecomputeAll>}
      */
-    audiencesAudiencesRecomputeAll(): Promise<Models.AudienceRecomputeAll> {
+    audiencesAudiencesRecomputeAll(params?: { idempotencyKey?: string }): Promise<Models.AudienceRecomputeAll>;
+    /**
+     * What the hourly schedule runs, by hand: every active audience, unfinished passes first, one shared budget. One audience failing does not stop the others.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AudienceRecomputeAll>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesAudiencesRecomputeAll(idempotencyKey?: string): Promise<Models.AudienceRecomputeAll>;
+    audiencesAudiencesRecomputeAll(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.AudienceRecomputeAll> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/audiences/audiences/recompute-all';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -318,16 +340,53 @@ export class AudiencesAudiences {
     /**
      * Every audience in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashEmptyResult>}
      */
-    audiencesAudiencesEmptyTrash(): Promise<Models.TrashEmptyResult> {
+    audiencesAudiencesEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.TrashEmptyResult>;
+    /**
+     * Every audience in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. Not for a storefront contact.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesAudiencesEmptyTrash(idempotencyKey?: string): Promise<Models.TrashEmptyResult>;
+    audiencesAudiencesEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/audiences/audiences/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -341,16 +400,53 @@ export class AudiencesAudiences {
     /**
      * What the nightly purge does, callable by hand: every audience in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashPurgeResult>}
      */
-    audiencesAudiencesPurge(): Promise<Models.TrashPurgeResult> {
+    audiencesAudiencesPurge(params?: { idempotencyKey?: string }): Promise<Models.TrashPurgeResult>;
+    /**
+     * What the nightly purge does, callable by hand: every audience in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.TrashPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    audiencesAudiencesPurge(idempotencyKey?: string): Promise<Models.TrashPurgeResult>;
+    audiencesAudiencesPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.TrashPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/audiences/audiences/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -365,43 +461,60 @@ export class AudiencesAudiences {
      * The first DELETE moves the audience into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. An audience another audience asks for members of is refused (`trash_blocked`, blocker `audience_in_use` with `audience_ids`) — change their rules first. Its rules and members stay with it. A DELETE on a audience already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      */
-    audiencesAudiencesDelete(params: { id: string }): Promise<Models.TrashDeleteResult>;
+    audiencesAudiencesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashDeleteResult>;
     /**
      * The first DELETE moves the audience into the trash: it stays, with everything hanging off it, and counts nowhere until it is restored. An audience another audience asks for members of is refused (`trash_blocked`, blocker `audience_in_use` with `audience_ids`) — change their rules first. Its rules and members stay with it. A DELETE on a audience already in the trash deletes it for good — refused while something still needs it, and not for a storefront contact.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesDelete(id: string): Promise<Models.TrashDeleteResult>;
+    audiencesAudiencesDelete(id: string, idempotencyKey?: string): Promise<Models.TrashDeleteResult>;
     audiencesAudiencesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -446,11 +559,12 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -475,10 +589,15 @@ export class AudiencesAudiences {
      * @param {RuleMatch} params.ruleMatch - How the top-level rules of an active audience are held together: `all` or `any`.
      * @param {any} params.sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} params.sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Audience>}
      */
-    audiencesAudiencesUpdate(params: { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string }): Promise<Models.Audience>;
+    audiencesAudiencesUpdate(params: { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string }): Promise<Models.Audience>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -493,19 +612,24 @@ export class AudiencesAudiences {
      * @param {RuleMatch} ruleMatch - How the top-level rules of an active audience are held together: `all` or `any`.
      * @param {any} sourceData - The source system's own view of the record as the last sync saw it, kept for reconciliation. Nothing in this app reads it.
      * @param {string} sourceSyncedAt - When a sync last wrote this record from its source system. Null for a record only ever kept here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Audience>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesUpdate(id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string): Promise<Models.Audience>;
+    audiencesAudiencesUpdate(id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string): Promise<Models.Audience>;
     audiencesAudiencesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (any)?, (Kind)?, (any)?, (any)?, (RuleMatch)?, (any)?, (string)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (string)?, (any)?, (Kind)?, (any)?, (any)?, (RuleMatch)?, (any)?, (string)?, (string)?]    
     ): Promise<Models.Audience> {
-        let params: { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
+        let params: { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, description?: string, externalId?: string, externalRefs?: any, kind?: Kind, labels?: any, metadata?: any, ruleMatch?: RuleMatch, sourceData?: any, sourceSyncedAt?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -519,7 +643,8 @@ export class AudiencesAudiences {
                 metadata: rest[7] as any,
                 ruleMatch: rest[8] as RuleMatch,
                 sourceData: rest[9] as any,
-                sourceSyncedAt: rest[10] as string            
+                sourceSyncedAt: rest[10] as string,
+                idempotencyKey: rest[11] as string            
             };
         }
         
@@ -535,12 +660,13 @@ export class AudiencesAudiences {
         const ruleMatch = params.ruleMatch;
         const sourceData = params.sourceData;
         const sourceSyncedAt = params.sourceSyncedAt;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -578,7 +704,11 @@ export class AudiencesAudiences {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -597,10 +727,15 @@ export class AudiencesAudiences {
      * @param {string} params.description - 
      * @param {object} params.labels - 
      * @param {string} params.targetId - Continue an unfinished freeze into this audience.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceFreezeResult>}
      */
-    audiencesAudiencesFreeze(params: { id: string, code?: string, description?: string, labels?: object, targetId?: string }): Promise<Models.AudienceFreezeResult>;
+    audiencesAudiencesFreeze(params: { id: string, code?: string, description?: string, labels?: object, targetId?: string, idempotencyKey?: string }): Promise<Models.AudienceFreezeResult>;
     /**
      * Creates a static audience holding exactly who is in the active one now, so a big send's list does not move. Chunked: an unfinished copy answers `done: false` with the new audience's id, and a call naming it in `target_id` continues.
      *
@@ -609,26 +744,32 @@ export class AudiencesAudiences {
      * @param {string} description - 
      * @param {object} labels - 
      * @param {string} targetId - Continue an unfinished freeze into this audience.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceFreezeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesFreeze(id: string, code?: string, description?: string, labels?: object, targetId?: string): Promise<Models.AudienceFreezeResult>;
+    audiencesAudiencesFreeze(id: string, code?: string, description?: string, labels?: object, targetId?: string, idempotencyKey?: string): Promise<Models.AudienceFreezeResult>;
     audiencesAudiencesFreeze(
-        paramsOrFirst: { id: string, code?: string, description?: string, labels?: object, targetId?: string } | string,
-        ...rest: [(string)?, (string)?, (object)?, (string)?]    
+        paramsOrFirst: { id: string, code?: string, description?: string, labels?: object, targetId?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (object)?, (string)?, (string)?]    
     ): Promise<Models.AudienceFreezeResult> {
-        let params: { id: string, code?: string, description?: string, labels?: object, targetId?: string };
+        let params: { id: string, code?: string, description?: string, labels?: object, targetId?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code?: string, description?: string, labels?: object, targetId?: string };
+            params = (paramsOrFirst || {}) as { id: string, code?: string, description?: string, labels?: object, targetId?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
                 description: rest[1] as string,
                 labels: rest[2] as object,
-                targetId: rest[3] as string            
+                targetId: rest[3] as string,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -637,12 +778,13 @@ export class AudiencesAudiences {
         const description = params.description;
         const labels = params.labels;
         const targetId = params.targetId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/freeze'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/freeze'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -659,7 +801,11 @@ export class AudiencesAudiences {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -675,47 +821,59 @@ export class AudiencesAudiences {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {RuleMatch} params.ruleMatch - 
-     * @param {object[]} params.rules - A candidate rule tree. Omitted: the stored rules.
+     * @param {({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[]} params.rules - A candidate rule tree. Omitted: the stored rules.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudiencePreview>}
      */
-    audiencesAudiencesPreview(params: { id: string, ruleMatch?: RuleMatch, rules?: object[] }): Promise<Models.AudiencePreview>;
+    audiencesAudiencesPreview(params: { id: string, ruleMatch?: RuleMatch, rules?: ({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[], idempotencyKey?: string }): Promise<Models.AudiencePreview>;
     /**
      * Evaluates the stored rules — or a candidate tree sent in `rules`, for a form not yet saved — over the tenant's contacts and counts the matches. Bounded by a short budget: when the population does not fit, the answer says how many were examined and estimates the rest. Nothing is written.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {RuleMatch} ruleMatch - 
-     * @param {object[]} rules - A candidate rule tree. Omitted: the stored rules.
+     * @param {({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[]} rules - A candidate rule tree. Omitted: the stored rules.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudiencePreview>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesPreview(id: string, ruleMatch?: RuleMatch, rules?: object[]): Promise<Models.AudiencePreview>;
+    audiencesAudiencesPreview(id: string, ruleMatch?: RuleMatch, rules?: ({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[], idempotencyKey?: string): Promise<Models.AudiencePreview>;
     audiencesAudiencesPreview(
-        paramsOrFirst: { id: string, ruleMatch?: RuleMatch, rules?: object[] } | string,
-        ...rest: [(RuleMatch)?, (object[])?]    
+        paramsOrFirst: { id: string, ruleMatch?: RuleMatch, rules?: ({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[], idempotencyKey?: string } | string,
+        ...rest: [(RuleMatch)?, (({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[])?, (string)?]    
     ): Promise<Models.AudiencePreview> {
-        let params: { id: string, ruleMatch?: RuleMatch, rules?: object[] };
+        let params: { id: string, ruleMatch?: RuleMatch, rules?: ({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, ruleMatch?: RuleMatch, rules?: object[] };
+            params = (paramsOrFirst || {}) as { id: string, ruleMatch?: RuleMatch, rules?: ({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 ruleMatch: rest[0] as RuleMatch,
-                rules: rest[1] as object[]            
+                rules: rest[1] as ({ channel?: string | null; children?: object[]; field?: string | null; kind?: 'group' | 'question'; match_mode?: ('all' | 'any') | null; negate?: boolean; operator?: string | null; subject?: string | null; value?: any; value_to?: any; window_days?: number | null })[],
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const ruleMatch = params.ruleMatch;
         const rules = params.rules;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/preview'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/preview'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof ruleMatch !== 'undefined') {
             apiPayload['rule_match'] = ruleMatch;
@@ -726,7 +884,11 @@ export class AudiencesAudiences {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -773,11 +935,12 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/reach'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/reach'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -793,43 +956,55 @@ export class AudiencesAudiences {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.restart - Start a fresh pass even if one is unfinished.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRecomputeResult>}
      */
-    audiencesAudiencesRecompute(params: { id: string, restart?: boolean }): Promise<Models.AudienceRecomputeResult>;
+    audiencesAudiencesRecompute(params: { id: string, restart?: boolean, idempotencyKey?: string }): Promise<Models.AudienceRecomputeResult>;
     /**
      * Evaluates the rules over the tenant's contacts and writes who joined and who left, for as long as the tenant's budget allows. An unfinished pass answers `done: false` and continues on the next call. `restart: true` drops an unfinished pass and starts over.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {boolean} restart - Start a fresh pass even if one is unfinished.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRecomputeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesRecompute(id: string, restart?: boolean): Promise<Models.AudienceRecomputeResult>;
+    audiencesAudiencesRecompute(id: string, restart?: boolean, idempotencyKey?: string): Promise<Models.AudienceRecomputeResult>;
     audiencesAudiencesRecompute(
-        paramsOrFirst: { id: string, restart?: boolean } | string,
-        ...rest: [(boolean)?]    
+        paramsOrFirst: { id: string, restart?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?]    
     ): Promise<Models.AudienceRecomputeResult> {
-        let params: { id: string, restart?: boolean };
+        let params: { id: string, restart?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, restart?: boolean };
+            params = (paramsOrFirst || {}) as { id: string, restart?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                restart: rest[0] as boolean            
+                restart: rest[0] as boolean,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const restart = params.restart;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/recompute'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/recompute'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof restart !== 'undefined') {
             apiPayload['restart'] = restart;
@@ -837,7 +1012,11 @@ export class AudiencesAudiences {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -852,43 +1031,60 @@ export class AudiencesAudiences {
      * Clears the trash marks on the audience. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      */
-    audiencesAudiencesRestore(params: { id: string }): Promise<Models.TrashRestoreResult>;
+    audiencesAudiencesRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.TrashRestoreResult>;
     /**
      * Clears the trash marks on the audience. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.TrashRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesRestore(id: string): Promise<Models.TrashRestoreResult>;
+    audiencesAudiencesRestore(id: string, idempotencyKey?: string): Promise<Models.TrashRestoreResult>;
     audiencesAudiencesRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.TrashRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -935,11 +1131,12 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/usage'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/usage'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -994,18 +1191,13 @@ export class AudiencesAudiences {
 
         const apiPath = '/v1/audiences/summary';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1028,6 +1220,7 @@ export class AudiencesAudiences {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1072,11 +1265,12 @@ export class AudiencesAudiences {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/audiences/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/audiences/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

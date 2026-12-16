@@ -11,7 +11,8 @@ const productsManufacturers = new ProductsManufacturers(client);
 
 const result = await productsManufacturers.productsManufacturersMigrate({
     cursor: '', // optional
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

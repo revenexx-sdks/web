@@ -10,7 +10,8 @@ const client = new Client()
 const productsBadges = new ProductsBadges(client);
 
 const result = await productsBadges.productsBadgesRecompute({
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

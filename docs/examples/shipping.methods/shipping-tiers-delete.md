@@ -11,7 +11,8 @@ const shippingMethods = new ShippingMethods(client);
 
 const result = await shippingMethods.shippingTiersDelete({
     methodId: '',
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

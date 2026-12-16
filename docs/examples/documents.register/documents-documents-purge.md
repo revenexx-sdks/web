@@ -10,7 +10,8 @@ const client = new Client()
 const documentsRegister = new DocumentsRegister(client);
 
 const result = await documentsRegister.documentsDocumentsPurge({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

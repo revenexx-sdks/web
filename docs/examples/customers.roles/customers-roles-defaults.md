@@ -10,7 +10,8 @@ const client = new Client()
 const customersRoles = new CustomersRoles(client);
 
 const result = await customersRoles.customersRolesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

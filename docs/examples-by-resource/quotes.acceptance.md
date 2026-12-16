@@ -17,7 +17,8 @@ const quotesAcceptance = new QuotesAcceptance(client);
 
 const result = await quotesAcceptance.quotesAcceptanceAccept({
     id: '',
-    items: [] // optional
+    items: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -40,7 +41,8 @@ const quotesAcceptance = new QuotesAcceptance(client);
 
 const result = await quotesAcceptance.quotesAcceptanceDecline({
     id: '',
-    reason: '' // optional
+    reason: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -64,7 +66,8 @@ const quotesAcceptance = new QuotesAcceptance(client);
 const result = await quotesAcceptance.quotesAcceptanceOrdered({
     id: '',
     orderId: '',
-    itemIds: [] // optional
+    itemIds: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -87,7 +90,8 @@ const quotesAcceptance = new QuotesAcceptance(client);
 
 const result = await quotesAcceptance.quotesAcceptanceReject({
     id: '',
-    reason: ''
+    reason: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

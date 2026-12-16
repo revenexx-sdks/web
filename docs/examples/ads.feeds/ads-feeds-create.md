@@ -16,7 +16,8 @@ const result = await adsFeeds.adsFeedsCreate({
     feedId: '', // optional
     feedUrl: '', // optional
     label: '', // optional
-    metadata: null // optional
+    metadata: null, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

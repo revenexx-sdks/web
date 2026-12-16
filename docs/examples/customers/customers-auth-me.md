@@ -11,7 +11,8 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthMe({
     sessionId: '',
-    userId: ''
+    userId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

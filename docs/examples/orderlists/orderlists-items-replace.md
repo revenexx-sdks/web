@@ -11,7 +11,8 @@ const orderlists = new Orderlists(client);
 
 const result = await orderlists.orderlistsItemsReplace({
     listId: '',
-    items: []
+    items: [],
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

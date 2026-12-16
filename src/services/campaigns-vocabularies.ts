@@ -22,6 +22,7 @@ export class CampaignsVocabularies {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -66,11 +67,12 @@ export class CampaignsVocabularies {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/campaigns/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/campaigns/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

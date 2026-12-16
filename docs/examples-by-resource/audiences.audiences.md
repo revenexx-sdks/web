@@ -63,7 +63,8 @@ const result = await audiencesAudiences.audiencesAudiencesCreate({
     metadata: null, // optional
     ruleMatch: RuleMatch.All, // optional
     sourceData: null, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -84,7 +85,9 @@ const client = new Client()
 
 const audiencesAudiences = new AudiencesAudiences(client);
 
-const result = await audiencesAudiences.audiencesAudiencesRecomputeAll();
+const result = await audiencesAudiences.audiencesAudiencesRecomputeAll({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -104,7 +107,9 @@ const client = new Client()
 
 const audiencesAudiences = new AudiencesAudiences(client);
 
-const result = await audiencesAudiences.audiencesAudiencesEmptyTrash();
+const result = await audiencesAudiences.audiencesAudiencesEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -124,7 +129,9 @@ const client = new Client()
 
 const audiencesAudiences = new AudiencesAudiences(client);
 
-const result = await audiencesAudiences.audiencesAudiencesPurge();
+const result = await audiencesAudiences.audiencesAudiencesPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -145,7 +152,8 @@ const client = new Client()
 const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -200,7 +208,8 @@ const result = await audiencesAudiences.audiencesAudiencesUpdate({
     metadata: null, // optional
     ruleMatch: RuleMatch.All, // optional
     sourceData: null, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -226,7 +235,8 @@ const result = await audiencesAudiences.audiencesAudiencesFreeze({
     code: '', // optional
     description: '', // optional
     labels: {}, // optional
-    targetId: '' // optional
+    targetId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -250,7 +260,8 @@ const audiencesAudiences = new AudiencesAudiences(client);
 const result = await audiencesAudiences.audiencesAudiencesPreview({
     id: '',
     ruleMatch: RuleMatch.All, // optional
-    rules: [] // optional
+    rules: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -295,7 +306,8 @@ const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesRecompute({
     id: '',
-    restart: true // optional
+    restart: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -317,7 +329,8 @@ const client = new Client()
 const audiencesAudiences = new AudiencesAudiences(client);
 
 const result = await audiencesAudiences.audiencesAudiencesRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

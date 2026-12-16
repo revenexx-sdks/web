@@ -12,7 +12,8 @@ const salesRepsPortal = new SalesRepsPortal(client);
 const result = await salesRepsPortal.salesRepsMyCustomersContactsAct({
     organizationId: '',
     contactId: '',
-    reason: 'placed a telephone order' // optional
+    reason: 'placed a telephone order', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

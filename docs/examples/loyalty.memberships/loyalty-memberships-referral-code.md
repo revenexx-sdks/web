@@ -11,7 +11,8 @@ const loyaltyMemberships = new LoyaltyMemberships(client);
 
 const result = await loyaltyMemberships.loyaltyMembershipsReferralCode({
     id: '',
-    contactId: '' // optional
+    contactId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

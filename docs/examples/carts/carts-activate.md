@@ -11,7 +11,8 @@ const carts = new Carts(client);
 
 const result = await carts.cartsActivate({
     id: '',
-    sessionKey: 'a1b2c3d4e5f6' // optional
+    sessionKey: 'a1b2c3d4e5f6', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

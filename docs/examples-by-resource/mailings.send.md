@@ -16,7 +16,8 @@ const client = new Client()
 const mailingsSend = new MailingsSend(client);
 
 const result = await mailingsSend.mailingsSendRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

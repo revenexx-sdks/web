@@ -40,9 +40,9 @@ export class PromotionsPromotions {
      * @param {string} params.maxPerCart - Keep only rows whose `max_per_cart` equals this.
      * @param {string} params.allocation - Keep only rows whose `allocation` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PromotionBundle[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsBundlesList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, unitsRequired?: string, maxPerCart?: string, allocation?: string }): Promise<{}>;
+    promotionsBundlesList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, unitsRequired?: string, maxPerCart?: string, allocation?: string }): Promise<{ items?: Models.PromotionBundle[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The offers that count items rather than money: buy three pay two, the cheapest of any four free, a packet of coffee with every machine. A bundle forms from the units a cart holds and repeats up to a cap.
      *
@@ -56,14 +56,14 @@ export class PromotionsPromotions {
      * @param {string} maxPerCart - Keep only rows whose `max_per_cart` equals this.
      * @param {string} allocation - Keep only rows whose `allocation` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PromotionBundle[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBundlesList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, unitsRequired?: string, maxPerCart?: string, allocation?: string): Promise<{}>;
+    promotionsBundlesList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, unitsRequired?: string, maxPerCart?: string, allocation?: string): Promise<{ items?: Models.PromotionBundle[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsBundlesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, unitsRequired?: string, maxPerCart?: string, allocation?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PromotionBundle[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, name?: string, unitsRequired?: string, maxPerCart?: string, allocation?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -95,36 +95,19 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/bundles';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof promotionId !== 'undefined') {
-            apiPayload['promotion_id'] = promotionId;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof unitsRequired !== 'undefined') {
-            apiPayload['units_required'] = unitsRequired;
-        }
-        if (typeof maxPerCart !== 'undefined') {
-            apiPayload['max_per_cart'] = maxPerCart;
-        }
-        if (typeof allocation !== 'undefined') {
-            apiPayload['allocation'] = allocation;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "promotion_id", promotionId);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "units_required", unitsRequired);
+        Client.appendQuery(uri, "max_per_cart", maxPerCart);
+        Client.appendQuery(uri, "allocation", allocation);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -143,10 +126,15 @@ export class PromotionsPromotions {
      * @param {number} params.maxPerCart - How often the bundle may repeat in one cart. Empty repeats as often as the cart allows.
      * @param {any} params.selectors - What counts towards the bundle, as a list of `{match, quantity}` — which is what expresses "one machine and one packet of coffee" rather than two units of anything.
      * @param {number} params.unitsRequired - How many units make one bundle, when no selectors are stated.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionBundle>}
      */
-    promotionsBundlesCreate(params: { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number }): Promise<Models.PromotionBundle>;
+    promotionsBundlesCreate(params: { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number, idempotencyKey?: string }): Promise<Models.PromotionBundle>;
     /**
      *
      * @param {string} name - What the bundle is called, and what every discount it produces is attributed to.
@@ -155,19 +143,24 @@ export class PromotionsPromotions {
      * @param {number} maxPerCart - How often the bundle may repeat in one cart. Empty repeats as often as the cart allows.
      * @param {any} selectors - What counts towards the bundle, as a list of `{match, quantity}` — which is what expresses "one machine and one packet of coffee" rather than two units of anything.
      * @param {number} unitsRequired - How many units make one bundle, when no selectors are stated.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionBundle>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBundlesCreate(name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number): Promise<Models.PromotionBundle>;
+    promotionsBundlesCreate(name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number, idempotencyKey?: string): Promise<Models.PromotionBundle>;
     promotionsBundlesCreate(
-        paramsOrFirst: { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number } | string,
-        ...rest: [(string)?, (Allocation)?, (number)?, (any)?, (number)?]    
+        paramsOrFirst: { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (Allocation)?, (number)?, (any)?, (number)?, (string)?]    
     ): Promise<Models.PromotionBundle> {
-        let params: { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number };
+        let params: { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number };
+            params = (paramsOrFirst || {}) as { name: string, promotionId: string, allocation?: Allocation, maxPerCart?: number, selectors?: any, unitsRequired?: number, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -175,7 +168,8 @@ export class PromotionsPromotions {
                 allocation: rest[1] as Allocation,
                 maxPerCart: rest[2] as number,
                 selectors: rest[3] as any,
-                unitsRequired: rest[4] as number            
+                unitsRequired: rest[4] as number,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -185,6 +179,7 @@ export class PromotionsPromotions {
         const maxPerCart = params.maxPerCart;
         const selectors = params.selectors;
         const unitsRequired = params.unitsRequired;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -216,7 +211,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -230,42 +229,59 @@ export class PromotionsPromotions {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsBundlesDelete(params: { id: string }): Promise<Models.DeleteResult>;
+    promotionsBundlesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBundlesDelete(id: string): Promise<Models.DeleteResult>;
+    promotionsBundlesDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
     promotionsBundlesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/bundles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/bundles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -310,11 +326,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/bundles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/bundles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -334,10 +351,15 @@ export class PromotionsPromotions {
      * @param {string} params.promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {any} params.selectors - What counts towards the bundle, as a list of `{match, quantity}` — which is what expresses "one machine and one packet of coffee" rather than two units of anything.
      * @param {number} params.unitsRequired - How many units make one bundle, when no selectors are stated.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionBundle>}
      */
-    promotionsBundlesUpdate(params: { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number }): Promise<Models.PromotionBundle>;
+    promotionsBundlesUpdate(params: { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number, idempotencyKey?: string }): Promise<Models.PromotionBundle>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -347,19 +369,24 @@ export class PromotionsPromotions {
      * @param {string} promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {any} selectors - What counts towards the bundle, as a list of `{match, quantity}` — which is what expresses "one machine and one packet of coffee" rather than two units of anything.
      * @param {number} unitsRequired - How many units make one bundle, when no selectors are stated.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionBundle>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsBundlesUpdate(id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number): Promise<Models.PromotionBundle>;
+    promotionsBundlesUpdate(id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number, idempotencyKey?: string): Promise<Models.PromotionBundle>;
     promotionsBundlesUpdate(
-        paramsOrFirst: { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number } | string,
-        ...rest: [(Allocation)?, (number)?, (string)?, (string)?, (any)?, (number)?]    
+        paramsOrFirst: { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number, idempotencyKey?: string } | string,
+        ...rest: [(Allocation)?, (number)?, (string)?, (string)?, (any)?, (number)?, (string)?]    
     ): Promise<Models.PromotionBundle> {
-        let params: { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number };
+        let params: { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number };
+            params = (paramsOrFirst || {}) as { id: string, allocation?: Allocation, maxPerCart?: number, name?: string, promotionId?: string, selectors?: any, unitsRequired?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -368,7 +395,8 @@ export class PromotionsPromotions {
                 name: rest[2] as string,
                 promotionId: rest[3] as string,
                 selectors: rest[4] as any,
-                unitsRequired: rest[5] as number            
+                unitsRequired: rest[5] as number,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -379,12 +407,13 @@ export class PromotionsPromotions {
         const promotionId = params.promotionId;
         const selectors = params.selectors;
         const unitsRequired = params.unitsRequired;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/bundles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/bundles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof allocation !== 'undefined') {
             apiPayload['allocation'] = allocation;
@@ -407,7 +436,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -436,9 +469,9 @@ export class PromotionsPromotions {
      * @param {string} params.summary - Keep only rows whose `summary` equals this.
      * @param {string} params.position - Keep only rows whose `position` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PromotionCondition[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsConditionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, comparison?: string, rightSubject?: string, summary?: string, position?: string }): Promise<{}>;
+    promotionsConditionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, comparison?: string, rightSubject?: string, summary?: string, position?: string }): Promise<{ items?: Models.PromotionCondition[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The tree that decides which purchases a promotion catches. A row is either a group, which says whether all or any of what it holds must hold, or a question, which asks one thing from a closed vocabulary. Read the assembled tree at GET /promotions/promotions/{id}/conditions.
      *
@@ -457,14 +490,14 @@ export class PromotionsPromotions {
      * @param {string} summary - Keep only rows whose `summary` equals this.
      * @param {string} position - Keep only rows whose `position` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PromotionCondition[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsConditionsList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, comparison?: string, rightSubject?: string, summary?: string, position?: string): Promise<{}>;
+    promotionsConditionsList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, comparison?: string, rightSubject?: string, summary?: string, position?: string): Promise<{ items?: Models.PromotionCondition[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsConditionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, comparison?: string, rightSubject?: string, summary?: string, position?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PromotionCondition[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, comparison?: string, rightSubject?: string, summary?: string, position?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -506,51 +539,24 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/conditions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof promotionId !== 'undefined') {
-            apiPayload['promotion_id'] = promotionId;
-        }
-        if (typeof parentId !== 'undefined') {
-            apiPayload['parent_id'] = parentId;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof matchMode !== 'undefined') {
-            apiPayload['match_mode'] = matchMode;
-        }
-        if (typeof negate !== 'undefined') {
-            apiPayload['negate'] = negate;
-        }
-        if (typeof subject !== 'undefined') {
-            apiPayload['subject'] = subject;
-        }
-        if (typeof comparison !== 'undefined') {
-            apiPayload['comparison'] = comparison;
-        }
-        if (typeof rightSubject !== 'undefined') {
-            apiPayload['right_subject'] = rightSubject;
-        }
-        if (typeof summary !== 'undefined') {
-            apiPayload['summary'] = summary;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "promotion_id", promotionId);
+        Client.appendQuery(uri, "parent_id", parentId);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "match_mode", matchMode);
+        Client.appendQuery(uri, "negate", negate);
+        Client.appendQuery(uri, "subject", subject);
+        Client.appendQuery(uri, "comparison", comparison);
+        Client.appendQuery(uri, "right_subject", rightSubject);
+        Client.appendQuery(uri, "summary", summary);
+        Client.appendQuery(uri, "position", position);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -576,10 +582,15 @@ export class PromotionsPromotions {
      * @param {number} params.position - Order among siblings, ascending. Two rows with the same position are ordered by their id, so a list never shuffles between reads.
      * @param {string} params.rightSubject - Compare against another subject instead of a literal — "a fifth more than they usually spend", which no fixed threshold can express for a thousand buyers.
      * @param {string} params.subject - What a question asks about — one of a closed vocabulary. A subject accepted at write time and unrecognised at checkout is a promotion that silently never fires, so an unknown one is refused here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCondition>}
      */
-    promotionsConditionsCreate(params: { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string }): Promise<Models.PromotionCondition>;
+    promotionsConditionsCreate(params: { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string, idempotencyKey?: string }): Promise<Models.PromotionCondition>;
     /**
      *
      * @param {string} promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
@@ -595,19 +606,24 @@ export class PromotionsPromotions {
      * @param {number} position - Order among siblings, ascending. Two rows with the same position are ordered by their id, so a list never shuffles between reads.
      * @param {string} rightSubject - Compare against another subject instead of a literal — "a fifth more than they usually spend", which no fixed threshold can express for a thousand buyers.
      * @param {string} subject - What a question asks about — one of a closed vocabulary. A subject accepted at write time and unrecognised at checkout is a promotion that silently never fires, so an unknown one is refused here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCondition>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsConditionsCreate(promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string): Promise<Models.PromotionCondition>;
+    promotionsConditionsCreate(promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string, idempotencyKey?: string): Promise<Models.PromotionCondition>;
     promotionsConditionsCreate(
-        paramsOrFirst: { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string } | string,
-        ...rest: [(number)?, (any)?, (any)?, (string)?, (number)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (any)?, (any)?, (string)?, (number)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PromotionCondition> {
-        let params: { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string };
+        let params: { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string };
+            params = (paramsOrFirst || {}) as { promotionId: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, rightSubject?: string, subject?: string, idempotencyKey?: string };
         } else {
             params = {
                 promotionId: paramsOrFirst as string,
@@ -622,7 +638,8 @@ export class PromotionsPromotions {
                 parentId: rest[8] as string,
                 position: rest[9] as number,
                 rightSubject: rest[10] as string,
-                subject: rest[11] as string            
+                subject: rest[11] as string,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -639,6 +656,7 @@ export class PromotionsPromotions {
         const position = params.position;
         const rightSubject = params.rightSubject;
         const subject = params.subject;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof promotionId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "promotionId"');
@@ -688,7 +706,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -702,16 +724,111 @@ export class PromotionsPromotions {
     /**
      * What an editor calls while a merchant is still typing, so an unknown subject or a comparison that needs a second value is caught in the form rather than on save.
      *
+     * @param {any} params.compareValue - What the subject is compared against.
+     * @param {any} params.compareValueTo - The upper end of a `between` comparison.
+     * @param {string} params.comparison - How the subject is compared: eq, neq, gt, gte, lt, lte, between, in, not_in, is_true, is_false.
+     * @param {number} params.depth - The level the condition would sit at, 1 for the outermost. Deeper than the tenant allows is refused. Default 1.
+     * @param {AudiencesRulesCreateKind} params.kind - Whether this row is a `group` (which holds others) or a `question` (which asks one thing).
+     * @param {MatchMode} params.matchMode - For a group: whether `all` of it must hold, or `any` of it.
+     * @param {string} params.rightSubject - Compare against another subject instead of a literal — "a fifth more than they usually spend", which no fixed threshold can express for a thousand buyers.
+     * @param {string} params.subject - What a question asks about — one of a closed vocabulary. A subject accepted at write time and unrecognised at checkout is a promotion that silently never fires, so an unknown one is refused here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConditionValidation>}
      */
-    promotionsConditionsValidate(): Promise<Models.ConditionValidation> {
+    promotionsConditionsValidate(params?: { compareValue?: any, compareValueTo?: any, comparison?: string, depth?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, rightSubject?: string, subject?: string, idempotencyKey?: string }): Promise<Models.ConditionValidation>;
+    /**
+     * What an editor calls while a merchant is still typing, so an unknown subject or a comparison that needs a second value is caught in the form rather than on save.
+     *
+     * @param {any} compareValue - What the subject is compared against.
+     * @param {any} compareValueTo - The upper end of a `between` comparison.
+     * @param {string} comparison - How the subject is compared: eq, neq, gt, gte, lt, lte, between, in, not_in, is_true, is_false.
+     * @param {number} depth - The level the condition would sit at, 1 for the outermost. Deeper than the tenant allows is refused. Default 1.
+     * @param {AudiencesRulesCreateKind} kind - Whether this row is a `group` (which holds others) or a `question` (which asks one thing).
+     * @param {MatchMode} matchMode - For a group: whether `all` of it must hold, or `any` of it.
+     * @param {string} rightSubject - Compare against another subject instead of a literal — "a fifth more than they usually spend", which no fixed threshold can express for a thousand buyers.
+     * @param {string} subject - What a question asks about — one of a closed vocabulary. A subject accepted at write time and unrecognised at checkout is a promotion that silently never fires, so an unknown one is refused here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ConditionValidation>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsConditionsValidate(compareValue?: any, compareValueTo?: any, comparison?: string, depth?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, rightSubject?: string, subject?: string, idempotencyKey?: string): Promise<Models.ConditionValidation>;
+    promotionsConditionsValidate(
+        paramsOrFirst?: { compareValue?: any, compareValueTo?: any, comparison?: string, depth?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, rightSubject?: string, subject?: string, idempotencyKey?: string } | any,
+        ...rest: [(any)?, (string)?, (number)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (string)?, (string)?, (string)?]    
+    ): Promise<Models.ConditionValidation> {
+        let params: { compareValue?: any, compareValueTo?: any, comparison?: string, depth?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, rightSubject?: string, subject?: string, idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('compareValue' in paramsOrFirst || 'compareValueTo' in paramsOrFirst || 'comparison' in paramsOrFirst || 'depth' in paramsOrFirst || 'kind' in paramsOrFirst || 'matchMode' in paramsOrFirst || 'rightSubject' in paramsOrFirst || 'subject' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { compareValue?: any, compareValueTo?: any, comparison?: string, depth?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, rightSubject?: string, subject?: string, idempotencyKey?: string };
+        } else {
+            params = {
+                compareValue: paramsOrFirst as any,
+                compareValueTo: rest[0] as any,
+                comparison: rest[1] as string,
+                depth: rest[2] as number,
+                kind: rest[3] as AudiencesRulesCreateKind,
+                matchMode: rest[4] as MatchMode,
+                rightSubject: rest[5] as string,
+                subject: rest[6] as string,
+                idempotencyKey: rest[7] as string            
+            };
+        }
+        
+        const compareValue = params.compareValue;
+        const compareValueTo = params.compareValueTo;
+        const comparison = params.comparison;
+        const depth = params.depth;
+        const kind = params.kind;
+        const matchMode = params.matchMode;
+        const rightSubject = params.rightSubject;
+        const subject = params.subject;
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/promotions/conditions/validate';
         const apiPayload: Payload = {};
+        if (typeof compareValue !== 'undefined') {
+            apiPayload['compare_value'] = compareValue;
+        }
+        if (typeof compareValueTo !== 'undefined') {
+            apiPayload['compare_value_to'] = compareValueTo;
+        }
+        if (typeof comparison !== 'undefined') {
+            apiPayload['comparison'] = comparison;
+        }
+        if (typeof depth !== 'undefined') {
+            apiPayload['depth'] = depth;
+        }
+        if (typeof kind !== 'undefined') {
+            apiPayload['kind'] = kind;
+        }
+        if (typeof matchMode !== 'undefined') {
+            apiPayload['match_mode'] = matchMode;
+        }
+        if (typeof rightSubject !== 'undefined') {
+            apiPayload['right_subject'] = rightSubject;
+        }
+        if (typeof subject !== 'undefined') {
+            apiPayload['subject'] = subject;
+        }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -725,42 +842,59 @@ export class PromotionsPromotions {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      */
-    promotionsConditionsDelete(params: { id: string }): Promise<Models.DeletedId>;
+    promotionsConditionsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsConditionsDelete(id: string): Promise<Models.DeletedId>;
+    promotionsConditionsDelete(id: string, idempotencyKey?: string): Promise<Models.DeletedId>;
     promotionsConditionsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeletedId> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/conditions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/conditions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -805,11 +939,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/conditions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/conditions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -836,10 +971,15 @@ export class PromotionsPromotions {
      * @param {string} params.promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {string} params.rightSubject - Compare against another subject instead of a literal — "a fifth more than they usually spend", which no fixed threshold can express for a thousand buyers.
      * @param {string} params.subject - What a question asks about — one of a closed vocabulary. A subject accepted at write time and unrecognised at checkout is a promotion that silently never fires, so an unknown one is refused here.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCondition>}
      */
-    promotionsConditionsUpdate(params: { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string }): Promise<Models.PromotionCondition>;
+    promotionsConditionsUpdate(params: { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string, idempotencyKey?: string }): Promise<Models.PromotionCondition>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -856,19 +996,24 @@ export class PromotionsPromotions {
      * @param {string} promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {string} rightSubject - Compare against another subject instead of a literal — "a fifth more than they usually spend", which no fixed threshold can express for a thousand buyers.
      * @param {string} subject - What a question asks about — one of a closed vocabulary. A subject accepted at write time and unrecognised at checkout is a promotion that silently never fires, so an unknown one is refused here.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCondition>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsConditionsUpdate(id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string): Promise<Models.PromotionCondition>;
+    promotionsConditionsUpdate(id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string, idempotencyKey?: string): Promise<Models.PromotionCondition>;
     promotionsConditionsUpdate(
-        paramsOrFirst: { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string } | string,
-        ...rest: [(number)?, (any)?, (any)?, (string)?, (number)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (any)?, (any)?, (string)?, (number)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PromotionCondition> {
-        let params: { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string };
+        let params: { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string };
+            params = (paramsOrFirst || {}) as { id: string, addend?: number, compareValue?: any, compareValueTo?: any, comparison?: string, factor?: number, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, parentId?: string, position?: number, promotionId?: string, rightSubject?: string, subject?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -884,7 +1029,8 @@ export class PromotionsPromotions {
                 position: rest[9] as number,
                 promotionId: rest[10] as string,
                 rightSubject: rest[11] as string,
-                subject: rest[12] as string            
+                subject: rest[12] as string,
+                idempotencyKey: rest[13] as string            
             };
         }
         
@@ -902,12 +1048,13 @@ export class PromotionsPromotions {
         const promotionId = params.promotionId;
         const rightSubject = params.rightSubject;
         const subject = params.subject;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/conditions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/conditions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof addend !== 'undefined') {
             apiPayload['addend'] = addend;
@@ -951,7 +1098,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -974,9 +1125,9 @@ export class PromotionsPromotions {
      * @param {string} params.carriesAmount - Keep only rows whose `carries_amount` equals this.
      * @param {string} params.active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CustomEffectType[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsCustomEffectTypesList(params?: { limit?: number, offset?: number, order?: string, id?: string, name?: string, shapeVersion?: string, carriesAmount?: string, active?: string }): Promise<{}>;
+    promotionsCustomEffectTypesList(params?: { limit?: number, offset?: number, order?: string, id?: string, name?: string, shapeVersion?: string, carriesAmount?: string, active?: string }): Promise<{ items?: Models.CustomEffectType[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Effects a tenant invents: unlock a download, extend a warranty, add a gift message. The engine validates the payload when the promotion is WRITTEN and hands it back verbatim when it applies — it never interprets one.
      *
@@ -989,14 +1140,14 @@ export class PromotionsPromotions {
      * @param {string} carriesAmount - Keep only rows whose `carries_amount` equals this.
      * @param {string} active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.CustomEffectType[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsCustomEffectTypesList(limit?: number, offset?: number, order?: string, id?: string, name?: string, shapeVersion?: string, carriesAmount?: string, active?: string): Promise<{}>;
+    promotionsCustomEffectTypesList(limit?: number, offset?: number, order?: string, id?: string, name?: string, shapeVersion?: string, carriesAmount?: string, active?: string): Promise<{ items?: Models.CustomEffectType[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsCustomEffectTypesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, name?: string, shapeVersion?: string, carriesAmount?: string, active?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.CustomEffectType[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, name?: string, shapeVersion?: string, carriesAmount?: string, active?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1026,33 +1177,18 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/custom-effect-types';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof shapeVersion !== 'undefined') {
-            apiPayload['shape_version'] = shapeVersion;
-        }
-        if (typeof carriesAmount !== 'undefined') {
-            apiPayload['carries_amount'] = carriesAmount;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "shape_version", shapeVersion);
+        Client.appendQuery(uri, "carries_amount", carriesAmount);
+        Client.appendQuery(uri, "active", active);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1072,10 +1208,15 @@ export class PromotionsPromotions {
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {any} params.payloadShape - The JSON Schema an effect payload of this type is checked against, when the promotion is WRITTEN rather than at a till. It may grow and may not shrink while effects exist against it.
      * @param {any} params.title - What the type is called where an effect is written. Per locale.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CustomEffectType>}
      */
-    promotionsCustomEffectTypesCreate(params: { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any }): Promise<Models.CustomEffectType>;
+    promotionsCustomEffectTypesCreate(params: { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any, idempotencyKey?: string }): Promise<Models.CustomEffectType>;
     /**
      *
      * @param {string} name - The identifier whatever consumes this effect dispatches on. Unique per tenant.
@@ -1085,19 +1226,24 @@ export class PromotionsPromotions {
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {any} payloadShape - The JSON Schema an effect payload of this type is checked against, when the promotion is WRITTEN rather than at a till. It may grow and may not shrink while effects exist against it.
      * @param {any} title - What the type is called where an effect is written. Per locale.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CustomEffectType>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsCustomEffectTypesCreate(name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any): Promise<Models.CustomEffectType>;
+    promotionsCustomEffectTypesCreate(name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any, idempotencyKey?: string): Promise<Models.CustomEffectType>;
     promotionsCustomEffectTypesCreate(
-        paramsOrFirst: { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any } | string,
-        ...rest: [(boolean)?, (boolean)?, (any)?, (any)?, (any)?, (any)?]    
+        paramsOrFirst: { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (boolean)?, (any)?, (any)?, (any)?, (any)?, (string)?]    
     ): Promise<Models.CustomEffectType> {
-        let params: { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any };
+        let params: { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any };
+            params = (paramsOrFirst || {}) as { name: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, payloadShape?: any, title?: any, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -1106,7 +1252,8 @@ export class PromotionsPromotions {
                 description: rest[2] as any,
                 metadata: rest[3] as any,
                 payloadShape: rest[4] as any,
-                title: rest[5] as any            
+                title: rest[5] as any,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -1117,6 +1264,7 @@ export class PromotionsPromotions {
         const metadata = params.metadata;
         const payloadShape = params.payloadShape;
         const title = params.title;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -1148,7 +1296,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1162,42 +1314,59 @@ export class PromotionsPromotions {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      */
-    promotionsCustomEffectTypesDelete(params: { id: string }): Promise<Models.DeletedId>;
+    promotionsCustomEffectTypesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsCustomEffectTypesDelete(id: string): Promise<Models.DeletedId>;
+    promotionsCustomEffectTypesDelete(id: string, idempotencyKey?: string): Promise<Models.DeletedId>;
     promotionsCustomEffectTypesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeletedId> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/custom-effect-types/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/custom-effect-types/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1242,11 +1411,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/custom-effect-types/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/custom-effect-types/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1267,10 +1437,15 @@ export class PromotionsPromotions {
      * @param {string} params.name - The identifier whatever consumes this effect dispatches on. Unique per tenant.
      * @param {any} params.payloadShape - The JSON Schema an effect payload of this type is checked against, when the promotion is WRITTEN rather than at a till. It may grow and may not shrink while effects exist against it.
      * @param {any} params.title - What the type is called where an effect is written. Per locale.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CustomEffectType>}
      */
-    promotionsCustomEffectTypesUpdate(params: { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any }): Promise<Models.CustomEffectType>;
+    promotionsCustomEffectTypesUpdate(params: { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any, idempotencyKey?: string }): Promise<Models.CustomEffectType>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -1281,19 +1456,24 @@ export class PromotionsPromotions {
      * @param {string} name - The identifier whatever consumes this effect dispatches on. Unique per tenant.
      * @param {any} payloadShape - The JSON Schema an effect payload of this type is checked against, when the promotion is WRITTEN rather than at a till. It may grow and may not shrink while effects exist against it.
      * @param {any} title - What the type is called where an effect is written. Per locale.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.CustomEffectType>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsCustomEffectTypesUpdate(id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any): Promise<Models.CustomEffectType>;
+    promotionsCustomEffectTypesUpdate(id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any, idempotencyKey?: string): Promise<Models.CustomEffectType>;
     promotionsCustomEffectTypesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any } | string,
-        ...rest: [(boolean)?, (boolean)?, (any)?, (any)?, (string)?, (any)?, (any)?]    
+        paramsOrFirst: { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (boolean)?, (any)?, (any)?, (string)?, (any)?, (any)?, (string)?]    
     ): Promise<Models.CustomEffectType> {
-        let params: { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any };
+        let params: { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, carriesAmount?: boolean, description?: any, metadata?: any, name?: string, payloadShape?: any, title?: any, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1303,7 +1483,8 @@ export class PromotionsPromotions {
                 metadata: rest[3] as any,
                 name: rest[4] as string,
                 payloadShape: rest[5] as any,
-                title: rest[6] as any            
+                title: rest[6] as any,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -1315,12 +1496,13 @@ export class PromotionsPromotions {
         const name = params.name;
         const payloadShape = params.payloadShape;
         const title = params.title;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/custom-effect-types/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/custom-effect-types/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -1346,7 +1528,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1376,9 +1562,9 @@ export class PromotionsPromotions {
      * @param {string} params.freeItemQuantity - Keep only rows whose `free_item_quantity` equals this.
      * @param {string} params.requiresChoice - Keep only rows whose `requires_choice` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PromotionEffect[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsEffectsList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, position?: string, kind?: string, valueType?: string, targetScope?: string, bundleId?: string, unitChoice?: string, unitPosition?: string, spread?: string, freeItemQuantity?: string, requiresChoice?: string }): Promise<{}>;
+    promotionsEffectsList(params?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, position?: string, kind?: string, valueType?: string, targetScope?: string, bundleId?: string, unitChoice?: string, unitPosition?: string, spread?: string, freeItemQuantity?: string, requiresChoice?: string }): Promise<{ items?: Models.PromotionEffect[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * What a promotion takes off. Three amount shapes against six target scopes — the unit price, the line total, the cart subtotal, the grand total, the shipping cost, the payment fee — plus free items, surcharges, notices, bundles and types a tenant registered itself.
      *
@@ -1398,14 +1584,14 @@ export class PromotionsPromotions {
      * @param {string} freeItemQuantity - Keep only rows whose `free_item_quantity` equals this.
      * @param {string} requiresChoice - Keep only rows whose `requires_choice` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.PromotionEffect[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEffectsList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, position?: string, kind?: string, valueType?: string, targetScope?: string, bundleId?: string, unitChoice?: string, unitPosition?: string, spread?: string, freeItemQuantity?: string, requiresChoice?: string): Promise<{}>;
+    promotionsEffectsList(limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, position?: string, kind?: string, valueType?: string, targetScope?: string, bundleId?: string, unitChoice?: string, unitPosition?: string, spread?: string, freeItemQuantity?: string, requiresChoice?: string): Promise<{ items?: Models.PromotionEffect[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsEffectsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, position?: string, kind?: string, valueType?: string, targetScope?: string, bundleId?: string, unitChoice?: string, unitPosition?: string, spread?: string, freeItemQuantity?: string, requiresChoice?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.PromotionEffect[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, promotionId?: string, position?: string, kind?: string, valueType?: string, targetScope?: string, bundleId?: string, unitChoice?: string, unitPosition?: string, spread?: string, freeItemQuantity?: string, requiresChoice?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1449,54 +1635,25 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/effects';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof promotionId !== 'undefined') {
-            apiPayload['promotion_id'] = promotionId;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof valueType !== 'undefined') {
-            apiPayload['value_type'] = valueType;
-        }
-        if (typeof targetScope !== 'undefined') {
-            apiPayload['target_scope'] = targetScope;
-        }
-        if (typeof bundleId !== 'undefined') {
-            apiPayload['bundle_id'] = bundleId;
-        }
-        if (typeof unitChoice !== 'undefined') {
-            apiPayload['unit_choice'] = unitChoice;
-        }
-        if (typeof unitPosition !== 'undefined') {
-            apiPayload['unit_position'] = unitPosition;
-        }
-        if (typeof spread !== 'undefined') {
-            apiPayload['spread'] = spread;
-        }
-        if (typeof freeItemQuantity !== 'undefined') {
-            apiPayload['free_item_quantity'] = freeItemQuantity;
-        }
-        if (typeof requiresChoice !== 'undefined') {
-            apiPayload['requires_choice'] = requiresChoice;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "promotion_id", promotionId);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "value_type", valueType);
+        Client.appendQuery(uri, "target_scope", targetScope);
+        Client.appendQuery(uri, "bundle_id", bundleId);
+        Client.appendQuery(uri, "unit_choice", unitChoice);
+        Client.appendQuery(uri, "unit_position", unitPosition);
+        Client.appendQuery(uri, "spread", spread);
+        Client.appendQuery(uri, "free_item_quantity", freeItemQuantity);
+        Client.appendQuery(uri, "requires_choice", requiresChoice);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1529,10 +1686,15 @@ export class PromotionsPromotions {
      * @param {UnitChoice} params.unitChoice - Which unit inside a formed bundle is discounted: `cheapest`, `dearest`, `position` or `all`.
      * @param {number} params.unitPosition - Which unit, when unit_choice is `position`.
      * @param {ValueType} params.valueType - How the amount is stated: `percentage`, `amount`, or `fixed_price` (charge this instead).
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEffect>}
      */
-    promotionsEffectsCreate(params: { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType }): Promise<Models.PromotionEffect>;
+    promotionsEffectsCreate(params: { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string }): Promise<Models.PromotionEffect>;
     /**
      *
      * @param {string} promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
@@ -1555,19 +1717,24 @@ export class PromotionsPromotions {
      * @param {UnitChoice} unitChoice - Which unit inside a formed bundle is discounted: `cheapest`, `dearest`, `position` or `all`.
      * @param {number} unitPosition - Which unit, when unit_choice is `position`.
      * @param {ValueType} valueType - How the amount is stated: `percentage`, `amount`, or `fixed_price` (charge this instead).
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEffect>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEffectsCreate(promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType): Promise<Models.PromotionEffect>;
+    promotionsEffectsCreate(promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string): Promise<Models.PromotionEffect>;
     promotionsEffectsCreate(
-        paramsOrFirst: { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType } | string,
-        ...rest: [(number)?, (any)?, (string)?, (any)?, (number)?, (string)?, (number)?, (any)?, (PromotionsEffectsCreateKind)?, (number)?, (any)?, (any)?, (number)?, (boolean)?, (boolean)?, (TargetScope)?, (UnitChoice)?, (number)?, (ValueType)?]    
+        paramsOrFirst: { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (any)?, (string)?, (any)?, (number)?, (string)?, (number)?, (any)?, (PromotionsEffectsCreateKind)?, (number)?, (any)?, (any)?, (number)?, (boolean)?, (boolean)?, (TargetScope)?, (UnitChoice)?, (number)?, (ValueType)?, (string)?]    
     ): Promise<Models.PromotionEffect> {
-        let params: { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType };
+        let params: { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType };
+            params = (paramsOrFirst || {}) as { promotionId: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string };
         } else {
             params = {
                 promotionId: paramsOrFirst as string,
@@ -1589,7 +1756,8 @@ export class PromotionsPromotions {
                 targetScope: rest[15] as TargetScope,
                 unitChoice: rest[16] as UnitChoice,
                 unitPosition: rest[17] as number,
-                valueType: rest[18] as ValueType            
+                valueType: rest[18] as ValueType,
+                idempotencyKey: rest[19] as string            
             };
         }
         
@@ -1613,6 +1781,7 @@ export class PromotionsPromotions {
         const unitChoice = params.unitChoice;
         const unitPosition = params.unitPosition;
         const valueType = params.valueType;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof promotionId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "promotionId"');
@@ -1683,7 +1852,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1697,42 +1870,59 @@ export class PromotionsPromotions {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      */
-    promotionsEffectsDelete(params: { id: string }): Promise<Models.DeletedId>;
+    promotionsEffectsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeletedId>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeletedId>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEffectsDelete(id: string): Promise<Models.DeletedId>;
+    promotionsEffectsDelete(id: string, idempotencyKey?: string): Promise<Models.DeletedId>;
     promotionsEffectsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeletedId> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/effects/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/effects/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1777,11 +1967,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/effects/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/effects/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1815,10 +2006,15 @@ export class PromotionsPromotions {
      * @param {UnitChoice} params.unitChoice - Which unit inside a formed bundle is discounted: `cheapest`, `dearest`, `position` or `all`.
      * @param {number} params.unitPosition - Which unit, when unit_choice is `position`.
      * @param {ValueType} params.valueType - How the amount is stated: `percentage`, `amount`, or `fixed_price` (charge this instead).
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEffect>}
      */
-    promotionsEffectsUpdate(params: { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType }): Promise<Models.PromotionEffect>;
+    promotionsEffectsUpdate(params: { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string }): Promise<Models.PromotionEffect>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -1842,19 +2038,24 @@ export class PromotionsPromotions {
      * @param {UnitChoice} unitChoice - Which unit inside a formed bundle is discounted: `cheapest`, `dearest`, `position` or `all`.
      * @param {number} unitPosition - Which unit, when unit_choice is `position`.
      * @param {ValueType} valueType - How the amount is stated: `percentage`, `amount`, or `fixed_price` (charge this instead).
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEffect>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsEffectsUpdate(id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType): Promise<Models.PromotionEffect>;
+    promotionsEffectsUpdate(id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string): Promise<Models.PromotionEffect>;
     promotionsEffectsUpdate(
-        paramsOrFirst: { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType } | string,
-        ...rest: [(number)?, (any)?, (string)?, (any)?, (number)?, (string)?, (number)?, (any)?, (PromotionsEffectsCreateKind)?, (number)?, (any)?, (any)?, (number)?, (string)?, (boolean)?, (boolean)?, (TargetScope)?, (UnitChoice)?, (number)?, (ValueType)?]    
+        paramsOrFirst: { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (any)?, (string)?, (any)?, (number)?, (string)?, (number)?, (any)?, (PromotionsEffectsCreateKind)?, (number)?, (any)?, (any)?, (number)?, (string)?, (boolean)?, (boolean)?, (TargetScope)?, (UnitChoice)?, (number)?, (ValueType)?, (string)?]    
     ): Promise<Models.PromotionEffect> {
-        let params: { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType };
+        let params: { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType };
+            params = (paramsOrFirst || {}) as { id: string, amount?: number, appliesTo?: any, bundleId?: string, customPayload?: any, customShapeVersion?: number, customTypeId?: string, freeItemQuantity?: number, freeItems?: any, kind?: PromotionsEffectsCreateKind, maxDiscount?: number, message?: any, metadata?: any, position?: number, promotionId?: string, requiresChoice?: boolean, spread?: boolean, targetScope?: TargetScope, unitChoice?: UnitChoice, unitPosition?: number, valueType?: ValueType, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1877,7 +2078,8 @@ export class PromotionsPromotions {
                 targetScope: rest[16] as TargetScope,
                 unitChoice: rest[17] as UnitChoice,
                 unitPosition: rest[18] as number,
-                valueType: rest[19] as ValueType            
+                valueType: rest[19] as ValueType,
+                idempotencyKey: rest[20] as string            
             };
         }
         
@@ -1902,12 +2104,13 @@ export class PromotionsPromotions {
         const unitChoice = params.unitChoice;
         const unitPosition = params.unitPosition;
         const valueType = params.valueType;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/effects/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/effects/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof amount !== 'undefined') {
             apiPayload['amount'] = amount;
@@ -1972,7 +2175,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1997,9 +2204,9 @@ export class PromotionsPromotions {
      * @param {string} params.position - Keep only rows whose `position` equals this.
      * @param {string} params.active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.StackingGroup[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsGroupsList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, mode?: string, parentId?: string, position?: string, active?: string }): Promise<{}>;
+    promotionsGroupsList(params?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, mode?: string, parentId?: string, position?: string, active?: string }): Promise<{ items?: Models.StackingGroup[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The sets promotions are weighed in. Whether two offers add up, compete on value or shadow each other is a property of the SET, which a flag on one promotion cannot state. Groups nest, and a nested group competes in its parent as one entry worth what it gives in total.
      *
@@ -2014,14 +2221,14 @@ export class PromotionsPromotions {
      * @param {string} position - Keep only rows whose `position` equals this.
      * @param {string} active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.StackingGroup[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsGroupsList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, mode?: string, parentId?: string, position?: string, active?: string): Promise<{}>;
+    promotionsGroupsList(limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, mode?: string, parentId?: string, position?: string, active?: string): Promise<{ items?: Models.StackingGroup[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsGroupsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, mode?: string, parentId?: string, position?: string, active?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.StackingGroup[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, code?: string, name?: string, mode?: string, parentId?: string, position?: string, active?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2055,39 +2262,20 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/groups';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof mode !== 'undefined') {
-            apiPayload['mode'] = mode;
-        }
-        if (typeof parentId !== 'undefined') {
-            apiPayload['parent_id'] = parentId;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "mode", mode);
+        Client.appendQuery(uri, "parent_id", parentId);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "active", active);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2108,10 +2296,15 @@ export class PromotionsPromotions {
      * @param {PromotionsGroupsCreateMode} params.mode - How the promotions in this group are weighed: `stack` (all of them add up), `highest_value` (only the one worth most) or `first_match` (only the first that matches, by priority).
      * @param {string} params.parentId - The group this one sits inside. A nested group is weighed among its own members first, then competes in its parent as ONE entry worth what it gives in total.
      * @param {number} params.position - Order among siblings, ascending. Two rows with the same position are ordered by their id, so a list never shuffles between reads.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.StackingGroup>}
      */
-    promotionsGroupsCreate(params: { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number }): Promise<Models.StackingGroup>;
+    promotionsGroupsCreate(params: { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number, idempotencyKey?: string }): Promise<Models.StackingGroup>;
     /**
      *
      * @param {string} code - The stable identifier a merchant refers to the group by. Unique per tenant.
@@ -2122,19 +2315,24 @@ export class PromotionsPromotions {
      * @param {PromotionsGroupsCreateMode} mode - How the promotions in this group are weighed: `stack` (all of them add up), `highest_value` (only the one worth most) or `first_match` (only the first that matches, by priority).
      * @param {string} parentId - The group this one sits inside. A nested group is weighed among its own members first, then competes in its parent as ONE entry worth what it gives in total.
      * @param {number} position - Order among siblings, ascending. Two rows with the same position are ordered by their id, so a list never shuffles between reads.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.StackingGroup>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsGroupsCreate(code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number): Promise<Models.StackingGroup>;
+    promotionsGroupsCreate(code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number, idempotencyKey?: string): Promise<Models.StackingGroup>;
     promotionsGroupsCreate(
-        paramsOrFirst: { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number } | string,
-        ...rest: [(string)?, (boolean)?, (any)?, (any)?, (PromotionsGroupsCreateMode)?, (string)?, (number)?]    
+        paramsOrFirst: { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (any)?, (any)?, (PromotionsGroupsCreateMode)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.StackingGroup> {
-        let params: { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number };
+        let params: { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number };
+            params = (paramsOrFirst || {}) as { code: string, name: string, active?: boolean, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, parentId?: string, position?: number, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -2144,7 +2342,8 @@ export class PromotionsPromotions {
                 metadata: rest[3] as any,
                 mode: rest[4] as PromotionsGroupsCreateMode,
                 parentId: rest[5] as string,
-                position: rest[6] as number            
+                position: rest[6] as number,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -2156,6 +2355,7 @@ export class PromotionsPromotions {
         const mode = params.mode;
         const parentId = params.parentId;
         const position = params.position;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -2193,7 +2393,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2207,42 +2411,59 @@ export class PromotionsPromotions {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    promotionsGroupsDelete(params: { id: string }): Promise<Models.DeleteResult>;
+    promotionsGroupsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsGroupsDelete(id: string): Promise<Models.DeleteResult>;
+    promotionsGroupsDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
     promotionsGroupsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/groups/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/groups/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2287,11 +2508,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/groups/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/groups/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2313,10 +2535,15 @@ export class PromotionsPromotions {
      * @param {string} params.name - What the group is called in the Cockpit.
      * @param {string} params.parentId - The group this one sits inside. A nested group is weighed among its own members first, then competes in its parent as ONE entry worth what it gives in total.
      * @param {number} params.position - Order among siblings, ascending. Two rows with the same position are ordered by their id, so a list never shuffles between reads.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.StackingGroup>}
      */
-    promotionsGroupsUpdate(params: { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number }): Promise<Models.StackingGroup>;
+    promotionsGroupsUpdate(params: { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number, idempotencyKey?: string }): Promise<Models.StackingGroup>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -2328,19 +2555,24 @@ export class PromotionsPromotions {
      * @param {string} name - What the group is called in the Cockpit.
      * @param {string} parentId - The group this one sits inside. A nested group is weighed among its own members first, then competes in its parent as ONE entry worth what it gives in total.
      * @param {number} position - Order among siblings, ascending. Two rows with the same position are ordered by their id, so a list never shuffles between reads.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.StackingGroup>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsGroupsUpdate(id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number): Promise<Models.StackingGroup>;
+    promotionsGroupsUpdate(id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number, idempotencyKey?: string): Promise<Models.StackingGroup>;
     promotionsGroupsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number } | string,
-        ...rest: [(boolean)?, (string)?, (any)?, (any)?, (PromotionsGroupsCreateMode)?, (string)?, (string)?, (number)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (any)?, (any)?, (PromotionsGroupsCreateMode)?, (string)?, (string)?, (number)?, (string)?]    
     ): Promise<Models.StackingGroup> {
-        let params: { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number };
+        let params: { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, labels?: any, metadata?: any, mode?: PromotionsGroupsCreateMode, name?: string, parentId?: string, position?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -2351,7 +2583,8 @@ export class PromotionsPromotions {
                 mode: rest[4] as PromotionsGroupsCreateMode,
                 name: rest[5] as string,
                 parentId: rest[6] as string,
-                position: rest[7] as number            
+                position: rest[7] as number,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -2364,12 +2597,13 @@ export class PromotionsPromotions {
         const name = params.name;
         const parentId = params.parentId;
         const position = params.position;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/groups/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/groups/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -2398,7 +2632,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2432,9 +2670,9 @@ export class PromotionsPromotions {
      * @param {string} params.conditionMatch - Keep only rows whose `condition_match` equals this.
      * @param {string} params.campaignRef - Keep only the promotions one campaign claimed — what the campaigns calendar reads (`?campaign_ref={campaign_id}`, RAD-288).
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Promotion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    promotionsPromotionsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string }): Promise<{}>;
+    promotionsPromotionsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string }): Promise<{ items?: Models.Promotion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every promotion this tenant has written down, whatever state it is in. Filter `?status=active` for the ones that may apply at all — whether one is live ALSO depends on its window and its recurrence, which GET /promotions/promotions/{id}/state answers.
      *
@@ -2458,14 +2696,14 @@ export class PromotionsPromotions {
      * @param {string} conditionMatch - Keep only rows whose `condition_match` equals this.
      * @param {string} campaignRef - Keep only the promotions one campaign claimed — what the campaigns calendar reads (`?campaign_ref={campaign_id}`, RAD-288).
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Promotion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string): Promise<{}>;
+    promotionsPromotionsList(limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string): Promise<{ items?: Models.Promotion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     promotionsPromotionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string } | number,
         ...rest: [(number)?, (string)?, (Trashed)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Promotion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, trashed?: Trashed, runningFrom?: string, runningTo?: string, id?: string, code?: string, name?: string, description?: string, reach?: string, status?: string, effectiveState?: string, priority?: string, exclusive?: string, groupId?: string, searchBestCombination?: string, conditionMatch?: string, campaignRef?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -2517,66 +2755,29 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/promotions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof runningFrom !== 'undefined') {
-            apiPayload['running_from'] = runningFrom;
-        }
-        if (typeof runningTo !== 'undefined') {
-            apiPayload['running_to'] = runningTo;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof reach !== 'undefined') {
-            apiPayload['reach'] = reach;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof effectiveState !== 'undefined') {
-            apiPayload['effective_state'] = effectiveState;
-        }
-        if (typeof priority !== 'undefined') {
-            apiPayload['priority'] = priority;
-        }
-        if (typeof exclusive !== 'undefined') {
-            apiPayload['exclusive'] = exclusive;
-        }
-        if (typeof groupId !== 'undefined') {
-            apiPayload['group_id'] = groupId;
-        }
-        if (typeof searchBestCombination !== 'undefined') {
-            apiPayload['search_best_combination'] = searchBestCombination;
-        }
-        if (typeof conditionMatch !== 'undefined') {
-            apiPayload['condition_match'] = conditionMatch;
-        }
-        if (typeof campaignRef !== 'undefined') {
-            apiPayload['campaign_ref'] = campaignRef;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "running_from", runningFrom);
+        Client.appendQuery(uri, "running_to", runningTo);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "reach", reach);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "effective_state", effectiveState);
+        Client.appendQuery(uri, "priority", priority);
+        Client.appendQuery(uri, "exclusive", exclusive);
+        Client.appendQuery(uri, "group_id", groupId);
+        Client.appendQuery(uri, "search_best_combination", searchBestCombination);
+        Client.appendQuery(uri, "condition_match", conditionMatch);
+        Client.appendQuery(uri, "campaign_ref", campaignRef);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2633,10 +2834,15 @@ export class PromotionsPromotions {
      * @param {string} params.timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} params.trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
      * @param {boolean} params.whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      */
-    promotionsPromotionsCreate(params: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean }): Promise<Models.Promotion>;
+    promotionsPromotionsCreate(params: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string }): Promise<Models.Promotion>;
     /**
      *
      * @param {string} name - What the promotion is called.
@@ -2683,19 +2889,24 @@ export class PromotionsPromotions {
      * @param {string} timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
      * @param {boolean} whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsCreate(name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean): Promise<Models.Promotion>;
+    promotionsPromotionsCreate(name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string): Promise<Models.Promotion>;
     promotionsPromotionsCreate(
-        paramsOrFirst: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean } | string,
-        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (number)?, (number)?, (any)?, (number)?, (any)?, (any)?, (any)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?, (boolean)?]    
+        paramsOrFirst: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (number)?, (number)?, (any)?, (number)?, (any)?, (any)?, (any)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.Promotion> {
-        let params: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
+        let params: { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
+            params = (paramsOrFirst || {}) as { name: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -2741,7 +2952,8 @@ export class PromotionsPromotions {
                 template: rest[39] as string,
                 timezone: rest[40] as string,
                 trashBatch: rest[41] as string,
-                whileInStock: rest[42] as boolean            
+                whileInStock: rest[42] as boolean,
+                idempotencyKey: rest[43] as string            
             };
         }
         
@@ -2789,6 +3001,7 @@ export class PromotionsPromotions {
         const timezone = params.timezone;
         const trashBatch = params.trashBatch;
         const whileInStock = params.whileInStock;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -2931,7 +3144,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2955,6 +3172,7 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2968,16 +3186,53 @@ export class PromotionsPromotions {
     /**
      * Every promotion in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. A right of its own, apart from deleting.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionTrashEmptyResult>}
      */
-    promotionsPromotionsEmptyTrash(): Promise<Models.PromotionTrashEmptyResult> {
+    promotionsPromotionsEmptyTrash(params?: { idempotencyKey?: string }): Promise<Models.PromotionTrashEmptyResult>;
+    /**
+     * Every promotion in the trash is deleted for good on its own terms. One that something still blocks stays in the trash and is named with its reason, so a partial success says exactly what remained. A right of its own, apart from deleting.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionTrashEmptyResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsPromotionsEmptyTrash(idempotencyKey?: string): Promise<Models.PromotionTrashEmptyResult>;
+    promotionsPromotionsEmptyTrash(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.PromotionTrashEmptyResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/promotions/promotions/trash/empty';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2991,16 +3246,53 @@ export class PromotionsPromotions {
     /**
      * What the daily purge does, callable by hand: every promotion in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionPurgeResult>}
      */
-    promotionsPromotionsPurge(): Promise<Models.PromotionPurgeResult> {
+    promotionsPromotionsPurge(params?: { idempotencyKey?: string }): Promise<Models.PromotionPurgeResult>;
+    /**
+     * What the daily purge does, callable by hand: every promotion in the trash for longer than the tenant trash retention (90 days unless the tenant set another) is deleted for good through the same rules as a second delete. A blocked one stays and carries its reason. When the retention cannot be read, nothing is deleted. Also the cron schedule.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PromotionPurgeResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsPromotionsPurge(idempotencyKey?: string): Promise<Models.PromotionPurgeResult>;
+    promotionsPromotionsPurge(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.PromotionPurgeResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/promotions/promotions/trash/purge';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3015,43 +3307,60 @@ export class PromotionsPromotions {
      * The first delete moves the promotion to the trash: it applies nowhere, its code stays reserved, and its conditions, effects, bundles, vouchers and batches stay with it untouched. Refused for a promotion that has been redeemed, which is archived instead. The second delete, on a promotion already in the trash, deletes it for good — only then do its parts go and `promotion.deleted` fire.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionDeleteResult>}
      */
-    promotionsPromotionsDelete(params: { id: string }): Promise<Models.PromotionDeleteResult>;
+    promotionsPromotionsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.PromotionDeleteResult>;
     /**
      * The first delete moves the promotion to the trash: it applies nowhere, its code stays reserved, and its conditions, effects, bundles, vouchers and batches stay with it untouched. Refused for a promotion that has been redeemed, which is archived instead. The second delete, on a promotion already in the trash, deletes it for good — only then do its parts go and `promotion.deleted` fire.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsDelete(id: string): Promise<Models.PromotionDeleteResult>;
+    promotionsPromotionsDelete(id: string, idempotencyKey?: string): Promise<Models.PromotionDeleteResult>;
     promotionsPromotionsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.PromotionDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3096,11 +3405,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3158,10 +3468,15 @@ export class PromotionsPromotions {
      * @param {string} params.timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} params.trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
      * @param {boolean} params.whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      */
-    promotionsPromotionsUpdate(params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean }): Promise<Models.Promotion>;
+    promotionsPromotionsUpdate(params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string }): Promise<Models.Promotion>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -3209,19 +3524,24 @@ export class PromotionsPromotions {
      * @param {string} timezone - The IANA timezone the window and the recurrence are read in. Empty follows the market, then the tenant setting — a merchant means their own midnight.
      * @param {string} trashBatch - One id per trash action, shared by everything that went in with it. Restoring brings back exactly that batch.
      * @param {boolean} whileInStock - "Solange Vorrat reicht": a product inventories reports with nothing available loses the label and the attribute and is not discounted by this promotion until stock returns.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Promotion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsUpdate(id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean): Promise<Models.Promotion>;
+    promotionsPromotionsUpdate(id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string): Promise<Models.Promotion>;
     promotionsPromotionsUpdate(
-        paramsOrFirst: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean } | string,
-        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (number)?, (number)?, (any)?, (string)?, (number)?, (any)?, (any)?, (any)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?, (boolean)?]    
+        paramsOrFirst: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(any)?, (any)?, (any)?, (number)?, (number)?, (string)?, (string)?, (string)?, (ConditionMatch)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (any)?, (number)?, (number)?, (any)?, (string)?, (number)?, (any)?, (any)?, (any)?, (string)?, (string)?, (Reach)?, (any)?, (string)?, (RecurrenceKind)?, (string)?, (any)?, (ReturnBehaviour)?, (boolean)?, (string)?, (PromotionsPromotionsCreateStatus)?, (any)?, (string)?, (string)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.Promotion> {
-        let params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
+        let params: { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean };
+            params = (paramsOrFirst || {}) as { id: string, audienceChannels?: any, audienceRoles?: any, audienceSegments?: any, budgetDiscount?: number, budgetRedemptions?: number, campaignRef?: string, channelId?: string, code?: string, conditionMatch?: ConditionMatch, currency?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, description?: string, endsAt?: string, exclusive?: boolean, groupId?: string, labelId?: string, labels?: any, limitPerContact?: number, limitPerOrganization?: number, metadata?: any, name?: string, priority?: number, productIds?: any, productSkus?: any, productSync?: any, purgeAt?: string, purgeBlockedReason?: string, reach?: Reach, recurrenceDays?: any, recurrenceFrom?: string, recurrenceKind?: RecurrenceKind, recurrenceUntil?: string, recurrenceWeekdays?: any, returnBehaviour?: ReturnBehaviour, searchBestCombination?: boolean, startsAt?: string, status?: PromotionsPromotionsCreateStatus, tags?: any, template?: string, timezone?: string, trashBatch?: string, whileInStock?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -3268,7 +3588,8 @@ export class PromotionsPromotions {
                 template: rest[40] as string,
                 timezone: rest[41] as string,
                 trashBatch: rest[42] as string,
-                whileInStock: rest[43] as boolean            
+                whileInStock: rest[43] as boolean,
+                idempotencyKey: rest[44] as string            
             };
         }
         
@@ -3317,12 +3638,13 @@ export class PromotionsPromotions {
         const timezone = params.timezone;
         const trashBatch = params.trashBatch;
         const whileInStock = params.whileInStock;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof audienceChannels !== 'undefined') {
             apiPayload['audience_channels'] = audienceChannels;
@@ -3459,7 +3781,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3506,11 +3832,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/conditions'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/conditions'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3525,43 +3852,60 @@ export class PromotionsPromotions {
      * An empty group holds for nothing or for everything, so whichever a merchant meant, one of the two silently ruins the promotion. This finds those, and a tree deeper than the tenant allows, before a shopper does.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionConditionCheck>}
      */
-    promotionsPromotionsConditionsCheck(params: { id: string }): Promise<Models.PromotionConditionCheck>;
+    promotionsPromotionsConditionsCheck(params: { id: string, idempotencyKey?: string }): Promise<Models.PromotionConditionCheck>;
     /**
      * An empty group holds for nothing or for everything, so whichever a merchant meant, one of the two silently ruins the promotion. This finds those, and a tree deeper than the tenant allows, before a shopper does.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionConditionCheck>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsConditionsCheck(id: string): Promise<Models.PromotionConditionCheck>;
+    promotionsPromotionsConditionsCheck(id: string, idempotencyKey?: string): Promise<Models.PromotionConditionCheck>;
     promotionsPromotionsConditionsCheck(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.PromotionConditionCheck> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/conditions/check'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/conditions/check'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3578,40 +3922,52 @@ export class PromotionsPromotions {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.code - The code of the copy. Unique per tenant, including the trash.
      * @param {PromotionsPromotionsCopyParts[]} params.parts - What comes along. Omitted means both.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCopy>}
      */
-    promotionsPromotionsCopy(params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] }): Promise<Models.PromotionCopy>;
+    promotionsPromotionsCopy(params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[], idempotencyKey?: string }): Promise<Models.PromotionCopy>;
     /**
      * A draft with everything the promotion says about itself, under a new code, plus the parts asked for: `conditions` (the whole tree) and `effects`. Vouchers, redemptions and the budget used are never copied — they are what happened to the original. Answers the new promotion with `copied` counting what came along.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} code - The code of the copy. Unique per tenant, including the trash.
      * @param {PromotionsPromotionsCopyParts[]} parts - What comes along. Omitted means both.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCopy>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsCopy(id: string, code: string, parts?: PromotionsPromotionsCopyParts[]): Promise<Models.PromotionCopy>;
+    promotionsPromotionsCopy(id: string, code: string, parts?: PromotionsPromotionsCopyParts[], idempotencyKey?: string): Promise<Models.PromotionCopy>;
     promotionsPromotionsCopy(
-        paramsOrFirst: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] } | string,
-        ...rest: [(string)?, (PromotionsPromotionsCopyParts[])?]    
+        paramsOrFirst: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[], idempotencyKey?: string } | string,
+        ...rest: [(string)?, (PromotionsPromotionsCopyParts[])?, (string)?]    
     ): Promise<Models.PromotionCopy> {
-        let params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] };
+        let params: { id: string, code: string, parts?: PromotionsPromotionsCopyParts[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code: string, parts?: PromotionsPromotionsCopyParts[] };
+            params = (paramsOrFirst || {}) as { id: string, code: string, parts?: PromotionsPromotionsCopyParts[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
-                parts: rest[1] as PromotionsPromotionsCopyParts[]            
+                parts: rest[1] as PromotionsPromotionsCopyParts[],
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const code = params.code;
         const parts = params.parts;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -3620,7 +3976,7 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/copy'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/copy'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -3631,7 +3987,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3649,10 +4009,15 @@ export class PromotionsPromotions {
      * @param {string} params.at - When it ends, for `when: at`. Not in the past.
      * @param {boolean} params.honourReservations - Whether holds open carts carry may still be committed (default true).
      * @param {When} params.when - Now (default) or at the date in `at`.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEnded>}
      */
-    promotionsPromotionsEnd(params: { id: string, at?: string, honourReservations?: boolean, when?: When }): Promise<Models.PromotionEnded>;
+    promotionsPromotionsEnd(params: { id: string, at?: string, honourReservations?: boolean, when?: When, idempotencyKey?: string }): Promise<Models.PromotionEnded>;
     /**
      * Sets the end of a running, scheduled or paused promotion — now, or at a later date — and nothing else, so its redemptions stay as they are. Holds open carts carry keep counting, unless `honour_reservations` is false and it ends now: then they are given back as expired.
      *
@@ -3660,25 +4025,31 @@ export class PromotionsPromotions {
      * @param {string} at - When it ends, for `when: at`. Not in the past.
      * @param {boolean} honourReservations - Whether holds open carts carry may still be committed (default true).
      * @param {When} when - Now (default) or at the date in `at`.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEnded>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsEnd(id: string, at?: string, honourReservations?: boolean, when?: When): Promise<Models.PromotionEnded>;
+    promotionsPromotionsEnd(id: string, at?: string, honourReservations?: boolean, when?: When, idempotencyKey?: string): Promise<Models.PromotionEnded>;
     promotionsPromotionsEnd(
-        paramsOrFirst: { id: string, at?: string, honourReservations?: boolean, when?: When } | string,
-        ...rest: [(string)?, (boolean)?, (When)?]    
+        paramsOrFirst: { id: string, at?: string, honourReservations?: boolean, when?: When, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (When)?, (string)?]    
     ): Promise<Models.PromotionEnded> {
-        let params: { id: string, at?: string, honourReservations?: boolean, when?: When };
+        let params: { id: string, at?: string, honourReservations?: boolean, when?: When, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, at?: string, honourReservations?: boolean, when?: When };
+            params = (paramsOrFirst || {}) as { id: string, at?: string, honourReservations?: boolean, when?: When, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 at: rest[0] as string,
                 honourReservations: rest[1] as boolean,
-                when: rest[2] as When            
+                when: rest[2] as When,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -3686,12 +4057,13 @@ export class PromotionsPromotions {
         const at = params.at;
         const honourReservations = params.honourReservations;
         const when = params.when;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/end'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/end'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof at !== 'undefined') {
             apiPayload['at'] = at;
@@ -3705,7 +4077,11 @@ export class PromotionsPromotions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3752,11 +4128,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/overlaps'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/overlaps'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3803,11 +4180,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/overview'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/overview'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3822,43 +4200,60 @@ export class PromotionsPromotions {
      * Clears the trash marks on the promotion. Its conditions, effects, bundles, vouchers and batches were never touched, so they come back with it, and it applies again exactly as it did before — in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionRestoreResult>}
      */
-    promotionsPromotionsRestore(params: { id: string }): Promise<Models.PromotionRestoreResult>;
+    promotionsPromotionsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.PromotionRestoreResult>;
     /**
      * Clears the trash marks on the promotion. Its conditions, effects, bundles, vouchers and batches were never touched, so they come back with it, and it applies again exactly as it did before — in the state it was in. The same right as deleting.
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    promotionsPromotionsRestore(id: string): Promise<Models.PromotionRestoreResult>;
+    promotionsPromotionsRestore(id: string, idempotencyKey?: string): Promise<Models.PromotionRestoreResult>;
     promotionsPromotionsRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.PromotionRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -3905,11 +4300,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/state'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/state'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -3956,11 +4352,12 @@ export class PromotionsPromotions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/promotions/promotions/{id}/timeline'.replace('{id}', String(id));
+        const apiPath = '/v1/promotions/promotions/{id}/timeline'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -4015,18 +4412,13 @@ export class PromotionsPromotions {
 
         const apiPath = '/v1/promotions/summary';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

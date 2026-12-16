@@ -33,9 +33,9 @@ export class AdsConversions {
      * @param {string} params.externalRef - Keep only rows whose `external_ref` equals this.
      * @param {string} params.lastError - Keep only rows whose `last_error` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsConversionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string }): Promise<{}>;
+    adsConversionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string }): Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The workflow reads `?state=ready`; filter also `?order_id=`, `?rule_id=`, `?platform=`.
      *
@@ -59,14 +59,14 @@ export class AdsConversions {
      * @param {string} externalRef - Keep only rows whose `external_ref` equals this.
      * @param {string} lastError - Keep only rows whose `last_error` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsConversionsList(limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string): Promise<{}>;
+    adsConversionsList(limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string): Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     adsConversionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -118,66 +118,29 @@ export class AdsConversions {
 
         const apiPath = '/v1/ads/conversions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof ruleId !== 'undefined') {
-            apiPayload['rule_id'] = ruleId;
-        }
-        if (typeof adAccountId !== 'undefined') {
-            apiPayload['ad_account_id'] = adAccountId;
-        }
-        if (typeof eventKey !== 'undefined') {
-            apiPayload['event_key'] = eventKey;
-        }
-        if (typeof event !== 'undefined') {
-            apiPayload['event'] = event;
-        }
-        if (typeof platform !== 'undefined') {
-            apiPayload['platform'] = platform;
-        }
-        if (typeof sourceRef !== 'undefined') {
-            apiPayload['source_ref'] = sourceRef;
-        }
-        if (typeof orderId !== 'undefined') {
-            apiPayload['order_id'] = orderId;
-        }
-        if (typeof clickId !== 'undefined') {
-            apiPayload['click_id'] = clickId;
-        }
-        if (typeof clickIdKind !== 'undefined') {
-            apiPayload['click_id_kind'] = clickIdKind;
-        }
-        if (typeof hashedEmail !== 'undefined') {
-            apiPayload['hashed_email'] = hashedEmail;
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
-        if (typeof attempts !== 'undefined') {
-            apiPayload['attempts'] = attempts;
-        }
-        if (typeof externalRef !== 'undefined') {
-            apiPayload['external_ref'] = externalRef;
-        }
-        if (typeof lastError !== 'undefined') {
-            apiPayload['last_error'] = lastError;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "rule_id", ruleId);
+        Client.appendQuery(uri, "ad_account_id", adAccountId);
+        Client.appendQuery(uri, "event_key", eventKey);
+        Client.appendQuery(uri, "event", event);
+        Client.appendQuery(uri, "platform", platform);
+        Client.appendQuery(uri, "source_ref", sourceRef);
+        Client.appendQuery(uri, "order_id", orderId);
+        Client.appendQuery(uri, "click_id", clickId);
+        Client.appendQuery(uri, "click_id_kind", clickIdKind);
+        Client.appendQuery(uri, "hashed_email", hashedEmail);
+        Client.appendQuery(uri, "currency", currency);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "attempts", attempts);
+        Client.appendQuery(uri, "external_ref", externalRef);
+        Client.appendQuery(uri, "last_error", lastError);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -222,11 +185,12 @@ export class AdsConversions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/conversions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/conversions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -243,35 +207,46 @@ export class AdsConversions {
      * @param {string} params.error - 
      * @param {string} params.externalRef - 
      * @param {boolean} params.ok - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Conversion>}
      */
-    adsConversionsResult(params: { id: string, error?: string, externalRef?: string, ok?: boolean }): Promise<Models.Conversion>;
+    adsConversionsResult(params: { id: string, error?: string, externalRef?: string, ok?: boolean, idempotencyKey?: string }): Promise<Models.Conversion>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} error - 
      * @param {string} externalRef - 
      * @param {boolean} ok - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Conversion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsConversionsResult(id: string, error?: string, externalRef?: string, ok?: boolean): Promise<Models.Conversion>;
+    adsConversionsResult(id: string, error?: string, externalRef?: string, ok?: boolean, idempotencyKey?: string): Promise<Models.Conversion>;
     adsConversionsResult(
-        paramsOrFirst: { id: string, error?: string, externalRef?: string, ok?: boolean } | string,
-        ...rest: [(string)?, (string)?, (boolean)?]    
+        paramsOrFirst: { id: string, error?: string, externalRef?: string, ok?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (boolean)?, (string)?]    
     ): Promise<Models.Conversion> {
-        let params: { id: string, error?: string, externalRef?: string, ok?: boolean };
+        let params: { id: string, error?: string, externalRef?: string, ok?: boolean, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, error?: string, externalRef?: string, ok?: boolean };
+            params = (paramsOrFirst || {}) as { id: string, error?: string, externalRef?: string, ok?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 error: rest[0] as string,
                 externalRef: rest[1] as string,
-                ok: rest[2] as boolean            
+                ok: rest[2] as boolean,
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -279,12 +254,13 @@ export class AdsConversions {
         const error = params.error;
         const externalRef = params.externalRef;
         const ok = params.ok;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/conversions/{id}/result'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/conversions/{id}/result'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof error !== 'undefined') {
             apiPayload['error'] = error;
@@ -298,7 +274,11 @@ export class AdsConversions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -313,36 +293,48 @@ export class AdsConversions {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Conversion>}
      */
-    adsConversionsRetry(params: { id: string, data: object }): Promise<Models.Conversion>;
+    adsConversionsRetry(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.Conversion>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Conversion>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsConversionsRetry(id: string, data: object): Promise<Models.Conversion>;
+    adsConversionsRetry(id: string, data: object, idempotencyKey?: string): Promise<Models.Conversion>;
     adsConversionsRetry(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.Conversion> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -351,7 +343,7 @@ export class AdsConversions {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/ads/conversions/{id}/retry'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/conversions/{id}/retry'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -359,7 +351,11 @@ export class AdsConversions {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

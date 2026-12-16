@@ -22,7 +22,8 @@ const result = await promotionsEvaluation.promotionsEvaluationAvailable({
     rounding: '', // optional
     shipping: 9.99, // optional
     subtotal: 9.99, // optional
-    taxIncluded: true // optional
+    taxIncluded: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

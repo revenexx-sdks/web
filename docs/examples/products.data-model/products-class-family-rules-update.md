@@ -13,7 +13,8 @@ const result = await productsDataModel.productsClassFamilyRulesUpdate({
     id: '',
     classCode: 'EC000062', // optional
     familyId: '', // optional
-    system: 'ETIM' // optional
+    system: 'ETIM', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

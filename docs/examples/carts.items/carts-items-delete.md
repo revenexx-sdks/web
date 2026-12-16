@@ -12,7 +12,8 @@ const cartsItems = new CartsItems(client);
 const result = await cartsItems.cartsItemsDelete({
     cartId: '',
     id: '',
-    sessionKey: 'a1b2c3d4e5f6' // optional
+    sessionKey: 'a1b2c3d4e5f6', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

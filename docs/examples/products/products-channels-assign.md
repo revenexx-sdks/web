@@ -12,7 +12,8 @@ const products = new Products(client);
 const result = await products.productsChannelsAssign({
     id: '',
     channels: ["webshop-de","punchout"],
-    mode: ProductsChannelsAssignMode.Add // optional
+    mode: ProductsChannelsAssignMode.Add, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

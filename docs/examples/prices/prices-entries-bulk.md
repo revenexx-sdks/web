@@ -12,7 +12,8 @@ const prices = new Prices(client);
 const result = await prices.pricesEntriesBulk({
     listId: '',
     entries: [],
-    mode: PriceEntriesBulkMode.Upsert // optional
+    mode: PriceEntriesBulkMode.Upsert, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

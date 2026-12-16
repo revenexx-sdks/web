@@ -10,7 +10,8 @@ const client = new Client()
 const mailingsAnalysis = new MailingsAnalysis(client);
 
 const result = await mailingsAnalysis.mailingsAnalysisSweep({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

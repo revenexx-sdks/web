@@ -16,7 +16,8 @@ const result = await cartsItems.cartsItemsPriced({
     quantity: 9.99, // optional
     sku: 'BOLT-M8-30', // optional
     taxRate: 19, // optional
-    unitPrice: 12.5 // optional
+    unitPrice: 12.5, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

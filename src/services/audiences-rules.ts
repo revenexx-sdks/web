@@ -32,9 +32,9 @@ export class AudiencesRules {
      * @param {string} params.channel - Keep only rows whose `channel` equals this.
      * @param {string} params.position - Keep only rows whose `position` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    audiencesRulesList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, field?: string, operator?: string, windowDays?: string, channel?: string, position?: string }): Promise<{}>;
+    audiencesRulesList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, field?: string, operator?: string, windowDays?: string, channel?: string, position?: string }): Promise<{ items?: Models.AudienceRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The rule rows of every active audience; filter `?audience_id=` for one audience's tree.
      *
@@ -54,14 +54,14 @@ export class AudiencesRules {
      * @param {string} channel - Keep only rows whose `channel` equals this.
      * @param {string} position - Keep only rows whose `position` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, field?: string, operator?: string, windowDays?: string, channel?: string, position?: string): Promise<{}>;
+    audiencesRulesList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, field?: string, operator?: string, windowDays?: string, channel?: string, position?: string): Promise<{ items?: Models.AudienceRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     audiencesRulesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, field?: string, operator?: string, windowDays?: string, channel?: string, position?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.AudienceRule[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, parentId?: string, kind?: string, matchMode?: string, negate?: string, subject?: string, field?: string, operator?: string, windowDays?: string, channel?: string, position?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -105,54 +105,25 @@ export class AudiencesRules {
 
         const apiPath = '/v1/audiences/rules';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof parentId !== 'undefined') {
-            apiPayload['parent_id'] = parentId;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof matchMode !== 'undefined') {
-            apiPayload['match_mode'] = matchMode;
-        }
-        if (typeof negate !== 'undefined') {
-            apiPayload['negate'] = negate;
-        }
-        if (typeof subject !== 'undefined') {
-            apiPayload['subject'] = subject;
-        }
-        if (typeof field !== 'undefined') {
-            apiPayload['field'] = field;
-        }
-        if (typeof operator !== 'undefined') {
-            apiPayload['operator'] = operator;
-        }
-        if (typeof windowDays !== 'undefined') {
-            apiPayload['window_days'] = windowDays;
-        }
-        if (typeof channel !== 'undefined') {
-            apiPayload['channel'] = channel;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "parent_id", parentId);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "match_mode", matchMode);
+        Client.appendQuery(uri, "negate", negate);
+        Client.appendQuery(uri, "subject", subject);
+        Client.appendQuery(uri, "field", field);
+        Client.appendQuery(uri, "operator", operator);
+        Client.appendQuery(uri, "window_days", windowDays);
+        Client.appendQuery(uri, "channel", channel);
+        Client.appendQuery(uri, "position", position);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -178,10 +149,15 @@ export class AudiencesRules {
      * @param {any} params.value - What it compares against: a list of codes, a text or a number.
      * @param {any} params.valueTo - The upper bound of a `between`.
      * @param {number} params.windowDays - How many days back a time-bound question looks.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRule>}
      */
-    audiencesRulesCreate(params: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number }): Promise<Models.AudienceRule>;
+    audiencesRulesCreate(params: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string }): Promise<Models.AudienceRule>;
     /**
      *
      * @param {string} audienceId - The audience this row belongs to. Deleting the audience deletes it.
@@ -197,19 +173,24 @@ export class AudiencesRules {
      * @param {any} value - What it compares against: a list of codes, a text or a number.
      * @param {any} valueTo - The upper bound of a `between`.
      * @param {number} windowDays - How many days back a time-bound question looks.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesCreate(audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number): Promise<Models.AudienceRule>;
+    audiencesRulesCreate(audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string): Promise<Models.AudienceRule>;
     audiencesRulesCreate(
-        paramsOrFirst: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number } | string,
-        ...rest: [(AudiencesRulesCreateChannel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?]    
+        paramsOrFirst: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string } | string,
+        ...rest: [(AudiencesRulesCreateChannel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?, (string)?]    
     ): Promise<Models.AudienceRule> {
-        let params: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+        let params: { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+            params = (paramsOrFirst || {}) as { audienceId: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string };
         } else {
             params = {
                 audienceId: paramsOrFirst as string,
@@ -224,7 +205,8 @@ export class AudiencesRules {
                 subject: rest[8] as string,
                 value: rest[9] as any,
                 valueTo: rest[10] as any,
-                windowDays: rest[11] as number            
+                windowDays: rest[11] as number,
+                idempotencyKey: rest[12] as string            
             };
         }
         
@@ -241,6 +223,7 @@ export class AudiencesRules {
         const value = params.value;
         const valueTo = params.valueTo;
         const windowDays = params.windowDays;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof audienceId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "audienceId"');
@@ -290,7 +273,11 @@ export class AudiencesRules {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -304,42 +291,59 @@ export class AudiencesRules {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    audiencesRulesDelete(params: { id: string }): Promise<Models.DeleteResult>;
+    audiencesRulesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesDelete(id: string): Promise<Models.DeleteResult>;
+    audiencesRulesDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
     audiencesRulesDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -384,11 +388,12 @@ export class AudiencesRules {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -415,10 +420,15 @@ export class AudiencesRules {
      * @param {any} params.value - What it compares against: a list of codes, a text or a number.
      * @param {any} params.valueTo - The upper bound of a `between`.
      * @param {number} params.windowDays - How many days back a time-bound question looks.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRule>}
      */
-    audiencesRulesUpdate(params: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number }): Promise<Models.AudienceRule>;
+    audiencesRulesUpdate(params: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string }): Promise<Models.AudienceRule>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -435,19 +445,24 @@ export class AudiencesRules {
      * @param {any} value - What it compares against: a list of codes, a text or a number.
      * @param {any} valueTo - The upper bound of a `between`.
      * @param {number} windowDays - How many days back a time-bound question looks.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceRule>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesRulesUpdate(id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number): Promise<Models.AudienceRule>;
+    audiencesRulesUpdate(id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string): Promise<Models.AudienceRule>;
     audiencesRulesUpdate(
-        paramsOrFirst: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number } | string,
-        ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?]    
+        paramsOrFirst: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (string)?, (AudiencesRulesCreateKind)?, (MatchMode)?, (boolean)?, (string)?, (string)?, (number)?, (string)?, (any)?, (any)?, (number)?, (string)?]    
     ): Promise<Models.AudienceRule> {
-        let params: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+        let params: { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number };
+            params = (paramsOrFirst || {}) as { id: string, audienceId?: string, channel?: AudiencesRulesCreateChannel, field?: string, kind?: AudiencesRulesCreateKind, matchMode?: MatchMode, negate?: boolean, operator?: string, parentId?: string, position?: number, subject?: string, value?: any, valueTo?: any, windowDays?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -463,7 +478,8 @@ export class AudiencesRules {
                 subject: rest[9] as string,
                 value: rest[10] as any,
                 valueTo: rest[11] as any,
-                windowDays: rest[12] as number            
+                windowDays: rest[12] as number,
+                idempotencyKey: rest[13] as string            
             };
         }
         
@@ -481,12 +497,13 @@ export class AudiencesRules {
         const value = params.value;
         const valueTo = params.valueTo;
         const windowDays = params.windowDays;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/rules/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/rules/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof audienceId !== 'undefined') {
             apiPayload['audience_id'] = audienceId;
@@ -530,7 +547,11 @@ export class AudiencesRules {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

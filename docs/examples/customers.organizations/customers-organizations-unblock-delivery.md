@@ -11,7 +11,8 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsUnblockDelivery({
     id: '',
-    note: ''
+    note: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

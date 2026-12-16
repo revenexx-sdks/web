@@ -25,9 +25,9 @@ export class JourneysVersions {
      * @param {string} params.publishedBy - Keep only rows whose `published_by` equals this.
      * @param {string} params.notes - Keep only rows whose `notes` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.JourneyVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    journeysVersionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, state?: string, entryKey?: string, stepCount?: string, publishedBy?: string, notes?: string }): Promise<{}>;
+    journeysVersionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, state?: string, entryKey?: string, stepCount?: string, publishedBy?: string, notes?: string }): Promise<{ items?: Models.JourneyVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?journey_id=`.
      *
@@ -43,14 +43,14 @@ export class JourneysVersions {
      * @param {string} publishedBy - Keep only rows whose `published_by` equals this.
      * @param {string} notes - Keep only rows whose `notes` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.JourneyVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    journeysVersionsList(limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, state?: string, entryKey?: string, stepCount?: string, publishedBy?: string, notes?: string): Promise<{}>;
+    journeysVersionsList(limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, state?: string, entryKey?: string, stepCount?: string, publishedBy?: string, notes?: string): Promise<{ items?: Models.JourneyVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     journeysVersionsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, state?: string, entryKey?: string, stepCount?: string, publishedBy?: string, notes?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.JourneyVersion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, journeyId?: string, version?: string, state?: string, entryKey?: string, stepCount?: string, publishedBy?: string, notes?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -86,42 +86,21 @@ export class JourneysVersions {
 
         const apiPath = '/v1/journeys/versions';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof journeyId !== 'undefined') {
-            apiPayload['journey_id'] = journeyId;
-        }
-        if (typeof version !== 'undefined') {
-            apiPayload['version'] = version;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
-        if (typeof entryKey !== 'undefined') {
-            apiPayload['entry_key'] = entryKey;
-        }
-        if (typeof stepCount !== 'undefined') {
-            apiPayload['step_count'] = stepCount;
-        }
-        if (typeof publishedBy !== 'undefined') {
-            apiPayload['published_by'] = publishedBy;
-        }
-        if (typeof notes !== 'undefined') {
-            apiPayload['notes'] = notes;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "journey_id", journeyId);
+        Client.appendQuery(uri, "version", version);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "entry_key", entryKey);
+        Client.appendQuery(uri, "step_count", stepCount);
+        Client.appendQuery(uri, "published_by", publishedBy);
+        Client.appendQuery(uri, "notes", notes);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -166,11 +145,12 @@ export class JourneysVersions {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/journeys/versions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/journeys/versions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

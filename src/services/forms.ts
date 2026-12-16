@@ -34,9 +34,9 @@ export class Forms {
      * @param {number} params.offset - How many matching rows to skip. Page N is `offset = (N - 1) * limit`; `page.hasMore` says whether there is a next one.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultFormListFilter; items?: Models.Form[]; page?: Models.FormsPage }>}
      */
-    formsList(params?: { id?: string, name?: string, slug?: string, status?: FormStatus, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    formsList(params?: { id?: string, name?: string, slug?: string, status?: FormStatus, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.DefaultFormListFilter; items?: Models.Form[]; page?: Models.FormsPage }>;
     /**
      * The catalogue of forms this tenant has authored, a page at a time. A row is the whole form — `definition`, `settings`, `status`, `slug` — so a list read is not a summary view that has to be followed by a read per row.
      * 
@@ -56,14 +56,14 @@ export class Forms {
      * @param {number} offset - How many matching rows to skip. Page N is `offset = (N - 1) * limit`; `page.hasMore` says whether there is a next one.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultFormListFilter; items?: Models.Form[]; page?: Models.FormsPage }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsList(id?: string, name?: string, slug?: string, status?: FormStatus, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    formsList(id?: string, name?: string, slug?: string, status?: FormStatus, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.DefaultFormListFilter; items?: Models.Form[]; page?: Models.FormsPage }>;
     formsList(
         paramsOrFirst?: { id?: string, name?: string, slug?: string, status?: FormStatus, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (FormStatus)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultFormListFilter; items?: Models.Form[]; page?: Models.FormsPage }> {
         let params: { id?: string, name?: string, slug?: string, status?: FormStatus, campaignRef?: string, leadStage?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -99,42 +99,21 @@ export class Forms {
 
         const apiPath = '/v1/forms';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof slug !== 'undefined') {
-            apiPayload['slug'] = slug;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof campaignRef !== 'undefined') {
-            apiPayload['campaign_ref'] = campaignRef;
-        }
-        if (typeof leadStage !== 'undefined') {
-            apiPayload['lead_stage'] = leadStage;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "slug", slug);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "campaign_ref", campaignRef);
+        Client.appendQuery(uri, "lead_stage", leadStage);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -163,13 +142,18 @@ See the `FormKitNode` schema for what a node may carry.
 On the way IN a node is any object: this is unconstrained jsonb, FormKit owns the grammar, and the one rule this app applies is the tenant's `max_form_fields` ceiling counted over the nodes with a non-empty `name`. Anything that is not an array at all is a 400.
      * @param {string} params.leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} params.metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
-     * @param {object} params.settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
+     * @param {{ actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }} params.settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
      * @param {string} params.slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form. Optional on a create: left out, it is made from `name` — lowercase, umlauts spelled out, every other run of characters a hyphen — with `-2`, `-3` … appended when that slug is taken.
      * @param {FormStatus} params.status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Form>}
      */
-    formsCreate(params: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus }): Promise<Models.Form>;
+    formsCreate(params: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string }): Promise<Models.Form>;
     /**
      * A form is born a `draft` and stays off the storefront until somebody moves it to `live`, so creating one is safe: the cover BFF resolves live forms only, and nothing renders until the status says it may. `definition` may be omitted entirely — the row is then the empty shell the Form Builder fills in.
      * 
@@ -188,22 +172,27 @@ See the `FormKitNode` schema for what a node may carry.
 On the way IN a node is any object: this is unconstrained jsonb, FormKit owns the grammar, and the one rule this app applies is the tenant's `max_form_fields` ceiling counted over the nodes with a non-empty `name`. Anything that is not an array at all is a 400.
      * @param {string} leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
-     * @param {object} settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
+     * @param {{ actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }} settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
      * @param {string} slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form. Optional on a create: left out, it is made from `name` — lowercase, umlauts spelled out, every other run of characters a hyphen — with `-2`, `-3` … appended when that slug is taken.
      * @param {FormStatus} status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Form>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsCreate(name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus): Promise<Models.Form>;
+    formsCreate(name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string): Promise<Models.Form>;
     formsCreate(
-        paramsOrFirst: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus } | string,
-        ...rest: [(string)?, (object[])?, (string)?, (object)?, (object)?, (string)?, (FormStatus)?]    
+        paramsOrFirst: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object[])?, (string)?, (object)?, ({ actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null })?, (string)?, (FormStatus)?, (string)?]    
     ): Promise<Models.Form> {
-        let params: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus };
+        let params: { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: object, slug?: string, status?: FormStatus };
+            params = (paramsOrFirst || {}) as { name: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string };
         } else {
             params = {
                 name: paramsOrFirst as string,
@@ -211,9 +200,10 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
                 definition: rest[1] as object[],
                 leadStage: rest[2] as string,
                 metadata: rest[3] as object,
-                settings: rest[4] as object,
+                settings: rest[4] as { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null },
                 slug: rest[5] as string,
-                status: rest[6] as FormStatus            
+                status: rest[6] as FormStatus,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -225,6 +215,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         const settings = params.settings;
         const slug = params.slug;
         const status = params.status;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');
@@ -259,7 +250,11 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -309,12 +304,11 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
 
         const apiPath = '/v1/forms/blocks';
         const apiPayload: Payload = {};
-        if (typeof subscriptionType !== 'undefined') {
-            apiPayload['subscription_type'] = subscriptionType;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "subscription_type", subscriptionType);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -332,16 +326,57 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * 
      * It seeds ONCE per tenant (4.0.0). The sample is created as a draft, and the app records that it did; a sample the merchant has rewritten is never overwritten, and one the merchant deleted is not put back — by this call or by a reinstall. A tenant that holds any form or submission already counts as seeded. The answer says what happened, slug by slug: `created` names what this call wrote, `existing` what is still there, `withheld` a sample seeded before and since deleted.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormDefaultsResult>}
      */
-    formsDefaults(): Promise<Models.FormDefaultsResult> {
+    formsDefaults(params?: { idempotencyKey?: string }): Promise<Models.FormDefaultsResult>;
+    /**
+     * Every tenant starts with one sample form so the Form Builder is never empty and there is a live render and submit target from the first minute — the `contact` slug the read examples throughout this document resolve against.
+     * 
+     * Normally nobody calls it. The same seeding runs on `app.installed`, so a tenant that has had the app for more than a moment already has the sample.
+     * 
+     * It seeds ONCE per tenant (4.0.0). The sample is created as a draft, and the app records that it did; a sample the merchant has rewritten is never overwritten, and one the merchant deleted is not put back — by this call or by a reinstall. A tenant that holds any form or submission already counts as seeded. The answer says what happened, slug by slug: `created` names what this call wrote, `existing` what is still there, `withheld` a sample seeded before and since deleted.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.FormDefaultsResult>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    formsDefaults(idempotencyKey?: string): Promise<Models.FormDefaultsResult>;
+    formsDefaults(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.FormDefaultsResult> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/forms/defaults';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -375,9 +410,9 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {number} params.offset - How many matching rows to skip. Page N is `offset = (N - 1) * limit`; `page.hasMore` says whether there is a next one.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultFormSubmissionListFilter; items?: Models.FormSubmission[]; page?: Models.FormsPage }>}
      */
-    formsSubmissionsList(params?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    formsSubmissionsList(params?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.DefaultFormSubmissionListFilter; items?: Models.FormSubmission[]; page?: Models.FormsPage }>;
     /**
      * The inbox: every submission this tenant has received, a page at a time. A row is the whole submission, `data` included, so the list is the inbox and the detail view at once — nothing has to be fetched per row to show what somebody wrote. Treat all of it as END-USER data.
      * 
@@ -401,14 +436,14 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {number} offset - How many matching rows to skip. Page N is `offset = (N - 1) * limit`; `page.hasMore` says whether there is a next one.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DefaultFormSubmissionListFilter; items?: Models.FormSubmission[]; page?: Models.FormsPage }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsList(id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    formsSubmissionsList(id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.DefaultFormSubmissionListFilter; items?: Models.FormSubmission[]; page?: Models.FormsPage }>;
     formsSubmissionsList(
         paramsOrFirst?: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (FormSubmissionStatus)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DefaultFormSubmissionListFilter; items?: Models.FormSubmission[]; page?: Models.FormsPage }> {
         let params: { id?: string, formId?: string, formSlug?: string, source?: string, status?: FormSubmissionStatus, contactId?: string, pageUrl?: string, campaignRef?: string, leadStage?: string, isPreview?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -452,54 +487,25 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
 
         const apiPath = '/v1/forms/submissions';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof formId !== 'undefined') {
-            apiPayload['form_id'] = formId;
-        }
-        if (typeof formSlug !== 'undefined') {
-            apiPayload['form_slug'] = formSlug;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof pageUrl !== 'undefined') {
-            apiPayload['page_url'] = pageUrl;
-        }
-        if (typeof campaignRef !== 'undefined') {
-            apiPayload['campaign_ref'] = campaignRef;
-        }
-        if (typeof leadStage !== 'undefined') {
-            apiPayload['lead_stage'] = leadStage;
-        }
-        if (typeof isPreview !== 'undefined') {
-            apiPayload['is_preview'] = isPreview;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "form_id", formId);
+        Client.appendQuery(uri, "form_slug", formSlug);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "page_url", pageUrl);
+        Client.appendQuery(uri, "campaign_ref", campaignRef);
+        Client.appendQuery(uri, "lead_stage", leadStage);
+        Client.appendQuery(uri, "is_preview", isPreview);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -529,7 +535,7 @@ The VALUE type follows the input type, which is why this object is not typed fur
 
 Two values are NOT here: the honeypot field, if the tenant configured one, is stripped before the row is written (it is a trap, not an answer the visitor gave), and the resolved notification recipient lives in `metadata`, not in what somebody typed.
      * @param {string} params.formId - The form this submission was made against. It is resolved at insert, so an id no form in this tenant holds is a 404 and nothing is stored — a submission with no form is a lead nobody can read. Required on a create: it is the only thing that says which form was filled in.
-     * @param {object} params.attribution - Create only: where the visitor came from — the storefront's attribution object, the same one a cart carries (UTM values, `click_id` with its `click_id_kind`, `consent: { ads, analytics, policy_version, purposes? }`). An unknown key, a click id without its kind or a malformed value is refused with 400 and the field named; nothing is stored then. Stored as `attribution`, and handed with each ticked consent to the consent app.
+     * @param {{ campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }} params.attribution - Create only: where the visitor came from — the storefront's attribution object, the same one a cart carries (UTM values, `click_id` with its `click_id_kind`, `consent: { ads, analytics, policy_version, purposes? }`). An unknown key, a click id without its kind or a malformed value is refused with 400 and the field named; nothing is stored then. Stored as `attribution`, and handed with each ticked consent to the consent app.
      * @param {string} params.campaignRef - Create only: the campaign the visitor came through, when the storefront resolved one from the UTM campaign. Used only when the form itself belongs to no campaign.
      * @param {string} params.ip - Create only: the visitor's address, handed to the consent app as proof of the opt-in and NOT stored on the submission.
      * @param {string} params.locale - Create only: the language the visitor read the form in — handed to the consent app for the confirmation mail.
@@ -538,10 +544,15 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {string} params.previewToken - Create only: the token of a preview grant from `POST /v1/forms/{id}/preview-grant`. With a valid one for this form, a draft form accepts the submission and it is recorded as a test submission (`is_preview: true`). A token that is expired, unknown or issued for another form is refused with 422, on a live form too. Not stored on the submission.
      * @param {string} params.source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {string} params.userAgent - Create only: the visitor's browser, handed to the consent app with the opt-in and NOT stored on the submission.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
      */
-    formsSubmissionsCreate(params: { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string }): Promise<Models.FormSubmission>;
+    formsSubmissionsCreate(params: { data: object, formId: string, attribution?: { campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string, idempotencyKey?: string }): Promise<Models.FormSubmission>;
     /**
      * The storefront's path, and the moment a lead enters the platform. A stored submission emits `form.submitted` onto the tenant event bus with the row itself as the payload — that is the event an Integration Studio workflow or a notification email listens to, and it is the only event this app raises about a submission. A call that is refused therefore leaves no trace anywhere: no row, and no automation that ever hears about it.
      * 
@@ -561,7 +572,7 @@ The VALUE type follows the input type, which is why this object is not typed fur
 
 Two values are NOT here: the honeypot field, if the tenant configured one, is stripped before the row is written (it is a trap, not an answer the visitor gave), and the resolved notification recipient lives in `metadata`, not in what somebody typed.
      * @param {string} formId - The form this submission was made against. It is resolved at insert, so an id no form in this tenant holds is a 404 and nothing is stored — a submission with no form is a lead nobody can read. Required on a create: it is the only thing that says which form was filled in.
-     * @param {object} attribution - Create only: where the visitor came from — the storefront's attribution object, the same one a cart carries (UTM values, `click_id` with its `click_id_kind`, `consent: { ads, analytics, policy_version, purposes? }`). An unknown key, a click id without its kind or a malformed value is refused with 400 and the field named; nothing is stored then. Stored as `attribution`, and handed with each ticked consent to the consent app.
+     * @param {{ campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }} attribution - Create only: where the visitor came from — the storefront's attribution object, the same one a cart carries (UTM values, `click_id` with its `click_id_kind`, `consent: { ads, analytics, policy_version, purposes? }`). An unknown key, a click id without its kind or a malformed value is refused with 400 and the field named; nothing is stored then. Stored as `attribution`, and handed with each ticked consent to the consent app.
      * @param {string} campaignRef - Create only: the campaign the visitor came through, when the storefront resolved one from the UTM campaign. Used only when the form itself belongs to no campaign.
      * @param {string} ip - Create only: the visitor's address, handed to the consent app as proof of the opt-in and NOT stored on the submission.
      * @param {string} locale - Create only: the language the visitor read the form in — handed to the consent app for the confirmation mail.
@@ -570,24 +581,29 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {string} previewToken - Create only: the token of a preview grant from `POST /v1/forms/{id}/preview-grant`. With a valid one for this form, a draft form accepts the submission and it is recorded as a test submission (`is_preview: true`). A token that is expired, unknown or issued for another form is refused with 422, on a live form too. Not stored on the submission.
      * @param {string} source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {string} userAgent - Create only: the visitor's browser, handed to the consent app with the opt-in and NOT stored on the submission.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsCreate(data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string): Promise<Models.FormSubmission>;
+    formsSubmissionsCreate(data: object, formId: string, attribution?: { campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string, idempotencyKey?: string): Promise<Models.FormSubmission>;
     formsSubmissionsCreate(
-        paramsOrFirst: { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string } | object,
-        ...rest: [(string)?, (object)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
+        paramsOrFirst: { data: object, formId: string, attribution?: { campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string, idempotencyKey?: string } | object,
+        ...rest: [(string)?, ({ campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null })?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.FormSubmission> {
-        let params: { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string };
+        let params: { data: object, formId: string, attribution?: { campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'formId' in paramsOrFirst || 'attribution' in paramsOrFirst || 'campaignRef' in paramsOrFirst || 'ip' in paramsOrFirst || 'locale' in paramsOrFirst || 'metadata' in paramsOrFirst || 'pageUrl' in paramsOrFirst || 'previewToken' in paramsOrFirst || 'source' in paramsOrFirst || 'userAgent' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object, formId: string, attribution?: object, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'formId' in paramsOrFirst || 'attribution' in paramsOrFirst || 'campaignRef' in paramsOrFirst || 'ip' in paramsOrFirst || 'locale' in paramsOrFirst || 'metadata' in paramsOrFirst || 'pageUrl' in paramsOrFirst || 'previewToken' in paramsOrFirst || 'source' in paramsOrFirst || 'userAgent' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, formId: string, attribution?: { campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null }, campaignRef?: string, ip?: string, locale?: string, metadata?: object, pageUrl?: string, previewToken?: string, source?: string, userAgent?: string, idempotencyKey?: string };
         } else {
             params = {
                 data: paramsOrFirst as object,
                 formId: rest[0] as string,
-                attribution: rest[1] as object,
+                attribution: rest[1] as { campaign_ref?: string | null; click_id?: string | null; click_id_kind?: ('gclid' | 'fbclid' | 'li_fat_id' | 'msclkid') | null; consent?: ({ ads?: boolean; analytics?: boolean; policy_version?: string | null; purposes?: string[] }) | null; first_touch_at?: string | null; landing_url?: string | null; last_touch_at?: string | null; objection_notice_shown?: boolean; referrer?: string | null; utm_campaign?: string | null; utm_content?: string | null; utm_medium?: string | null; utm_source?: string | null; utm_term?: string | null },
                 campaignRef: rest[2] as string,
                 ip: rest[3] as string,
                 locale: rest[4] as string,
@@ -595,7 +611,8 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
                 pageUrl: rest[6] as string,
                 previewToken: rest[7] as string,
                 source: rest[8] as string,
-                userAgent: rest[9] as string            
+                userAgent: rest[9] as string,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -610,6 +627,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const previewToken = params.previewToken;
         const source = params.source;
         const userAgent = params.userAgent;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -656,7 +674,11 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -683,10 +705,15 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {boolean} params.isPreview - True narrows the sweep to test submissions from a form preview, and the floor is then preview_retention_days (default 7) instead of the strictest submission_retention_days: nobody's enquiry is in a test submission, so no market's promise binds it. False narrows it to real submissions under the usual floor. Omitted, the sweep takes both under the usual floor.
      * @param {number} params.olderThanDays - Age threshold. Omit to use the retention floor. A value BELOW the floor is raised to it — the setting is the floor, not a default, and the floor is the LONGEST submission_retention_days configured anywhere in the tenant (see the operation description).
      * @param {FormsSubmissionsPruneStatus} params.status - Narrow the sweep to one inbox status, e.g. 'spam'.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmissionPruneResult>}
      */
-    formsSubmissionsPrune(params?: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus }): Promise<Models.FormSubmissionPruneResult>;
+    formsSubmissionsPrune(params?: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus, idempotencyKey?: string }): Promise<Models.FormSubmissionPruneResult>;
     /**
      * The retention sweep. It deletes submissions the tenant has stopped promising to keep — everything older than `submission_retention_days` — and it is the one route in this app that reads that promise at all.
      * 
@@ -703,26 +730,32 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {boolean} isPreview - True narrows the sweep to test submissions from a form preview, and the floor is then preview_retention_days (default 7) instead of the strictest submission_retention_days: nobody's enquiry is in a test submission, so no market's promise binds it. False narrows it to real submissions under the usual floor. Omitted, the sweep takes both under the usual floor.
      * @param {number} olderThanDays - Age threshold. Omit to use the retention floor. A value BELOW the floor is raised to it — the setting is the floor, not a default, and the floor is the LONGEST submission_retention_days configured anywhere in the tenant (see the operation description).
      * @param {FormsSubmissionsPruneStatus} status - Narrow the sweep to one inbox status, e.g. 'spam'.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmissionPruneResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsPrune(dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus): Promise<Models.FormSubmissionPruneResult>;
+    formsSubmissionsPrune(dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus, idempotencyKey?: string): Promise<Models.FormSubmissionPruneResult>;
     formsSubmissionsPrune(
-        paramsOrFirst?: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus } | boolean,
-        ...rest: [(string)?, (boolean)?, (number)?, (FormsSubmissionsPruneStatus)?]    
+        paramsOrFirst?: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus, idempotencyKey?: string } | boolean,
+        ...rest: [(string)?, (boolean)?, (number)?, (FormsSubmissionsPruneStatus)?, (string)?]    
     ): Promise<Models.FormSubmissionPruneResult> {
-        let params: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus };
+        let params: { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus };
+            params = (paramsOrFirst || {}) as { dryRun?: boolean, formSlug?: string, isPreview?: boolean, olderThanDays?: number, status?: FormsSubmissionsPruneStatus, idempotencyKey?: string };
         } else {
             params = {
                 dryRun: paramsOrFirst as boolean,
                 formSlug: rest[0] as string,
                 isPreview: rest[1] as boolean,
                 olderThanDays: rest[2] as number,
-                status: rest[3] as FormsSubmissionsPruneStatus            
+                status: rest[3] as FormsSubmissionsPruneStatus,
+                idempotencyKey: rest[4] as string            
             };
         }
         
@@ -731,6 +764,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const isPreview = params.isPreview;
         const olderThanDays = params.olderThanDays;
         const status = params.status;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/forms/submissions/prune';
@@ -753,7 +787,11 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -772,10 +810,15 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * Nothing else is touched: the form keeps its `definition` and its other submissions. Reach for this for the one-off — an erasure request, a test row, a duplicate. For the many, use `POST /v1/forms/submissions/prune`, which previews before it acts and cannot go below the tenant's `submission_retention_days`; that floor does NOT apply here, so this route deletes a submission the retention policy would still be keeping. And if the point is to get a lead out of the inbox rather than out of the database, PUT its `status` to `archived` instead.
      *
      * @param {string} params.id - The submission, by id.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmissionDeleteResult>}
      */
-    formsSubmissionsDelete(params: { id: string }): Promise<Models.FormSubmissionDeleteResult>;
+    formsSubmissionsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.FormSubmissionDeleteResult>;
     /**
      * Removes one submission permanently. There is no soft delete anywhere in this app — no `deleted_at`, no trash, no undo — so the row and the end-user data in it are gone when this answers.
      * 
@@ -784,35 +827,47 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * Nothing else is touched: the form keeps its `definition` and its other submissions. Reach for this for the one-off — an erasure request, a test row, a duplicate. For the many, use `POST /v1/forms/submissions/prune`, which previews before it acts and cannot go below the tenant's `submission_retention_days`; that floor does NOT apply here, so this route deletes a submission the retention policy would still be keeping. And if the point is to get a lead out of the inbox rather than out of the database, PUT its `status` to `archived` instead.
      *
      * @param {string} id - The submission, by id.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmissionDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsDelete(id: string): Promise<Models.FormSubmissionDeleteResult>;
+    formsSubmissionsDelete(id: string, idempotencyKey?: string): Promise<Models.FormSubmissionDeleteResult>;
     formsSubmissionsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.FormSubmissionDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -871,11 +926,12 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -906,10 +962,15 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {object} params.metadata - Free-form metadata, yours to key as an integration needs. The resolved notification recipient is merged OVER it at insert, so `notify_email` and `notify_source` sent here are overwritten — see the `FormSubmissionMetadata` schema.
      * @param {string} params.source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {FormSubmissionStatus} params.status - Inbox triage. `new` until somebody opens it, then `read`, and `archived` once it is dealt with. `spam` is set by code in exactly one place — the honeypot, and only while the tenant's spam_handling is 'flag'; under 'reject' the submission is never stored at all. Default 'new'. Moves freely between the four in any direction, including back to 'new' — an inbox re-opens what it filed. Not settable on a create: a submission arrives 'new', or 'spam' when the honeypot caught it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
      */
-    formsSubmissionsUpdate(params: { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus }): Promise<Models.FormSubmission>;
+    formsSubmissionsUpdate(params: { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus, idempotencyKey?: string }): Promise<Models.FormSubmission>;
     /**
      * Triage, not correction. What this route is FOR is moving the inbox `status` — 'new' to 'read' as somebody opens the lead, 'archived' once it is dealt with, 'spam' for what the honeypot did not catch — and stamping whatever an integration keeps in `metadata`.
      * 
@@ -930,19 +991,24 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * @param {object} metadata - Free-form metadata, yours to key as an integration needs. The resolved notification recipient is merged OVER it at insert, so `notify_email` and `notify_source` sent here are overwritten — see the `FormSubmissionMetadata` schema.
      * @param {string} source - Where the submission came from. The storefront sends the `window.location.pathname` of the page that carried the form, so this is normally a path rather than an absolute URL; any other surface (an app, an import) puts its own name here. Null when the caller sent none. At most 2048 characters; a longer one is refused with 400 `source_too_long`.
      * @param {FormSubmissionStatus} status - Inbox triage. `new` until somebody opens it, then `read`, and `archived` once it is dealt with. `spam` is set by code in exactly one place — the honeypot, and only while the tenant's spam_handling is 'flag'; under 'reject' the submission is never stored at all. Default 'new'. Moves freely between the four in any direction, including back to 'new' — an inbox re-opens what it filed. Not settable on a create: a submission arrives 'new', or 'spam' when the honeypot caught it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormSubmission>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsSubmissionsUpdate(id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus): Promise<Models.FormSubmission>;
+    formsSubmissionsUpdate(id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus, idempotencyKey?: string): Promise<Models.FormSubmission>;
     formsSubmissionsUpdate(
-        paramsOrFirst: { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus } | string,
-        ...rest: [(object)?, (string)?, (string)?, (object)?, (string)?, (FormSubmissionStatus)?]    
+        paramsOrFirst: { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?, (string)?, (object)?, (string)?, (FormSubmissionStatus)?, (string)?]    
     ): Promise<Models.FormSubmission> {
-        let params: { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus };
+        let params: { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus };
+            params = (paramsOrFirst || {}) as { id: string, data?: object, formId?: string, formSlug?: string, metadata?: object, source?: string, status?: FormSubmissionStatus, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -951,7 +1017,8 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
                 formSlug: rest[2] as string,
                 metadata: rest[3] as object,
                 source: rest[4] as string,
-                status: rest[5] as FormSubmissionStatus            
+                status: rest[5] as FormSubmissionStatus,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -962,12 +1029,13 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const metadata = params.metadata;
         const source = params.source;
         const status = params.status;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/submissions/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             apiPayload['data'] = data;
@@ -990,7 +1058,11 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1049,18 +1121,13 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
 
         const apiPath = '/v1/forms/summary';
         const apiPayload: Payload = {};
-        if (typeof lang !== 'undefined') {
-            apiPayload['lang'] = lang;
-        }
-        if (typeof from !== 'undefined') {
-            apiPayload['from'] = from;
-        }
-        if (typeof to !== 'undefined') {
-            apiPayload['to'] = to;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+        Client.appendQuery(uri, "from", from);
+        Client.appendQuery(uri, "to", to);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1088,6 +1155,7 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1142,11 +1210,12 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/forms/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/forms/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1171,10 +1240,15 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * The policy is a guard on THIS route, not a database constraint: the cascade is what the database does on its own, and a client that removes the row by some other path gets it with nothing in front of it.
      *
      * @param {string} params.id - The form, by id.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormDeleteResult>}
      */
-    formsDelete(params: { id: string }): Promise<Models.FormDeleteResult>;
+    formsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.FormDeleteResult>;
     /**
      * Deleting a form deletes every submission it ever received.
      * 
@@ -1189,35 +1263,47 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
      * The policy is a guard on THIS route, not a database constraint: the cascade is what the database does on its own, and a client that removes the row by some other path gets it with nothing in front of it.
      *
      * @param {string} id - The form, by id.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsDelete(id: string): Promise<Models.FormDeleteResult>;
+    formsDelete(id: string, idempotencyKey?: string): Promise<Models.FormDeleteResult>;
     formsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.FormDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1272,11 +1358,12 @@ Two values are NOT here: the honeypot field, if the tenant configured one, is st
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1308,13 +1395,18 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {string} params.leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} params.metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
      * @param {string} params.name - What this form is called in the Cockpit's form list. Operator-facing only — the storefront never renders it, so renaming a form breaks no page.
-     * @param {object} params.settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
+     * @param {{ actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }} params.settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
      * @param {string} params.slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form.
      * @param {FormStatus} params.status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Form>}
      */
-    formsUpdate(params: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: object, slug?: string, status?: FormStatus }): Promise<Models.Form>;
+    formsUpdate(params: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string }): Promise<Models.Form>;
     /**
      * A partial update over everything a create may set — `definition`, `settings`, `status`, `name`, `slug`, `metadata` — where an omitted field keeps the value it has. It is the write behind the Form Builder's save, and equally behind the one-field change that publishes a form by moving `status` from `draft` to `live`. `updated_at` is stamped on every call, so it is the column an editor sorts by.
      * 
@@ -1336,22 +1428,27 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * @param {string} leadStage - The contact stage a sender is filed at in the customers app: a person not known yet is created at this stage, a subscriber (or a bare contact nobody placed) is moved to it, anybody further along is left where they are. Default 'lead'; a newsletter form says 'subscriber'; null means the form files no contact at all (an RMA form, a job application).
      * @param {object} metadata - Free-form metadata on the FORM, which this app neither reads nor writes: yours to key however an integration needs, stored and returned verbatim. (The metadata this app does write is on a SUBMISSION — see `FormSubmissionMetadata`.)
      * @param {string} name - What this form is called in the Cockpit's form list. Operator-facing only — the storefront never renders it, so renaming a form breaks no page.
-     * @param {object} settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
+     * @param {{ actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }} settings - Submit label, success message, the form's own recipient, and the keys the Cockpit's Form Builder writes (locales, default_locale, event_name, i18n, actions) — see the `FormSettings` schema for what each is read by. Any other key is refused with 400 `unknown_setting` naming it; a value of the wrong type with 400 `invalid_setting`; a `notify_email` that is not an e-mail address with 400 `invalid_recipient`. Nothing is required.
      * @param {string} slug - URL-safe identifier, unique per tenant. This is the name a storefront resolves a form by (`GET /v1/forms?slug=contact&status=live&limit=1`), so it is part of the page's contract: changing it changes which form a page renders. Lower-case letters, digits and inner hyphens. Taken already? That is the 409 — one slug answers for one form.
      * @param {FormStatus} status - Lifecycle. `draft` while it is being built; `live` once the storefront may render it — the cover BFF resolves live forms only, so a draft is a 404 on the storefront and never a broken page; `archived` for a form that is kept for its submissions but no longer offered. Default 'draft'.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Form>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsUpdate(id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: object, slug?: string, status?: FormStatus): Promise<Models.Form>;
+    formsUpdate(id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string): Promise<Models.Form>;
     formsUpdate(
-        paramsOrFirst: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: object, slug?: string, status?: FormStatus } | string,
-        ...rest: [(string)?, (object[])?, (string)?, (object)?, (string)?, (object)?, (string)?, (FormStatus)?]    
+        paramsOrFirst: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (object[])?, (string)?, (object)?, (string)?, ({ actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null })?, (string)?, (FormStatus)?, (string)?]    
     ): Promise<Models.Form> {
-        let params: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: object, slug?: string, status?: FormStatus };
+        let params: { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: object, slug?: string, status?: FormStatus };
+            params = (paramsOrFirst || {}) as { id: string, campaignRef?: string, definition?: object[], leadStage?: string, metadata?: object, name?: string, settings?: { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null }, slug?: string, status?: FormStatus, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1360,9 +1457,10 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
                 leadStage: rest[2] as string,
                 metadata: rest[3] as object,
                 name: rest[4] as string,
-                settings: rest[5] as object,
+                settings: rest[5] as { actions?: object[] | null; default_locale?: string | null; event_name?: string | null; i18n?: object | null; locales?: string[] | null; notify_email?: string | null; submit_label?: string | null; success_message?: string | null },
                 slug: rest[6] as string,
-                status: rest[7] as FormStatus            
+                status: rest[7] as FormStatus,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -1375,12 +1473,13 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         const settings = params.settings;
         const slug = params.slug;
         const status = params.status;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof campaignRef !== 'undefined') {
             apiPayload['campaign_ref'] = campaignRef;
@@ -1409,7 +1508,11 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1428,10 +1531,11 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * `elsewhere` names what other areas may do with a submission — an audience with a rule on this form, an automation starting on `form.submitted` — as hints: they are decided there and not known here. `advanced` holds the technical facts the screens used to lead with: the event, a custom event name, where the recipient comes from and the storefront hand-offs (webhook, entity).
      *
      * @param {string} params.id - The form, by id.
+     * @param {string} params.acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormAfterSubmit>}
      */
-    formsAfterSubmit(params: { id: string }): Promise<Models.FormAfterSubmit>;
+    formsAfterSubmit(params: { id: string, acceptLanguage?: string }): Promise<Models.FormAfterSubmit>;
     /**
      * What a submission to this form sets off, in plain words and in order — worded from the stored form alone, in the caller's language (`Accept-Language`: English when asked for, German otherwise).
      * 
@@ -1440,35 +1544,43 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * `elsewhere` names what other areas may do with a submission — an audience with a rule on this form, an automation starting on `form.submitted` — as hints: they are decided there and not known here. `advanced` holds the technical facts the screens used to lead with: the event, a custom event name, where the recipient comes from and the storefront hand-offs (webhook, entity).
      *
      * @param {string} id - The form, by id.
+     * @param {string} acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormAfterSubmit>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsAfterSubmit(id: string): Promise<Models.FormAfterSubmit>;
+    formsAfterSubmit(id: string, acceptLanguage?: string): Promise<Models.FormAfterSubmit>;
     formsAfterSubmit(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, acceptLanguage?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.FormAfterSubmit> {
-        let params: { id: string };
+        let params: { id: string, acceptLanguage?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, acceptLanguage?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                acceptLanguage: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const acceptLanguage = params.acceptLanguage;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/after-submit'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}/after-submit'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof acceptLanguage !== 'undefined') {
+            apiHeaders["Accept-Language"] = Client.simpleValue(acceptLanguage, false, false);
         }
 
         return this.client.call(
@@ -1485,45 +1597,54 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * `state` is `ok`, `warning` (shown, does not block) or `error` (blocks: no field asks anything, or a consent field nobody can be written to). An empty value is never `ok`. A gap carries an `action` (`label`, `route`) leading to where it is closed. The list is advisory: publishing a form refuses none of it.
      *
      * @param {string} params.id - The form, by id.
+     * @param {string} params.acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormChecklist>}
      */
-    formsChecklist(params: { id: string }): Promise<Models.FormChecklist>;
+    formsChecklist(params: { id: string, acceptLanguage?: string }): Promise<Models.FormChecklist>;
     /**
      * "Ready to go?" for one form, in the caller's language: `ready` and one item per thing a form needs — fields that ask something, an e-mail or phone input beside a consent field, a consent field, a thank-you text, a recipient, and the status.
      * 
      * `state` is `ok`, `warning` (shown, does not block) or `error` (blocks: no field asks anything, or a consent field nobody can be written to). An empty value is never `ok`. A gap carries an `action` (`label`, `route`) leading to where it is closed. The list is advisory: publishing a form refuses none of it.
      *
      * @param {string} id - The form, by id.
+     * @param {string} acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormChecklist>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsChecklist(id: string): Promise<Models.FormChecklist>;
+    formsChecklist(id: string, acceptLanguage?: string): Promise<Models.FormChecklist>;
     formsChecklist(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, acceptLanguage?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.FormChecklist> {
-        let params: { id: string };
+        let params: { id: string, acceptLanguage?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, acceptLanguage?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                acceptLanguage: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const acceptLanguage = params.acceptLanguage;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/checklist'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}/checklist'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof acceptLanguage !== 'undefined') {
+            apiHeaders["Accept-Language"] = Client.simpleValue(acceptLanguage, false, false);
         }
 
         return this.client.call(
@@ -1540,45 +1661,54 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * `rows` is a bar list (`label`, `value`, `display`, `sub`, `share`, a `footer` row for what was left out). The figures count at most the newest 5,000 submissions of the 60 days. `orders` is null: the orders that followed a submission are not counted yet.
      *
      * @param {string} params.id - The form, by id.
+     * @param {string} params.acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormFigures>}
      */
-    formsFigures(params: { id: string }): Promise<Models.FormFigures>;
+    formsFigures(params: { id: string, acceptLanguage?: string }): Promise<Models.FormFigures>;
     /**
      * Submissions in the last 30 days against the 30 days before, and how many of the recent ones ticked a consent — test submissions and spam left out and counted as left out. In the caller's language.
      * 
      * `rows` is a bar list (`label`, `value`, `display`, `sub`, `share`, a `footer` row for what was left out). The figures count at most the newest 5,000 submissions of the 60 days. `orders` is null: the orders that followed a submission are not counted yet.
      *
      * @param {string} id - The form, by id.
+     * @param {string} acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormFigures>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsFigures(id: string): Promise<Models.FormFigures>;
+    formsFigures(id: string, acceptLanguage?: string): Promise<Models.FormFigures>;
     formsFigures(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, acceptLanguage?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.FormFigures> {
-        let params: { id: string };
+        let params: { id: string, acceptLanguage?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, acceptLanguage?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                acceptLanguage: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const acceptLanguage = params.acceptLanguage;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/figures'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}/figures'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof acceptLanguage !== 'undefined') {
+            apiHeaders["Accept-Language"] = Client.simpleValue(acceptLanguage, false, false);
         }
 
         return this.client.call(
@@ -1598,10 +1728,15 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      *
      * @param {string} params.id - The form, by id.
      * @param {number} params.ttlHours - How long the token is valid, in hours. Default 72.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormPreviewGrant>}
      */
-    formsPreviewGrant(params: { id: string, ttlHours?: number }): Promise<Models.FormPreviewGrant>;
+    formsPreviewGrant(params: { id: string, ttlHours?: number, idempotencyKey?: string }): Promise<Models.FormPreviewGrant>;
     /**
      * A short-lived token that lets this form be test-submitted before it is live. A draft form refuses every submission; a submission that carries this token in `preview_token` is accepted and recorded as a test submission (`is_preview: true`), so an operator can try a form end to end, notifications included, before publishing it.
      * 
@@ -1611,34 +1746,41 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      *
      * @param {string} id - The form, by id.
      * @param {number} ttlHours - How long the token is valid, in hours. Default 72.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormPreviewGrant>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsPreviewGrant(id: string, ttlHours?: number): Promise<Models.FormPreviewGrant>;
+    formsPreviewGrant(id: string, ttlHours?: number, idempotencyKey?: string): Promise<Models.FormPreviewGrant>;
     formsPreviewGrant(
-        paramsOrFirst: { id: string, ttlHours?: number } | string,
-        ...rest: [(number)?]    
+        paramsOrFirst: { id: string, ttlHours?: number, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?]    
     ): Promise<Models.FormPreviewGrant> {
-        let params: { id: string, ttlHours?: number };
+        let params: { id: string, ttlHours?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, ttlHours?: number };
+            params = (paramsOrFirst || {}) as { id: string, ttlHours?: number, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                ttlHours: rest[0] as number            
+                ttlHours: rest[0] as number,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const ttlHours = params.ttlHours;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/preview-grant'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}/preview-grant'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof ttlHours !== 'undefined') {
             apiPayload['ttl_hours'] = ttlHours;
@@ -1646,7 +1788,11 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1697,11 +1843,12 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/preview-grants'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}/preview-grants'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1719,10 +1866,15 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      *
      * @param {string} params.id - The form, by id.
      * @param {string} params.grantId - The id of the grant, from the list or from the answer that issued it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormPreviewGrantRevoked>}
      */
-    formsPreviewGrantsRevoke(params: { id: string, grantId: string }): Promise<Models.FormPreviewGrantRevoked>;
+    formsPreviewGrantsRevoke(params: { id: string, grantId: string, idempotencyKey?: string }): Promise<Models.FormPreviewGrantRevoked>;
     /**
      * Ends one preview grant before it expires. From this answer on, a submission carrying its token is refused with 422 `preview_grant_invalid`, as a token nobody issued is.
      * 
@@ -1730,28 +1882,35 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      *
      * @param {string} id - The form, by id.
      * @param {string} grantId - The id of the grant, from the list or from the answer that issued it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormPreviewGrantRevoked>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsPreviewGrantsRevoke(id: string, grantId: string): Promise<Models.FormPreviewGrantRevoked>;
+    formsPreviewGrantsRevoke(id: string, grantId: string, idempotencyKey?: string): Promise<Models.FormPreviewGrantRevoked>;
     formsPreviewGrantsRevoke(
-        paramsOrFirst: { id: string, grantId: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, grantId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.FormPreviewGrantRevoked> {
-        let params: { id: string, grantId: string };
+        let params: { id: string, grantId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, grantId: string };
+            params = (paramsOrFirst || {}) as { id: string, grantId: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                grantId: rest[0] as string            
+                grantId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const grantId = params.grantId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1760,11 +1919,15 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
             throw new RevenexxException('Missing required parameter: "grantId"');
         }
 
-        const apiPath = '/v1/forms/{id}/preview-grants/{grant_id}'.replace('{id}', String(id)).replace('{grant_id}', String(grantId));
+        const apiPath = '/v1/forms/{id}/preview-grants/{grant_id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id))).replace('{grant_id}', encodeURIComponent(Client.simpleValue(grantId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1781,45 +1944,54 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
      * A form is embedded through the Experience Studio's Form block, which names it by `slug`; only a `live` form is `embeddable`. `link` is null: the storefront offers no page of its own per form, so there is no address to hand out. `preview_grants_active` counts the preview links that still open the form — never their tokens, which are shown once when issued (`POST /v1/forms/{id}/preview-grant`).
      *
      * @param {string} params.id - The form, by id.
+     * @param {string} params.acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormShare>}
      */
-    formsShare(params: { id: string }): Promise<Models.FormShare>;
+    formsShare(params: { id: string, acceptLanguage?: string }): Promise<Models.FormShare>;
     /**
      * How this form is put on a storefront page, and the slug and preview facts that belong with sharing rather than beside Save. In the caller's language.
      * 
      * A form is embedded through the Experience Studio's Form block, which names it by `slug`; only a `live` form is `embeddable`. `link` is null: the storefront offers no page of its own per form, so there is no address to hand out. `preview_grants_active` counts the preview links that still open the form — never their tokens, which are shown once when issued (`POST /v1/forms/{id}/preview-grant`).
      *
      * @param {string} id - The form, by id.
+     * @param {string} acceptLanguage - English when it starts with `en`, German otherwise.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FormShare>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    formsShare(id: string): Promise<Models.FormShare>;
+    formsShare(id: string, acceptLanguage?: string): Promise<Models.FormShare>;
     formsShare(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, acceptLanguage?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.FormShare> {
-        let params: { id: string };
+        let params: { id: string, acceptLanguage?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, acceptLanguage?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                acceptLanguage: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const acceptLanguage = params.acceptLanguage;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/forms/{id}/share'.replace('{id}', String(id));
+        const apiPath = '/v1/forms/{id}/share'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof acceptLanguage !== 'undefined') {
+            apiHeaders["Accept-Language"] = Client.simpleValue(acceptLanguage, false, false);
         }
 
         return this.client.call(

@@ -11,7 +11,8 @@ const loyaltyReferrals = new LoyaltyReferrals(client);
 
 const result = await loyaltyReferrals.loyaltyReferralsReward({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

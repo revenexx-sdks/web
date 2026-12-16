@@ -11,7 +11,8 @@ const salesRepsPortal = new SalesRepsPortal(client);
 
 const result = await salesRepsPortal.salesRepsMyProfileUpdate({
     showsEmail: false, // optional
-    showsPhone: false // optional
+    showsPhone: false, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

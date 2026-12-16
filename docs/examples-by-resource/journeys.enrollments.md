@@ -77,7 +77,8 @@ const journeysEnrollments = new JourneysEnrollments(client);
 
 const result = await journeysEnrollments.journeysEnrollmentsExit({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const quotesPricing = new QuotesPricing(client);
 
 const result = await quotesPricing.quotesPricingExpire({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

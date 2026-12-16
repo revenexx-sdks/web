@@ -11,7 +11,8 @@ const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersReach({
     audienceIds: [],
-    channel: ChannelEnum.Email // optional
+    channel: ChannelEnum.Email, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

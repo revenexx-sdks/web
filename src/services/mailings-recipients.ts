@@ -26,9 +26,9 @@ export class MailingsRecipients {
      * @param {string} params.messageId - Keep only rows whose `message_id` equals this.
      * @param {string} params.variantId - Keep only rows whose `variant_id` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.MailingRecipient[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    mailingsRecipientsList(params?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string }): Promise<{}>;
+    mailingsRecipientsList(params?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string }): Promise<{ items?: Models.MailingRecipient[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Filter `?mailing_id=` for one mailing, `?outcome=` for one outcome. Written by the send pipeline only.
      *
@@ -45,14 +45,14 @@ export class MailingsRecipients {
      * @param {string} messageId - Keep only rows whose `message_id` equals this.
      * @param {string} variantId - Keep only rows whose `variant_id` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.MailingRecipient[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    mailingsRecipientsList(limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string): Promise<{}>;
+    mailingsRecipientsList(limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string): Promise<{ items?: Models.MailingRecipient[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     mailingsRecipientsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.MailingRecipient[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, contactId?: string, email?: string, outcome?: string, reason?: string, market?: string, messageId?: string, variantId?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -90,45 +90,22 @@ export class MailingsRecipients {
 
         const apiPath = '/v1/mailings/recipients';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof mailingId !== 'undefined') {
-            apiPayload['mailing_id'] = mailingId;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof email !== 'undefined') {
-            apiPayload['email'] = email;
-        }
-        if (typeof outcome !== 'undefined') {
-            apiPayload['outcome'] = outcome;
-        }
-        if (typeof reason !== 'undefined') {
-            apiPayload['reason'] = reason;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof messageId !== 'undefined') {
-            apiPayload['message_id'] = messageId;
-        }
-        if (typeof variantId !== 'undefined') {
-            apiPayload['variant_id'] = variantId;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "mailing_id", mailingId);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "email", email);
+        Client.appendQuery(uri, "outcome", outcome);
+        Client.appendQuery(uri, "reason", reason);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "message_id", messageId);
+        Client.appendQuery(uri, "variant_id", variantId);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -173,11 +150,12 @@ export class MailingsRecipients {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/mailings/recipients/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/mailings/recipients/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

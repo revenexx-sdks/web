@@ -10,7 +10,8 @@ const client = new Client()
 const prices = new Prices(client);
 
 const result = await prices.pricesListsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

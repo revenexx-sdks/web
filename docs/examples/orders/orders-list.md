@@ -57,7 +57,9 @@ const result = await orders.ordersList({
     updatedAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    surchargeTotal: 1.5, // optional
+    surchargeTaxAmount: 0.285 // optional
 });
 
 console.log(result);

@@ -10,7 +10,8 @@ const client = new Client()
 const customersFollowUps = new CustomersFollowUps(client);
 
 const result = await customersFollowUps.customersContactEventsDone({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

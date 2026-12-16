@@ -11,7 +11,8 @@ const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthMfaAuthenticatorDelete({
     challengeId: 'chl_19e0c4b7aa', // optional
-    code: '492018' // optional
+    code: '492018', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

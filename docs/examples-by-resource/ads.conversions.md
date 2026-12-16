@@ -81,7 +81,8 @@ const result = await adsConversions.adsConversionsResult({
     id: '',
     error: '', // optional
     externalRef: '', // optional
-    ok: true // optional
+    ok: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -104,7 +105,8 @@ const adsConversions = new AdsConversions(client);
 
 const result = await adsConversions.adsConversionsRetry({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

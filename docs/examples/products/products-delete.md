@@ -10,7 +10,8 @@ const client = new Client()
 const products = new Products(client);
 
 const result = await products.productsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

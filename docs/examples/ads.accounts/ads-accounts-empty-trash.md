@@ -9,7 +9,9 @@ const client = new Client()
 
 const adsAccounts = new AdsAccounts(client);
 
-const result = await adsAccounts.adsAccountsEmptyTrash();
+const result = await adsAccounts.adsAccountsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

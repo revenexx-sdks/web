@@ -10,7 +10,8 @@ const client = new Client()
 const loyaltyMemberships = new LoyaltyMemberships(client);
 
 const result = await loyaltyMemberships.loyaltyMembershipsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

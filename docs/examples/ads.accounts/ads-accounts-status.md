@@ -12,7 +12,8 @@ const adsAccounts = new AdsAccounts(client);
 const result = await adsAccounts.adsAccountsStatus({
     id: '',
     status: Status.Connected,
-    error: '' // optional
+    error: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -18,7 +18,8 @@ const result = await productsDataModel.productsFamilyAttributesCreate({
     requiredChannels: [
         "shop",
         "b2b"
-    ] // optional
+    ], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

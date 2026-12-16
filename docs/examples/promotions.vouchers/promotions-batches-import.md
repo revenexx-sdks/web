@@ -12,7 +12,8 @@ const promotionsVouchers = new PromotionsVouchers(client);
 const result = await promotionsVouchers.promotionsBatchesImport({
     id: '',
     codes: [],
-    usageLimit: 1 // optional
+    usageLimit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

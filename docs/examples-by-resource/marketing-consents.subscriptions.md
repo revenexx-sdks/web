@@ -19,7 +19,8 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
     token: '',
     ip: '203.0.113.7', // optional
     pageUrl: '', // optional
-    userAgent: '' // optional
+    userAgent: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -41,7 +42,8 @@ const client = new Client()
 const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client);
 
 const result = await marketingConsentsSubscriptions.marketingConsentsContactsLinkRun({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -65,7 +67,8 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 const result = await marketingConsentsSubscriptions.marketingConsentsEligibilityCheck({
     recipients: [],
     subscriptionType: 'newsletter',
-    channel: AudiencesRulesCreateChannel.Email // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -110,7 +113,8 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsPreferencesLinks({
     recipients: [],
-    channel: AudiencesRulesCreateChannel.Email // optional
+    channel: AudiencesRulesCreateChannel.Email, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -160,7 +164,8 @@ const result = await marketingConsentsSubscriptions.marketingConsentsPreferences
     ip: '', // optional
     locale: '', // optional
     unsubscribeAll: true, // optional
-    userAgent: '' // optional
+    userAgent: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -258,7 +263,8 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
     phone: '+4915112345678', // optional
     source: MarketingConsentsSubscriptionsRequestSource.Form, // optional
     sourceRef: 'form:5e6f7a8b-0000-4000-8000-000000000000', // optional
-    userAgent: '' // optional
+    userAgent: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -305,7 +311,8 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
     id: '',
     firstName: 'Anna', // optional
     lastName: 'Berger', // optional
-    organizationId: '' // optional
+    organizationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -328,7 +335,8 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptionsLinkContact({
     id: '',
-    contactId: ''
+    contactId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -351,7 +359,8 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptionsWithdraw({
     id: '',
-    reason: 'Telefonischer Widerruf am 18.10.' // optional
+    reason: 'Telefonischer Widerruf am 18.10.', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

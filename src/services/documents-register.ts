@@ -51,9 +51,9 @@ export class DocumentsRegister {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    documentsDocumentsList(params?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    documentsDocumentsList(params?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This is the list an account area reads: filter `?entity_type=order&entity_id=…` for one transaction's papers, `?kind=invoice` for one sort of record, `?number=` for the one a customer quoted. Read `visibility` before trusting the answer to be complete — a STOREFRONT caller (one acting for a buyer, or one asking with `?audience=customer`) is confined to the customer documents in the query itself, so an internal one is absent from `items` AND from `page.total`, which is what stops the count telling a buyer how many documents it is not being shown. The narrowing only ever narrows: `?visibility=internal` from such a caller answers the customer ones, not a 403. A document in the trash is left out unless an operator asks with `?trashed=only` or `?trashed=include`, and a storefront caller never sees one. A SALES USER (a caller the rep portal or the Sales Companion asserts) needs revenexx.documents.read, and is answered like a storefront caller — customer documents only, every kind — and on top of that only the documents of the organizations in that permission's data scope, as the gateway states it: their own customers, their team's or all. A document outside the scope is absent from a list and a 404 at its address.
      *
@@ -90,14 +90,14 @@ export class DocumentsRegister {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsList(id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string): Promise<{}>;
+    documentsDocumentsList(id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     documentsDocumentsList(
         paramsOrFirst?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (DocumentsDocumentsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (number)?, (string)?, (Visibility)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (DocumentTrashedMode)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -175,105 +175,42 @@ export class DocumentsRegister {
 
         const apiPath = '/v1/documents/documents';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof entityType !== 'undefined') {
-            apiPayload['entity_type'] = entityType;
-        }
-        if (typeof entityId !== 'undefined') {
-            apiPayload['entity_id'] = entityId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof number !== 'undefined') {
-            apiPayload['number'] = number;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof storageAssetId !== 'undefined') {
-            apiPayload['storage_asset_id'] = storageAssetId;
-        }
-        if (typeof deliveryPath !== 'undefined') {
-            apiPayload['delivery_path'] = deliveryPath;
-        }
-        if (typeof externalUrl !== 'undefined') {
-            apiPayload['external_url'] = externalUrl;
-        }
-        if (typeof filename !== 'undefined') {
-            apiPayload['filename'] = filename;
-        }
-        if (typeof contentType !== 'undefined') {
-            apiPayload['content_type'] = contentType;
-        }
-        if (typeof byteSize !== 'undefined') {
-            apiPayload['byte_size'] = byteSize;
-        }
-        if (typeof issuedAt !== 'undefined') {
-            apiPayload['issued_at'] = issuedAt;
-        }
-        if (typeof dueDate !== 'undefined') {
-            apiPayload['due_date'] = dueDate;
-        }
-        if (typeof totalAmount !== 'undefined') {
-            apiPayload['total_amount'] = totalAmount;
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof visibility !== 'undefined') {
-            apiPayload['visibility'] = visibility;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof deletedAt !== 'undefined') {
-            apiPayload['deleted_at'] = deletedAt;
-        }
-        if (typeof deletedBy !== 'undefined') {
-            apiPayload['deleted_by'] = deletedBy;
-        }
-        if (typeof deletedById !== 'undefined') {
-            apiPayload['deleted_by_id'] = deletedById;
-        }
-        if (typeof trashBatch !== 'undefined') {
-            apiPayload['trash_batch'] = trashBatch;
-        }
-        if (typeof purgeAt !== 'undefined') {
-            apiPayload['purge_at'] = purgeAt;
-        }
-        if (typeof purgeBlockedReason !== 'undefined') {
-            apiPayload['purge_blocked_reason'] = purgeBlockedReason;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "entity_type", entityType);
+        Client.appendQuery(uri, "entity_id", entityId);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "number", number);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "storage_asset_id", storageAssetId);
+        Client.appendQuery(uri, "delivery_path", deliveryPath);
+        Client.appendQuery(uri, "external_url", externalUrl);
+        Client.appendQuery(uri, "filename", filename);
+        Client.appendQuery(uri, "content_type", contentType);
+        Client.appendQuery(uri, "byte_size", byteSize);
+        Client.appendQuery(uri, "issued_at", issuedAt);
+        Client.appendQuery(uri, "due_date", dueDate);
+        Client.appendQuery(uri, "total_amount", totalAmount);
+        Client.appendQuery(uri, "currency", currency);
+        Client.appendQuery(uri, "visibility", visibility);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "deleted_at", deletedAt);
+        Client.appendQuery(uri, "deleted_by", deletedBy);
+        Client.appendQuery(uri, "deleted_by_id", deletedById);
+        Client.appendQuery(uri, "trash_batch", trashBatch);
+        Client.appendQuery(uri, "purge_at", purgeAt);
+        Client.appendQuery(uri, "purge_blocked_reason", purgeBlockedReason);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -309,10 +246,15 @@ export class DocumentsRegister {
      * @param {string} params.storageAssetId - The stable identity of the stored file, as the platform's storage service issued it. Required while `source` is 'storage' and null otherwise. It is the IDENTITY, not an address: it survives a move or a rename, which `delivery_path` does not, and it is what POST /documents/documents/{id}/link signs. The file is uploaded by whoever ISSUES the document — this app stores no bytes and has no upload route.
      * @param {number} params.totalAmount - The gross amount printed on the document, in `currency`. A COPY of what the document says, kept so a list can show it without fetching the file — it is not recomputed here and never corrects the document. Nullable: a delivery note carries no amount.
      * @param {DocumentVisibility} params.visibility - Who may read this document. 'customer' — the buyer may, which is what an account area shows and the column's default, because a document a finance system issues to a customer is the normal case. 'internal' — the merchant's side only: a margin sheet, a supplier confirmation, a credit note still being argued about. A storefront caller is confined to 'customer' IN THE QUERY, so an internal document is absent from its list, absent from its page total and answered 404 at its own address. This is the one value in this app that, set wrongly, shows a buyer another buyer's invoice. Defaults to 'customer'.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      */
-    documentsDocumentsCreate(params: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility }): Promise<Models.Document>;
+    documentsDocumentsCreate(params: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string }): Promise<Models.Document>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This route is written for a FEED, because a feed re-runs: a body carrying an `external_id` this tenant already holds UPDATES that document and answers 200, and a body with none is a plain create and answers 201. That is what stops a retry, a restart or a full re-sync showing a buyer one invoice three times; the unique index behind `external_id` is the net under it rather than the mechanism. Four fields are owed — `entity_type`, `entity_id`, `kind` and `filename` — and two are decided for you: `source` defaults to 'storage' and `visibility` to 'customer', because a document a finance system issues to a customer is the normal case. Three refusals are worth knowing before the first call: `entity_type` accepts `order` and nothing else yet and its refusal NAMES what it accepts, `kind` has to be one this tenant keeps (GET /documents/kinds) and its refusal lists them, and the byte binding is the database's — `source: 'storage'` needs a `storage_asset_id`, `source: 'external'` an `external_url`.
      *
@@ -338,19 +280,24 @@ export class DocumentsRegister {
      * @param {string} storageAssetId - The stable identity of the stored file, as the platform's storage service issued it. Required while `source` is 'storage' and null otherwise. It is the IDENTITY, not an address: it survives a move or a rename, which `delivery_path` does not, and it is what POST /documents/documents/{id}/link signs. The file is uploaded by whoever ISSUES the document — this app stores no bytes and has no upload route.
      * @param {number} totalAmount - The gross amount printed on the document, in `currency`. A COPY of what the document says, kept so a list can show it without fetching the file — it is not recomputed here and never corrects the document. Nullable: a delivery note carries no amount.
      * @param {DocumentVisibility} visibility - Who may read this document. 'customer' — the buyer may, which is what an account area shows and the column's default, because a document a finance system issues to a customer is the normal case. 'internal' — the merchant's side only: a margin sheet, a supplier confirmation, a credit note still being argued about. A storefront caller is confined to 'customer' IN THE QUERY, so an internal document is absent from its list, absent from its page total and answered 404 at its own address. This is the one value in this app that, set wrongly, shows a buyer another buyer's invoice. Defaults to 'customer'.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsCreate(entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility): Promise<Models.Document>;
+    documentsDocumentsCreate(entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string): Promise<Models.Document>;
     documentsDocumentsCreate(
-        paramsOrFirst: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility } | string,
-        ...rest: [(string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (object)?, (string)?, (string)?, (DocumentSource)?, (object)?, (string)?, (string)?, (number)?, (DocumentVisibility)?]    
+        paramsOrFirst: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (object)?, (string)?, (string)?, (DocumentSource)?, (object)?, (string)?, (string)?, (number)?, (DocumentVisibility)?, (string)?]    
     ): Promise<Models.Document> {
-        let params: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility };
+        let params: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility };
+            params = (paramsOrFirst || {}) as { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string };
         } else {
             params = {
                 entityId: paramsOrFirst as string,
@@ -374,7 +321,8 @@ export class DocumentsRegister {
                 sourceSyncedAt: rest[17] as string,
                 storageAssetId: rest[18] as string,
                 totalAmount: rest[19] as number,
-                visibility: rest[20] as DocumentVisibility            
+                visibility: rest[20] as DocumentVisibility,
+                idempotencyKey: rest[21] as string            
             };
         }
         
@@ -400,6 +348,7 @@ export class DocumentsRegister {
         const storageAssetId = params.storageAssetId;
         const totalAmount = params.totalAmount;
         const visibility = params.visibility;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof entityId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "entityId"');
@@ -485,7 +434,11 @@ export class DocumentsRegister {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -500,33 +453,46 @@ export class DocumentsRegister {
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Removes every register entry in the trash for good, oldest first, up to 1000 per call — the Cockpit's "empty the trash". What could not be deleted stays in the trash and is listed under `blocked` with the reason. The files are not touched.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentEmptyTrashResult>}
      */
-    documentsDocumentsEmptyTrash(params: { data: object }): Promise<Models.DocumentEmptyTrashResult>;
+    documentsDocumentsEmptyTrash(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentEmptyTrashResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Removes every register entry in the trash for good, oldest first, up to 1000 per call — the Cockpit's "empty the trash". What could not be deleted stays in the trash and is listed under `blocked` with the reason. The files are not touched.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentEmptyTrashResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsEmptyTrash(data: object): Promise<Models.DocumentEmptyTrashResult>;
+    documentsDocumentsEmptyTrash(data: object, idempotencyKey?: string): Promise<Models.DocumentEmptyTrashResult>;
     documentsDocumentsEmptyTrash(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentEmptyTrashResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -540,7 +506,11 @@ export class DocumentsRegister {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -555,33 +525,46 @@ export class DocumentsRegister {
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. The purge the nightly schedule runs, callable by hand: every document that went into the trash longer ago than the tenant's trash retention is deleted for good, and `purge_at` of the rest is brought in line with that retention. When the retention cannot be read the run does nothing and says so (`skipped: true`) — guessing would be the dangerous direction.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentPurgeResult>}
      */
-    documentsDocumentsPurge(params: { data: object }): Promise<Models.DocumentPurgeResult>;
+    documentsDocumentsPurge(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentPurgeResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. The purge the nightly schedule runs, callable by hand: every document that went into the trash longer ago than the tenant's trash retention is deleted for good, and `purge_at` of the rest is brought in line with that retention. When the retention cannot be read the run does nothing and says so (`skipped: true`) — guessing would be the dangerous direction.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentPurgeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsPurge(data: object): Promise<Models.DocumentPurgeResult>;
+    documentsDocumentsPurge(data: object, idempotencyKey?: string): Promise<Models.DocumentPurgeResult>;
     documentsDocumentsPurge(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentPurgeResult> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -595,7 +578,11 @@ export class DocumentsRegister {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -610,43 +597,60 @@ export class DocumentsRegister {
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Deleting is two steps. A live document goes into the TRASH: it stays where it is with `deleted_at` set, is left out of every list and every storefront answer, hands out no link and refuses edits — and POST /documents/documents/{id}/restore brings it back exactly as it was. A DELETE on a document that is already in the trash removes the register entry for good, and so do emptying the trash and the nightly purge once the tenant's trash retention (90 days unless the tenant set another) has passed. Neither step deletes the file: the bytes live in the platform's asset storage or on the tenant's own host, and this app has never held them. A feed re-sending a trashed document by its `external_id` is refused with 409 `in_trash` rather than reviving it.
      *
      * @param {string} params.id - The document to move to the trash, or — when it is already there — to delete for good.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentTrashResult>}
      */
-    documentsDocumentsDelete(params: { id: string }): Promise<Models.DocumentTrashResult>;
+    documentsDocumentsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentTrashResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Deleting is two steps. A live document goes into the TRASH: it stays where it is with `deleted_at` set, is left out of every list and every storefront answer, hands out no link and refuses edits — and POST /documents/documents/{id}/restore brings it back exactly as it was. A DELETE on a document that is already in the trash removes the register entry for good, and so do emptying the trash and the nightly purge once the tenant's trash retention (90 days unless the tenant set another) has passed. Neither step deletes the file: the bytes live in the platform's asset storage or on the tenant's own host, and this app has never held them. A feed re-sending a trashed document by its `external_id` is refused with 409 `in_trash` rather than reviving it.
      *
      * @param {string} id - The document to move to the trash, or — when it is already there — to delete for good.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentTrashResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsDelete(id: string): Promise<Models.DocumentTrashResult>;
+    documentsDocumentsDelete(id: string, idempotencyKey?: string): Promise<Models.DocumentTrashResult>;
     documentsDocumentsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentTrashResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -693,11 +697,12 @@ export class DocumentsRegister {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -734,10 +739,15 @@ export class DocumentsRegister {
      * @param {string} params.storageAssetId - The stable identity of the stored file, as the platform's storage service issued it. Required while `source` is 'storage' and null otherwise. It is the IDENTITY, not an address: it survives a move or a rename, which `delivery_path` does not, and it is what POST /documents/documents/{id}/link signs. The file is uploaded by whoever ISSUES the document — this app stores no bytes and has no upload route.
      * @param {number} params.totalAmount - The gross amount printed on the document, in `currency`. A COPY of what the document says, kept so a list can show it without fetching the file — it is not recomputed here and never corrects the document. Nullable: a delivery note carries no amount.
      * @param {DocumentVisibility} params.visibility - Who may read this document. 'customer' — the buyer may, which is what an account area shows and the column's default, because a document a finance system issues to a customer is the normal case. 'internal' — the merchant's side only: a margin sheet, a supplier confirmation, a credit note still being argued about. A storefront caller is confined to 'customer' IN THE QUERY, so an internal document is absent from its list, absent from its page total and answered 404 at its own address. This is the one value in this app that, set wrongly, shows a buyer another buyer's invoice. Defaults to 'customer'.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      */
-    documentsDocumentsUpdate(params: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility }): Promise<Models.Document>;
+    documentsDocumentsUpdate(params: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string }): Promise<Models.Document>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. A partial update: omitted fields keep their value, and a body carrying no field at all is refused rather than answered as a no-op. The provenance columns are the ones to leave alone — `source_data` holds the ETag a write-back to the issuing system has to return, and an edit here does not touch it, so what the source said survives being re-filed as internal. The same guards as the create apply to `entity_type`, `kind` and the byte binding, and an internal document is a 404 to a storefront caller here too.
      *
@@ -764,19 +774,24 @@ export class DocumentsRegister {
      * @param {string} storageAssetId - The stable identity of the stored file, as the platform's storage service issued it. Required while `source` is 'storage' and null otherwise. It is the IDENTITY, not an address: it survives a move or a rename, which `delivery_path` does not, and it is what POST /documents/documents/{id}/link signs. The file is uploaded by whoever ISSUES the document — this app stores no bytes and has no upload route.
      * @param {number} totalAmount - The gross amount printed on the document, in `currency`. A COPY of what the document says, kept so a list can show it without fetching the file — it is not recomputed here and never corrects the document. Nullable: a delivery note carries no amount.
      * @param {DocumentVisibility} visibility - Who may read this document. 'customer' — the buyer may, which is what an account area shows and the column's default, because a document a finance system issues to a customer is the normal case. 'internal' — the merchant's side only: a margin sheet, a supplier confirmation, a credit note still being argued about. A storefront caller is confined to 'customer' IN THE QUERY, so an internal document is absent from its list, absent from its page total and answered 404 at its own address. This is the one value in this app that, set wrongly, shows a buyer another buyer's invoice. Defaults to 'customer'.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsUpdate(id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility): Promise<Models.Document>;
+    documentsDocumentsUpdate(id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string): Promise<Models.Document>;
     documentsDocumentsUpdate(
-        paramsOrFirst: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility } | string,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (DocumentSource)?, (object)?, (string)?, (string)?, (number)?, (DocumentVisibility)?]    
+        paramsOrFirst: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (DocumentSource)?, (object)?, (string)?, (string)?, (number)?, (DocumentVisibility)?, (string)?]    
     ): Promise<Models.Document> {
-        let params: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility };
+        let params: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility };
+            params = (paramsOrFirst || {}) as { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -801,7 +816,8 @@ export class DocumentsRegister {
                 sourceSyncedAt: rest[18] as string,
                 storageAssetId: rest[19] as string,
                 totalAmount: rest[20] as number,
-                visibility: rest[21] as DocumentVisibility            
+                visibility: rest[21] as DocumentVisibility,
+                idempotencyKey: rest[22] as string            
             };
         }
         
@@ -828,12 +844,13 @@ export class DocumentsRegister {
         const storageAssetId = params.storageAssetId;
         const totalAmount = params.totalAmount;
         const visibility = params.visibility;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/documents/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof byteSize !== 'undefined') {
             apiPayload['byte_size'] = byteSize;
@@ -904,7 +921,11 @@ export class DocumentsRegister {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -919,43 +940,60 @@ export class DocumentsRegister {
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This is how the bytes are handed over, and the ONLY way: the storage bucket is private, so the answer is a signed URL valid for minutes, which the caller then fetches directly. Nothing streams through this app — a 40 MB invoice through a function with a 15-second timeout is a bad trade, and the signature is the authorisation, so proxying it would add a second copy of a check that is already in the URL. There is no upload route for the same reason in reverse: whoever ISSUES the document uploads it to POST /v1/storage/assets itself, takes the `ast_…` id back and records it here. It is a POST because each call mints a new signature with a new expiry, so the answer must not be cached. ⚠ The AUDIENCE RULE applies here exactly as it does at the document's own address: a storefront caller asking for a link to an `internal` document is answered 404 — not 403 — because a link is the one thing that would turn a guessed id into another buyer's invoice. An `external` document has no asset of ours to sign and is refused with its `external_url` instead. A SALES USER (a caller the rep portal or the Sales Companion asserts) needs revenexx.documents.read, and is answered like a storefront caller — customer documents only, every kind — and on top of that only the documents of the organizations in that permission's data scope, as the gateway states it: their own customers, their team's or all. A document outside the scope is absent from a list and a 404 at its address.
      *
      * @param {string} params.id - The document to mint a link for.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentLink>}
      */
-    documentsDocumentsLink(params: { id: string }): Promise<Models.DocumentLink>;
+    documentsDocumentsLink(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentLink>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This is how the bytes are handed over, and the ONLY way: the storage bucket is private, so the answer is a signed URL valid for minutes, which the caller then fetches directly. Nothing streams through this app — a 40 MB invoice through a function with a 15-second timeout is a bad trade, and the signature is the authorisation, so proxying it would add a second copy of a check that is already in the URL. There is no upload route for the same reason in reverse: whoever ISSUES the document uploads it to POST /v1/storage/assets itself, takes the `ast_…` id back and records it here. It is a POST because each call mints a new signature with a new expiry, so the answer must not be cached. ⚠ The AUDIENCE RULE applies here exactly as it does at the document's own address: a storefront caller asking for a link to an `internal` document is answered 404 — not 403 — because a link is the one thing that would turn a guessed id into another buyer's invoice. An `external` document has no asset of ours to sign and is refused with its `external_url` instead. A SALES USER (a caller the rep portal or the Sales Companion asserts) needs revenexx.documents.read, and is answered like a storefront caller — customer documents only, every kind — and on top of that only the documents of the organizations in that permission's data scope, as the gateway states it: their own customers, their team's or all. A document outside the scope is absent from a list and a 404 at its address.
      *
      * @param {string} id - The document to mint a link for.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentLink>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsLink(id: string): Promise<Models.DocumentLink>;
+    documentsDocumentsLink(id: string, idempotencyKey?: string): Promise<Models.DocumentLink>;
     documentsDocumentsLink(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentLink> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}/link'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/documents/{id}/link'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -970,43 +1008,60 @@ export class DocumentsRegister {
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Restoring clears the trash columns and nothing else: the document is back in the lists, in the storefront's answers and at its link exactly as it was before it was deleted.
      *
      * @param {string} params.id - The trashed document to restore.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentRestoreResult>}
      */
-    documentsDocumentsRestore(params: { id: string }): Promise<Models.DocumentRestoreResult>;
+    documentsDocumentsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentRestoreResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Restoring clears the trash columns and nothing else: the document is back in the lists, in the storefront's answers and at its link exactly as it was before it was deleted.
      *
      * @param {string} id - The trashed document to restore.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsRestore(id: string): Promise<Models.DocumentRestoreResult>;
+    documentsDocumentsRestore(id: string, idempotencyKey?: string): Promise<Models.DocumentRestoreResult>;
     documentsDocumentsRestore(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DocumentRestoreResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/documents/documents/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/documents/documents/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

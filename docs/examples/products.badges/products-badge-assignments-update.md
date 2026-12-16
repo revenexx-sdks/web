@@ -17,7 +17,8 @@ const result = await productsBadges.productsBadgeAssignmentsUpdate({
     sourceRef: 'PROMO-2026-XMAS', // optional
     validFrom: '2026-01-01T12:00:00Z', // optional
     validUntil: '2026-01-01T12:00:00Z', // optional
-    whileInStock: false // optional
+    whileInStock: false, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

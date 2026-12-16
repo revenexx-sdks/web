@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsRoster = new SalesRepsRoster(client);
 
 const result = await salesRepsRoster.salesRepsRepsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

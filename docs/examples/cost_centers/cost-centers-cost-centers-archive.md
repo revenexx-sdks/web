@@ -10,7 +10,8 @@ const client = new Client()
 const costCenters = new CostCenters(client);
 
 const result = await costCenters.costCentersCostCentersArchive({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -11,7 +11,8 @@ const punchout = new Punchout(client);
 
 const result = await punchout.punchoutSessionsReturn({
     psid: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

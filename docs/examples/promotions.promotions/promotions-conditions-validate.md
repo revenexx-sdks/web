@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PromotionsPromotions } from "@revenexx/sdk";
+import { Client, PromotionsPromotions, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -9,7 +9,17 @@ const client = new Client()
 
 const promotionsPromotions = new PromotionsPromotions(client);
 
-const result = await promotionsPromotions.promotionsConditionsValidate();
+const result = await promotionsPromotions.promotionsConditionsValidate({
+    compareValue: null, // optional
+    compareValueTo: null, // optional
+    comparison: '', // optional
+    depth: 1, // optional
+    kind: AudiencesRulesCreateKind.Group, // optional
+    matchMode: MatchMode.All, // optional
+    rightSubject: '', // optional
+    subject: '', // optional
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

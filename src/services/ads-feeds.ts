@@ -25,9 +25,9 @@ export class AdsFeeds {
      * @param {string} params.label - Keep only rows whose `label` equals this.
      * @param {string} params.active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.FeedRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsFeedsList(params?: { limit?: number, offset?: number, order?: string, id?: string, market?: string, destination?: string, feedId?: string, feedUrl?: string, label?: string, active?: string }): Promise<{}>;
+    adsFeedsList(params?: { limit?: number, offset?: number, order?: string, id?: string, market?: string, destination?: string, feedId?: string, feedUrl?: string, label?: string, active?: string }): Promise<{ items?: Models.FeedRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One reference per market and destination. The feed itself is built by the seo service.
      *
@@ -42,14 +42,14 @@ export class AdsFeeds {
      * @param {string} label - Keep only rows whose `label` equals this.
      * @param {string} active - Keep only rows whose `active` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.FeedRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsFeedsList(limit?: number, offset?: number, order?: string, id?: string, market?: string, destination?: string, feedId?: string, feedUrl?: string, label?: string, active?: string): Promise<{}>;
+    adsFeedsList(limit?: number, offset?: number, order?: string, id?: string, market?: string, destination?: string, feedId?: string, feedUrl?: string, label?: string, active?: string): Promise<{ items?: Models.FeedRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     adsFeedsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, market?: string, destination?: string, feedId?: string, feedUrl?: string, label?: string, active?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.FeedRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, market?: string, destination?: string, feedId?: string, feedUrl?: string, label?: string, active?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -83,39 +83,20 @@ export class AdsFeeds {
 
         const apiPath = '/v1/ads/feed-refs';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof destination !== 'undefined') {
-            apiPayload['destination'] = destination;
-        }
-        if (typeof feedId !== 'undefined') {
-            apiPayload['feed_id'] = feedId;
-        }
-        if (typeof feedUrl !== 'undefined') {
-            apiPayload['feed_url'] = feedUrl;
-        }
-        if (typeof label !== 'undefined') {
-            apiPayload['label'] = label;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "destination", destination);
+        Client.appendQuery(uri, "feed_id", feedId);
+        Client.appendQuery(uri, "feed_url", feedUrl);
+        Client.appendQuery(uri, "label", label);
+        Client.appendQuery(uri, "active", active);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -135,10 +116,15 @@ export class AdsFeeds {
      * @param {string} params.feedUrl - The feed address the platform fetches.
      * @param {string} params.label - A note for the merchant.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FeedRef>}
      */
-    adsFeedsCreate(params: { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any }): Promise<Models.FeedRef>;
+    adsFeedsCreate(params: { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any, idempotencyKey?: string }): Promise<Models.FeedRef>;
     /**
      *
      * @param {Destination} destination - `google_merchant_center`, `meta_catalog`, `linkedin` or `other`.
@@ -148,19 +134,24 @@ export class AdsFeeds {
      * @param {string} feedUrl - The feed address the platform fetches.
      * @param {string} label - A note for the merchant.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FeedRef>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsFeedsCreate(destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any): Promise<Models.FeedRef>;
+    adsFeedsCreate(destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any, idempotencyKey?: string): Promise<Models.FeedRef>;
     adsFeedsCreate(
-        paramsOrFirst: { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any } | Destination,
-        ...rest: [(string)?, (boolean)?, (string)?, (string)?, (string)?, (any)?]    
+        paramsOrFirst: { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any, idempotencyKey?: string } | Destination,
+        ...rest: [(string)?, (boolean)?, (string)?, (string)?, (string)?, (any)?, (string)?]    
     ): Promise<Models.FeedRef> {
-        let params: { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any };
+        let params: { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('destination' in paramsOrFirst || 'market' in paramsOrFirst || 'active' in paramsOrFirst || 'feedId' in paramsOrFirst || 'feedUrl' in paramsOrFirst || 'label' in paramsOrFirst || 'metadata' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('destination' in paramsOrFirst || 'market' in paramsOrFirst || 'active' in paramsOrFirst || 'feedId' in paramsOrFirst || 'feedUrl' in paramsOrFirst || 'label' in paramsOrFirst || 'metadata' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { destination: Destination, market: string, active?: boolean, feedId?: string, feedUrl?: string, label?: string, metadata?: any, idempotencyKey?: string };
         } else {
             params = {
                 destination: paramsOrFirst as Destination,
@@ -169,7 +160,8 @@ export class AdsFeeds {
                 feedId: rest[2] as string,
                 feedUrl: rest[3] as string,
                 label: rest[4] as string,
-                metadata: rest[5] as any            
+                metadata: rest[5] as any,
+                idempotencyKey: rest[6] as string            
             };
         }
         
@@ -180,6 +172,7 @@ export class AdsFeeds {
         const feedUrl = params.feedUrl;
         const label = params.label;
         const metadata = params.metadata;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof destination === 'undefined') {
             throw new RevenexxException('Missing required parameter: "destination"');
@@ -214,7 +207,11 @@ export class AdsFeeds {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -228,42 +225,59 @@ export class AdsFeeds {
     /**
      *
      * @param {string} params.id - The row id, as it came back from the list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    adsFeedsDelete(params: { id: string }): Promise<Models.DeleteResult>;
+    adsFeedsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsFeedsDelete(id: string): Promise<Models.DeleteResult>;
+    adsFeedsDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
     adsFeedsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.DeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/feed-refs/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/feed-refs/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -308,11 +322,12 @@ export class AdsFeeds {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/feed-refs/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/feed-refs/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -333,10 +348,15 @@ export class AdsFeeds {
      * @param {string} params.label - A note for the merchant.
      * @param {string} params.market - The market code.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FeedRef>}
      */
-    adsFeedsUpdate(params: { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any }): Promise<Models.FeedRef>;
+    adsFeedsUpdate(params: { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any, idempotencyKey?: string }): Promise<Models.FeedRef>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
@@ -347,19 +367,24 @@ export class AdsFeeds {
      * @param {string} label - A note for the merchant.
      * @param {string} market - The market code.
      * @param {any} metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.FeedRef>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    adsFeedsUpdate(id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any): Promise<Models.FeedRef>;
+    adsFeedsUpdate(id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any, idempotencyKey?: string): Promise<Models.FeedRef>;
     adsFeedsUpdate(
-        paramsOrFirst: { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any } | string,
-        ...rest: [(boolean)?, (Destination)?, (string)?, (string)?, (string)?, (string)?, (any)?]    
+        paramsOrFirst: { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (Destination)?, (string)?, (string)?, (string)?, (string)?, (any)?, (string)?]    
     ): Promise<Models.FeedRef> {
-        let params: { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any };
+        let params: { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, destination?: Destination, feedId?: string, feedUrl?: string, label?: string, market?: string, metadata?: any, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -369,7 +394,8 @@ export class AdsFeeds {
                 feedUrl: rest[3] as string,
                 label: rest[4] as string,
                 market: rest[5] as string,
-                metadata: rest[6] as any            
+                metadata: rest[6] as any,
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -381,12 +407,13 @@ export class AdsFeeds {
         const label = params.label;
         const market = params.market;
         const metadata = params.metadata;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/ads/feed-refs/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/ads/feed-refs/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -412,7 +439,11 @@ export class AdsFeeds {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

@@ -17,7 +17,8 @@ const result = await productsDataModel.productsAssociationTypesCreate({
     labels: {
         "de": "Querverkauf",
         "en": "Cross-sell"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

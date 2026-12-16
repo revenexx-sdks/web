@@ -10,7 +10,8 @@ const client = new Client()
 const markets = new Markets(client);
 
 const result = await markets.marketsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

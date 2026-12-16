@@ -27,9 +27,9 @@ export class Avatars {
      * @param {number} params.height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {number} params.quality - Image quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetBrowser(params: { code: Code, width?: number, height?: number, quality?: number }): Promise<{}>;
+    avatarsGetBrowser(params: { code: Code, width?: number, height?: number, quality?: number }): Promise<ArrayBuffer>;
     /**
      * You can use this endpoint to show different browser icons to your users. The code argument receives the browser code as it appears in your user [GET /account/sessions](https://app.revenexx.com/docs/references/cloud/client-web/account#getSessions) endpoint. Use width, height and quality arguments to change the output settings.
      * 
@@ -40,14 +40,14 @@ export class Avatars {
      * @param {number} height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {number} quality - Image quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetBrowser(code: Code, width?: number, height?: number, quality?: number): Promise<{}>;
+    avatarsGetBrowser(code: Code, width?: number, height?: number, quality?: number): Promise<ArrayBuffer>;
     avatarsGetBrowser(
         paramsOrFirst: { code: Code, width?: number, height?: number, quality?: number } | Code,
         ...rest: [(number)?, (number)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { code: Code, width?: number, height?: number, quality?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('code' in paramsOrFirst || 'width' in paramsOrFirst || 'height' in paramsOrFirst || 'quality' in paramsOrFirst))) {
@@ -70,27 +70,23 @@ export class Avatars {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/avatars/browsers/{code}'.replace('{code}', String(code));
+        const apiPath = '/v1/avatars/browsers/{code}'.replace('{code}', encodeURIComponent(Client.simpleValue(code)));
         const apiPayload: Payload = {};
-        if (typeof width !== 'undefined') {
-            apiPayload['width'] = width;
-        }
-        if (typeof height !== 'undefined') {
-            apiPayload['height'] = height;
-        }
-        if (typeof quality !== 'undefined') {
-            apiPayload['quality'] = quality;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "width", width);
+        Client.appendQuery(uri, "height", height);
+        Client.appendQuery(uri, "quality", quality);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/png",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -105,9 +101,9 @@ export class Avatars {
      * @param {number} params.height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {number} params.quality - Image quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetCreditCard(params: { code: AvatarsGetCreditCardCode, width?: number, height?: number, quality?: number }): Promise<{}>;
+    avatarsGetCreditCard(params: { code: AvatarsGetCreditCardCode, width?: number, height?: number, quality?: number }): Promise<ArrayBuffer>;
     /**
      * The credit card endpoint will return you the icon of the credit card provider you need. Use width, height and quality arguments to change the output settings.
      * 
@@ -119,14 +115,14 @@ export class Avatars {
      * @param {number} height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {number} quality - Image quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetCreditCard(code: AvatarsGetCreditCardCode, width?: number, height?: number, quality?: number): Promise<{}>;
+    avatarsGetCreditCard(code: AvatarsGetCreditCardCode, width?: number, height?: number, quality?: number): Promise<ArrayBuffer>;
     avatarsGetCreditCard(
         paramsOrFirst: { code: AvatarsGetCreditCardCode, width?: number, height?: number, quality?: number } | AvatarsGetCreditCardCode,
         ...rest: [(number)?, (number)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { code: AvatarsGetCreditCardCode, width?: number, height?: number, quality?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('code' in paramsOrFirst || 'width' in paramsOrFirst || 'height' in paramsOrFirst || 'quality' in paramsOrFirst))) {
@@ -149,27 +145,23 @@ export class Avatars {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/avatars/credit-cards/{code}'.replace('{code}', String(code));
+        const apiPath = '/v1/avatars/credit-cards/{code}'.replace('{code}', encodeURIComponent(Client.simpleValue(code)));
         const apiPayload: Payload = {};
-        if (typeof width !== 'undefined') {
-            apiPayload['width'] = width;
-        }
-        if (typeof height !== 'undefined') {
-            apiPayload['height'] = height;
-        }
-        if (typeof quality !== 'undefined') {
-            apiPayload['quality'] = quality;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "width", width);
+        Client.appendQuery(uri, "height", height);
+        Client.appendQuery(uri, "quality", quality);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/png",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -184,9 +176,9 @@ export class Avatars {
      * @param {number} params.height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {number} params.quality - Image quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetFlag(params: { code: AvatarsGetFlagCode, width?: number, height?: number, quality?: number }): Promise<{}>;
+    avatarsGetFlag(params: { code: AvatarsGetFlagCode, width?: number, height?: number, quality?: number }): Promise<ArrayBuffer>;
     /**
      * You can use this endpoint to show different country flags icons to your users. The code argument receives the 2 letter country code. Use width, height and quality arguments to change the output settings. Country codes follow the [ISO 3166-1](https://en.wikipedia.org/wiki/ISO_3166-1) standard.
      * 
@@ -198,14 +190,14 @@ export class Avatars {
      * @param {number} height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {number} quality - Image quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetFlag(code: AvatarsGetFlagCode, width?: number, height?: number, quality?: number): Promise<{}>;
+    avatarsGetFlag(code: AvatarsGetFlagCode, width?: number, height?: number, quality?: number): Promise<ArrayBuffer>;
     avatarsGetFlag(
         paramsOrFirst: { code: AvatarsGetFlagCode, width?: number, height?: number, quality?: number } | AvatarsGetFlagCode,
         ...rest: [(number)?, (number)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { code: AvatarsGetFlagCode, width?: number, height?: number, quality?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('code' in paramsOrFirst || 'width' in paramsOrFirst || 'height' in paramsOrFirst || 'quality' in paramsOrFirst))) {
@@ -228,27 +220,23 @@ export class Avatars {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/avatars/flags/{code}'.replace('{code}', String(code));
+        const apiPath = '/v1/avatars/flags/{code}'.replace('{code}', encodeURIComponent(Client.simpleValue(code)));
         const apiPayload: Payload = {};
-        if (typeof width !== 'undefined') {
-            apiPayload['width'] = width;
-        }
-        if (typeof height !== 'undefined') {
-            apiPayload['height'] = height;
-        }
-        if (typeof quality !== 'undefined') {
-            apiPayload['quality'] = quality;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "width", width);
+        Client.appendQuery(uri, "height", height);
+        Client.appendQuery(uri, "quality", quality);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/png",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -263,9 +251,9 @@ export class Avatars {
      * @param {number} params.width - Resize preview image width, Pass an integer between 0 to 2000. Defaults to 400.
      * @param {number} params.height - Resize preview image height, Pass an integer between 0 to 2000. Defaults to 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetImage(params: { url: string, width?: number, height?: number }): Promise<{}>;
+    avatarsGetImage(params: { url: string, width?: number, height?: number }): Promise<ArrayBuffer>;
     /**
      * Use this endpoint to fetch a remote image URL and crop it to any image size you want. This endpoint is very useful if you need to crop and display remote images in your app or in case you want to make sure a 3rd party image is properly served using a TLS protocol.
      * 
@@ -277,14 +265,14 @@ export class Avatars {
      * @param {number} width - Resize preview image width, Pass an integer between 0 to 2000. Defaults to 400.
      * @param {number} height - Resize preview image height, Pass an integer between 0 to 2000. Defaults to 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetImage(url: string, width?: number, height?: number): Promise<{}>;
+    avatarsGetImage(url: string, width?: number, height?: number): Promise<ArrayBuffer>;
     avatarsGetImage(
         paramsOrFirst: { url: string, width?: number, height?: number } | string,
         ...rest: [(number)?, (number)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { url: string, width?: number, height?: number };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -307,25 +295,21 @@ export class Avatars {
 
         const apiPath = '/v1/avatars/image';
         const apiPayload: Payload = {};
-        if (typeof url !== 'undefined') {
-            apiPayload['url'] = url;
-        }
-        if (typeof width !== 'undefined') {
-            apiPayload['width'] = width;
-        }
-        if (typeof height !== 'undefined') {
-            apiPayload['height'] = height;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "url", url);
+        Client.appendQuery(uri, "width", width);
+        Client.appendQuery(uri, "height", height);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/*",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -342,9 +326,9 @@ export class Avatars {
      * @param {number} params.height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {string} params.background - Changes background color. By default a random color will be picked and stay will persistent to the given name.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetInitials(params?: { name?: string, width?: number, height?: number, background?: string }): Promise<{}>;
+    avatarsGetInitials(params?: { name?: string, width?: number, height?: number, background?: string }): Promise<ArrayBuffer>;
     /**
      * Use this endpoint to show your user initials avatar icon on your website or app. By default, this route will try to print your logged-in user name or email initials. You can also overwrite the user name if you pass the 'name' parameter. If no name is given and no user is logged, an empty avatar will be returned.
      * 
@@ -358,14 +342,14 @@ export class Avatars {
      * @param {number} height - Image height. Pass an integer between 0 to 2000. Defaults to 100.
      * @param {string} background - Changes background color. By default a random color will be picked and stay will persistent to the given name.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetInitials(name?: string, width?: number, height?: number, background?: string): Promise<{}>;
+    avatarsGetInitials(name?: string, width?: number, height?: number, background?: string): Promise<ArrayBuffer>;
     avatarsGetInitials(
         paramsOrFirst?: { name?: string, width?: number, height?: number, background?: string } | string,
         ...rest: [(number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { name?: string, width?: number, height?: number, background?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -387,28 +371,22 @@ export class Avatars {
 
         const apiPath = '/v1/avatars/initials';
         const apiPayload: Payload = {};
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof width !== 'undefined') {
-            apiPayload['width'] = width;
-        }
-        if (typeof height !== 'undefined') {
-            apiPayload['height'] = height;
-        }
-        if (typeof background !== 'undefined') {
-            apiPayload['background'] = background;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "width", width);
+        Client.appendQuery(uri, "height", height);
+        Client.appendQuery(uri, "background", background);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/png",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -421,9 +399,9 @@ export class Avatars {
      * @param {number} params.margin - Margin from edge. Pass an integer between 0 to 10. Defaults to 1.
      * @param {boolean} params.download - Return resulting image with 'Content-Disposition: attachment ' headers for the browser to start downloading it. Pass 0 for no header, or 1 for otherwise. Default value is set to 0.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetQR(params: { text: string, size?: number, margin?: number, download?: boolean }): Promise<{}>;
+    avatarsGetQR(params: { text: string, size?: number, margin?: number, download?: boolean }): Promise<ArrayBuffer>;
     /**
      * Converts a given plain text to a QR code image. You can use the query parameters to change the size and style of the resulting image.
      * 
@@ -433,14 +411,14 @@ export class Avatars {
      * @param {number} margin - Margin from edge. Pass an integer between 0 to 10. Defaults to 1.
      * @param {boolean} download - Return resulting image with 'Content-Disposition: attachment ' headers for the browser to start downloading it. Pass 0 for no header, or 1 for otherwise. Default value is set to 0.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetQR(text: string, size?: number, margin?: number, download?: boolean): Promise<{}>;
+    avatarsGetQR(text: string, size?: number, margin?: number, download?: boolean): Promise<ArrayBuffer>;
     avatarsGetQR(
         paramsOrFirst: { text: string, size?: number, margin?: number, download?: boolean } | string,
         ...rest: [(number)?, (number)?, (boolean)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { text: string, size?: number, margin?: number, download?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -465,28 +443,22 @@ export class Avatars {
 
         const apiPath = '/v1/avatars/qr';
         const apiPayload: Payload = {};
-        if (typeof text !== 'undefined') {
-            apiPayload['text'] = text;
-        }
-        if (typeof size !== 'undefined') {
-            apiPayload['size'] = size;
-        }
-        if (typeof margin !== 'undefined') {
-            apiPayload['margin'] = margin;
-        }
-        if (typeof download !== 'undefined') {
-            apiPayload['download'] = download;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "text", text);
+        Client.appendQuery(uri, "size", size);
+        Client.appendQuery(uri, "margin", margin);
+        Client.appendQuery(uri, "download", download);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/png",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -518,9 +490,9 @@ export class Avatars {
      * @param {number} params.quality - Screenshot quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @param {Output} params.output - Output format type (jpeg, jpg, png, gif and webp).
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    avatarsGetScreenshot(params: { url: string, headers?: object, viewportWidth?: number, viewportHeight?: number, scale?: number, theme?: Theme, userAgent?: string, fullpage?: boolean, locale?: string, timezone?: Timezone, latitude?: number, longitude?: number, accuracy?: number, touch?: boolean, permissions?: Permissions[], sleep?: number, width?: number, height?: number, quality?: number, output?: Output }): Promise<{}>;
+    avatarsGetScreenshot(params: { url: string, headers?: object, viewportWidth?: number, viewportHeight?: number, scale?: number, theme?: Theme, userAgent?: string, fullpage?: boolean, locale?: string, timezone?: Timezone, latitude?: number, longitude?: number, accuracy?: number, touch?: boolean, permissions?: Permissions[], sleep?: number, width?: number, height?: number, quality?: number, output?: Output }): Promise<ArrayBuffer>;
     /**
      * Use this endpoint to capture a screenshot of any website URL. This endpoint uses a headless browser to render the webpage and capture it as an image.
      * 
@@ -549,14 +521,14 @@ export class Avatars {
      * @param {number} quality - Screenshot quality. Pass an integer between 0 to 100. Defaults to keep existing image quality.
      * @param {Output} output - Output format type (jpeg, jpg, png, gif and webp).
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    avatarsGetScreenshot(url: string, headers?: object, viewportWidth?: number, viewportHeight?: number, scale?: number, theme?: Theme, userAgent?: string, fullpage?: boolean, locale?: string, timezone?: Timezone, latitude?: number, longitude?: number, accuracy?: number, touch?: boolean, permissions?: Permissions[], sleep?: number, width?: number, height?: number, quality?: number, output?: Output): Promise<{}>;
+    avatarsGetScreenshot(url: string, headers?: object, viewportWidth?: number, viewportHeight?: number, scale?: number, theme?: Theme, userAgent?: string, fullpage?: boolean, locale?: string, timezone?: Timezone, latitude?: number, longitude?: number, accuracy?: number, touch?: boolean, permissions?: Permissions[], sleep?: number, width?: number, height?: number, quality?: number, output?: Output): Promise<ArrayBuffer>;
     avatarsGetScreenshot(
         paramsOrFirst: { url: string, headers?: object, viewportWidth?: number, viewportHeight?: number, scale?: number, theme?: Theme, userAgent?: string, fullpage?: boolean, locale?: string, timezone?: Timezone, latitude?: number, longitude?: number, accuracy?: number, touch?: boolean, permissions?: Permissions[], sleep?: number, width?: number, height?: number, quality?: number, output?: Output } | string,
         ...rest: [(object)?, (number)?, (number)?, (number)?, (Theme)?, (string)?, (boolean)?, (string)?, (Timezone)?, (number)?, (number)?, (number)?, (boolean)?, (Permissions[])?, (number)?, (number)?, (number)?, (number)?, (Output)?]    
-    ): Promise<{}> {
+    ): Promise<ArrayBuffer> {
         let params: { url: string, headers?: object, viewportWidth?: number, viewportHeight?: number, scale?: number, theme?: Theme, userAgent?: string, fullpage?: boolean, locale?: string, timezone?: Timezone, latitude?: number, longitude?: number, accuracy?: number, touch?: boolean, permissions?: Permissions[], sleep?: number, width?: number, height?: number, quality?: number, output?: Output };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -613,76 +585,38 @@ export class Avatars {
 
         const apiPath = '/v1/avatars/screenshots';
         const apiPayload: Payload = {};
-        if (typeof url !== 'undefined') {
-            apiPayload['url'] = url;
-        }
-        if (typeof headers !== 'undefined') {
-            apiPayload['headers'] = headers;
-        }
-        if (typeof viewportWidth !== 'undefined') {
-            apiPayload['viewportWidth'] = viewportWidth;
-        }
-        if (typeof viewportHeight !== 'undefined') {
-            apiPayload['viewportHeight'] = viewportHeight;
-        }
-        if (typeof scale !== 'undefined') {
-            apiPayload['scale'] = scale;
-        }
-        if (typeof theme !== 'undefined') {
-            apiPayload['theme'] = theme;
-        }
-        if (typeof userAgent !== 'undefined') {
-            apiPayload['userAgent'] = userAgent;
-        }
-        if (typeof fullpage !== 'undefined') {
-            apiPayload['fullpage'] = fullpage;
-        }
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
-        if (typeof timezone !== 'undefined') {
-            apiPayload['timezone'] = timezone;
-        }
-        if (typeof latitude !== 'undefined') {
-            apiPayload['latitude'] = latitude;
-        }
-        if (typeof longitude !== 'undefined') {
-            apiPayload['longitude'] = longitude;
-        }
-        if (typeof accuracy !== 'undefined') {
-            apiPayload['accuracy'] = accuracy;
-        }
-        if (typeof touch !== 'undefined') {
-            apiPayload['touch'] = touch;
-        }
-        if (typeof permissions !== 'undefined') {
-            apiPayload['permissions'] = permissions;
-        }
-        if (typeof sleep !== 'undefined') {
-            apiPayload['sleep'] = sleep;
-        }
-        if (typeof width !== 'undefined') {
-            apiPayload['width'] = width;
-        }
-        if (typeof height !== 'undefined') {
-            apiPayload['height'] = height;
-        }
-        if (typeof quality !== 'undefined') {
-            apiPayload['quality'] = quality;
-        }
-        if (typeof output !== 'undefined') {
-            apiPayload['output'] = output;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "url", url);
+        Client.appendQuery(uri, "headers", headers);
+        Client.appendQuery(uri, "viewportWidth", viewportWidth);
+        Client.appendQuery(uri, "viewportHeight", viewportHeight);
+        Client.appendQuery(uri, "scale", scale);
+        Client.appendQuery(uri, "theme", theme);
+        Client.appendQuery(uri, "userAgent", userAgent);
+        Client.appendQuery(uri, "fullpage", fullpage);
+        Client.appendQuery(uri, "locale", locale);
+        Client.appendQuery(uri, "timezone", timezone);
+        Client.appendQuery(uri, "latitude", latitude);
+        Client.appendQuery(uri, "longitude", longitude);
+        Client.appendQuery(uri, "accuracy", accuracy);
+        Client.appendQuery(uri, "touch", touch);
+        Client.appendQuery(uri, "permissions", permissions);
+        Client.appendQuery(uri, "sleep", sleep);
+        Client.appendQuery(uri, "width", width);
+        Client.appendQuery(uri, "height", height);
+        Client.appendQuery(uri, "quality", quality);
+        Client.appendQuery(uri, "output", output);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "image/png",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 }

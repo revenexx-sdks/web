@@ -10,7 +10,8 @@ const client = new Client()
 const productsCategories = new ProductsCategories(client);
 
 const result = await productsCategories.productsCategoriesRulesRecomputeAll({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

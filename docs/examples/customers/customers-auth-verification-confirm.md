@@ -11,7 +11,8 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthVerificationConfirm({
     secret: '',
-    userId: ''
+    userId: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

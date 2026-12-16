@@ -30,9 +30,9 @@ export class SalesRepsCoverage {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.AssignmentRoleFilter; items?: Models.AssignmentRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsAssignmentRolesList(params?: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsAssignmentRolesList(params?: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.AssignmentRoleFilter; items?: Models.AssignmentRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * An assignment role is one of the roles THIS TENANT keeps for what a rep does for a customer they carry — field sales, inside sales, a key-account desk, or whatever a merchant's own sales organisation distinguishes. A coverage row stores the `code`; this row carries the words a person reads for it and the tone a screen colours it in. The set is a table and not a fixed list because what those desks are called is the merchant's to state. This is the operator's view of the set — the rows, filterable and paged, in whatever order you ask for. A CLIENT that only wants to render a role does not want this route: GET /sales-reps/vocabularies/assignment-roles answers the same set keyed by code, ordered by `position`, with the titles per language already merged, and it is the shape every other vocabulary on this platform is read in. A tenant who has never been seeded reads an EMPTY list here, because the seed runs on install and on POST /sales-reps/assignment-roles/defaults; the vocabulary route seeds on an empty read and this one does not.
      *
@@ -51,14 +51,14 @@ export class SalesRepsCoverage {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.AssignmentRoleFilter; items?: Models.AssignmentRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentRolesList(id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsAssignmentRolesList(id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.AssignmentRoleFilter; items?: Models.AssignmentRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsAssignmentRolesList(
         paramsOrFirst?: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (boolean)?, (boolean)?, (Tone)?, (number)?, (boolean)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.AssignmentRoleFilter; items?: Models.AssignmentRole[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, code?: string, title?: string, description?: string, isDefault?: boolean, active?: boolean, tone?: Tone, position?: number, isSystem?: boolean, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -100,51 +100,24 @@ export class SalesRepsCoverage {
 
         const apiPath = '/v1/sales-reps/assignment-roles';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof title !== 'undefined') {
-            apiPayload['title'] = title;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof isDefault !== 'undefined') {
-            apiPayload['is_default'] = isDefault;
-        }
-        if (typeof active !== 'undefined') {
-            apiPayload['active'] = active;
-        }
-        if (typeof tone !== 'undefined') {
-            apiPayload['tone'] = tone;
-        }
-        if (typeof position !== 'undefined') {
-            apiPayload['position'] = position;
-        }
-        if (typeof isSystem !== 'undefined') {
-            apiPayload['is_system'] = isSystem;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "title", title);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "is_default", isDefault);
+        Client.appendQuery(uri, "active", active);
+        Client.appendQuery(uri, "tone", tone);
+        Client.appendQuery(uri, "position", position);
+        Client.appendQuery(uri, "is_system", isSystem);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -168,10 +141,15 @@ export class SalesRepsCoverage {
      * @param {object} params.labels - The title per language tag, as the tenant stored it. `title` is the same text in their working language, so a client reading one tag can ignore this. It is a jsonb column: answered, and NOT a query parameter — see the note on `metadata`.
      * @param {number} params.position - Where this role sits in the order a select offers the roles, ascending, ties broken by the code. It is presentation and nothing branches on it: a rep is not more senior for sorting first. Defaults to 0.
      * @param {Tone} params.tone - The semantic badge colour a screen renders this role in. The client owns what each tone looks like; this only says what the role MEANS — that the desk which visits the customer reads differently from the one that answers the phone. Defaults to neutral. Defaults to neutral.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentRole>}
      */
-    salesRepsAssignmentRolesCreate(params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone }): Promise<Models.AssignmentRole>;
+    salesRepsAssignmentRolesCreate(params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone, idempotencyKey?: string }): Promise<Models.AssignmentRole>;
     /**
      * An assignment role is one of the roles THIS TENANT keeps for what a rep does for a customer they carry — field sales, inside sales, a key-account desk, or whatever a merchant's own sales organisation distinguishes. A coverage row stores the `code`; this row carries the words a person reads for it and the tone a screen colours it in. The set is a table and not a fixed list because what those desks are called is the merchant's to state. Reach for this when a merchant's sales organisation distinguishes something the three seeded roles do not — a technical adviser, a branch counter, a desk that only handles framework terms. `code` and `title` are owed and the code should be treated as permanent: a coverage row stores it, nothing in the database points at it, so renaming it later leaves every row carrying the old one. Adding a role changes nothing on its own — a coverage row has to name it before it means anything, and the mapping from a source system's own values onto these codes is made where the import runs.
      *
@@ -185,19 +163,24 @@ export class SalesRepsCoverage {
      * @param {object} labels - The title per language tag, as the tenant stored it. `title` is the same text in their working language, so a client reading one tag can ignore this. It is a jsonb column: answered, and NOT a query parameter — see the note on `metadata`.
      * @param {number} position - Where this role sits in the order a select offers the roles, ascending, ties broken by the code. It is presentation and nothing branches on it: a rep is not more senior for sorting first. Defaults to 0.
      * @param {Tone} tone - The semantic badge colour a screen renders this role in. The client owns what each tone looks like; this only says what the role MEANS — that the desk which visits the customer reads differently from the one that answers the phone. Defaults to neutral. Defaults to neutral.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentRole>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentRolesCreate(code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone): Promise<Models.AssignmentRole>;
+    salesRepsAssignmentRolesCreate(code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone, idempotencyKey?: string): Promise<Models.AssignmentRole>;
     salesRepsAssignmentRolesCreate(
-        paramsOrFirst: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone } | string,
-        ...rest: [(string)?, (boolean)?, (string)?, (object)?, (boolean)?, (boolean)?, (object)?, (number)?, (Tone)?]    
+        paramsOrFirst: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (boolean)?, (string)?, (object)?, (boolean)?, (boolean)?, (object)?, (number)?, (Tone)?, (string)?]    
     ): Promise<Models.AssignmentRole> {
-        let params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone };
+        let params: { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone };
+            params = (paramsOrFirst || {}) as { code: string, title: string, active?: boolean, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, tone?: Tone, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -209,7 +192,8 @@ export class SalesRepsCoverage {
                 isSystem: rest[5] as boolean,
                 labels: rest[6] as object,
                 position: rest[7] as number,
-                tone: rest[8] as Tone            
+                tone: rest[8] as Tone,
+                idempotencyKey: rest[9] as string            
             };
         }
         
@@ -223,6 +207,7 @@ export class SalesRepsCoverage {
         const labels = params.labels;
         const position = params.position;
         const tone = params.tone;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -266,7 +251,11 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -281,33 +270,46 @@ export class SalesRepsCoverage {
      * Puts the three generic roles this app ships — `field_sales`, `inside_sales`, `key_account` — into a tenant that does not have them, and leaves alone every one they already do. Idempotent BY CODE: a role the merchant renamed, re-toned, reordered or retired is untouched, so calling it twice is free and calling it after a year changes nothing a merchant did. It exists because the platform's installed announcement does NOT reliably fire on a marketplace install, so anything that needs the set to be there calls this rather than trusting it. Nothing else is seeded — no rep and no coverage row, because a rep is somebody a merchant employs and an invented one would be a person nobody hired appearing on a customer record. None of the three carries `is_default`: which role an unmapped source value means is the tenant's to say, and a default seeded here would silently label every imported assignment.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentRoleDefaultsResponse>}
      */
-    salesRepsAssignmentRolesDefaults(params: { data: object }): Promise<Models.AssignmentRoleDefaultsResponse>;
+    salesRepsAssignmentRolesDefaults(params: { data: object, idempotencyKey?: string }): Promise<Models.AssignmentRoleDefaultsResponse>;
     /**
      * Puts the three generic roles this app ships — `field_sales`, `inside_sales`, `key_account` — into a tenant that does not have them, and leaves alone every one they already do. Idempotent BY CODE: a role the merchant renamed, re-toned, reordered or retired is untouched, so calling it twice is free and calling it after a year changes nothing a merchant did. It exists because the platform's installed announcement does NOT reliably fire on a marketplace install, so anything that needs the set to be there calls this rather than trusting it. Nothing else is seeded — no rep and no coverage row, because a rep is somebody a merchant employs and an invented one would be a person nobody hired appearing on a customer record. None of the three carries `is_default`: which role an unmapped source value means is the tenant's to say, and a default seeded here would silently label every imported assignment.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentRoleDefaultsResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentRolesDefaults(data: object): Promise<Models.AssignmentRoleDefaultsResponse>;
+    salesRepsAssignmentRolesDefaults(data: object, idempotencyKey?: string): Promise<Models.AssignmentRoleDefaultsResponse>;
     salesRepsAssignmentRolesDefaults(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.AssignmentRoleDefaultsResponse> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -321,7 +323,11 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -336,43 +342,60 @@ export class SalesRepsCoverage {
      * An assignment role is one of the roles THIS TENANT keeps for what a rep does for a customer they carry — field sales, inside sales, a key-account desk, or whatever a merchant's own sales organisation distinguishes. A coverage row stores the `code`; this row carries the words a person reads for it and the tone a screen colours it in. The set is a table and not a fixed list because what those desks are called is the merchant's to state. ⚠ What is NOT checked here is the thing that matters: a coverage row stores the CODE and not this id, so nothing refuses the delete while rows still carry it, and those rows keep a role code the vocabulary no longer resolves. The set is `closed`, so a client reads such a value as stale data rather than as a missing label — but it reads no title and no tone for it either, and a screen that was showing "Inside sales" starts showing a bare code. Move the rows onto another role first (PUT /sales-reps/assignments/{id}), or keep the role and switch it off with `active: false` (PUT /sales-reps/assignment-roles/{id}), which stops it being offered and leaves every row that carries it resolving. Deleting all of them is undone by the next read of GET /sales-reps/vocabularies/assignment-roles, which seeds the shipped set back into an empty table.
      *
      * @param {string} params.id - The row id of the role to remove, as the list answered it.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    salesRepsAssignmentRolesDelete(params: { id: string }): Promise<{}>;
+    salesRepsAssignmentRolesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * An assignment role is one of the roles THIS TENANT keeps for what a rep does for a customer they carry — field sales, inside sales, a key-account desk, or whatever a merchant's own sales organisation distinguishes. A coverage row stores the `code`; this row carries the words a person reads for it and the tone a screen colours it in. The set is a table and not a fixed list because what those desks are called is the merchant's to state. ⚠ What is NOT checked here is the thing that matters: a coverage row stores the CODE and not this id, so nothing refuses the delete while rows still carry it, and those rows keep a role code the vocabulary no longer resolves. The set is `closed`, so a client reads such a value as stale data rather than as a missing label — but it reads no title and no tone for it either, and a screen that was showing "Inside sales" starts showing a bare code. Move the rows onto another role first (PUT /sales-reps/assignments/{id}), or keep the role and switch it off with `active: false` (PUT /sales-reps/assignment-roles/{id}), which stops it being offered and leaves every row that carries it resolving. Deleting all of them is undone by the next read of GET /sales-reps/vocabularies/assignment-roles, which seeds the shipped set back into an empty table.
      *
      * @param {string} id - The row id of the role to remove, as the list answered it.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentRolesDelete(id: string): Promise<{}>;
+    salesRepsAssignmentRolesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     salesRepsAssignmentRolesDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/assignment-roles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignment-roles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -419,11 +442,12 @@ export class SalesRepsCoverage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/assignment-roles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignment-roles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -448,10 +472,15 @@ export class SalesRepsCoverage {
      * @param {number} params.position - Where this role sits in the order a select offers the roles, ascending, ties broken by the code. It is presentation and nothing branches on it: a rep is not more senior for sorting first. Defaults to 0.
      * @param {string} params.title - What this role is called, as a person reads it — the text a list or a badge shows. At least one character. It carries one language; the per-language forms are in `labels`.
      * @param {Tone} params.tone - The semantic badge colour a screen renders this role in. The client owns what each tone looks like; this only says what the role MEANS — that the desk which visits the customer reads differently from the one that answers the phone. Defaults to neutral. Defaults to neutral.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentRole>}
      */
-    salesRepsAssignmentRolesUpdate(params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone }): Promise<Models.AssignmentRole>;
+    salesRepsAssignmentRolesUpdate(params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone, idempotencyKey?: string }): Promise<Models.AssignmentRole>;
     /**
      * An assignment role is one of the roles THIS TENANT keeps for what a rep does for a customer they carry — field sales, inside sales, a key-account desk, or whatever a merchant's own sales organisation distinguishes. A coverage row stores the `code`; this row carries the words a person reads for it and the tone a screen colours it in. The set is a table and not a fixed list because what those desks are called is the merchant's to state. A partial update: omitted fields keep their value, and a body carrying no field at all is refused rather than answered as a no-op. The safe edits are the readable ones — `title`, `labels`, `description`, `descriptions`, `tone`, `position` — and they reach every screen at once, which is the point of the set living here. `code` is the one to leave alone: a coverage row stores it and nothing points at it, so moving it leaves every row that named the old value carrying a code the vocabulary no longer resolves. A role this app seeded may be edited exactly like one the tenant added; `is_system` records who put it there and licenses nothing. `active: false` retires a role without deleting it: coverage that carries it keeps it and its title still resolves, but no picker offers it and no new coverage is given it. That is the safe alternative to the delete. The one refusal is the default role, which has to stay active.
      *
@@ -466,19 +495,24 @@ export class SalesRepsCoverage {
      * @param {number} position - Where this role sits in the order a select offers the roles, ascending, ties broken by the code. It is presentation and nothing branches on it: a rep is not more senior for sorting first. Defaults to 0.
      * @param {string} title - What this role is called, as a person reads it — the text a list or a badge shows. At least one character. It carries one language; the per-language forms are in `labels`.
      * @param {Tone} tone - The semantic badge colour a screen renders this role in. The client owns what each tone looks like; this only says what the role MEANS — that the desk which visits the customer reads differently from the one that answers the phone. Defaults to neutral. Defaults to neutral.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentRole>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentRolesUpdate(id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone): Promise<Models.AssignmentRole>;
+    salesRepsAssignmentRolesUpdate(id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone, idempotencyKey?: string): Promise<Models.AssignmentRole>;
     salesRepsAssignmentRolesUpdate(
-        paramsOrFirst: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone } | string,
-        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (boolean)?, (boolean)?, (object)?, (number)?, (string)?, (Tone)?]    
+        paramsOrFirst: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?, (string)?, (object)?, (boolean)?, (boolean)?, (object)?, (number)?, (string)?, (Tone)?, (string)?]    
     ): Promise<Models.AssignmentRole> {
-        let params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone };
+        let params: { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone };
+            params = (paramsOrFirst || {}) as { id: string, active?: boolean, code?: string, description?: string, descriptions?: object, isDefault?: boolean, isSystem?: boolean, labels?: object, position?: number, title?: string, tone?: Tone, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -491,7 +525,8 @@ export class SalesRepsCoverage {
                 labels: rest[6] as object,
                 position: rest[7] as number,
                 title: rest[8] as string,
-                tone: rest[9] as Tone            
+                tone: rest[9] as Tone,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -506,12 +541,13 @@ export class SalesRepsCoverage {
         const position = params.position;
         const title = params.title;
         const tone = params.tone;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/assignment-roles/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignment-roles/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof active !== 'undefined') {
             apiPayload['active'] = active;
@@ -546,7 +582,11 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -570,9 +610,9 @@ export class SalesRepsCoverage {
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.AssignmentFilter; items?: Models.Assignment[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsAssignmentsList(params?: { id?: string, repCode?: string, organizationId?: string, role?: string, isPrimary?: boolean, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    salesRepsAssignmentsList(params?: { id?: string, repCode?: string, organizationId?: string, role?: string, isPrimary?: boolean, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.AssignmentFilter; items?: Models.Assignment[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * An assignment is one rep carrying one customer. The pair is the row and the pair is unique per tenant: a rep carries many organizations, an organization may have several reps, and the same pair cannot be recorded twice. Two columns say what the pair alone cannot: `role` is what the rep DOES for this customer, as one of the roles this tenant keeps, and `is_primary` marks THE responsible rep — at most one per customer. Read in either direction, and both are ordinary: `?rep_code=` is one rep's customers, `?organization_id=` is one customer's reps. The second is the reason this is a table and not a column on the organization — field sales plus inside sales share a customer, and a single column could hold only one of them. A deactivated rep's assignments are still here, and are not marked in any way: join the rep by code to find out whether the person is still working.
      *
@@ -586,14 +626,14 @@ export class SalesRepsCoverage {
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: Models.AssignmentFilter; items?: Models.Assignment[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentsList(id?: string, repCode?: string, organizationId?: string, role?: string, isPrimary?: boolean, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    salesRepsAssignmentsList(id?: string, repCode?: string, organizationId?: string, role?: string, isPrimary?: boolean, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.AssignmentFilter; items?: Models.Assignment[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsAssignmentsList(
         paramsOrFirst?: { id?: string, repCode?: string, organizationId?: string, role?: string, isPrimary?: boolean, createdAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (boolean)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: Models.AssignmentFilter; items?: Models.Assignment[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { id?: string, repCode?: string, organizationId?: string, role?: string, isPrimary?: boolean, createdAt?: string, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -625,36 +665,19 @@ export class SalesRepsCoverage {
 
         const apiPath = '/v1/sales-reps/assignments';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof repCode !== 'undefined') {
-            apiPayload['rep_code'] = repCode;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof role !== 'undefined') {
-            apiPayload['role'] = role;
-        }
-        if (typeof isPrimary !== 'undefined') {
-            apiPayload['is_primary'] = isPrimary;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "rep_code", repCode);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "role", role);
+        Client.appendQuery(uri, "is_primary", isPrimary);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -671,40 +694,52 @@ export class SalesRepsCoverage {
      * @param {string} params.organizationId - WHICH customer, as the customers app knows the organization. A create asks that app whether the organization exists and refuses one it does not have (400 `unknown_organization`); when the customers app cannot be asked, the write goes ahead unchecked, because one outage of another app must not fail a whole import.
      * @param {string} params.repCode - WHICH rep this row is about, by their `code` rather than by their row id. The code is what an ERP already holds, so an import can write this row before it has ever read an id out of this app. There is no foreign key behind it: the check is a membership test against the rep table on every write, and a code that names no rep is refused with 400 `unknown_rep`. It is also why a rep's code cannot be renamed and why a rep carrying rows here cannot be deleted.
      * @param {string} params.role - WHAT this rep does for this customer, as one of the roles this tenant keeps (GET /sales-reps/assignment-roles, or GET /sales-reps/vocabularies/assignment-roles for the same set with the words a person reads for it). Deliberately not free text and deliberately not an enum of this app's: a code the tenant does not keep is refused with 400 naming the ones they do, and the set itself is a table they extend, because what a merchant's own sales desks are called is theirs to state. NULL is the ordinary case rather than a gap — a source system delivers one responsible salesperson per debtor and no role whatever, so an imported assignment honestly carries none. It answers a different question from `is_primary`: this says what the rep DOES, that says which of several reps is the responsible one. Optional: omit it and the row carries none, which is what an import that knows no role writes.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assignment>}
      */
-    salesRepsAssignmentsCreate(params: { organizationId: string, repCode: string, role?: string }): Promise<Models.Assignment>;
+    salesRepsAssignmentsCreate(params: { organizationId: string, repCode: string, role?: string, idempotencyKey?: string }): Promise<Models.Assignment>;
     /**
      * An assignment is one rep carrying one customer. The pair is the row and the pair is unique per tenant: a rep carries many organizations, an organization may have several reps, and the same pair cannot be recorded twice. Two columns say what the pair alone cannot: `role` is what the rep DOES for this customer, as one of the roles this tenant keeps, and `is_primary` marks THE responsible rep — at most one per customer. Both fields are owed. Recording the same pair twice is refused with a 409 that carries the id of the row already there — not answered as a no-op — so a caller that retried after a timeout learns which of the two things happened. The unique index `(tenant_id, rep_code, organization_id)` is the guard and the pre-flight read only makes the refusal readable. `rep_code` has to name a rep this tenant keeps, checked on every write because there is no foreign key to do it: the reference is by code precisely so an import can write coverage before it has read an id out of this app. `organization_id` has to name an organization the customers app keeps — asked of that app, and not refused when it cannot be asked. There is deliberately no update route — changing either half of the pair is a different pair.
      *
      * @param {string} organizationId - WHICH customer, as the customers app knows the organization. A create asks that app whether the organization exists and refuses one it does not have (400 `unknown_organization`); when the customers app cannot be asked, the write goes ahead unchecked, because one outage of another app must not fail a whole import.
      * @param {string} repCode - WHICH rep this row is about, by their `code` rather than by their row id. The code is what an ERP already holds, so an import can write this row before it has ever read an id out of this app. There is no foreign key behind it: the check is a membership test against the rep table on every write, and a code that names no rep is refused with 400 `unknown_rep`. It is also why a rep's code cannot be renamed and why a rep carrying rows here cannot be deleted.
      * @param {string} role - WHAT this rep does for this customer, as one of the roles this tenant keeps (GET /sales-reps/assignment-roles, or GET /sales-reps/vocabularies/assignment-roles for the same set with the words a person reads for it). Deliberately not free text and deliberately not an enum of this app's: a code the tenant does not keep is refused with 400 naming the ones they do, and the set itself is a table they extend, because what a merchant's own sales desks are called is theirs to state. NULL is the ordinary case rather than a gap — a source system delivers one responsible salesperson per debtor and no role whatever, so an imported assignment honestly carries none. It answers a different question from `is_primary`: this says what the rep DOES, that says which of several reps is the responsible one. Optional: omit it and the row carries none, which is what an import that knows no role writes.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assignment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentsCreate(organizationId: string, repCode: string, role?: string): Promise<Models.Assignment>;
+    salesRepsAssignmentsCreate(organizationId: string, repCode: string, role?: string, idempotencyKey?: string): Promise<Models.Assignment>;
     salesRepsAssignmentsCreate(
-        paramsOrFirst: { organizationId: string, repCode: string, role?: string } | string,
-        ...rest: [(string)?, (string)?]    
+        paramsOrFirst: { organizationId: string, repCode: string, role?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?]    
     ): Promise<Models.Assignment> {
-        let params: { organizationId: string, repCode: string, role?: string };
+        let params: { organizationId: string, repCode: string, role?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { organizationId: string, repCode: string, role?: string };
+            params = (paramsOrFirst || {}) as { organizationId: string, repCode: string, role?: string, idempotencyKey?: string };
         } else {
             params = {
                 organizationId: paramsOrFirst as string,
                 repCode: rest[0] as string,
-                role: rest[1] as string            
+                role: rest[1] as string,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const organizationId = params.organizationId;
         const repCode = params.repCode;
         const role = params.role;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof organizationId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "organizationId"');
@@ -727,7 +762,11 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -742,43 +781,60 @@ export class SalesRepsCoverage {
      * An assignment is one rep carrying one customer. The pair is the row and the pair is unique per tenant: a rep carries many organizations, an organization may have several reps, and the same pair cannot be recorded twice. Two columns say what the pair alone cannot: `role` is what the rep DOES for this customer, as one of the roles this tenant keeps, and `is_primary` marks THE responsible rep — at most one per customer. Removing the pair says this rep no longer carries this customer. It touches neither side: the rep stays, the organization is another app's row entirely, and any impersonation entry recording that this rep once acted inside that organization stays exactly where it is — that is a fact about the past and not a permission. A rep who is leaving altogether is deactivated instead, which keeps their coverage readable.
      *
      * @param {string} params.id - The assignment to remove.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    salesRepsAssignmentsDelete(params: { id: string }): Promise<{}>;
+    salesRepsAssignmentsDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * An assignment is one rep carrying one customer. The pair is the row and the pair is unique per tenant: a rep carries many organizations, an organization may have several reps, and the same pair cannot be recorded twice. Two columns say what the pair alone cannot: `role` is what the rep DOES for this customer, as one of the roles this tenant keeps, and `is_primary` marks THE responsible rep — at most one per customer. Removing the pair says this rep no longer carries this customer. It touches neither side: the rep stays, the organization is another app's row entirely, and any impersonation entry recording that this rep once acted inside that organization stays exactly where it is — that is a fact about the past and not a permission. A rep who is leaving altogether is deactivated instead, which keeps their coverage readable.
      *
      * @param {string} id - The assignment to remove.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentsDelete(id: string): Promise<{}>;
+    salesRepsAssignmentsDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
     salesRepsAssignmentsDelete(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<{}> {
-        let params: { id: string };
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<{ deleted?: boolean; id?: string }> {
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/assignments/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignments/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -825,11 +881,12 @@ export class SalesRepsCoverage {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/assignments/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignments/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -845,43 +902,55 @@ export class SalesRepsCoverage {
      *
      * @param {string} params.id - The assignment whose role is being corrected.
      * @param {string} params.role - WHAT this rep does for this customer, as one of the roles this tenant keeps (GET /sales-reps/assignment-roles, or GET /sales-reps/vocabularies/assignment-roles for the same set with the words a person reads for it). Deliberately not free text and deliberately not an enum of this app's: a code the tenant does not keep is refused with 400 naming the ones they do, and the set itself is a table they extend, because what a merchant's own sales desks are called is theirs to state. NULL is the ordinary case rather than a gap — a source system delivers one responsible salesperson per debtor and no role whatever, so an imported assignment honestly carries none. It answers a different question from `is_primary`: this says what the rep DOES, that says which of several reps is the responsible one.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assignment>}
      */
-    salesRepsAssignmentsUpdate(params: { id: string, role?: string }): Promise<Models.Assignment>;
+    salesRepsAssignmentsUpdate(params: { id: string, role?: string, idempotencyKey?: string }): Promise<Models.Assignment>;
     /**
      * An assignment is one rep carrying one customer. The pair is the row and the pair is unique per tenant: a rep carries many organizations, an organization may have several reps, and the same pair cannot be recorded twice. Two columns say what the pair alone cannot: `role` is what the rep DOES for this customer, as one of the roles this tenant keeps, and `is_primary` marks THE responsible rep — at most one per customer. This route applies `role` and NOTHING else, and it exists for one reason: a source system delivers coverage with no role, so the classification is made here afterwards. The alternative — deleting the pair and recording it again — resets `created_at`, which is the only answer to "since when has this rep carried this account", and fires a delete and a create at every consumer, telling them coverage ended and restarted when it never lapsed. ⚠ The PAIR is still unchangeable: `rep_code` or `organization_id` sent with a different value is refused rather than ignored, because swapping either half is a different pair and a caller PUTting a whole record has to learn that the field was never going to be applied. `is_primary` is refused too, and for its own reason — promoting one rep has to demote the incumbent in the same call, which is what POST /sales-reps/assignments/{id}/make-primary is. Sending `role: null`, or an empty string, takes the role off again.
      *
      * @param {string} id - The assignment whose role is being corrected.
      * @param {string} role - WHAT this rep does for this customer, as one of the roles this tenant keeps (GET /sales-reps/assignment-roles, or GET /sales-reps/vocabularies/assignment-roles for the same set with the words a person reads for it). Deliberately not free text and deliberately not an enum of this app's: a code the tenant does not keep is refused with 400 naming the ones they do, and the set itself is a table they extend, because what a merchant's own sales desks are called is theirs to state. NULL is the ordinary case rather than a gap — a source system delivers one responsible salesperson per debtor and no role whatever, so an imported assignment honestly carries none. It answers a different question from `is_primary`: this says what the rep DOES, that says which of several reps is the responsible one.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.Assignment>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentsUpdate(id: string, role?: string): Promise<Models.Assignment>;
+    salesRepsAssignmentsUpdate(id: string, role?: string, idempotencyKey?: string): Promise<Models.Assignment>;
     salesRepsAssignmentsUpdate(
-        paramsOrFirst: { id: string, role?: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, role?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.Assignment> {
-        let params: { id: string, role?: string };
+        let params: { id: string, role?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, role?: string };
+            params = (paramsOrFirst || {}) as { id: string, role?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                role: rest[0] as string            
+                role: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const role = params.role;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/sales-reps/assignments/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignments/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof role !== 'undefined') {
             apiPayload['role'] = role;
@@ -889,7 +958,11 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -909,10 +982,15 @@ export class SalesRepsCoverage {
      *
      * @param {string} params.id - The assignment to make the primary one for its customer.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentMakePrimaryResponse>}
      */
-    salesRepsAssignmentsMakePrimary(params: { id: string, data: object }): Promise<Models.AssignmentMakePrimaryResponse>;
+    salesRepsAssignmentsMakePrimary(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.AssignmentMakePrimaryResponse>;
     /**
      * An assignment is one rep carrying one customer. The pair is the row and the pair is unique per tenant: a rep carries many organizations, an organization may have several reps, and the same pair cannot be recorded twice. Two columns say what the pair alone cannot: `role` is what the rep DOES for this customer, as one of the roles this tenant keeps, and `is_primary` marks THE responsible rep — at most one per customer. This promotes THIS assignment and demotes whoever held the flag for the SAME customer, in one call. The flag is a single answer per customer rather than a per-row opinion: a source system carries exactly one responsible salesperson per debtor while this table is many-to-many, so without it "the responsible one" cannot be told apart from "also covers them", and with two of them it cannot either.
      * 
@@ -922,28 +1000,35 @@ export class SalesRepsCoverage {
      *
      * @param {string} id - The assignment to make the primary one for its customer.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AssignmentMakePrimaryResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsAssignmentsMakePrimary(id: string, data: object): Promise<Models.AssignmentMakePrimaryResponse>;
+    salesRepsAssignmentsMakePrimary(id: string, data: object, idempotencyKey?: string): Promise<Models.AssignmentMakePrimaryResponse>;
     salesRepsAssignmentsMakePrimary(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.AssignmentMakePrimaryResponse> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -952,7 +1037,7 @@ export class SalesRepsCoverage {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/sales-reps/assignments/{id}/make-primary'.replace('{id}', String(id));
+        const apiPath = '/v1/sales-reps/assignments/{id}/make-primary'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -960,7 +1045,11 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -984,6 +1073,7 @@ export class SalesRepsCoverage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1030,11 +1120,12 @@ export class SalesRepsCoverage {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/sales-reps/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/sales-reps/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

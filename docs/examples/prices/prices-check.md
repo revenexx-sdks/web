@@ -20,7 +20,8 @@ const result = await prices.pricesCheck({
     productId: '', // optional
     quantity: 10, // optional
     segmentCodes: ["dealer"], // optional
-    sku: 'ART-1001' // optional
+    sku: 'ART-1001', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

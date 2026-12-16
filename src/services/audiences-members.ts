@@ -47,11 +47,12 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/composition'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/composition'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -68,37 +69,48 @@ export class AudiencesMembers {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.emails - Addresses separated by lines, commas or semicolons — what a form field sends. Used when `rows` is absent.
      * @param {string} params.filename - 
-     * @param {object[]} params.rows - 
+     * @param {{ contact_id?: string; email?: string }[]} params.rows - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceImport>}
      */
-    audiencesAudiencesImport(params: { id: string, emails?: string, filename?: string, rows?: object[] }): Promise<Models.AudienceImport>;
+    audiencesAudiencesImport(params: { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string }): Promise<Models.AudienceImport>;
     /**
      * Each row names a contact id or a mail address of an existing contact. A row that matches nobody is refused with its reason rather than creating a person. At most 1000 rows per call.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} emails - Addresses separated by lines, commas or semicolons — what a form field sends. Used when `rows` is absent.
      * @param {string} filename - 
-     * @param {object[]} rows - 
+     * @param {{ contact_id?: string; email?: string }[]} rows - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceImport>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesImport(id: string, emails?: string, filename?: string, rows?: object[]): Promise<Models.AudienceImport>;
+    audiencesAudiencesImport(id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string): Promise<Models.AudienceImport>;
     audiencesAudiencesImport(
-        paramsOrFirst: { id: string, emails?: string, filename?: string, rows?: object[] } | string,
-        ...rest: [(string)?, (string)?, (object[])?]    
+        paramsOrFirst: { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, ({ contact_id?: string; email?: string }[])?, (string)?]    
     ): Promise<Models.AudienceImport> {
-        let params: { id: string, emails?: string, filename?: string, rows?: object[] };
+        let params: { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, emails?: string, filename?: string, rows?: object[] };
+            params = (paramsOrFirst || {}) as { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 emails: rest[0] as string,
                 filename: rest[1] as string,
-                rows: rest[2] as object[]            
+                rows: rest[2] as { contact_id?: string; email?: string }[],
+                idempotencyKey: rest[3] as string            
             };
         }
         
@@ -106,12 +118,13 @@ export class AudiencesMembers {
         const emails = params.emails;
         const filename = params.filename;
         const rows = params.rows;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/import'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/import'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof emails !== 'undefined') {
             apiPayload['emails'] = emails;
@@ -125,7 +138,11 @@ export class AudiencesMembers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -181,17 +198,14 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/members'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/members'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
-        if (typeof cursor !== 'undefined') {
-            apiPayload['cursor'] = cursor;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "cursor", cursor);
+        Client.appendQuery(uri, "limit", limit);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -208,46 +222,58 @@ export class AudiencesMembers {
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.contactId - 
      * @param {string[]} params.contactIds - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceMembersAdded>}
      */
-    audiencesMembersAdd(params: { id: string, contactId?: string, contactIds?: string[] }): Promise<Models.AudienceMembersAdded>;
+    audiencesMembersAdd(params: { id: string, contactId?: string, contactIds?: string[], idempotencyKey?: string }): Promise<Models.AudienceMembersAdded>;
     /**
      * Hand-picked members — also what a journey's "add to audience" step calls. At most 500 contacts per call; a contact that does not exist is refused with its reason.
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} contactId - 
      * @param {string[]} contactIds - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceMembersAdded>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesMembersAdd(id: string, contactId?: string, contactIds?: string[]): Promise<Models.AudienceMembersAdded>;
+    audiencesMembersAdd(id: string, contactId?: string, contactIds?: string[], idempotencyKey?: string): Promise<Models.AudienceMembersAdded>;
     audiencesMembersAdd(
-        paramsOrFirst: { id: string, contactId?: string, contactIds?: string[] } | string,
-        ...rest: [(string)?, (string[])?]    
+        paramsOrFirst: { id: string, contactId?: string, contactIds?: string[], idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string[])?, (string)?]    
     ): Promise<Models.AudienceMembersAdded> {
-        let params: { id: string, contactId?: string, contactIds?: string[] };
+        let params: { id: string, contactId?: string, contactIds?: string[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId?: string, contactIds?: string[] };
+            params = (paramsOrFirst || {}) as { id: string, contactId?: string, contactIds?: string[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 contactId: rest[0] as string,
-                contactIds: rest[1] as string[]            
+                contactIds: rest[1] as string[],
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const contactId = params.contactId;
         const contactIds = params.contactIds;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/members'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/members'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -258,7 +284,11 @@ export class AudiencesMembers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -273,36 +303,48 @@ export class AudiencesMembers {
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.contactId - The contact to take out.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceMemberRemoved>}
      */
-    audiencesMembersRemove(params: { id: string, contactId: string }): Promise<Models.AudienceMemberRemoved>;
+    audiencesMembersRemove(params: { id: string, contactId: string, idempotencyKey?: string }): Promise<Models.AudienceMemberRemoved>;
     /**
      *
      * @param {string} id - The row id, as it came back from the list.
      * @param {string} contactId - The contact to take out.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceMemberRemoved>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesMembersRemove(id: string, contactId: string): Promise<Models.AudienceMemberRemoved>;
+    audiencesMembersRemove(id: string, contactId: string, idempotencyKey?: string): Promise<Models.AudienceMemberRemoved>;
     audiencesMembersRemove(
-        paramsOrFirst: { id: string, contactId: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { id: string, contactId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.AudienceMemberRemoved> {
-        let params: { id: string, contactId: string };
+        let params: { id: string, contactId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, contactId: string };
+            params = (paramsOrFirst || {}) as { id: string, contactId: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                contactId: rest[0] as string            
+                contactId: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const contactId = params.contactId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -311,11 +353,15 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "contactId"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/members/{contact_id}'.replace('{id}', String(id)).replace('{contact_id}', String(contactId));
+        const apiPath = '/v1/audiences/audiences/{id}/members/{contact_id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id))).replace('{contact_id}', encodeURIComponent(Client.simpleValue(contactId)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -362,11 +408,12 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/audiences/{id}/timeline'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/audiences/{id}/timeline'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -391,9 +438,9 @@ export class AudiencesMembers {
      * @param {string} params.rejected - Keep only rows whose `rejected` equals this.
      * @param {string} params.state - Keep only rows whose `state` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    audiencesImportsList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, filename?: string, rows?: string, accepted?: string, rejected?: string, state?: string }): Promise<{}>;
+    audiencesImportsList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, filename?: string, rows?: string, accepted?: string, rejected?: string, state?: string }): Promise<{ items?: Models.AudienceImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every import into a static audience, with its counts and refused rows.
      *
@@ -408,14 +455,14 @@ export class AudiencesMembers {
      * @param {string} rejected - Keep only rows whose `rejected` equals this.
      * @param {string} state - Keep only rows whose `state` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesImportsList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, filename?: string, rows?: string, accepted?: string, rejected?: string, state?: string): Promise<{}>;
+    audiencesImportsList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, filename?: string, rows?: string, accepted?: string, rejected?: string, state?: string): Promise<{ items?: Models.AudienceImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     audiencesImportsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, filename?: string, rows?: string, accepted?: string, rejected?: string, state?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.AudienceImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, filename?: string, rows?: string, accepted?: string, rejected?: string, state?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -449,39 +496,20 @@ export class AudiencesMembers {
 
         const apiPath = '/v1/audiences/imports';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof filename !== 'undefined') {
-            apiPayload['filename'] = filename;
-        }
-        if (typeof rows !== 'undefined') {
-            apiPayload['rows'] = rows;
-        }
-        if (typeof accepted !== 'undefined') {
-            apiPayload['accepted'] = accepted;
-        }
-        if (typeof rejected !== 'undefined') {
-            apiPayload['rejected'] = rejected;
-        }
-        if (typeof state !== 'undefined') {
-            apiPayload['state'] = state;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "filename", filename);
+        Client.appendQuery(uri, "rows", rows);
+        Client.appendQuery(uri, "accepted", accepted);
+        Client.appendQuery(uri, "rejected", rejected);
+        Client.appendQuery(uri, "state", state);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -526,11 +554,12 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/imports/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/imports/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -554,9 +583,9 @@ export class AudiencesMembers {
      * @param {string} params.source - Keep only rows whose `source` equals this.
      * @param {string} params.reason - Keep only rows whose `reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceMemberEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    audiencesMemberEventsList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, contactId?: string, kind?: string, source?: string, reason?: string }): Promise<{}>;
+    audiencesMemberEventsList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, contactId?: string, kind?: string, source?: string, reason?: string }): Promise<{ items?: Models.AudienceMemberEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The join/leave history; filter `?audience_id=` or `?contact_id=`.
      *
@@ -570,14 +599,14 @@ export class AudiencesMembers {
      * @param {string} source - Keep only rows whose `source` equals this.
      * @param {string} reason - Keep only rows whose `reason` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceMemberEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesMemberEventsList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, contactId?: string, kind?: string, source?: string, reason?: string): Promise<{}>;
+    audiencesMemberEventsList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, contactId?: string, kind?: string, source?: string, reason?: string): Promise<{ items?: Models.AudienceMemberEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     audiencesMemberEventsList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, contactId?: string, kind?: string, source?: string, reason?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.AudienceMemberEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, contactId?: string, kind?: string, source?: string, reason?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -609,36 +638,19 @@ export class AudiencesMembers {
 
         const apiPath = '/v1/audiences/member-events';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
-        if (typeof reason !== 'undefined') {
-            apiPayload['reason'] = reason;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "source", source);
+        Client.appendQuery(uri, "reason", reason);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -683,11 +695,12 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/member-events/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/member-events/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -715,9 +728,9 @@ export class AudiencesMembers {
      * @param {string} params.eligible - Keep only rows whose `eligible` equals this.
      * @param {string} params.source - Keep only rows whose `source` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceMember[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    audiencesMembersList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, audienceCode?: string, contactId?: string, organizationId?: string, email?: string, locale?: string, market?: string, eligible?: string, source?: string }): Promise<{}>;
+    audiencesMembersList(params?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, audienceCode?: string, contactId?: string, organizationId?: string, email?: string, locale?: string, market?: string, eligible?: string, source?: string }): Promise<{ items?: Models.AudienceMember[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Membership rows across audiences; filter `?audience_id=` or `?contact_id=`. For a send, read GET /audiences/audiences/{id}/members instead.
      *
@@ -735,14 +748,14 @@ export class AudiencesMembers {
      * @param {string} eligible - Keep only rows whose `eligible` equals this.
      * @param {string} source - Keep only rows whose `source` equals this.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ items?: Models.AudienceMember[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesMembersList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, audienceCode?: string, contactId?: string, organizationId?: string, email?: string, locale?: string, market?: string, eligible?: string, source?: string): Promise<{}>;
+    audiencesMembersList(limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, audienceCode?: string, contactId?: string, organizationId?: string, email?: string, locale?: string, market?: string, eligible?: string, source?: string): Promise<{ items?: Models.AudienceMember[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     audiencesMembersList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, audienceCode?: string, contactId?: string, organizationId?: string, email?: string, locale?: string, market?: string, eligible?: string, source?: string } | number,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ items?: Models.AudienceMember[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, id?: string, audienceId?: string, audienceCode?: string, contactId?: string, organizationId?: string, email?: string, locale?: string, market?: string, eligible?: string, source?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -782,48 +795,23 @@ export class AudiencesMembers {
 
         const apiPath = '/v1/audiences/members';
         const apiPayload: Payload = {};
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof audienceId !== 'undefined') {
-            apiPayload['audience_id'] = audienceId;
-        }
-        if (typeof audienceCode !== 'undefined') {
-            apiPayload['audience_code'] = audienceCode;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof email !== 'undefined') {
-            apiPayload['email'] = email;
-        }
-        if (typeof locale !== 'undefined') {
-            apiPayload['locale'] = locale;
-        }
-        if (typeof market !== 'undefined') {
-            apiPayload['market'] = market;
-        }
-        if (typeof eligible !== 'undefined') {
-            apiPayload['eligible'] = eligible;
-        }
-        if (typeof source !== 'undefined') {
-            apiPayload['source'] = source;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "audience_id", audienceId);
+        Client.appendQuery(uri, "audience_code", audienceCode);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "email", email);
+        Client.appendQuery(uri, "locale", locale);
+        Client.appendQuery(uri, "market", market);
+        Client.appendQuery(uri, "eligible", eligible);
+        Client.appendQuery(uri, "source", source);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -868,11 +856,12 @@ export class AudiencesMembers {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/audiences/members/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/audiences/members/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -887,33 +876,46 @@ export class AudiencesMembers {
      * For the storefront's personalisation: the active audiences one logged-in contact belongs to, by id and by code.
      *
      * @param {string} params.contactId - 
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceMemberships>}
      */
-    audiencesMembersMemberships(params: { contactId: string }): Promise<Models.AudienceMemberships>;
+    audiencesMembersMemberships(params: { contactId: string, idempotencyKey?: string }): Promise<Models.AudienceMemberships>;
     /**
      * For the storefront's personalisation: the active audiences one logged-in contact belongs to, by id and by code.
      *
      * @param {string} contactId - 
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceMemberships>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesMembersMemberships(contactId: string): Promise<Models.AudienceMemberships>;
+    audiencesMembersMemberships(contactId: string, idempotencyKey?: string): Promise<Models.AudienceMemberships>;
     audiencesMembersMemberships(
-        paramsOrFirst: { contactId: string } | string    
+        paramsOrFirst: { contactId: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.AudienceMemberships> {
-        let params: { contactId: string };
+        let params: { contactId: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string };
+            params = (paramsOrFirst || {}) as { contactId: string, idempotencyKey?: string };
         } else {
             params = {
-                contactId: paramsOrFirst as string            
+                contactId: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const contactId = params.contactId;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -927,7 +929,11 @@ export class AudiencesMembers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -943,37 +949,49 @@ export class AudiencesMembers {
      *
      * @param {string[]} params.audienceIds - The audiences; duplicates are ignored.
      * @param {Channel} params.channel - Only email is counted (the default).
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceReach>}
      */
-    audiencesMembersReach(params: { audienceIds: string[], channel?: Channel }): Promise<Models.AudienceReach>;
+    audiencesMembersReach(params: { audienceIds: string[], channel?: Channel, idempotencyKey?: string }): Promise<Models.AudienceReach>;
     /**
      * The union of 1 to 50 audiences without duplicates: `members` are distinct contacts, `reachable` those among them whose member row says they may get marketing mail (customers' consent flag at each audience's last recompute). A person in two audiences counts once — the reachable size of a campaign with several equal-ranked audiences. An audience in the trash counts nobody and says `in_trash`; an unknown id is listed in `missing`. When nobody is reachable, `reason` says why (`no_audiences`, `no_members`, `consents_without_contact` with `count` and a `link` to the consent list „Ohne Kontakt“, `no_consents`, `members_without_consent`, `consents_unknown`), in the language of Accept-Language. A planning figure: whoever sends still asks marketing-consents per batch. Each audience is counted in full; the union of several reads at most 100,000 member rows in all, and says `capped` when it stopped there.
      *
      * @param {string[]} audienceIds - The audiences; duplicates are ignored.
      * @param {Channel} channel - Only email is counted (the default).
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceReach>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesMembersReach(audienceIds: string[], channel?: Channel): Promise<Models.AudienceReach>;
+    audiencesMembersReach(audienceIds: string[], channel?: Channel, idempotencyKey?: string): Promise<Models.AudienceReach>;
     audiencesMembersReach(
-        paramsOrFirst: { audienceIds: string[], channel?: Channel } | string[],
-        ...rest: [(Channel)?]    
+        paramsOrFirst: { audienceIds: string[], channel?: Channel, idempotencyKey?: string } | string[],
+        ...rest: [(Channel)?, (string)?]    
     ): Promise<Models.AudienceReach> {
-        let params: { audienceIds: string[], channel?: Channel };
+        let params: { audienceIds: string[], channel?: Channel, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { audienceIds: string[], channel?: Channel };
+            params = (paramsOrFirst || {}) as { audienceIds: string[], channel?: Channel, idempotencyKey?: string };
         } else {
             params = {
                 audienceIds: paramsOrFirst as string[],
-                channel: rest[0] as Channel            
+                channel: rest[0] as Channel,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const audienceIds = params.audienceIds;
         const channel = params.channel;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof audienceIds === 'undefined') {
             throw new RevenexxException('Missing required parameter: "audienceIds"');
@@ -990,7 +1008,11 @@ export class AudiencesMembers {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(

@@ -12,7 +12,8 @@ const salesRepsRights = new SalesRepsRights(client);
 const result = await salesRepsRights.salesRepsRolesCopy({
     id: '',
     title: 'Field sales',
-    key: 'field_sales' // optional
+    key: 'field_sales', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

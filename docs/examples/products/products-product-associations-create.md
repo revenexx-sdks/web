@@ -14,7 +14,8 @@ const result = await products.productsProductAssociationsCreate({
     productId: '',
     targetProductId: '',
     position: 1, // optional
-    quantity: 4 // optional
+    quantity: 4, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

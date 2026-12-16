@@ -53,7 +53,8 @@ const result = await quotesRanges.quotesRangesCreate({
     step: 1, // optional
     suffix: '', // optional
     title: '', // optional
-    updatedAt: '2026-01-01T12:00:00Z' // optional
+    updatedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -75,7 +76,8 @@ const client = new Client()
 const quotesRanges = new QuotesRanges(client);
 
 const result = await quotesRanges.quotesRangesDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -97,7 +99,8 @@ const client = new Client()
 const quotesRanges = new QuotesRanges(client);
 
 const result = await quotesRanges.quotesRangesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -155,7 +158,8 @@ const result = await quotesRanges.quotesRangesUpdate({
     step: 1, // optional
     suffix: '', // optional
     title: '', // optional
-    updatedAt: '2026-01-01T12:00:00Z' // optional
+    updatedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

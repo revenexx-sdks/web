@@ -9,7 +9,9 @@ const client = new Client()
 
 const campaignsCampaigns = new CampaignsCampaigns(client);
 
-const result = await campaignsCampaigns.campaignsCampaignsPurge();
+const result = await campaignsCampaigns.campaignsCampaignsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

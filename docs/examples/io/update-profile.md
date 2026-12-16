@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Io, CreateProfileDirection, ApplyMode } from "@revenexx/sdk";
+import { Client, Io, CreateProfileDirection, CreateProfileFormat, ApplyMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await io.updateProfile({
     app: '',
     direction: CreateProfileDirection.Import,
     entity: '',
-    format: '',
+    format: CreateProfileFormat.Csv,
     name: '',
     vendor: '',
     applyMode: ApplyMode.Upsert, // optional

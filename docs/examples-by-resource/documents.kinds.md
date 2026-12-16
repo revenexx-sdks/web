@@ -65,7 +65,8 @@ const result = await documentsKinds.documentsKindsCreate({
         "en": "Invoice"
     }, // optional
     position: 0, // optional
-    tone: DocumentKindTone.Info // optional
+    tone: DocumentKindTone.Info, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -87,7 +88,8 @@ const client = new Client()
 const documentsKinds = new DocumentsKinds(client);
 
 const result = await documentsKinds.documentsKindsDefaults({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -109,7 +111,8 @@ const client = new Client()
 const documentsKinds = new DocumentsKinds(client);
 
 const result = await documentsKinds.documentsKindsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -168,7 +171,8 @@ const result = await documentsKinds.documentsKindsUpdate({
     }, // optional
     position: 0, // optional
     title: 'Invoice', // optional
-    tone: DocumentKindTone.Info // optional
+    tone: DocumentKindTone.Info, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -190,7 +194,8 @@ const client = new Client()
 const documentsKinds = new DocumentsKinds(client);
 
 const result = await documentsKinds.documentsKindsMakeDefault({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

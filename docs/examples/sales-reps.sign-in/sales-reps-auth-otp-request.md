@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsSignIn = new SalesRepsSignIn(client);
 
 const result = await salesRepsSignIn.salesRepsAuthOtpRequest({
-    email: 'jana.berger@example.com'
+    email: 'jana.berger@example.com',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

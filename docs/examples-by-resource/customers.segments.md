@@ -49,7 +49,8 @@ const result = await customersSegments.customersSegmentMembersCreate({
     organizationId: '',
     segmentId: '',
     createdAt: '2026-01-01T12:00:00Z', // optional
-    source: SegmentMemberSource.Manual // optional
+    source: SegmentMemberSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -71,7 +72,8 @@ const client = new Client()
 const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentMembersDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -118,7 +120,8 @@ const result = await customersSegments.customersSegmentMembersUpdate({
     id: '',
     organizationId: '', // optional
     segmentId: '', // optional
-    source: SegmentMemberSource.Manual // optional
+    source: SegmentMemberSource.Manual, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -191,7 +194,8 @@ const result = await customersSegments.customersSegmentsCreate({
     }, // optional
     position: 1, // optional
     ruleMatch: SegmentRuleMatch.All, // optional
-    rules: {} // optional
+    rules: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -213,7 +217,8 @@ const client = new Client()
 const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsRulesRecomputeAll({
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -234,7 +239,9 @@ const client = new Client()
 
 const customersSegments = new CustomersSegments(client);
 
-const result = await customersSegments.customersSegmentsTrashEmpty();
+const result = await customersSegments.customersSegmentsTrashEmpty({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -255,7 +262,8 @@ const client = new Client()
 const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -308,7 +316,8 @@ const result = await customersSegments.customersSegmentsUpdate({
     }, // optional
     position: 1, // optional
     ruleMatch: SegmentRuleMatch.All, // optional
-    rules: {} // optional
+    rules: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -330,7 +339,8 @@ const client = new Client()
 const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -355,7 +365,8 @@ const result = await customersSegments.customersSegmentsRulesPreview({
     segmentId: '',
     conditions: [],
     ruleMatch: RuleMatch.All, // optional
-    target: Target.Organizations // optional
+    target: Target.Organizations, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -378,7 +389,8 @@ const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsRulesRecompute({
     segmentId: '',
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

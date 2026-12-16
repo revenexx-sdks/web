@@ -96,7 +96,8 @@ const result = await quotesQuotes.quotesQuotesCreate({
         },
         "system": "business-central"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -141,7 +142,8 @@ const quotesQuotes = new QuotesQuotes(client);
 
 const result = await quotesQuotes.quotesQuotesCopy({
     id: '',
-    parts: [QuotesQuotesCopyParts.Items] // optional
+    parts: [QuotesQuotesCopyParts.Items], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -231,7 +233,8 @@ const result = await quotesQuotes.quotesQuotesRequest({
         },
         "system": "business-central"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

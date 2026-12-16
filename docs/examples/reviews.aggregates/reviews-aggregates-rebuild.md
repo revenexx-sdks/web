@@ -10,7 +10,8 @@ const client = new Client()
 const reviewsAggregates = new ReviewsAggregates(client);
 
 const result = await reviewsAggregates.reviewsAggregatesRebuild({
-    productIds: [] // optional
+    productIds: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

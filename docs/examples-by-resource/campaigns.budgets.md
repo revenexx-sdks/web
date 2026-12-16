@@ -52,7 +52,8 @@ const result = await campaignsBudgets.campaignsBudgetsCreate({
     currency: '', // optional
     notes: '', // optional
     planned: 9.99, // optional
-    spent: 9.99 // optional
+    spent: 9.99, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -74,7 +75,8 @@ const client = new Client()
 const campaignsBudgets = new CampaignsBudgets(client);
 
 const result = await campaignsBudgets.campaignsBudgetsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -124,7 +126,8 @@ const result = await campaignsBudgets.campaignsBudgetsUpdate({
     line: '', // optional
     notes: '', // optional
     planned: 9.99, // optional
-    spent: 9.99 // optional
+    spent: 9.99, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -63,7 +63,9 @@ const result = await orders.ordersList({
     updatedAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    surchargeTotal: 1.5, // optional
+    surchargeTaxAmount: 0.285 // optional
 });
 
 console.log(result);
@@ -86,7 +88,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersImport({
     rows: [],
-    dryRun: true // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -109,7 +112,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersMigrationsLineCount({
     cursor: '', // optional
-    limit: 200 // optional
+    limit: 200, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -132,7 +136,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersMigrationsRequestedDeliveryDate({
     cursor: '', // optional
-    limit: 500 // optional
+    limit: 500, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -155,7 +160,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersMigrationsReturnPositions({
     cursor: '', // optional
-    limit: 200 // optional
+    limit: 200, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -230,7 +236,8 @@ const result = await orders.ordersNumberRangesCreate({
     prefix: 'ORD-', // optional
     step: 1, // optional
     suffix: '', // optional
-    title: 'Order numbers' // optional
+    title: 'Order numbers', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -251,7 +258,9 @@ const client = new Client()
 
 const orders = new Orders(client);
 
-const result = await orders.ordersNumberRangesDefaults();
+const result = await orders.ordersNumberRangesDefaults({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -272,7 +281,8 @@ const client = new Client()
 const orders = new Orders(client);
 
 const result = await orders.ordersNumberRangesDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -333,7 +343,8 @@ const result = await orders.ordersNumberRangesUpdate({
     prefix: 'ORD-', // optional
     step: 1, // optional
     suffix: '', // optional
-    title: 'Order numbers' // optional
+    title: 'Order numbers', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -446,7 +457,9 @@ const result = await orders.ordersPlace({
         "campaign": "spring-catalogue",
         "requested_date": "2026-03-17",
         "source": "webshop"
-    } // optional
+    }, // optional
+    surcharges: [], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -472,7 +485,8 @@ const result = await orders.ordersReportsCustomerRollup({
     contactIds: [], // optional
     cursor: '', // optional
     organizationIds: [], // optional
-    statuses: [OrderStatus.Pending] // optional
+    statuses: [OrderStatus.Pending], // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -622,7 +636,8 @@ const orders = new Orders(client);
 const result = await orders.ordersShipmentsMarkDelivered({
     id: '',
     deliveredAt: '2026-01-01T12:00:00Z', // optional
-    note: 'Signed for by M. Weber at goods-in' // optional
+    note: 'Signed for by M. Weber at goods-in', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -769,7 +784,8 @@ const result = await orders.ordersUpdate({
         "campaign": "spring-catalogue",
         "requested_date": "2026-03-17",
         "source": "webshop"
-    } // optional
+    }, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -806,7 +822,8 @@ const result = await orders.ordersAcknowledge({
         },
         "system": "business-central"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -828,7 +845,8 @@ const client = new Client()
 const orders = new Orders(client);
 
 const result = await orders.ordersApprove({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -853,7 +871,9 @@ const result = await orders.ordersCancel({
     id: '',
     cancelledBy: 'service-desk', // optional
     cancelledByOther: 'Außendienst Süd', // optional
-    reason: 'Customer withdrew the order' // optional
+    reason: 'Customer withdrew the order', // optional
+    dryRun: true, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -908,7 +928,8 @@ const result = await orders.ordersCommentsCreate({
     id: '',
     body: 'Called the customer, delivery agreed for next week.',
     author: 'service-desk', // optional
-    visibility: OrderCommentVisibility.Internal // optional
+    visibility: OrderCommentVisibility.Internal, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -932,7 +953,8 @@ const orders = new Orders(client);
 const result = await orders.ordersComplete({
     id: '',
     checkOpen: true, // optional
-    completedBy: 'service-desk' // optional
+    completedBy: 'service-desk', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -985,7 +1007,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersHold({
     id: '',
-    reason: 'Credit check pending' // optional
+    reason: 'Credit check pending', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1011,7 +1034,8 @@ const result = await orders.ordersItemsCancel({
     positions: [],
     cancelledBy: 'service-desk', // optional
     cancelledByOther: 'Außendienst Süd', // optional
-    reason: 'Out of stock, customer agreed' // optional
+    reason: 'Out of stock, customer agreed', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1036,7 +1060,8 @@ const result = await orders.ordersPaymentStatusUpdate({
     id: '',
     status: OrderPaymentStatus.Open,
     paymentId: 'pay_000000000001', // optional
-    transactionReference: 'pay_000000000001' // optional
+    transactionReference: 'pay_000000000001', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1059,7 +1084,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersReject({
     id: '',
-    reason: 'Over the quarterly budget for this cost centre'
+    reason: 'Over the quarterly budget for this cost centre',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1101,7 +1127,8 @@ const result = await orders.ordersReturn({
         },
         "system": "business-central"
     }, // optional
-    sourceSyncedAt: '2026-01-01T12:00:00Z' // optional
+    sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1147,7 +1174,8 @@ const orders = new Orders(client);
 const result = await orders.ordersReturnsComplete({
     id: '',
     rid: '',
-    resolution: OrderReturnSettlement.Refund // optional
+    resolution: OrderReturnSettlement.Refund, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1171,7 +1199,8 @@ const orders = new Orders(client);
 const result = await orders.ordersReturnsReceive({
     id: '',
     rid: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1196,7 +1225,8 @@ const result = await orders.ordersReturnsReject({
     id: '',
     rid: '',
     reason: 'Returned outside the agreed window', // optional
-    resolution: OrderReturnRefusal.WearAndTear // optional
+    resolution: OrderReturnRefusal.WearAndTear, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1241,7 +1271,8 @@ const result = await orders.ordersShip({
     }, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     trackingCode: '00340434161234567890', // optional
-    trackingUrl: 'https://example.com/track/00340434161234567890' // optional
+    trackingUrl: 'https://example.com/track/00340434161234567890', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -1286,7 +1317,8 @@ const orders = new Orders(client);
 
 const result = await orders.ordersUnhold({
     id: '',
-    data: {}
+    data: {},
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

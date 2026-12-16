@@ -9,7 +9,9 @@ const client = new Client()
 
 const adsAccounts = new AdsAccounts(client);
 
-const result = await adsAccounts.adsAccountsPurge();
+const result = await adsAccounts.adsAccountsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```

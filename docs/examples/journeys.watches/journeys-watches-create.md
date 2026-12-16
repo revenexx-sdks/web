@@ -15,7 +15,8 @@ const result = await journeysWatches.journeysWatchesCreate({
     market: '', // optional
     productId: '', // optional
     sku: '', // optional
-    source: '' // optional
+    source: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

@@ -12,7 +12,8 @@ const pagesEditor = new PagesEditor(client);
 const result = await pagesEditor.pagesEditorSchedule({
     pageId: '',
     scheduledAt: '2026-01-01T12:00:00Z',
-    actor: {} // optional
+    actor: {}, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

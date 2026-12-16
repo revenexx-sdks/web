@@ -40,7 +40,8 @@ const result = await punchout.punchoutTransfersUpdate({
     targetUrl: '', // optional
     totalGross: 9.99, // optional
     totalNet: 9.99, // optional
-    transferredAt: '2026-01-01T12:00:00Z' // optional
+    transferredAt: '2026-01-01T12:00:00Z', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

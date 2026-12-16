@@ -36,10 +36,15 @@ export class Prices {
      * @param {number} params.quantity - The quantity the tier is chosen for. Absent is 1.
      * @param {string[]} params.segmentCodes - Segments the buyer is in, as codes.
      * @param {string} params.sku - The SKU, matched exactly, for entries that carry no product id.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceCheckResponse>}
      */
-    pricesCheck(params?: { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string }): Promise<Models.PriceCheckResponse>;
+    pricesCheck(params?: { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string, idempotencyKey?: string }): Promise<Models.PriceCheckResponse>;
     /**
      * The answer to "what does this item cost this customer in this market, and why?" for one item: the price, the list that won, its tier, the reason it won, the line total, and every other list that would have priced the item with the reason it lost. The resolution is exactly the one `POST /prices/resolve` runs — same candidate lists, same groups, same tier rule, same tie-break — so the answer matches what the shop quotes.
      * 
@@ -56,19 +61,24 @@ export class Prices {
      * @param {number} quantity - The quantity the tier is chosen for. Absent is 1.
      * @param {string[]} segmentCodes - Segments the buyer is in, as codes.
      * @param {string} sku - The SKU, matched exactly, for entries that carry no product id.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceCheckResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesCheck(at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string): Promise<Models.PriceCheckResponse>;
+    pricesCheck(at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string, idempotencyKey?: string): Promise<Models.PriceCheckResponse>;
     pricesCheck(
-        paramsOrFirst?: { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (Lang)?, (string)?, (string)?, (string)?, (number)?, (string[])?, (string)?]    
+        paramsOrFirst?: { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (Lang)?, (string)?, (string)?, (string)?, (number)?, (string[])?, (string)?, (string)?]    
     ): Promise<Models.PriceCheckResponse> {
-        let params: { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string };
+        let params: { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string };
+            params = (paramsOrFirst || {}) as { at?: string, channelId?: string, contactId?: string, currency?: string, lang?: Lang, market?: string, organizationId?: string, productId?: string, quantity?: number, segmentCodes?: string[], sku?: string, idempotencyKey?: string };
         } else {
             params = {
                 at: paramsOrFirst as string,
@@ -81,7 +91,8 @@ export class Prices {
                 productId: rest[6] as string,
                 quantity: rest[7] as number,
                 segmentCodes: rest[8] as string[],
-                sku: rest[9] as string            
+                sku: rest[9] as string,
+                idempotencyKey: rest[10] as string            
             };
         }
         
@@ -96,6 +107,7 @@ export class Prices {
         const quantity = params.quantity;
         const segmentCodes = params.segmentCodes;
         const sku = params.sku;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/prices/check';
@@ -136,7 +148,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -167,10 +183,15 @@ export class Prices {
      * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      */
-    pricesEntryCreate(params: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    pricesEntryCreate(params: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.PriceEntry>;
     /**
      * The same add as `POST /prices/lists/{list_id}/entries`, with the list named in the body instead of the path — the address the Cockpit writes a new entry through, because a form knows the list as a field it filled in, not as part of a route. Every rule of the nested add applies unchanged: the product named for a SKU-only entry, the write rules, the trash check and the `price_list.entries_changed` event.
      * 
@@ -191,19 +212,24 @@ export class Prices {
      * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntryCreate(priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntryCreate(priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.PriceEntry>;
     pricesEntryCreate(
-        paramsOrFirst: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntry> {
-        let params: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        let params: { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { priceListId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 priceListId: paramsOrFirst as string,
@@ -220,7 +246,8 @@ export class Prices {
                 unit: rest[10] as string,
                 unitPrice: rest[11] as number,
                 validFrom: rest[12] as string,
-                validUntil: rest[13] as string            
+                validUntil: rest[13] as string,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -239,6 +266,7 @@ export class Prices {
         const unitPrice = params.unitPrice;
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof priceListId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "priceListId"');
@@ -294,7 +322,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -316,10 +348,15 @@ export class Prices {
      *
      * @param {string} params.cursor - Where to resume: the `cursor` the previous call answered. Omit it, or send null, to start at the first entry.
      * @param {boolean} params.dryRun - True (the default) writes nothing and answers what a real run would link.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntryProductLinkResult>}
      */
-    pricesEntriesMigrateProducts(params?: { cursor?: string, dryRun?: boolean }): Promise<Models.PriceEntryProductLinkResult>;
+    pricesEntriesMigrateProducts(params?: { cursor?: string, dryRun?: boolean, idempotencyKey?: string }): Promise<Models.PriceEntryProductLinkResult>;
     /**
      * A one-off, by-hand migration (RAD-387). An entry may name its item by SKU alone, and such an entry shows no product in any list that labels it by product. Since 3.4.0 an entry written through this app is linked when it is written; this route links the entries written before that, across every list of the tenant.
      * 
@@ -331,28 +368,35 @@ export class Prices {
      *
      * @param {string} cursor - Where to resume: the `cursor` the previous call answered. Omit it, or send null, to start at the first entry.
      * @param {boolean} dryRun - True (the default) writes nothing and answers what a real run would link.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntryProductLinkResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesMigrateProducts(cursor?: string, dryRun?: boolean): Promise<Models.PriceEntryProductLinkResult>;
+    pricesEntriesMigrateProducts(cursor?: string, dryRun?: boolean, idempotencyKey?: string): Promise<Models.PriceEntryProductLinkResult>;
     pricesEntriesMigrateProducts(
-        paramsOrFirst?: { cursor?: string, dryRun?: boolean } | string,
-        ...rest: [(boolean)?]    
+        paramsOrFirst?: { cursor?: string, dryRun?: boolean, idempotencyKey?: string } | string,
+        ...rest: [(boolean)?, (string)?]    
     ): Promise<Models.PriceEntryProductLinkResult> {
-        let params: { cursor?: string, dryRun?: boolean };
+        let params: { cursor?: string, dryRun?: boolean, idempotencyKey?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean };
+            params = (paramsOrFirst || {}) as { cursor?: string, dryRun?: boolean, idempotencyKey?: string };
         } else {
             params = {
                 cursor: paramsOrFirst as string,
-                dryRun: rest[0] as boolean            
+                dryRun: rest[0] as boolean,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const cursor = params.cursor;
         const dryRun = params.dryRun;
+        const idempotencyKey = params.idempotencyKey;
 
 
         const apiPath = '/v1/prices/entries/migrate-products';
@@ -366,7 +410,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -381,43 +429,60 @@ export class Prices {
      * The same delete as `DELETE /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address the Cockpit removes an entry through. What removing a tier does to the price a buyer sees is described there: below the first remaining tier the first one applies, and an item whose last tier goes falls through to the next list or comes back on request, never €0.
      *
      * @param {string} params.id - The price entry, by id.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceDeleted>}
      */
-    pricesEntryDelete(params: { id: string }): Promise<Models.PriceDeleted>;
+    pricesEntryDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.PriceDeleted>;
     /**
      * The same delete as `DELETE /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address the Cockpit removes an entry through. What removing a tier does to the price a buyer sees is described there: below the first remaining tier the first one applies, and an item whose last tier goes falls through to the next list or comes back on request, never €0.
      *
      * @param {string} id - The price entry, by id.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceDeleted>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntryDelete(id: string): Promise<Models.PriceDeleted>;
+    pricesEntryDelete(id: string, idempotencyKey?: string): Promise<Models.PriceDeleted>;
     pricesEntryDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.PriceDeleted> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/entries/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/entries/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -449,10 +514,15 @@ export class Prices {
      * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      */
-    pricesEntryUpdate(params: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    pricesEntryUpdate(params: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.PriceEntry>;
     /**
      * The same partial update as `PUT /prices/lists/{list_id}/entries/{id}`, addressed by the entry alone — the address every Cockpit surface writes an entry through, a single edited cell as much as the edit form, because a surface writing one entry always knows its id and not always its list. Send only what changes; `null` clears an optional field. An entry left without a product names the catalogue product of its SKU, as on the nested update.
      * 
@@ -474,19 +544,24 @@ export class Prices {
      * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntryUpdate(id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntryUpdate(id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.PriceEntry>;
     pricesEntryUpdate(
-        paramsOrFirst: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (number)?, (object)?, (string)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (object)?, (string)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntry> {
-        let params: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        let params: { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { id: string, description?: string, discountPercent?: number, metadata?: object, priceListId?: string, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -504,7 +579,8 @@ export class Prices {
                 unit: rest[11] as string,
                 unitPrice: rest[12] as number,
                 validFrom: rest[13] as string,
-                validUntil: rest[14] as string            
+                validUntil: rest[14] as string,
+                idempotencyKey: rest[15] as string            
             };
         }
         
@@ -524,12 +600,13 @@ export class Prices {
         const unitPrice = params.unitPrice;
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/entries/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/entries/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
@@ -579,7 +656,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -624,9 +705,9 @@ export class Prices {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { channel_id?: string; code?: string; contact_id?: string; created_at?: string; currency?: string; description?: string; external_id?: string; id?: string; is_default?: string; kind?: string; name?: string; organization_id?: string; priority?: string; requires_auth?: string; segment_code?: string; source_synced_at?: string; status?: string; tax_basis?: string; tax_included?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceList[]; page?: Models.PricePage }>}
      */
-    pricesListsList(params?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    pricesListsList(params?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { channel_id?: string; code?: string; contact_id?: string; created_at?: string; currency?: string; description?: string; external_id?: string; id?: string; is_default?: string; kind?: string; name?: string; organization_id?: string; priority?: string; requires_auth?: string; segment_code?: string; source_synced_at?: string; status?: string; tax_basis?: string; tax_included?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceList[]; page?: Models.PricePage }>;
     /**
      * One page of the tenant's price list HEADERS — code, currency, tax basis, status, priority, validity window, buyer scope and the default flag. Never the prices themselves: those are a separate page per list (`GET /prices/lists/{list_id}/entries`).
      * 
@@ -661,14 +742,14 @@ export class Prices {
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { channel_id?: string; code?: string; contact_id?: string; created_at?: string; currency?: string; description?: string; external_id?: string; id?: string; is_default?: string; kind?: string; name?: string; organization_id?: string; priority?: string; requires_auth?: string; segment_code?: string; source_synced_at?: string; status?: string; tax_basis?: string; tax_included?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceList[]; page?: Models.PricePage }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsList(id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string): Promise<{}>;
+    pricesListsList(id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string): Promise<{ filter?: { channel_id?: string; code?: string; contact_id?: string; created_at?: string; currency?: string; description?: string; external_id?: string; id?: string; is_default?: string; kind?: string; name?: string; organization_id?: string; priority?: string; requires_auth?: string; segment_code?: string; source_synced_at?: string; status?: string; tax_basis?: string; tax_included?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceList[]; page?: Models.PricePage }>;
     pricesListsList(
         paramsOrFirst?: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (PriceListStatus)?, (PriceListKind)?, (number)?, (boolean)?, (PriceListTaxBasis)?, (boolean)?, (boolean)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (PriceListTrashed)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: { channel_id?: string; code?: string; contact_id?: string; created_at?: string; currency?: string; description?: string; external_id?: string; id?: string; is_default?: string; kind?: string; name?: string; organization_id?: string; priority?: string; requires_auth?: string; segment_code?: string; source_synced_at?: string; status?: string; tax_basis?: string; tax_included?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceList[]; page?: Models.PricePage }> {
         let params: { id?: string, code?: string, name?: string, description?: string, currency?: string, status?: PriceListStatus, kind?: PriceListKind, priority?: number, isDefault?: boolean, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, requiresAuth?: boolean, contactId?: string, organizationId?: string, segmentCode?: string, channelId?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, trashed?: PriceListTrashed, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -734,87 +815,36 @@ export class Prices {
 
         const apiPath = '/v1/prices/lists';
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof code !== 'undefined') {
-            apiPayload['code'] = code;
-        }
-        if (typeof name !== 'undefined') {
-            apiPayload['name'] = name;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof currency !== 'undefined') {
-            apiPayload['currency'] = currency;
-        }
-        if (typeof status !== 'undefined') {
-            apiPayload['status'] = status;
-        }
-        if (typeof kind !== 'undefined') {
-            apiPayload['kind'] = kind;
-        }
-        if (typeof priority !== 'undefined') {
-            apiPayload['priority'] = priority;
-        }
-        if (typeof isDefault !== 'undefined') {
-            apiPayload['is_default'] = isDefault;
-        }
-        if (typeof taxBasis !== 'undefined') {
-            apiPayload['tax_basis'] = taxBasis;
-        }
-        if (typeof taxIncluded !== 'undefined') {
-            apiPayload['tax_included'] = taxIncluded;
-        }
-        if (typeof requiresAuth !== 'undefined') {
-            apiPayload['requires_auth'] = requiresAuth;
-        }
-        if (typeof contactId !== 'undefined') {
-            apiPayload['contact_id'] = contactId;
-        }
-        if (typeof organizationId !== 'undefined') {
-            apiPayload['organization_id'] = organizationId;
-        }
-        if (typeof segmentCode !== 'undefined') {
-            apiPayload['segment_code'] = segmentCode;
-        }
-        if (typeof channelId !== 'undefined') {
-            apiPayload['channel_id'] = channelId;
-        }
-        if (typeof validFrom !== 'undefined') {
-            apiPayload['valid_from'] = validFrom;
-        }
-        if (typeof validUntil !== 'undefined') {
-            apiPayload['valid_until'] = validUntil;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof trashed !== 'undefined') {
-            apiPayload['trashed'] = trashed;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "code", code);
+        Client.appendQuery(uri, "name", name);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "currency", currency);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "kind", kind);
+        Client.appendQuery(uri, "priority", priority);
+        Client.appendQuery(uri, "is_default", isDefault);
+        Client.appendQuery(uri, "tax_basis", taxBasis);
+        Client.appendQuery(uri, "tax_included", taxIncluded);
+        Client.appendQuery(uri, "requires_auth", requiresAuth);
+        Client.appendQuery(uri, "contact_id", contactId);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "segment_code", segmentCode);
+        Client.appendQuery(uri, "channel_id", channelId);
+        Client.appendQuery(uri, "valid_from", validFrom);
+        Client.appendQuery(uri, "valid_until", validUntil);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "trashed", trashed);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -855,10 +885,15 @@ export class Prices {
      * @param {boolean} params.taxIncluded - LEGACY mirror of tax_basis. false is the column default and is NOT read as a statement of intent; true is read as gross, and only where tax_basis is null. Prefer tax_basis.
      * @param {string} params.validFrom - Start of the validity window of the WHOLE list (ISO 8601); null = open-ended. Outside it the list is not a candidate at all.
      * @param {string} params.validUntil - End of the validity window of the whole list; null = open-ended. Lets a season expire on its own instead of being deactivated by hand.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceList>}
      */
-    pricesListsCreate(params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string }): Promise<Models.PriceList>;
+    pricesListsCreate(params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.PriceList>;
     /**
      * Opens an empty book, and states in one row the four things that decide whether it will ever price anything: its currency, its priority within a specificity group, its validity window, and its buyer scope (contact, organization or channel — leave all three empty for a list open to everyone).
      * 
@@ -889,19 +924,24 @@ export class Prices {
      * @param {boolean} taxIncluded - LEGACY mirror of tax_basis. false is the column default and is NOT read as a statement of intent; true is read as gross, and only where tax_basis is null. Prefer tax_basis.
      * @param {string} validFrom - Start of the validity window of the WHOLE list (ISO 8601); null = open-ended. Outside it the list is not a candidate at all.
      * @param {string} validUntil - End of the validity window of the whole list; null = open-ended. Lets a season expire on its own instead of being deactivated by hand.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsCreate(code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string): Promise<Models.PriceList>;
+    pricesListsCreate(code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.PriceList>;
     pricesListsCreate(
-        paramsOrFirst: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (PriceListKind)?, (object)?, (object)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?]    
+        paramsOrFirst: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (PriceListKind)?, (object)?, (object)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceList> {
-        let params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+        let params: { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { code: string, name: string, channelId?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 code: paramsOrFirst as string,
@@ -922,7 +962,8 @@ export class Prices {
                 taxBasis: rest[14] as PriceListTaxBasis,
                 taxIncluded: rest[15] as boolean,
                 validFrom: rest[16] as string,
-                validUntil: rest[17] as string            
+                validUntil: rest[17] as string,
+                idempotencyKey: rest[18] as string            
             };
         }
         
@@ -945,6 +986,7 @@ export class Prices {
         const taxIncluded = params.taxIncluded;
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -1015,7 +1057,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1033,16 +1079,57 @@ export class Prices {
      * 
      * Idempotent twice over — by that code, and by the existence of ANY default list. So calling it repeatedly is free, changing `default_price_list_code` later never produces a second list, and a tenant that has made some other list the default is left exactly as it is (the answer names that list under `existing`). It writes nothing else: it never demotes, never touches entries, and never repairs a list that is already there.
      *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListDefaultsResponse>}
      */
-    pricesListsDefaults(): Promise<Models.PriceListDefaultsResponse> {
+    pricesListsDefaults(params?: { idempotencyKey?: string }): Promise<Models.PriceListDefaultsResponse>;
+    /**
+     * Gives a tenant the one open list every tenant needs, so nothing has to exist before the first price can be written. Almost nobody calls it: the app runs it by itself on `app.installed`, and the route is the manual re-run — for a tenant installed before that hook existed, or one whose standard list was deleted. Because it is idempotent it is also safe to call from a provisioning script that cannot know which of the two is the case.
+     * 
+     * What it writes comes from settings, not from constants: the code is the tenant's `default_price_list_code`, the currency its `default_currency`, and the seeded list STATES its tax basis from `tax_inclusive_default` instead of inheriting it, because the one list every tenant gets should not be the ambiguous one.
+     * 
+     * Idempotent twice over — by that code, and by the existence of ANY default list. So calling it repeatedly is free, changing `default_price_list_code` later never produces a second list, and a tenant that has made some other list the default is left exactly as it is (the answer names that list under `existing`). It writes nothing else: it never demotes, never touches entries, and never repairs a list that is already there.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PriceListDefaultsResponse>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    pricesListsDefaults(idempotencyKey?: string): Promise<Models.PriceListDefaultsResponse>;
+    pricesListsDefaults(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.PriceListDefaultsResponse> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
 
         const apiPath = '/v1/prices/lists/defaults';
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1057,33 +1144,46 @@ export class Prices {
      * Empties the trash: each list in it is deleted for good on its own, exactly as a second delete would, and a list something still needs stays with its reason. The answer lists both halves, so a partial success is visible. Nothing is recoverable afterwards.
      *
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListEmptyTrashResponse>}
      */
-    pricesListsEmptyTrash(params: { data: object }): Promise<Models.PriceListEmptyTrashResponse>;
+    pricesListsEmptyTrash(params: { data: object, idempotencyKey?: string }): Promise<Models.PriceListEmptyTrashResponse>;
     /**
      * Empties the trash: each list in it is deleted for good on its own, exactly as a second delete would, and a list something still needs stays with its reason. The answer lists both halves, so a partial success is visible. Nothing is recoverable afterwards.
      *
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListEmptyTrashResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsEmptyTrash(data: object): Promise<Models.PriceListEmptyTrashResponse>;
+    pricesListsEmptyTrash(data: object, idempotencyKey?: string): Promise<Models.PriceListEmptyTrashResponse>;
     pricesListsEmptyTrash(
-        paramsOrFirst: { data: object } | object    
+        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
+        ...rest: [(string)?]    
     ): Promise<Models.PriceListEmptyTrashResponse> {
-        let params: { data: object };
+        let params: { data: object, idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
         } else {
             params = {
-                data: paramsOrFirst as object            
+                data: paramsOrFirst as object,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -1097,7 +1197,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1116,10 +1220,15 @@ export class Prices {
      * This is still not the way to take a list out of circulation for a while: `status: "inactive"` does that and keeps the list editable. The trash is for a list that should go; `POST /prices/lists/{id}/restore` is the way back while it is there.
      *
      * @param {string} params.id - The price list, by id.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListDeleteResult>}
      */
-    pricesListsDelete(params: { id: string }): Promise<Models.PriceListDeleteResult>;
+    pricesListsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.PriceListDeleteResult>;
     /**
      * The first delete moves the list to the TRASH: it keeps its entries, prices nothing from the next resolve call on, is left out of the list read, refuses every write, and keeps its code reserved. The answer counts the entries that stay with it under `warnings`. Only the default list is refused (409 `default_price_list`) — every fallback price comes from it, so make another list the default first.
      * 
@@ -1128,35 +1237,47 @@ export class Prices {
      * This is still not the way to take a list out of circulation for a while: `status: "inactive"` does that and keeps the list editable. The trash is for a list that should go; `POST /prices/lists/{id}/restore` is the way back while it is there.
      *
      * @param {string} id - The price list, by id.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListDeleteResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsDelete(id: string): Promise<Models.PriceListDeleteResult>;
+    pricesListsDelete(id: string, idempotencyKey?: string): Promise<Models.PriceListDeleteResult>;
     pricesListsDelete(
-        paramsOrFirst: { id: string } | string    
+        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
     ): Promise<Models.PriceListDeleteResult> {
-        let params: { id: string };
+        let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
+            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
         } else {
             params = {
-                id: paramsOrFirst as string            
+                id: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
             };
         }
         
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/lists/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1203,11 +1324,12 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/lists/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1245,10 +1367,15 @@ export class Prices {
      * @param {boolean} params.taxIncluded - LEGACY mirror of tax_basis. false is the column default and is NOT read as a statement of intent; true is read as gross, and only where tax_basis is null. Prefer tax_basis.
      * @param {string} params.validFrom - Start of the validity window of the WHOLE list (ISO 8601); null = open-ended. Outside it the list is not a candidate at all.
      * @param {string} params.validUntil - End of the validity window of the whole list; null = open-ended. Lets a season expire on its own instead of being deactivated by hand.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceList>}
      */
-    pricesListsUpdate(params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string }): Promise<Models.PriceList>;
+    pricesListsUpdate(params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.PriceList>;
     /**
      * A partial update: send only what changes, omitted fields keep their value, and a payload with no updatable column at all is refused rather than answered with an unchanged row. There is no draft and no publish step — the next resolve call reads what this one wrote.
      * 
@@ -1276,19 +1403,24 @@ export class Prices {
      * @param {boolean} taxIncluded - LEGACY mirror of tax_basis. false is the column default and is NOT read as a statement of intent; true is read as gross, and only where tax_basis is null. Prefer tax_basis.
      * @param {string} validFrom - Start of the validity window of the WHOLE list (ISO 8601); null = open-ended. Outside it the list is not a candidate at all.
      * @param {string} validUntil - End of the validity window of the whole list; null = open-ended. Lets a season expire on its own instead of being deactivated by hand.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceList>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsUpdate(id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string): Promise<Models.PriceList>;
+    pricesListsUpdate(id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.PriceList>;
     pricesListsUpdate(
-        paramsOrFirst: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (PriceListKind)?, (object)?, (object)?, (string)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?]    
+        paramsOrFirst: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (PriceListKind)?, (object)?, (object)?, (string)?, (string)?, (number)?, (boolean)?, (string)?, (PriceListStatus)?, (PriceListTaxBasis)?, (boolean)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceList> {
-        let params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+        let params: { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { id: string, channelId?: string, code?: string, contactId?: string, currency?: string, description?: string, isDefault?: boolean, kind?: PriceListKind, labels?: object, metadata?: object, name?: string, organizationId?: string, priority?: number, requiresAuth?: boolean, segmentCode?: string, status?: PriceListStatus, taxBasis?: PriceListTaxBasis, taxIncluded?: boolean, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -1310,7 +1442,8 @@ export class Prices {
                 taxBasis: rest[15] as PriceListTaxBasis,
                 taxIncluded: rest[16] as boolean,
                 validFrom: rest[17] as string,
-                validUntil: rest[18] as string            
+                validUntil: rest[18] as string,
+                idempotencyKey: rest[19] as string            
             };
         }
         
@@ -1334,12 +1467,13 @@ export class Prices {
         const taxIncluded = params.taxIncluded;
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/lists/{id}'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof channelId !== 'undefined') {
             apiPayload['channel_id'] = channelId;
@@ -1401,7 +1535,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1418,40 +1556,52 @@ export class Prices {
      * @param {string} params.id - The price list, by id.
      * @param {string} params.code - The code of the new list, unique per tenant like every list code.
      * @param {Parts[]} params.parts - What the copy takes along: `prices` copies every entry of the source. Empty or absent copies the list header only.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListCopyResponse>}
      */
-    pricesListsCopy(params: { id: string, code: string, parts?: Parts[] }): Promise<Models.PriceListCopyResponse>;
+    pricesListsCopy(params: { id: string, code: string, parts?: Parts[], idempotencyKey?: string }): Promise<Models.PriceListCopyResponse>;
     /**
      * A new price list from this one (PE-1053, „Kopie anlegen“). It keeps every setting of the source — name, labels, currency, tax basis, buyer scope, priority, validity — starts `inactive` and never as the default, and takes the source's entries when `parts` names `prices`. Sync columns (`external_id`, `external_refs`, `source_*`) stay behind: the copy is nobody's import. The market assignment lives in the platform's scope registry, not on the row, so the copy starts global. A failure after the new list was written deletes it again, entries included.
      *
      * @param {string} id - The price list, by id.
      * @param {string} code - The code of the new list, unique per tenant like every list code.
      * @param {Parts[]} parts - What the copy takes along: `prices` copies every entry of the source. Empty or absent copies the list header only.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListCopyResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsCopy(id: string, code: string, parts?: Parts[]): Promise<Models.PriceListCopyResponse>;
+    pricesListsCopy(id: string, code: string, parts?: Parts[], idempotencyKey?: string): Promise<Models.PriceListCopyResponse>;
     pricesListsCopy(
-        paramsOrFirst: { id: string, code: string, parts?: Parts[] } | string,
-        ...rest: [(string)?, (Parts[])?]    
+        paramsOrFirst: { id: string, code: string, parts?: Parts[], idempotencyKey?: string } | string,
+        ...rest: [(string)?, (Parts[])?, (string)?]    
     ): Promise<Models.PriceListCopyResponse> {
-        let params: { id: string, code: string, parts?: Parts[] };
+        let params: { id: string, code: string, parts?: Parts[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, code: string, parts?: Parts[] };
+            params = (paramsOrFirst || {}) as { id: string, code: string, parts?: Parts[], idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
                 code: rest[0] as string,
-                parts: rest[1] as Parts[]            
+                parts: rest[1] as Parts[],
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const id = params.id;
         const code = params.code;
         const parts = params.parts;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1460,7 +1610,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "code"');
         }
 
-        const apiPath = '/v1/prices/lists/{id}/copy'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{id}/copy'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof code !== 'undefined') {
             apiPayload['code'] = code;
@@ -1471,7 +1621,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1487,37 +1641,49 @@ export class Prices {
      *
      * @param {string} params.id - The price list, by id.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListRestoreResponse>}
      */
-    pricesListsRestore(params: { id: string, data: object }): Promise<Models.PriceListRestoreResponse>;
+    pricesListsRestore(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.PriceListRestoreResponse>;
     /**
      * Brings a list in the trash back as it was, entries included: from the next resolve call it prices again. Everything trashed in the same action comes back with it. Takes the same right as deleting. A list that is not in the trash answers 409 `not_in_trash`.
      *
      * @param {string} id - The price list, by id.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListRestoreResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsRestore(id: string, data: object): Promise<Models.PriceListRestoreResponse>;
+    pricesListsRestore(id: string, data: object, idempotencyKey?: string): Promise<Models.PriceListRestoreResponse>;
     pricesListsRestore(
-        paramsOrFirst: { id: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PriceListRestoreResponse> {
-        let params: { id: string, data: object };
+        let params: { id: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object };
+            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const id = params.id;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -1526,7 +1692,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/prices/lists/{id}/restore'.replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{id}/restore'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -1534,7 +1700,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1573,9 +1743,9 @@ export class Prices {
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { created_at?: string; description?: string; discount_percent?: string; external_id?: string; id?: string; price_list_id?: string; price_quantity?: string; price_quantity_unit?: string; price_type?: string; product_id?: string; quantity_min?: string; reference_price?: string; sku?: string; source_synced_at?: string; unit?: string; unit_price?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceEntry[]; page?: Models.PricePage }>}
      */
-    pricesEntriesList(params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{}>;
+    pricesEntriesList(params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { created_at?: string; description?: string; discount_percent?: string; external_id?: string; id?: string; price_list_id?: string; price_quantity?: string; price_quantity_unit?: string; price_type?: string; product_id?: string; quantity_min?: string; reference_price?: string; sku?: string; source_synced_at?: string; unit?: string; unit_price?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceEntry[]; page?: Models.PricePage }>;
     /**
      * The prices inside one list, a page at a time. An entry is a rung rather than "the price of a product": it carries a quantity threshold, an amount and a unit, its own validity window, and — where the answer is deliberately no number at all — an `on_request` marker instead of one. So this page is where the quantity tiers, the promo windows and the "ask us" markers of a book are read.
      * 
@@ -1604,14 +1774,14 @@ export class Prices {
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{}>}
+     * @returns {Promise<{ filter?: { created_at?: string; description?: string; discount_percent?: string; external_id?: string; id?: string; price_list_id?: string; price_quantity?: string; price_quantity_unit?: string; price_type?: string; product_id?: string; quantity_min?: string; reference_price?: string; sku?: string; source_synced_at?: string; unit?: string; unit_price?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceEntry[]; page?: Models.PricePage }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesList(listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string): Promise<{}>;
+    pricesEntriesList(listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: { created_at?: string; description?: string; discount_percent?: string; external_id?: string; id?: string; price_list_id?: string; price_quantity?: string; price_quantity_unit?: string; price_type?: string; product_id?: string; quantity_min?: string; reference_price?: string; sku?: string; source_synced_at?: string; unit?: string; unit_price?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceEntry[]; page?: Models.PricePage }>;
     pricesEntriesList(
         paramsOrFirst: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (PriceEntryType)?, (number)?, (number)?, (string)?, (number)?, (string)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{}> {
+    ): Promise<{ filter?: { created_at?: string; description?: string; discount_percent?: string; external_id?: string; id?: string; price_list_id?: string; price_quantity?: string; price_quantity_unit?: string; price_type?: string; product_id?: string; quantity_min?: string; reference_price?: string; sku?: string; source_synced_at?: string; unit?: string; unit_price?: string; updated_at?: string; valid_from?: string; valid_until?: string; [key: string]: any }; items?: Models.PriceEntry[]; page?: Models.PricePage }> {
         let params: { listId: string, id?: string, productId?: string, sku?: string, priceType?: PriceEntryType, quantityMin?: number, unitPrice?: number, unit?: string, priceQuantity?: number, priceQuantityUnit?: string, referencePrice?: number, discountPercent?: number, description?: string, validFrom?: string, validUntil?: string, createdAt?: string, updatedAt?: string, externalId?: string, sourceSyncedAt?: string, limit?: number, offset?: number, order?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1670,74 +1840,33 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "listId"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
-        if (typeof id !== 'undefined') {
-            apiPayload['id'] = id;
-        }
-        if (typeof productId !== 'undefined') {
-            apiPayload['product_id'] = productId;
-        }
-        if (typeof sku !== 'undefined') {
-            apiPayload['sku'] = sku;
-        }
-        if (typeof priceType !== 'undefined') {
-            apiPayload['price_type'] = priceType;
-        }
-        if (typeof quantityMin !== 'undefined') {
-            apiPayload['quantity_min'] = quantityMin;
-        }
-        if (typeof unitPrice !== 'undefined') {
-            apiPayload['unit_price'] = unitPrice;
-        }
-        if (typeof unit !== 'undefined') {
-            apiPayload['unit'] = unit;
-        }
-        if (typeof priceQuantity !== 'undefined') {
-            apiPayload['price_quantity'] = priceQuantity;
-        }
-        if (typeof priceQuantityUnit !== 'undefined') {
-            apiPayload['price_quantity_unit'] = priceQuantityUnit;
-        }
-        if (typeof referencePrice !== 'undefined') {
-            apiPayload['reference_price'] = referencePrice;
-        }
-        if (typeof discountPercent !== 'undefined') {
-            apiPayload['discount_percent'] = discountPercent;
-        }
-        if (typeof description !== 'undefined') {
-            apiPayload['description'] = description;
-        }
-        if (typeof validFrom !== 'undefined') {
-            apiPayload['valid_from'] = validFrom;
-        }
-        if (typeof validUntil !== 'undefined') {
-            apiPayload['valid_until'] = validUntil;
-        }
-        if (typeof createdAt !== 'undefined') {
-            apiPayload['created_at'] = createdAt;
-        }
-        if (typeof updatedAt !== 'undefined') {
-            apiPayload['updated_at'] = updatedAt;
-        }
-        if (typeof externalId !== 'undefined') {
-            apiPayload['external_id'] = externalId;
-        }
-        if (typeof sourceSyncedAt !== 'undefined') {
-            apiPayload['source_synced_at'] = sourceSyncedAt;
-        }
-        if (typeof limit !== 'undefined') {
-            apiPayload['limit'] = limit;
-        }
-        if (typeof offset !== 'undefined') {
-            apiPayload['offset'] = offset;
-        }
-        if (typeof order !== 'undefined') {
-            apiPayload['order'] = order;
-        }
         const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "id", id);
+        Client.appendQuery(uri, "product_id", productId);
+        Client.appendQuery(uri, "sku", sku);
+        Client.appendQuery(uri, "price_type", priceType);
+        Client.appendQuery(uri, "quantity_min", quantityMin);
+        Client.appendQuery(uri, "unit_price", unitPrice);
+        Client.appendQuery(uri, "unit", unit);
+        Client.appendQuery(uri, "price_quantity", priceQuantity);
+        Client.appendQuery(uri, "price_quantity_unit", priceQuantityUnit);
+        Client.appendQuery(uri, "reference_price", referencePrice);
+        Client.appendQuery(uri, "discount_percent", discountPercent);
+        Client.appendQuery(uri, "description", description);
+        Client.appendQuery(uri, "valid_from", validFrom);
+        Client.appendQuery(uri, "valid_until", validUntil);
+        Client.appendQuery(uri, "created_at", createdAt);
+        Client.appendQuery(uri, "updated_at", updatedAt);
+        Client.appendQuery(uri, "external_id", externalId);
+        Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+        Client.appendQuery(uri, "order", order);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -1772,10 +1901,15 @@ export class Prices {
      * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      */
-    pricesEntriesCreate(params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    pricesEntriesCreate(params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.PriceEntry>;
     /**
      * Adds ONE rung to one item's quantity ladder in this list. The only thing an entry must have is an identity — `product_id` or `sku`, which the row CHECK enforces; everything else defaults, and one of those defaults deserves a warning.
      * 
@@ -1800,19 +1934,24 @@ export class Prices {
      * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesCreate(listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntriesCreate(listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.PriceEntry>;
     pricesEntriesCreate(
-        paramsOrFirst: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntry> {
-        let params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        let params: { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { listId: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
@@ -1829,7 +1968,8 @@ export class Prices {
                 unit: rest[10] as string,
                 unitPrice: rest[11] as number,
                 validFrom: rest[12] as string,
-                validUntil: rest[13] as string            
+                validUntil: rest[13] as string,
+                idempotencyKey: rest[14] as string            
             };
         }
         
@@ -1848,12 +1988,13 @@ export class Prices {
         const unitPrice = params.unitPrice;
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
@@ -1900,7 +2041,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1920,10 +2065,15 @@ export class Prices {
      *
      * @param {string} params.listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {Models.PriceEntryReplaceItem[]} params.entries - The complete new entry set (set semantics).
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesReplaceResponse>}
      */
-    pricesEntriesReplace(params: { listId: string, entries: Models.PriceEntryReplaceItem[] }): Promise<Models.PriceEntriesReplaceResponse>;
+    pricesEntriesReplace(params: { listId: string, entries: Models.PriceEntryReplaceItem[], idempotencyKey?: string }): Promise<Models.PriceEntriesReplaceResponse>;
     /**
      * Set semantics over the WHOLE list, not over one item: every entry of the list is deleted and the payload becomes the complete new book. It exists for the two callers that genuinely hold the whole book in hand — the Cockpit's table editor, whose save is this call, and a small import. `entries: []` is a legal payload and empties the list — the items it priced then resolve from the next candidate list, or come back `on_request`.
      * 
@@ -1933,28 +2083,35 @@ export class Prices {
      *
      * @param {string} listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {Models.PriceEntryReplaceItem[]} entries - The complete new entry set (set semantics).
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesReplaceResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesReplace(listId: string, entries: Models.PriceEntryReplaceItem[]): Promise<Models.PriceEntriesReplaceResponse>;
+    pricesEntriesReplace(listId: string, entries: Models.PriceEntryReplaceItem[], idempotencyKey?: string): Promise<Models.PriceEntriesReplaceResponse>;
     pricesEntriesReplace(
-        paramsOrFirst: { listId: string, entries: Models.PriceEntryReplaceItem[] } | string,
-        ...rest: [(Models.PriceEntryReplaceItem[])?]    
+        paramsOrFirst: { listId: string, entries: Models.PriceEntryReplaceItem[], idempotencyKey?: string } | string,
+        ...rest: [(Models.PriceEntryReplaceItem[])?, (string)?]    
     ): Promise<Models.PriceEntriesReplaceResponse> {
-        let params: { listId: string, entries: Models.PriceEntryReplaceItem[] };
+        let params: { listId: string, entries: Models.PriceEntryReplaceItem[], idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, entries: Models.PriceEntryReplaceItem[] };
+            params = (paramsOrFirst || {}) as { listId: string, entries: Models.PriceEntryReplaceItem[], idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
-                entries: rest[0] as Models.PriceEntryReplaceItem[]            
+                entries: rest[0] as Models.PriceEntryReplaceItem[],
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const listId = params.listId;
         const entries = params.entries;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
@@ -1963,7 +2120,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "entries"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/entries'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
         if (typeof entries !== 'undefined') {
             apiPayload['entries'] = Client.toWireKeys(entries, {"discountPercent":{"wire":"discount_percent","children":null},"priceQuantity":{"wire":"price_quantity","children":null},"priceQuantityUnit":{"wire":"price_quantity_unit","children":null},"priceType":{"wire":"price_type","children":null},"productId":{"wire":"product_id","children":null},"quantityMin":{"wire":"quantity_min","children":null},"referencePrice":{"wire":"reference_price","children":null},"unitPrice":{"wire":"unit_price","children":null},"validFrom":{"wire":"valid_from","children":null},"validUntil":{"wire":"valid_until","children":null}});
@@ -1971,7 +2128,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -1993,10 +2154,15 @@ export class Prices {
      * @param {number} params.percent - Relative change in percent: 5 raises by 5 %, -10 cuts by 10 %.
      * @param {PriceEndingRule} params.rounding - Ending the computed prices snap to (nearest match). Omit to use the tenant's bulk_adjust_rounding setting.
      * @param {string} params.skuPrefix - Restrict the change to entries whose SKU starts with this (a prefix, case-sensitive, no wildcards). Entries identified only by product_id never match a prefix. Omit to change the whole list.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesAdjustResponse>}
      */
-    pricesEntriesAdjust(params: { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string }): Promise<Models.PriceEntriesAdjustResponse>;
+    pricesEntriesAdjust(params: { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string, idempotencyKey?: string }): Promise<Models.PriceEntriesAdjustResponse>;
     /**
      * Moves every priced entry of the list at once, in whichever of the two ways a merchant thinks about a price change: `percent` for a relative one (5 raises everything by 5 %) or `amount` for a flat one added to every unit price. One or the other, never both, and `sku_prefix` narrows the change to part of the book. On-request entries are never touched, because a percentage of "ask us" is not a number.
      * 
@@ -2008,19 +2174,24 @@ export class Prices {
      * @param {number} percent - Relative change in percent: 5 raises by 5 %, -10 cuts by 10 %.
      * @param {PriceEndingRule} rounding - Ending the computed prices snap to (nearest match). Omit to use the tenant's bulk_adjust_rounding setting.
      * @param {string} skuPrefix - Restrict the change to entries whose SKU starts with this (a prefix, case-sensitive, no wildcards). Entries identified only by product_id never match a prefix. Omit to change the whole list.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesAdjustResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesAdjust(listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string): Promise<Models.PriceEntriesAdjustResponse>;
+    pricesEntriesAdjust(listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string, idempotencyKey?: string): Promise<Models.PriceEntriesAdjustResponse>;
     pricesEntriesAdjust(
-        paramsOrFirst: { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string } | string,
-        ...rest: [(number)?, (boolean)?, (number)?, (PriceEndingRule)?, (string)?]    
+        paramsOrFirst: { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (boolean)?, (number)?, (PriceEndingRule)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntriesAdjustResponse> {
-        let params: { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string };
+        let params: { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string };
+            params = (paramsOrFirst || {}) as { listId: string, amount?: number, dryRun?: boolean, percent?: number, rounding?: PriceEndingRule, skuPrefix?: string, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
@@ -2028,7 +2199,8 @@ export class Prices {
                 dryRun: rest[1] as boolean,
                 percent: rest[2] as number,
                 rounding: rest[3] as PriceEndingRule,
-                skuPrefix: rest[4] as string            
+                skuPrefix: rest[4] as string,
+                idempotencyKey: rest[5] as string            
             };
         }
         
@@ -2038,12 +2210,13 @@ export class Prices {
         const percent = params.percent;
         const rounding = params.rounding;
         const skuPrefix = params.skuPrefix;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries/adjust'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/entries/adjust'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
         if (typeof amount !== 'undefined') {
             apiPayload['amount'] = amount;
@@ -2063,7 +2236,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2082,10 +2259,15 @@ export class Prices {
      * @param {string} params.listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {Models.PriceEntryReplaceItem[]} params.entries - At most 5000 rows per call — send a large book in chunks.
      * @param {PriceEntriesBulkMode} params.mode - Default 'upsert': a row naming a rung the list already has (same product/sku AND quantity_min) updates it. 'append' always inserts — a re-run then duplicates the ladder, which is what makes an ambiguous tier table.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesBulkResponse>}
      */
-    pricesEntriesBulk(params: { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode }): Promise<Models.PriceEntriesBulkResponse>;
+    pricesEntriesBulk(params: { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode, idempotencyKey?: string }): Promise<Models.PriceEntriesBulkResponse>;
     /**
      * Adds entries to a list without wiping it, and UPSERTS rather than inserts: a row naming a rung the list already has (same product_id/sku AND quantity_min) updates that rung, so re-running an import corrects prices instead of duplicating the ladder. `mode: 'append'` keeps the old insert-everything behaviour. Inserts go out as one PostgREST bulk write per 1000 rows.
      * 
@@ -2094,30 +2276,37 @@ export class Prices {
      * @param {string} listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {Models.PriceEntryReplaceItem[]} entries - At most 5000 rows per call — send a large book in chunks.
      * @param {PriceEntriesBulkMode} mode - Default 'upsert': a row naming a rung the list already has (same product/sku AND quantity_min) updates it. 'append' always inserts — a re-run then duplicates the ladder, which is what makes an ambiguous tier table.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesBulkResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesBulk(listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode): Promise<Models.PriceEntriesBulkResponse>;
+    pricesEntriesBulk(listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode, idempotencyKey?: string): Promise<Models.PriceEntriesBulkResponse>;
     pricesEntriesBulk(
-        paramsOrFirst: { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode } | string,
-        ...rest: [(Models.PriceEntryReplaceItem[])?, (PriceEntriesBulkMode)?]    
+        paramsOrFirst: { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode, idempotencyKey?: string } | string,
+        ...rest: [(Models.PriceEntryReplaceItem[])?, (PriceEntriesBulkMode)?, (string)?]    
     ): Promise<Models.PriceEntriesBulkResponse> {
-        let params: { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode };
+        let params: { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode };
+            params = (paramsOrFirst || {}) as { listId: string, entries: Models.PriceEntryReplaceItem[], mode?: PriceEntriesBulkMode, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
                 entries: rest[0] as Models.PriceEntryReplaceItem[],
-                mode: rest[1] as PriceEntriesBulkMode            
+                mode: rest[1] as PriceEntriesBulkMode,
+                idempotencyKey: rest[2] as string            
             };
         }
         
         const listId = params.listId;
         const entries = params.entries;
         const mode = params.mode;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
@@ -2126,7 +2315,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "entries"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries/bulk'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/entries/bulk'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
         if (typeof entries !== 'undefined') {
             apiPayload['entries'] = Client.toWireKeys(entries, {"discountPercent":{"wire":"discount_percent","children":null},"priceQuantity":{"wire":"price_quantity","children":null},"priceQuantityUnit":{"wire":"price_quantity_unit","children":null},"priceType":{"wire":"price_type","children":null},"productId":{"wire":"product_id","children":null},"quantityMin":{"wire":"quantity_min","children":null},"referencePrice":{"wire":"reference_price","children":null},"unitPrice":{"wire":"unit_price","children":null},"validFrom":{"wire":"valid_from","children":null},"validUntil":{"wire":"valid_until","children":null}});
@@ -2137,7 +2326,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2155,15 +2348,20 @@ export class Prices {
      * @param {number} params.basePrice - Price for ONE unit at the FIRST tier, in the list’s currency and on the list’s tax basis — a decimal amount in major units (19.90), never minor units/cents.
      * @param {number} params.discountPercent - Discount applied per tier, COMPOUNDED down the ladder rather than off the base price: 5 gives 19.90 / 18.91 / 17.96. Default 0.
      * @param {string} params.productId - The item the ladder prices.
-     * @param {number[]} params.quantities - Tier thresholds, ascending — an array of numbers or a comma-separated string ('1, 10, 50'). Duplicates are collapsed and the set is sorted. Default [1, 10, 50], at most 50 tiers.
+     * @param {number[] | string} params.quantities - Tier thresholds, ascending — an array of numbers or a comma-separated string ('1, 10, 50'). Duplicates are collapsed and the set is sorted. Default [1, 10, 50], at most 50 tiers.
      * @param {boolean} params.replace - Default true: the item's existing entries in this list are removed first, so the ladder IS the ladder. false appends.
      * @param {PriceEndingRule} params.rounding - Ending the computed prices snap to (nearest match). Omit to use the tenant's bulk_adjust_rounding setting.
      * @param {string} params.sku - The item the ladder prices (alternative to product_id).
      * @param {string} params.unit - Unit of measure carried onto every generated tier. Free text, neither validated nor converted.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesLadderResponse>}
      */
-    pricesEntriesLadder(params: { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[], replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string }): Promise<Models.PriceEntriesLadderResponse>;
+    pricesEntriesLadder(params: { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[] | string, replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string, idempotencyKey?: string }): Promise<Models.PriceEntriesLadderResponse>;
     /**
      * Writes a whole quantity-tier ladder (Staffelpreise) for ONE item in one call, instead of typing a rung at a time. Tiers are a flat quantity_min column on purpose — the ladder IS the set of entries sharing an identity, and resolve returns it sorted as one array. What was missing was the gesture: "19.90 from 1, 5 % off per tier at 10 and 50". Prices are rounded and snapped exactly as a bulk adjust is.
      *
@@ -2171,35 +2369,41 @@ export class Prices {
      * @param {number} basePrice - Price for ONE unit at the FIRST tier, in the list’s currency and on the list’s tax basis — a decimal amount in major units (19.90), never minor units/cents.
      * @param {number} discountPercent - Discount applied per tier, COMPOUNDED down the ladder rather than off the base price: 5 gives 19.90 / 18.91 / 17.96. Default 0.
      * @param {string} productId - The item the ladder prices.
-     * @param {number[]} quantities - Tier thresholds, ascending — an array of numbers or a comma-separated string ('1, 10, 50'). Duplicates are collapsed and the set is sorted. Default [1, 10, 50], at most 50 tiers.
+     * @param {number[] | string} quantities - Tier thresholds, ascending — an array of numbers or a comma-separated string ('1, 10, 50'). Duplicates are collapsed and the set is sorted. Default [1, 10, 50], at most 50 tiers.
      * @param {boolean} replace - Default true: the item's existing entries in this list are removed first, so the ladder IS the ladder. false appends.
      * @param {PriceEndingRule} rounding - Ending the computed prices snap to (nearest match). Omit to use the tenant's bulk_adjust_rounding setting.
      * @param {string} sku - The item the ladder prices (alternative to product_id).
      * @param {string} unit - Unit of measure carried onto every generated tier. Free text, neither validated nor converted.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntriesLadderResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesLadder(listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[], replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string): Promise<Models.PriceEntriesLadderResponse>;
+    pricesEntriesLadder(listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[] | string, replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string, idempotencyKey?: string): Promise<Models.PriceEntriesLadderResponse>;
     pricesEntriesLadder(
-        paramsOrFirst: { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[], replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string } | string,
-        ...rest: [(number)?, (number)?, (string)?, (number[])?, (boolean)?, (PriceEndingRule)?, (string)?, (string)?]    
+        paramsOrFirst: { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[] | string, replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string, idempotencyKey?: string } | string,
+        ...rest: [(number)?, (number)?, (string)?, (number[] | string)?, (boolean)?, (PriceEndingRule)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntriesLadderResponse> {
-        let params: { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[], replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string };
+        let params: { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[] | string, replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[], replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string };
+            params = (paramsOrFirst || {}) as { listId: string, basePrice: number, discountPercent?: number, productId?: string, quantities?: number[] | string, replace?: boolean, rounding?: PriceEndingRule, sku?: string, unit?: string, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
                 basePrice: rest[0] as number,
                 discountPercent: rest[1] as number,
                 productId: rest[2] as string,
-                quantities: rest[3] as number[],
+                quantities: rest[3] as number[] | string,
                 replace: rest[4] as boolean,
                 rounding: rest[5] as PriceEndingRule,
                 sku: rest[6] as string,
-                unit: rest[7] as string            
+                unit: rest[7] as string,
+                idempotencyKey: rest[8] as string            
             };
         }
         
@@ -2212,6 +2416,7 @@ export class Prices {
         const rounding = params.rounding;
         const sku = params.sku;
         const unit = params.unit;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
@@ -2220,7 +2425,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "basePrice"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries/ladder'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/entries/ladder'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
         if (typeof basePrice !== 'undefined') {
             apiPayload['base_price'] = basePrice;
@@ -2249,7 +2454,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2269,10 +2478,15 @@ export class Prices {
      *
      * @param {string} params.listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {string} params.id - The price entry, by id. An entry that belongs to a different list answers 404.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceDeleted>}
      */
-    pricesEntriesDelete(params: { listId: string, id: string }): Promise<Models.PriceDeleted>;
+    pricesEntriesDelete(params: { listId: string, id: string, idempotencyKey?: string }): Promise<Models.PriceDeleted>;
     /**
      * Removes ONE rung. The item keeps its other rungs and stays priced — which is exactly what makes the lowest rung the dangerous one to delete.
      * 
@@ -2282,28 +2496,35 @@ export class Prices {
      *
      * @param {string} listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {string} id - The price entry, by id. An entry that belongs to a different list answers 404.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceDeleted>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesDelete(listId: string, id: string): Promise<Models.PriceDeleted>;
+    pricesEntriesDelete(listId: string, id: string, idempotencyKey?: string): Promise<Models.PriceDeleted>;
     pricesEntriesDelete(
-        paramsOrFirst: { listId: string, id: string } | string,
-        ...rest: [(string)?]    
+        paramsOrFirst: { listId: string, id: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
     ): Promise<Models.PriceDeleted> {
-        let params: { listId: string, id: string };
+        let params: { listId: string, id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, id: string };
+            params = (paramsOrFirst || {}) as { listId: string, id: string, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
-                id: rest[0] as string            
+                id: rest[0] as string,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const listId = params.listId;
         const id = params.id;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
@@ -2312,11 +2533,15 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries/{id}'.replace('{list_id}', String(listId)).replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{list_id}/entries/{id}'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId))).replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2371,11 +2596,12 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries/{id}'.replace('{list_id}', String(listId)).replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{list_id}/entries/{id}'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId))).replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2409,10 +2635,15 @@ export class Prices {
      * @param {number} params.unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} params.validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} params.validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      */
-    pricesEntriesUpdate(params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string }): Promise<Models.PriceEntry>;
+    pricesEntriesUpdate(params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string }): Promise<Models.PriceEntry>;
     /**
      * A partial update of one rung: send only what changes, a payload with no updatable column at all is refused, and the next resolve call reads what this one wrote.
      * 
@@ -2436,19 +2667,24 @@ export class Prices {
      * @param {number} unitPrice - The price of `price_quantity` units of `unit` (of ONE where it is null), in the LIST’s currency and on the LIST’s tax basis — a decimal amount in major units (19.90), never minor units/cents. Stored at 4 decimals and echoed back exactly as sent (default 0).
      * @param {string} validFrom - Start of this entry’s own validity (ISO 8601) — how a promo price is expressed: a second rung, live only for its window. null = open-ended.
      * @param {string} validUntil - End of this entry’s own validity; null = open-ended. Outside it the rung is skipped and the ladder resolves as if it were not there.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceEntry>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesEntriesUpdate(listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string): Promise<Models.PriceEntry>;
+    pricesEntriesUpdate(listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string): Promise<Models.PriceEntry>;
     pricesEntriesUpdate(
-        paramsOrFirst: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string } | string,
-        ...rest: [(string)?, (string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?]    
+        paramsOrFirst: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?, (number)?, (object)?, (number)?, (string)?, (PriceEntryType)?, (string)?, (number)?, (number)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.PriceEntry> {
-        let params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+        let params: { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string };
+            params = (paramsOrFirst || {}) as { listId: string, id: string, description?: string, discountPercent?: number, metadata?: object, priceQuantity?: number, priceQuantityUnit?: string, priceType?: PriceEntryType, productId?: string, quantityMin?: number, referencePrice?: number, sku?: string, unit?: string, unitPrice?: number, validFrom?: string, validUntil?: string, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
@@ -2466,7 +2702,8 @@ export class Prices {
                 unit: rest[11] as string,
                 unitPrice: rest[12] as number,
                 validFrom: rest[13] as string,
-                validUntil: rest[14] as string            
+                validUntil: rest[14] as string,
+                idempotencyKey: rest[15] as string            
             };
         }
         
@@ -2486,6 +2723,7 @@ export class Prices {
         const unitPrice = params.unitPrice;
         const validFrom = params.validFrom;
         const validUntil = params.validUntil;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
@@ -2494,7 +2732,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "id"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/entries/{id}'.replace('{list_id}', String(listId)).replace('{id}', String(id));
+        const apiPath = '/v1/prices/lists/{list_id}/entries/{id}'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId))).replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         if (typeof description !== 'undefined') {
             apiPayload['description'] = description;
@@ -2541,7 +2779,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2559,10 +2801,15 @@ export class Prices {
      *
      * @param {string} params.listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListMakeDefaultResponse>}
      */
-    pricesListsMakeDefault(params: { listId: string, data: object }): Promise<Models.PriceListMakeDefaultResponse>;
+    pricesListsMakeDefault(params: { listId: string, data: object, idempotencyKey?: string }): Promise<Models.PriceListMakeDefaultResponse>;
     /**
      * Promotes this list AND demotes whoever held the flag, in one call. The flag is a single answer, not a per-row opinion: resolution uses it as the last tie-break, so two defaults leave the winner to row order and none leaves a tie unsettled. Promote-then-demote as two PATCHes from a client produces exactly those two states whenever the second call does not land.
      * 
@@ -2570,28 +2817,35 @@ export class Prices {
      *
      * @param {string} listId - The price list the entries belong to. An id no list in this tenant has answers 404 rather than an empty page.
      * @param {object} data - Request body
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceListMakeDefaultResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesListsMakeDefault(listId: string, data: object): Promise<Models.PriceListMakeDefaultResponse>;
+    pricesListsMakeDefault(listId: string, data: object, idempotencyKey?: string): Promise<Models.PriceListMakeDefaultResponse>;
     pricesListsMakeDefault(
-        paramsOrFirst: { listId: string, data: object } | string,
-        ...rest: [(object)?]    
+        paramsOrFirst: { listId: string, data: object, idempotencyKey?: string } | string,
+        ...rest: [(object)?, (string)?]    
     ): Promise<Models.PriceListMakeDefaultResponse> {
-        let params: { listId: string, data: object };
+        let params: { listId: string, data: object, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { listId: string, data: object };
+            params = (paramsOrFirst || {}) as { listId: string, data: object, idempotencyKey?: string };
         } else {
             params = {
                 listId: paramsOrFirst as string,
-                data: rest[0] as object            
+                data: rest[0] as object,
+                idempotencyKey: rest[1] as string            
             };
         }
         
         const listId = params.listId;
         const data = params.data;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof listId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "listId"');
@@ -2600,7 +2854,7 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "data"');
         }
 
-        const apiPath = '/v1/prices/lists/{list_id}/make-default'.replace('{list_id}', String(listId));
+        const apiPath = '/v1/prices/lists/{list_id}/make-default'.replace('{list_id}', encodeURIComponent(Client.simpleValue(listId)));
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);
@@ -2608,7 +2862,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2650,10 +2908,15 @@ export class Prices {
      * @param {string} params.marketId - Buyer context: the market, as a uuid pin for older callers. Prefer the `X-Revenexx-Market` header, which carries a market CODE and is what scopes the visible price lists. The market decides the tax rates AND which per-market settings (rounding, tie-break, anonymous access) apply — with several markets and no signal at all the answer says `tax.resolved: false`, `reason: market_required` rather than quoting another market’s VAT.
      * @param {string} params.organizationId - Buyer context: the organization the buyer belongs to. Second most specific scope; also counts as authenticated. On a buyer's own call it is the acting contact's organization, taken from the platform: the body may restate it, and naming another one is refused with 400 `buyer_mismatch`.
      * @param {string[]} params.segmentCodes - Buyer context: the buyer segments this buyer is in, by code. A list scoped to any of them is a candidate, and ranks BETWEEN organization and channel — a segment is a group of organizations, so it is less specific than one and more specific than a channel. Refused with 400 `segments_not_accepted` on a buyer's own call (one acting for a contact), because the platform does not state membership yet. Membership is not read here: a call that states no segment never matches a segment-scoped list. At most 50 codes, matched exactly; anything that is not a list of non-empty codes is refused with 400.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceResolveResponse>}
      */
-    pricesResolve(params: { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[] }): Promise<Models.PriceResolveResponse>;
+    pricesResolve(params: { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[], idempotencyKey?: string }): Promise<Models.PriceResolveResponse>;
     /**
      * The live price call. Everything else in this app configures prices; this is the one route that ANSWERS them, and a storefront reaches it on every listing, every product page and every cart. Send up to 200 items and the buyer context they are for — contact, organization, market and channel — and get back, per item, the unit price this buyer pays, the net/gross pair, the tax rate, the list that decided it and that item's full quantity ladder.
      * 
@@ -2685,19 +2948,24 @@ export class Prices {
      * @param {string} marketId - Buyer context: the market, as a uuid pin for older callers. Prefer the `X-Revenexx-Market` header, which carries a market CODE and is what scopes the visible price lists. The market decides the tax rates AND which per-market settings (rounding, tie-break, anonymous access) apply — with several markets and no signal at all the answer says `tax.resolved: false`, `reason: market_required` rather than quoting another market’s VAT.
      * @param {string} organizationId - Buyer context: the organization the buyer belongs to. Second most specific scope; also counts as authenticated. On a buyer's own call it is the acting contact's organization, taken from the platform: the body may restate it, and naming another one is refused with 400 `buyer_mismatch`.
      * @param {string[]} segmentCodes - Buyer context: the buyer segments this buyer is in, by code. A list scoped to any of them is a candidate, and ranks BETWEEN organization and channel — a segment is a group of organizations, so it is less specific than one and more specific than a channel. Refused with 400 `segments_not_accepted` on a buyer's own call (one acting for a contact), because the platform does not state membership yet. Membership is not read here: a call that states no segment never matches a segment-scoped list. At most 50 codes, matched exactly; anything that is not a list of non-empty codes is refused with 400.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PriceResolveResponse>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pricesResolve(items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[]): Promise<Models.PriceResolveResponse>;
+    pricesResolve(items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[], idempotencyKey?: string): Promise<Models.PriceResolveResponse>;
     pricesResolve(
-        paramsOrFirst: { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[] } | Models.PriceResolveItem[],
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string[])?]    
+        paramsOrFirst: { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[], idempotencyKey?: string } | Models.PriceResolveItem[],
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string[])?, (string)?]    
     ): Promise<Models.PriceResolveResponse> {
-        let params: { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[] };
+        let params: { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[], idempotencyKey?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'at' in paramsOrFirst || 'channelId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'marketId' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'segmentCodes' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[] };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('items' in paramsOrFirst || 'at' in paramsOrFirst || 'channelId' in paramsOrFirst || 'contactId' in paramsOrFirst || 'currency' in paramsOrFirst || 'marketId' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'segmentCodes' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { items: Models.PriceResolveItem[], at?: string, channelId?: string, contactId?: string, currency?: string, marketId?: string, organizationId?: string, segmentCodes?: string[], idempotencyKey?: string };
         } else {
             params = {
                 items: paramsOrFirst as Models.PriceResolveItem[],
@@ -2707,7 +2975,8 @@ export class Prices {
                 currency: rest[3] as string,
                 marketId: rest[4] as string,
                 organizationId: rest[5] as string,
-                segmentCodes: rest[6] as string[]            
+                segmentCodes: rest[6] as string[],
+                idempotencyKey: rest[7] as string            
             };
         }
         
@@ -2719,6 +2988,7 @@ export class Prices {
         const marketId = params.marketId;
         const organizationId = params.organizationId;
         const segmentCodes = params.segmentCodes;
+        const idempotencyKey = params.idempotencyKey;
 
         if (typeof items === 'undefined') {
             throw new RevenexxException('Missing required parameter: "items"');
@@ -2753,7 +3023,11 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            'content-type': 'application/json',
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
         }
 
         return this.client.call(
@@ -2777,6 +3051,7 @@ export class Prices {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(
@@ -2823,11 +3098,12 @@ export class Prices {
             throw new RevenexxException('Missing required parameter: "name"');
         }
 
-        const apiPath = '/v1/prices/vocabularies/{name}'.replace('{name}', String(name));
+        const apiPath = '/v1/prices/vocabularies/{name}'.replace('{name}', encodeURIComponent(Client.simpleValue(name)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
         }
 
         return this.client.call(

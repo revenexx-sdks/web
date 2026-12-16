@@ -11,7 +11,8 @@ const customersSegments = new CustomersSegments(client);
 
 const result = await customersSegments.customersSegmentsRulesRecompute({
     segmentId: '',
-    cursor: '' // optional
+    cursor: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

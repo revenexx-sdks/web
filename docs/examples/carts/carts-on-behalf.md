@@ -16,7 +16,8 @@ const result = await carts.cartsOnBehalf({
     currency: 'EUR', // optional
     name: 'Phone order', // optional
     note: 'Call back at 2 pm, deliver to plant north', // optional
-    organizationId: '' // optional
+    organizationId: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

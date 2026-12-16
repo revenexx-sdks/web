@@ -24,7 +24,8 @@ const result = await orderlists.orderlistsKindsCreate({
         "en": "Reagent list"
     }, // optional
     position: 2, // optional
-    tone: OrderListKindTone.Neutral // optional
+    tone: OrderListKindTone.Neutral, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

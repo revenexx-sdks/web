@@ -10,7 +10,8 @@ const client = new Client()
 const salesRepsPortal = new SalesRepsPortal(client);
 
 const result = await salesRepsPortal.salesRepsPrincipalResolve({
-    repCode: 'VK-04711'
+    repCode: 'VK-04711',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);

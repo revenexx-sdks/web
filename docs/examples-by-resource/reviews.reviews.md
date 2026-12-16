@@ -60,7 +60,7 @@ const reviewsReviews = new ReviewsReviews(client);
 
 const result = await reviewsReviews.reviewsReviewsCreate({
     productId: '',
-    rating: 1,
+    rating: '1',
     authorFirstName: '', // optional
     authorLastName: '', // optional
     body: '', // optional
@@ -77,7 +77,8 @@ const result = await reviewsReviews.reviewsReviewsCreate({
     sourceData: {}, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     state: ReviewsReviewsCreateState.Pending, // optional
-    title: '' // optional
+    title: '', // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -100,7 +101,8 @@ const reviewsReviews = new ReviewsReviews(client);
 
 const result = await reviewsReviews.reviewsReviewsBackfillProducts({
     after: '', // optional
-    limit: 1 // optional
+    limit: 1, // optional
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -121,7 +123,9 @@ const client = new Client()
 
 const reviewsReviews = new ReviewsReviews(client);
 
-const result = await reviewsReviews.reviewsReviewsEmptyTrash();
+const result = await reviewsReviews.reviewsReviewsEmptyTrash({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -141,7 +145,9 @@ const client = new Client()
 
 const reviewsReviews = new ReviewsReviews(client);
 
-const result = await reviewsReviews.reviewsReviewsPurge();
+const result = await reviewsReviews.reviewsReviewsPurge({
+    idempotencyKey: '' // optional
+});
 
 console.log(result);
 ```
@@ -162,7 +168,8 @@ const client = new Client()
 const reviewsReviews = new ReviewsReviews(client);
 
 const result = await reviewsReviews.reviewsReviewsDelete({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
@@ -206,7 +213,8 @@ const client = new Client()
 const reviewsReviews = new ReviewsReviews(client);
 
 const result = await reviewsReviews.reviewsReviewsRestore({
-    id: ''
+    id: '',
+    idempotencyKey: '' // optional
 });
 
 console.log(result);
