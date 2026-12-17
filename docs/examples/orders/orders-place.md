@@ -103,7 +103,8 @@ const result = await orders.ordersPlace({
         "source": "webshop"
     }, // optional
     surcharges: [], // optional
-    idempotencyKey: '' // optional
+    idempotencyKey: '', // optional
+    charges: [] // optional
 });
 
 console.log(result);

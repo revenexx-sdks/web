@@ -1238,6 +1238,53 @@ const result = await promotionsPromotions.promotionsPromotionsTimeline({
 console.log(result);
 ```
 
+## promotions-sales-list
+
+List the running and coming promotions, as a sales user reads them
+
+```javascript
+import { Client, PromotionsPromotions, Lang } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const promotionsPromotions = new PromotionsPromotions(client);
+
+const result = await promotionsPromotions.promotionsSalesList({
+    state: 'running', // optional
+    organizationId: '', // optional
+    lang: Lang.De // optional
+});
+
+console.log(result);
+```
+
+## promotions-sales-customers
+
+List the customers of a sales user's book a promotion fits and who have not used it
+
+```javascript
+import { Client, PromotionsPromotions, Lang } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const promotionsPromotions = new PromotionsPromotions(client);
+
+const result = await promotionsPromotions.promotionsSalesCustomers({
+    id: '',
+    lang: Lang.De // optional
+});
+
+console.log(result);
+```
+
 ## promotions-promotions-summary
 
 Read this app's part of the marketing start page

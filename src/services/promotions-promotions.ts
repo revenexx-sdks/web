@@ -4369,6 +4369,125 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * For the Sales Portal and the Sales Companion: the released promotions running now or starting later, running first (the one ending soonest on top), then the coming ones (the next first), the whole list in one answer. Each with its title, window, state, what it gives and what it asks in words (`lang` or Accept-Language, de unless en), the segments, roles and channels it is limited to, its markets, and whether it needs a code — with a code meant to be passed on when there is one (not from a batch, not issued or held for a buyer, needing no reservation). Never a budget, a counter, a result, the description, a draft, a paused, ended or archived promotion, or one whose budget is used up. With `organization_id`: only the promotions that customer fits and has not used, with a code issued to it, if any; an organization outside a sales user's data scope fits none. A SALES USER (a caller the Sales Portal or the Sales Companion asserts) needs revenexx.promotions.read.
+     *
+     * @param {string} params.state - `running`, `scheduled`, or both comma-separated (default both).
+     * @param {string} params.organizationId - Only the promotions this customer fits and has not used.
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SalesPromotions>}
+     */
+    promotionsSalesList(params?: { state?: string, organizationId?: string, lang?: Lang }): Promise<Models.SalesPromotions>;
+    /**
+     * For the Sales Portal and the Sales Companion: the released promotions running now or starting later, running first (the one ending soonest on top), then the coming ones (the next first), the whole list in one answer. Each with its title, window, state, what it gives and what it asks in words (`lang` or Accept-Language, de unless en), the segments, roles and channels it is limited to, its markets, and whether it needs a code — with a code meant to be passed on when there is one (not from a batch, not issued or held for a buyer, needing no reservation). Never a budget, a counter, a result, the description, a draft, a paused, ended or archived promotion, or one whose budget is used up. With `organization_id`: only the promotions that customer fits and has not used, with a code issued to it, if any; an organization outside a sales user's data scope fits none. A SALES USER (a caller the Sales Portal or the Sales Companion asserts) needs revenexx.promotions.read.
+     *
+     * @param {string} state - `running`, `scheduled`, or both comma-separated (default both).
+     * @param {string} organizationId - Only the promotions this customer fits and has not used.
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SalesPromotions>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsSalesList(state?: string, organizationId?: string, lang?: Lang): Promise<Models.SalesPromotions>;
+    promotionsSalesList(
+        paramsOrFirst?: { state?: string, organizationId?: string, lang?: Lang } | string,
+        ...rest: [(string)?, (Lang)?]    
+    ): Promise<Models.SalesPromotions> {
+        let params: { state?: string, organizationId?: string, lang?: Lang };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { state?: string, organizationId?: string, lang?: Lang };
+        } else {
+            params = {
+                state: paramsOrFirst as string,
+                organizationId: rest[0] as string,
+                lang: rest[1] as Lang            
+            };
+        }
+        
+        const state = params.state;
+        const organizationId = params.organizationId;
+        const lang = params.lang;
+
+
+        const apiPath = '/v1/promotions/sales/promotions';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "state", state);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "lang", lang);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The organizations in the caller's data scope (for revenexx.promotions.read) that fit a running or coming promotion and have not used it. Fits: the segments, figures (revenue, order count, first order) and loyalty tiers the promotion asks about hold for the organization; what only the order decides — the cart, the market, the channel, the role of the contact who orders — counts as still possible and is named in `decided_at_order`. Used: a committed redemption, or a hold still live. An organization whose figures customers or loyalty could not tell is counted in `undetermined`, never listed. At most 500 organizations are judged; `complete` is false when the scope held more. A code issued to the organization comes along. A promotion a sales user may not see (draft, paused, ended, archived, budget used up, in the trash) is a 404. A SALES USER needs revenexx.promotions.read.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SalesPromotionCustomers>}
+     */
+    promotionsSalesCustomers(params: { id: string, lang?: Lang }): Promise<Models.SalesPromotionCustomers>;
+    /**
+     * The organizations in the caller's data scope (for revenexx.promotions.read) that fit a running or coming promotion and have not used it. Fits: the segments, figures (revenue, order count, first order) and loyalty tiers the promotion asks about hold for the organization; what only the order decides — the cart, the market, the channel, the role of the contact who orders — counts as still possible and is named in `decided_at_order`. Used: a committed redemption, or a hold still live. An organization whose figures customers or loyalty could not tell is counted in `undetermined`, never listed. At most 500 organizations are judged; `complete` is false when the scope held more. A code issued to the organization comes along. A promotion a sales user may not see (draft, paused, ended, archived, budget used up, in the trash) is a 404. A SALES USER needs revenexx.promotions.read.
+     *
+     * @param {string} id - The row id, as it came back from the list.
+     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SalesPromotionCustomers>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    promotionsSalesCustomers(id: string, lang?: Lang): Promise<Models.SalesPromotionCustomers>;
+    promotionsSalesCustomers(
+        paramsOrFirst: { id: string, lang?: Lang } | string,
+        ...rest: [(Lang)?]    
+    ): Promise<Models.SalesPromotionCustomers> {
+        let params: { id: string, lang?: Lang };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, lang?: Lang };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                lang: rest[0] as Lang            
+            };
+        }
+        
+        const id = params.id;
+        const lang = params.lang;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/promotions/sales/promotions/{id}/customers'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "lang", lang);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * For the Cockpit's marketing start page „Was steht an?“: the promotions running now (with how many are scheduled and how many ended this month) and this month's revenue of orders with a promotion, each order once, as KPIs; drafts meant to run by the end of the window but not released, and running promotions whose discount budget is used up or nearly so, as things that need attention; released promotions starting or ending inside the window as upcoming. Plain strings in the language of `lang` or Accept-Language (de unless en). Days are read in each promotion's time zone, Berlin when it names none.
      *
      * @param {Lang} params.lang - Language of the texts; Accept-Language otherwise.

@@ -25,7 +25,7 @@ console.log(result);
 Get a collection's schema
 
 ```javascript
-import { Client, Search, Collection } from "@revenexx/sdk";
+import { Client, Search } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -36,7 +36,7 @@ const client = new Client()
 const search = new Search(client);
 
 const result = await search.searchGetCollection({
-    collection: Collection.Categories
+    collection: ''
 });
 
 console.log(result);
@@ -47,7 +47,7 @@ console.log(result);
 Search a collection (query parameters)
 
 ```javascript
-import { Client, Search, Collection } from "@revenexx/sdk";
+import { Client, Search } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -58,7 +58,7 @@ const client = new Client()
 const search = new Search(client);
 
 const result = await search.searchSearchDocumentsGet({
-    collection: Collection.Categories,
+    collection: '',
     q: '', // optional
     queryBy: '', // optional
     filterBy: '', // optional
@@ -83,7 +83,7 @@ console.log(result);
 Search a collection
 
 ```javascript
-import { Client, Search, Collection } from "@revenexx/sdk";
+import { Client, Search } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -94,7 +94,7 @@ const client = new Client()
 const search = new Search(client);
 
 const result = await search.searchSearchDocuments({
-    collection: Collection.Categories,
+    collection: '',
     excludeFields: '', // optional
     facetBy: '', // optional
     filterBy: '', // optional
@@ -119,7 +119,7 @@ console.log(result);
 Get a document
 
 ```javascript
-import { Client, Search, Collection } from "@revenexx/sdk";
+import { Client, Search } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -130,7 +130,7 @@ const client = new Client()
 const search = new Search(client);
 
 const result = await search.searchGetDocument({
-    collection: Collection.Categories,
+    collection: '',
     documentId: ''
 });
 

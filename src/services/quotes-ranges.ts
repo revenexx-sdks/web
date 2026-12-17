@@ -314,9 +314,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Deleted>}
+     * @returns {Promise<Models.QuotesDeleted>}
      */
-    quotesRangesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.Deleted>;
+    quotesRangesDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.QuotesDeleted>;
     /**
      * Removes a counter that has drawn no number yet. One that has is refused with 409 `range_in_use`: a range that is gone comes back on the next draw at 0, and every number it then drew would already exist. Switch such a range off (`active: false`) instead.
      *
@@ -327,14 +327,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Deleted>}
+     * @returns {Promise<Models.QuotesDeleted>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    quotesRangesDelete(id: string, idempotencyKey?: string): Promise<Models.Deleted>;
+    quotesRangesDelete(id: string, idempotencyKey?: string): Promise<Models.QuotesDeleted>;
     quotesRangesDelete(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<Models.Deleted> {
+    ): Promise<Models.QuotesDeleted> {
         let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

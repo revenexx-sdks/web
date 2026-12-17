@@ -44,10 +44,12 @@ export class Carts {
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
+     * @param {number} params.chargeTotal - Exact booked charges. `?charge_total=0` finds the carts no charge was added to.
+     * @param {number} params.chargeShownTotal - Exact charges shown and not booked.
      * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { abandoned_at?: string; channel_id?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     * @returns {Promise<{ filter?: { abandoned_at?: string; channel_id?: string; charge_shown_total?: string; charge_total?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    cartsList(params?: { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { abandoned_at?: string; channel_id?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    cartsList(params?: { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, chargeTotal?: number, chargeShownTotal?: number }): Promise<{ filter?: { abandoned_at?: string; channel_id?: string; charge_shown_total?: string; charge_total?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The cart index, and the route a storefront resumes a session with: `?contact_id=…` for a customer's carts, `?session_key=…` for a guest's, and `?is_current=true` alongside one of those two for the single cart carts.activate last marked — this list is the ONLY place that flag can be read back, and on its own the filter selects every current cart in the tenant. Filters are exact equality and never a search, unknown keys are dropped rather than refused, and `filter` echoes what was understood. Each row carries its own stored totals — `item_count` is the sum of the line QUANTITIES, not the number of lines — but never its lines: those are one call per cart. With no filter at all this is every cart the tenant holds, paged, which is a report rather than a session lookup.
      *
@@ -78,19 +80,21 @@ export class Carts {
      * @param {number} limit - Page size (default 50, max 200).
      * @param {number} offset - Row offset for pagination (default 0).
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'. A bare column sorts ascending. Anything else is refused with 400.
+     * @param {number} chargeTotal - Exact booked charges. `?charge_total=0` finds the carts no charge was added to.
+     * @param {number} chargeShownTotal - Exact charges shown and not booked.
      * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { abandoned_at?: string; channel_id?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     * @returns {Promise<{ filter?: { abandoned_at?: string; channel_id?: string; charge_shown_total?: string; charge_total?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    cartsList(id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: { abandoned_at?: string; channel_id?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    cartsList(id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, chargeTotal?: number, chargeShownTotal?: number): Promise<{ filter?: { abandoned_at?: string; channel_id?: string; charge_shown_total?: string; charge_total?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     cartsList(
-        paramsOrFirst?: { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (CartStatus)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (boolean)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{ filter?: { abandoned_at?: string; channel_id?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        let params: { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+        paramsOrFirst?: { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, chargeTotal?: number, chargeShownTotal?: number } | string,
+        ...rest: [(string)?, (CartStatus)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (string)?, (boolean)?, (number)?, (number)?, (number)?, (number)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (number)?, (number)?]    
+    ): Promise<{ filter?: { abandoned_at?: string; channel_id?: string; charge_shown_total?: string; charge_total?: string; contact_id?: string; created_at?: string; currency?: string; discount_total?: string; grand_total?: string; id?: string; is_current?: string; is_guest?: string; item_count?: string; merged_into_cart_id?: string; name?: string; order_ref?: string; ordered_at?: string; organization_id?: string; session_key?: string; shipping_method?: string; shipping_total?: string; status?: 'active' | 'abandoned' | 'ordered' | 'merged'; subtotal?: string; tax_total?: string; totals_computed_at?: string; updated_at?: string }; items?: Models.Cart[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        let params: { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, chargeTotal?: number, chargeShownTotal?: number };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, name?: string, status?: CartStatus, contactId?: string, organizationId?: string, sessionKey?: string, isGuest?: boolean, channelId?: string, currency?: string, isCurrent?: boolean, itemCount?: number, subtotal?: number, discountTotal?: number, shippingTotal?: number, taxTotal?: number, grandTotal?: number, shippingMethod?: string, totalsComputedAt?: string, abandonedAt?: string, orderedAt?: string, orderRef?: string, mergedIntoCartId?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, chargeTotal?: number, chargeShownTotal?: number };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -119,7 +123,9 @@ export class Carts {
                 updatedAt: rest[22] as string,
                 limit: rest[23] as number,
                 offset: rest[24] as number,
-                order: rest[25] as string            
+                order: rest[25] as string,
+                chargeTotal: rest[26] as number,
+                chargeShownTotal: rest[27] as number            
             };
         }
         
@@ -150,6 +156,8 @@ export class Carts {
         const limit = params.limit;
         const offset = params.offset;
         const order = params.order;
+        const chargeTotal = params.chargeTotal;
+        const chargeShownTotal = params.chargeShownTotal;
 
 
         const apiPath = '/v1/carts';
@@ -171,6 +179,8 @@ export class Carts {
         Client.appendQuery(uri, "shipping_total", shippingTotal);
         Client.appendQuery(uri, "tax_total", taxTotal);
         Client.appendQuery(uri, "grand_total", grandTotal);
+        Client.appendQuery(uri, "charge_total", chargeTotal);
+        Client.appendQuery(uri, "charge_shown_total", chargeShownTotal);
         Client.appendQuery(uri, "shipping_method", shippingMethod);
         Client.appendQuery(uri, "totals_computed_at", totalsComputedAt);
         Client.appendQuery(uri, "abandoned_at", abandonedAt);
@@ -417,6 +427,75 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The open carts of one customer (`organization_id`), last changed first, for a customer's page in the Sales Portal and the Sales Companion (RAD-709): which buyer holds each, how many pieces, what it comes to, and when it was last changed. A summary, never the cart: no lines, no voucher codes, no session key, no attribution, no metadata. `status` is `active` (default), `abandoned`, or both. `item_count` is the sum of the line QUANTITIES. Amounts are in the cart's `currency`: `subtotal`, `discount_total` and `shipping_total` are net, `grand_total` is the total with tax, and `net_total` is `grand_total` less `tax_total`; a total the cart never computed is null. `contact_name` is the buyer's name as the customers app holds it, read on every call; null when the cart has no contact or the name could not be had, and the cart is listed either way. A SALES USER (holding revenexx.carts.read) reads only the customers in that key's data scope: a customer outside it answers an empty list. A buyer is refused: this read crosses buyers.
+     *
+     * @param {string} params.organizationId - The customer whose carts are read. Required.
+     * @param {string} params.status - `active` (default), `abandoned`, or both separated by a comma. An ordered or merged cart is not open and is refused here.
+     * @param {number} params.limit - Page size (default 50, max 200).
+     * @param {number} params.offset - Row offset for pagination (default 0).
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CustomerCarts>}
+     */
+    cartsForOrganization(params: { organizationId: string, status?: string, limit?: number, offset?: number }): Promise<Models.CustomerCarts>;
+    /**
+     * The open carts of one customer (`organization_id`), last changed first, for a customer's page in the Sales Portal and the Sales Companion (RAD-709): which buyer holds each, how many pieces, what it comes to, and when it was last changed. A summary, never the cart: no lines, no voucher codes, no session key, no attribution, no metadata. `status` is `active` (default), `abandoned`, or both. `item_count` is the sum of the line QUANTITIES. Amounts are in the cart's `currency`: `subtotal`, `discount_total` and `shipping_total` are net, `grand_total` is the total with tax, and `net_total` is `grand_total` less `tax_total`; a total the cart never computed is null. `contact_name` is the buyer's name as the customers app holds it, read on every call; null when the cart has no contact or the name could not be had, and the cart is listed either way. A SALES USER (holding revenexx.carts.read) reads only the customers in that key's data scope: a customer outside it answers an empty list. A buyer is refused: this read crosses buyers.
+     *
+     * @param {string} organizationId - The customer whose carts are read. Required.
+     * @param {string} status - `active` (default), `abandoned`, or both separated by a comma. An ordered or merged cart is not open and is refused here.
+     * @param {number} limit - Page size (default 50, max 200).
+     * @param {number} offset - Row offset for pagination (default 0).
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CustomerCarts>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    cartsForOrganization(organizationId: string, status?: string, limit?: number, offset?: number): Promise<Models.CustomerCarts>;
+    cartsForOrganization(
+        paramsOrFirst: { organizationId: string, status?: string, limit?: number, offset?: number } | string,
+        ...rest: [(string)?, (number)?, (number)?]    
+    ): Promise<Models.CustomerCarts> {
+        let params: { organizationId: string, status?: string, limit?: number, offset?: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { organizationId: string, status?: string, limit?: number, offset?: number };
+        } else {
+            params = {
+                organizationId: paramsOrFirst as string,
+                status: rest[0] as string,
+                limit: rest[1] as number,
+                offset: rest[2] as number            
+            };
+        }
+        
+        const organizationId = params.organizationId;
+        const status = params.status;
+        const limit = params.limit;
+        const offset = params.offset;
+
+        if (typeof organizationId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "organizationId"');
+        }
+
+        const apiPath = '/v1/carts/for-organization';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "organization_id", organizationId);
+        Client.appendQuery(uri, "status", status);
+        Client.appendQuery(uri, "limit", limit);
+        Client.appendQuery(uri, "offset", offset);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload
@@ -1237,6 +1316,79 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
 
         const apiPath = '/v1/carts/{id}/activate'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "session_key", sessionKey);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Asks every app the merchant switched on in the market's `charge_types` setting what it charges for this cart as it stands, stores the answer as `charge_lines`, recomputes the bill and answers the cart (RAD-717). Every line write already does this; call it when nothing about the lines changed and the answer may have: before checkout, after a login changed who is buying, or after a provider could not answer (`charges_status.complete` false). Each provider is asked at `POST /v1/{provider}/charges/quote` with the cart's lines (contract `charges/1`). A provider that fails does not fail the call: its charges are left out and `charges_status` names it. A market with no charge type switched on asks nobody and changes nothing. Only an active cart: an ordered cart keeps the charges it was booked with.
+     *
+     * @param {string} params.id - The cart, by its id — the `id` every cart answer carries. A uuid: the data plane casts the segment, so a code or a slug is refused before the cart is looked up.
+     * @param {string} params.sessionKey - For a call acting for a contact: the session key of a cart owned by no contact — a guest's, or a punchout visit's pSid. Such a cart answers 404 to a buyer who does not present its key. A contact's cart is never reached by a key. Ignored on a call acting for no contact.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.Cart>}
+     */
+    cartsCharges(params: { id: string, sessionKey?: string, idempotencyKey?: string }): Promise<Models.Cart>;
+    /**
+     * Asks every app the merchant switched on in the market's `charge_types` setting what it charges for this cart as it stands, stores the answer as `charge_lines`, recomputes the bill and answers the cart (RAD-717). Every line write already does this; call it when nothing about the lines changed and the answer may have: before checkout, after a login changed who is buying, or after a provider could not answer (`charges_status.complete` false). Each provider is asked at `POST /v1/{provider}/charges/quote` with the cart's lines (contract `charges/1`). A provider that fails does not fail the call: its charges are left out and `charges_status` names it. A market with no charge type switched on asks nobody and changes nothing. Only an active cart: an ordered cart keeps the charges it was booked with.
+     *
+     * @param {string} id - The cart, by its id — the `id` every cart answer carries. A uuid: the data plane casts the segment, so a code or a slug is refused before the cart is looked up.
+     * @param {string} sessionKey - For a call acting for a contact: the session key of a cart owned by no contact — a guest's, or a punchout visit's pSid. Such a cart answers 404 to a buyer who does not present its key. A contact's cart is never reached by a key. Ignored on a call acting for no contact.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.Cart>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    cartsCharges(id: string, sessionKey?: string, idempotencyKey?: string): Promise<Models.Cart>;
+    cartsCharges(
+        paramsOrFirst: { id: string, sessionKey?: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?, (string)?]    
+    ): Promise<Models.Cart> {
+        let params: { id: string, sessionKey?: string, idempotencyKey?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, sessionKey?: string, idempotencyKey?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                sessionKey: rest[0] as string,
+                idempotencyKey: rest[1] as string            
+            };
+        }
+        
+        const id = params.id;
+        const sessionKey = params.sessionKey;
+        const idempotencyKey = params.idempotencyKey;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/carts/{id}/charges'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
         Client.appendQuery(uri, "session_key", sessionKey);

@@ -139,6 +139,59 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Name, team and photo of the sales users a surface names by code — the team view, the field service of the day, a customer's responsible rep, who asked for a release. Only working sales users are answered, in the order asked; a code naming nobody, or somebody who left, is absent. The signed-in rep's own code is allowed. Read by code only, at most 50 at a time: a lookup of people the surface already knows, never a list of everybody.
+     *
+     * @param {string} params.code - One rep code, or up to 50 separated by commas.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepColleagues>}
+     */
+    salesRepsMyColleaguesList(params: { code: string }): Promise<Models.RepColleagues>;
+    /**
+     * Name, team and photo of the sales users a surface names by code — the team view, the field service of the day, a customer's responsible rep, who asked for a release. Only working sales users are answered, in the order asked; a code naming nobody, or somebody who left, is absent. The signed-in rep's own code is allowed. Read by code only, at most 50 at a time: a lookup of people the surface already knows, never a list of everybody.
+     *
+     * @param {string} code - One rep code, or up to 50 separated by commas.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepColleagues>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsMyColleaguesList(code: string): Promise<Models.RepColleagues>;
+    salesRepsMyColleaguesList(
+        paramsOrFirst: { code: string } | string    
+    ): Promise<Models.RepColleagues> {
+        let params: { code: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { code: string };
+        } else {
+            params = {
+                code: paramsOrFirst as string            
+            };
+        }
+        
+        const code = params.code;
+
+        if (typeof code === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "code"');
+        }
+
+        const apiPath = '/v1/sales-reps/my/colleagues';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "code", code);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Every customer in the signed-in sales user's reach for `revenexx.customers.organizations.read` (the narrowest scope of their roles when they do not hold it): with `own` the customers they carry, in the order the coverage was recorded; with `team` the customers every member of their team carries (only their own without a team); with `all` every customer, as the customers app lists them. Each item says whether the person carries it themselves, the role they have there, whether they are the responsible rep, and who the customer is as the customers app answers it. A customer out of reach is absent rather than refused. `scope` says which reach this page was read with. Paged 50 at a time at most.
      *
      * @param {number} params.limit - Page size (default and maximum 50). A larger value is clamped.
@@ -334,6 +387,162 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 
         return this.client.call(
             'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The signed-in rep removes their own photo; every surface shows the initials again. The file is removed first and the rep's record cleared after, so a removal the media storage did not confirm is a 502 and the photo stays. Removing a photo nobody has answers the same, without error. A browser or the edge may still show a removed picture from its cache for up to an hour; the path is never answered again.
+     *
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepPhoto>}
+     */
+    salesRepsMyPhotoDelete(params?: { idempotencyKey?: string }): Promise<Models.RepPhoto>;
+    /**
+     * The signed-in rep removes their own photo; every surface shows the initials again. The file is removed first and the rep's record cleared after, so a removal the media storage did not confirm is a 502 and the photo stays. Removing a photo nobody has answers the same, without error. A browser or the edge may still show a removed picture from its cache for up to an hour; the path is never answered again.
+     *
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepPhoto>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsMyPhotoDelete(idempotencyKey?: string): Promise<Models.RepPhoto>;
+    salesRepsMyPhotoDelete(
+        paramsOrFirst?: { idempotencyKey?: string } | string    
+    ): Promise<Models.RepPhoto> {
+        let params: { idempotencyKey?: string };
+        
+        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { idempotencyKey?: string };
+        } else {
+            params = {
+                idempotencyKey: paramsOrFirst as string            
+            };
+        }
+        
+        const idempotencyKey = params.idempotencyKey;
+
+
+        const apiPath = '/v1/sales-reps/my/photo';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The signed-in rep's own photo, from the profile of the rep portal or the Sales Companion. Shown inside the merchant's sales team and to the buyers of the customers the rep carries. The file is stored as a public image of the merchant in the platform's media storage, under a name of this app's choosing that carries no part of the rep's code or name, tagged `sales-reps` and `sales-user-photo`. It is answered as a path under `/cdn/` on the merchant's own domain, never as a storage address. A new photo replaces the old one: the new file is stored first, the rep then points at it — only if their photo did not change meanwhile, else 409 `photo_changed` and the new file is removed again — and the old file is removed last. When the media storage refuses that last removal, the new photo stands and the old file stays in the merchant's media library. The rep's record changes, so the ordinary `rep.updated` event goes out.
+     *
+     * @param {string} params.content - The image bytes, base64-encoded. A `data:image/…;base64,` prefix is accepted and ignored: the type is read from the bytes, never from a declared one.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepPhoto>}
+     */
+    salesRepsMyPhotoSet(params: { content: string, idempotencyKey?: string }): Promise<Models.RepPhoto>;
+    /**
+     * The signed-in rep's own photo, from the profile of the rep portal or the Sales Companion. Shown inside the merchant's sales team and to the buyers of the customers the rep carries. The file is stored as a public image of the merchant in the platform's media storage, under a name of this app's choosing that carries no part of the rep's code or name, tagged `sales-reps` and `sales-user-photo`. It is answered as a path under `/cdn/` on the merchant's own domain, never as a storage address. A new photo replaces the old one: the new file is stored first, the rep then points at it — only if their photo did not change meanwhile, else 409 `photo_changed` and the new file is removed again — and the old file is removed last. When the media storage refuses that last removal, the new photo stands and the old file stays in the merchant's media library. The rep's record changes, so the ordinary `rep.updated` event goes out.
+     *
+     * @param {string} content - The image bytes, base64-encoded. A `data:image/…;base64,` prefix is accepted and ignored: the type is read from the bytes, never from a declared one.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.RepPhoto>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    salesRepsMyPhotoSet(content: string, idempotencyKey?: string): Promise<Models.RepPhoto>;
+    salesRepsMyPhotoSet(
+        paramsOrFirst: { content: string, idempotencyKey?: string } | string,
+        ...rest: [(string)?]    
+    ): Promise<Models.RepPhoto> {
+        let params: { content: string, idempotencyKey?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { content: string, idempotencyKey?: string };
+        } else {
+            params = {
+                content: paramsOrFirst as string,
+                idempotencyKey: rest[0] as string            
+            };
+        }
+        
+        const content = params.content;
+        const idempotencyKey = params.idempotencyKey;
+
+        if (typeof content === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "content"');
+        }
+
+        const apiPath = '/v1/sales-reps/my/photo';
+        const apiPayload: Payload = {};
+        if (typeof content !== 'undefined') {
+            apiPayload['content'] = content;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'put',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * What the signed-in rep's profile page and header show of the rep: the name, the photo, and whether buyers are shown the address and the phone number. The same shape PUT /sales-reps/my/profile answers.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.BuyerRep>}
+     */
+    salesRepsMyProfileRead(): Promise<Models.BuyerRep> {
+
+        const apiPath = '/v1/sales-reps/my/profile';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
             uri,
             apiHeaders,
             apiPayload

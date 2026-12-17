@@ -2,7 +2,6 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
-import { Collection } from '../enums/collection';
 import { SearchEventsType } from '../enums/search-events-type';
 
 export class Search {
@@ -39,30 +38,30 @@ export class Search {
     /**
      * Returns the Typesense collection definition (fields, defaults, document count). Requires the `collections:read` action.
      *
-     * @param {Collection} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DefaultCollection>}
      */
-    searchGetCollection(params: { collection: Collection }): Promise<Models.DefaultCollection>;
+    searchGetCollection(params: { collection: string }): Promise<Models.DefaultCollection>;
     /**
      * Returns the Typesense collection definition (fields, defaults, document count). Requires the `collections:read` action.
      *
-     * @param {Collection} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DefaultCollection>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchGetCollection(collection: Collection): Promise<Models.DefaultCollection>;
+    searchGetCollection(collection: string): Promise<Models.DefaultCollection>;
     searchGetCollection(
-        paramsOrFirst: { collection: Collection } | Collection    
+        paramsOrFirst: { collection: string } | string    
     ): Promise<Models.DefaultCollection> {
-        let params: { collection: Collection };
+        let params: { collection: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('collection' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { collection: Collection };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { collection: string };
         } else {
             params = {
-                collection: paramsOrFirst as Collection            
+                collection: paramsOrFirst as string            
             };
         }
         
@@ -91,7 +90,7 @@ export class Search {
     /**
      * Full-text search within one collection. Typesense search parameters are passed through verbatim as the query string, so parameters not listed here still reach Typesense. Requires the `documents:search` action.
      *
-     * @param {Collection} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} params.q - Query text. Use `*` to match everything.
      * @param {string} params.queryBy - Comma-separated fields to search, in weight order.
      * @param {string} params.filterBy - Filter expression, e.g. `in_stock:=true && price:<100`. ANDed with the tenant filter the proxy injects.
@@ -109,11 +108,11 @@ export class Search {
      * @throws {RevenexxException}
      * @returns {Promise<Models.DefaultSearchResult>}
      */
-    searchSearchDocumentsGet(params: { collection: Collection, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number }): Promise<Models.DefaultSearchResult>;
+    searchSearchDocumentsGet(params: { collection: string, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number }): Promise<Models.DefaultSearchResult>;
     /**
      * Full-text search within one collection. Typesense search parameters are passed through verbatim as the query string, so parameters not listed here still reach Typesense. Requires the `documents:search` action.
      *
-     * @param {Collection} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} q - Query text. Use `*` to match everything.
      * @param {string} queryBy - Comma-separated fields to search, in weight order.
      * @param {string} filterBy - Filter expression, e.g. `in_stock:=true && price:<100`. ANDed with the tenant filter the proxy injects.
@@ -132,18 +131,18 @@ export class Search {
      * @returns {Promise<Models.DefaultSearchResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchSearchDocumentsGet(collection: Collection, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number): Promise<Models.DefaultSearchResult>;
+    searchSearchDocumentsGet(collection: string, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number): Promise<Models.DefaultSearchResult>;
     searchSearchDocumentsGet(
-        paramsOrFirst: { collection: Collection, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number } | Collection,
+        paramsOrFirst: { collection: string, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (number)?, (number)?]    
     ): Promise<Models.DefaultSearchResult> {
-        let params: { collection: Collection, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number };
+        let params: { collection: string, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('collection' in paramsOrFirst || 'q' in paramsOrFirst || 'queryBy' in paramsOrFirst || 'filterBy' in paramsOrFirst || 'sortBy' in paramsOrFirst || 'facetBy' in paramsOrFirst || 'maxFacetValues' in paramsOrFirst || 'groupBy' in paramsOrFirst || 'includeFields' in paramsOrFirst || 'excludeFields' in paramsOrFirst || 'highlightFullFields' in paramsOrFirst || 'numTypos' in paramsOrFirst || 'prefix' in paramsOrFirst || 'page' in paramsOrFirst || 'perPage' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { collection: Collection, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { collection: string, q?: string, queryBy?: string, filterBy?: string, sortBy?: string, facetBy?: string, maxFacetValues?: number, groupBy?: string, includeFields?: string, excludeFields?: string, highlightFullFields?: string, numTypos?: number, prefix?: string, page?: number, perPage?: number };
         } else {
             params = {
-                collection: paramsOrFirst as Collection,
+                collection: paramsOrFirst as string,
                 q: rest[0] as string,
                 queryBy: rest[1] as string,
                 filterBy: rest[2] as string,
@@ -214,7 +213,7 @@ export class Search {
     /**
      * Full-text search within one collection, with the Typesense search parameters in the body. Requires the `documents:search` action.
      *
-     * @param {Collection} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} params.excludeFields - Comma-separated document fields to omit.
      * @param {string} params.facetBy - Comma-separated fields to facet on.
      * @param {string} params.filterBy - Filter expression, e.g. `in_stock:=true && price:<100`. ANDed with the tenant filter the proxy injects.
@@ -232,11 +231,11 @@ export class Search {
      * @throws {RevenexxException}
      * @returns {Promise<Models.DefaultSearchResult>}
      */
-    searchSearchDocuments(params: { collection: Collection, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string }): Promise<Models.DefaultSearchResult>;
+    searchSearchDocuments(params: { collection: string, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string }): Promise<Models.DefaultSearchResult>;
     /**
      * Full-text search within one collection, with the Typesense search parameters in the body. Requires the `documents:search` action.
      *
-     * @param {Collection} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} excludeFields - Comma-separated document fields to omit.
      * @param {string} facetBy - Comma-separated fields to facet on.
      * @param {string} filterBy - Filter expression, e.g. `in_stock:=true && price:<100`. ANDed with the tenant filter the proxy injects.
@@ -255,18 +254,18 @@ export class Search {
      * @returns {Promise<Models.DefaultSearchResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchSearchDocuments(collection: Collection, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string): Promise<Models.DefaultSearchResult>;
+    searchSearchDocuments(collection: string, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string): Promise<Models.DefaultSearchResult>;
     searchSearchDocuments(
-        paramsOrFirst: { collection: Collection, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string } | Collection,
+        paramsOrFirst: { collection: string, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.DefaultSearchResult> {
-        let params: { collection: Collection, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string };
+        let params: { collection: string, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('collection' in paramsOrFirst || 'excludeFields' in paramsOrFirst || 'facetBy' in paramsOrFirst || 'filterBy' in paramsOrFirst || 'groupBy' in paramsOrFirst || 'highlightFullFields' in paramsOrFirst || 'includeFields' in paramsOrFirst || 'maxFacetValues' in paramsOrFirst || 'numTypos' in paramsOrFirst || 'page' in paramsOrFirst || 'perPage' in paramsOrFirst || 'prefix' in paramsOrFirst || 'q' in paramsOrFirst || 'queryBy' in paramsOrFirst || 'sortBy' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { collection: Collection, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { collection: string, excludeFields?: string, facetBy?: string, filterBy?: string, groupBy?: string, highlightFullFields?: string, includeFields?: string, maxFacetValues?: number, numTypos?: number, page?: number, perPage?: number, prefix?: string, q?: string, queryBy?: string, sortBy?: string };
         } else {
             params = {
-                collection: paramsOrFirst as Collection,
+                collection: paramsOrFirst as string,
                 excludeFields: rest[0] as string,
                 facetBy: rest[1] as string,
                 filterBy: rest[2] as string,
@@ -366,33 +365,33 @@ export class Search {
     /**
      * Fetch a single document by id. The document shape is the collection's own schema, so it is described as a free-form object. Requires the `documents:get` action.
      *
-     * @param {Collection} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} params.collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} params.documentId - The document's `id` within the collection.
      * @throws {RevenexxException}
      * @returns {Promise<object>}
      */
-    searchGetDocument(params: { collection: Collection, documentId: string }): Promise<object>;
+    searchGetDocument(params: { collection: string, documentId: string }): Promise<object>;
     /**
      * Fetch a single document by id. The document shape is the collection's own schema, so it is described as a free-form object. Requires the `documents:get` action.
      *
-     * @param {Collection} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
+     * @param {string} collection - A collection the tenant owns (see `GET /api/v1/collections`). Resolved to its namespaced Typesense name server-side; a collection the tenant does not own is a 404.
      * @param {string} documentId - The document's `id` within the collection.
      * @throws {RevenexxException}
      * @returns {Promise<object>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    searchGetDocument(collection: Collection, documentId: string): Promise<object>;
+    searchGetDocument(collection: string, documentId: string): Promise<object>;
     searchGetDocument(
-        paramsOrFirst: { collection: Collection, documentId: string } | Collection,
+        paramsOrFirst: { collection: string, documentId: string } | string,
         ...rest: [(string)?]    
     ): Promise<object> {
-        let params: { collection: Collection, documentId: string };
+        let params: { collection: string, documentId: string };
         
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('collection' in paramsOrFirst || 'documentId' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { collection: Collection, documentId: string };
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { collection: string, documentId: string };
         } else {
             params = {
-                collection: paramsOrFirst as Collection,
+                collection: paramsOrFirst as string,
                 documentId: rest[0] as string            
             };
         }

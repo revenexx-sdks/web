@@ -209,3 +209,50 @@ const result = await salesRepsRoster.salesRepsRepsUpdate({
 
 console.log(result);
 ```
+
+## sales-reps-reps-photo-delete
+
+Remove any rep's photo
+
+```javascript
+import { Client, SalesRepsRoster } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsRoster = new SalesRepsRoster(client);
+
+const result = await salesRepsRoster.salesRepsRepsPhotoDelete({
+    id: '',
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## sales-reps-reps-photo-set
+
+Upload or replace any rep's photo
+
+```javascript
+import { Client, SalesRepsRoster } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const salesRepsRoster = new SalesRepsRoster(client);
+
+const result = await salesRepsRoster.salesRepsRepsPhotoSet({
+    id: '',
+    content: '',
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```

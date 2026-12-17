@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Search, Collection } from "@revenexx/sdk";
+import { Client, Search } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const search = new Search(client);
 
 const result = await search.searchGetDocument({
-    collection: Collection.Categories,
+    collection: '',
     documentId: ''
 });
 
