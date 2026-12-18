@@ -237,7 +237,7 @@ const client = new Client()
 const documentsKinds = new DocumentsKinds(client);
 
 const result = await documentsKinds.documentsVocabulariesGet({
-    name: DocumentVocabularyPathName.Kinds
+    name: DocumentVocabularyPathName.Catalogaccess
 });
 
 console.log(result);

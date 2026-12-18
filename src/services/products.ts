@@ -4553,6 +4553,105 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Sets the alt text of one image of one product in one language (PE-1858). The image is named by the code the product holds it under; the images themselves are not touched. Alt texts are kept in the product's values under the localizable attribute `image_alts`, one map per language keyed by image code (`attribute_values.locale_specific.<locale>.image_alts`), which the tenant's first alt text creates and no family carries. The language is re-keyed to the tenant's write key before the text goes in. Whitespace is collapsed; null or an empty text clears the alt text. Every product write through this app drops the alt texts of images the product no longer holds; an import straight into the store does not.
+     *
+     * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string | null} params.alt - The alt text. Null or an empty text clears it.
+     * @param {string} params.image - The code the product holds the image under, as it stands in `images`.
+     * @param {string} params.locale - A language key the tenant writes. `all` is refused: an alt text is written per language.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ alt?: string | null; id?: string; image?: string; image_alts?: Record<string, string>; locale?: string; sku?: string }>}
+     */
+    productsImageAltSet(params: { id: string, alt: string | null, image: string, locale: string, idempotencyKey?: string }): Promise<{ alt?: string | null; id?: string; image?: string; image_alts?: Record<string, string>; locale?: string; sku?: string }>;
+    /**
+     * Sets the alt text of one image of one product in one language (PE-1858). The image is named by the code the product holds it under; the images themselves are not touched. Alt texts are kept in the product's values under the localizable attribute `image_alts`, one map per language keyed by image code (`attribute_values.locale_specific.<locale>.image_alts`), which the tenant's first alt text creates and no family carries. The language is re-keyed to the tenant's write key before the text goes in. Whitespace is collapsed; null or an empty text clears the alt text. Every product write through this app drops the alt texts of images the product no longer holds; an import straight into the store does not.
+     *
+     * @param {string} id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.
+     * @param {string | null} alt - The alt text. Null or an empty text clears it.
+     * @param {string} image - The code the product holds the image under, as it stands in `images`.
+     * @param {string} locale - A language key the tenant writes. `all` is refused: an alt text is written per language.
+     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<{ alt?: string | null; id?: string; image?: string; image_alts?: Record<string, string>; locale?: string; sku?: string }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    productsImageAltSet(id: string, alt: string | null, image: string, locale: string, idempotencyKey?: string): Promise<{ alt?: string | null; id?: string; image?: string; image_alts?: Record<string, string>; locale?: string; sku?: string }>;
+    productsImageAltSet(
+        paramsOrFirst: { id: string, alt: string | null, image: string, locale: string, idempotencyKey?: string } | string,
+        ...rest: [(string | null)?, (string)?, (string)?, (string)?]    
+    ): Promise<{ alt?: string | null; id?: string; image?: string; image_alts?: Record<string, string>; locale?: string; sku?: string }> {
+        let params: { id: string, alt: string | null, image: string, locale: string, idempotencyKey?: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, alt: string | null, image: string, locale: string, idempotencyKey?: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                alt: rest[0] as string | null,
+                image: rest[1] as string,
+                locale: rest[2] as string,
+                idempotencyKey: rest[3] as string            
+            };
+        }
+        
+        const id = params.id;
+        const alt = params.alt;
+        const image = params.image;
+        const locale = params.locale;
+        const idempotencyKey = params.idempotencyKey;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof alt === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "alt"');
+        }
+        if (typeof image === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "image"');
+        }
+        if (typeof locale === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "locale"');
+        }
+
+        const apiPath = '/v1/products/{id}/image-alt'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        if (typeof alt !== 'undefined') {
+            apiPayload['alt'] = alt;
+        }
+        if (typeof image !== 'undefined') {
+            apiPayload['image'] = image;
+        }
+        if (typeof locale !== 'undefined') {
+            apiPayload['locale'] = locale;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Links one product to a manufacturer record and copies the manufacturer's GPSR state onto the product (`manufacturer_gpsr_complete`) — what a bulk „Hersteller setzen“ calls once per product. A plain `PUT /products/{id}` with `manufacturer_id` does the same; this route exists so a bulk action has a body of one field and an answer that names the manufacturer. It does not create a manufacturer.
      *
      * @param {string} params.id - The `products` row to address, by id. It names a row THIS TENANT holds, so no example is published — a uuid this app invented would document a call that answers 404, and a real one would be another tenant's data. Read one from `GET /v1/products`. An id no product of this tenant carries answers 404; a malformed one answers 400 before the route is reached.

@@ -1387,6 +1387,32 @@ const result = await products.productsHighlightOptions({
 console.log(result);
 ```
 
+## products-image-alt-set
+
+Set one product image's alt text in one language
+
+```javascript
+import { Client, Products } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const products = new Products(client);
+
+const result = await products.productsImageAltSet({
+    id: '',
+    alt: 'Karteikarten A6, Vorderseite',
+    image: 'S1_front',
+    locale: 'de',
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
 ## products-manufacturer-assign
 
 Link a product to a manufacturer

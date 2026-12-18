@@ -3,6 +3,7 @@ import { RevenexxException, Client, type Payload, UploadProgress } from '../clie
 import type { Models } from '../models';
 
 import { AssetStoreVisibility } from '../enums/asset-store-visibility';
+import { UploadStoreVisibility } from '../enums/upload-store-visibility';
 
 export class Storage {
     client: Client;
@@ -94,7 +95,7 @@ export class Storage {
      * existing one — and it takes exactly one file. Use `POST /assets/bulk` for
      * several.
      *
-     * @param {File} params.file - 
+     * @param {File} params.file - Maximum file size: 98304 kilobytes.
      * @param {string} params.altText - 
      * @param {string} params.description - 
      * @param {string} params.displayName - 
@@ -122,7 +123,7 @@ export class Storage {
      * existing one — and it takes exactly one file. Use `POST /assets/bulk` for
      * several.
      *
-     * @param {File} file - 
+     * @param {File} file - Maximum file size: 98304 kilobytes.
      * @param {string} altText - 
      * @param {string} description - 
      * @param {string} displayName - 
@@ -544,6 +545,128 @@ export class Storage {
     }
 
     /**
+     * Report how far the rendering of a PDF asset is: `pages_done` of
+     * `page_count` while the status is `rendering`, then `ready` or `failed`.
+     * `revision` names the render that is delivered; pass it as `v` with the
+     * delivery parameters `d=manifest|outline|page|thumb|text`.
+     *
+     * @param {string} params.id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.DocumentRenderResource }>}
+     */
+    documentShow(params: { id: string }): Promise<{ data: Models.DocumentRenderResource }>;
+    /**
+     * Report how far the rendering of a PDF asset is: `pages_done` of
+     * `page_count` while the status is `rendering`, then `ready` or `failed`.
+     * `revision` names the render that is delivered; pass it as `v` with the
+     * delivery parameters `d=manifest|outline|page|thumb|text`.
+     *
+     * @param {string} id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.DocumentRenderResource }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    documentShow(id: string): Promise<{ data: Models.DocumentRenderResource }>;
+    documentShow(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{ data: Models.DocumentRenderResource }> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/storage/assets/{id}/document'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Turn a PDF asset into page images, thumbnails, the words of each page
+     * with their position, and the table of contents. Runs in the background;
+     * a catalogue of 600 pages takes minutes. Poll `GET /assets/{id}/document`
+     * or listen for `revenexx.storage.asset.document_rendered`. Calling this
+     * for a rendered asset renders it again: the old pages are delivered until
+     * the new ones are complete. While a render is running, that one is
+     * answered and no second one starts.
+     *
+     * @param {string} params.id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.DocumentRenderResource }>}
+     */
+    documentStore(params: { id: string }): Promise<{ data: Models.DocumentRenderResource }>;
+    /**
+     * Turn a PDF asset into page images, thumbnails, the words of each page
+     * with their position, and the table of contents. Runs in the background;
+     * a catalogue of 600 pages takes minutes. Poll `GET /assets/{id}/document`
+     * or listen for `revenexx.storage.asset.document_rendered`. Calling this
+     * for a rendered asset renders it again: the old pages are delivered until
+     * the new ones are complete. While a render is running, that one is
+     * answered and no second one starts.
+     *
+     * @param {string} id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.DocumentRenderResource }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    documentStore(id: string): Promise<{ data: Models.DocumentRenderResource }>;
+    documentStore(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{ data: Models.DocumentRenderResource }> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/storage/assets/{id}/document'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Stream the asset's original file back as an attachment, named after the
      * asset. This is the authenticated read path — every call carries the
      * caller's credentials — and the bytes are the ones that were uploaded: no
@@ -554,9 +677,9 @@ export class Storage {
      *
      * @param {string} params.id - 
      * @throws {RevenexxException}
-     * @returns {Promise<object>}
+     * @returns {Promise<ArrayBuffer>}
      */
-    assetDownload(params: { id: string }): Promise<object>;
+    assetDownload(params: { id: string }): Promise<ArrayBuffer>;
     /**
      * Stream the asset's original file back as an attachment, named after the
      * asset. This is the authenticated read path — every call carries the
@@ -568,13 +691,13 @@ export class Storage {
      *
      * @param {string} id - 
      * @throws {RevenexxException}
-     * @returns {Promise<object>}
+     * @returns {Promise<ArrayBuffer>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    assetDownload(id: string): Promise<object>;
+    assetDownload(id: string): Promise<ArrayBuffer>;
     assetDownload(
         paramsOrFirst: { id: string } | string    
-    ): Promise<object> {
+    ): Promise<ArrayBuffer> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -596,14 +719,15 @@ export class Storage {
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
-            "accept": "application/json",
+            "accept": "application/octet-stream",
         }
 
         return this.client.call(
             'get',
             uri,
             apiHeaders,
-            apiPayload
+            apiPayload,
+            'arrayBuffer'
         );
     }
 
@@ -1913,6 +2037,98 @@ export class Storage {
     }
 
     /**
+     * Return the settings this tenant's merchants maintain in storage.
+     * `external_media_hosts` lists the external hosts the delivery plane may
+     * read images from: `/cdn/_ext/<host>/<path>` serves an image from such a
+     * host, resized on request, without storing a copy. An empty list allows no
+     * host. `updated_at` is null while nothing was ever set.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }>}
+     */
+    tenantSettingsShow(): Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }> {
+
+        const apiPath = '/v1/storage/tenant/settings';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Replace `external_media_hosts`, the external hosts the delivery plane may
+     * read images from. Each entry is a host name (`cdn.example.com`): no
+     * scheme, path, port or IP address. Names are stored lower case, without
+     * duplicates. The list applies to delivery at once. Requires the elevated
+     * (admin) tier.
+     *
+     * @param {string[]} params.externalMediaHosts - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }>}
+     */
+    tenantSettingsUpdate(params: { externalMediaHosts: string[] }): Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }>;
+    /**
+     * Replace `external_media_hosts`, the external hosts the delivery plane may
+     * read images from. Each entry is a host name (`cdn.example.com`): no
+     * scheme, path, port or IP address. Names are stored lower case, without
+     * duplicates. The list applies to delivery at once. Requires the elevated
+     * (admin) tier.
+     *
+     * @param {string[]} externalMediaHosts - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    tenantSettingsUpdate(externalMediaHosts: string[]): Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }>;
+    tenantSettingsUpdate(
+        paramsOrFirst: { externalMediaHosts: string[] } | string[]    
+    ): Promise<{ external_media_hosts: string[]; tenant_id: string; updated_at: string | null }> {
+        let params: { externalMediaHosts: string[] };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { externalMediaHosts: string[] };
+        } else {
+            params = {
+                externalMediaHosts: paramsOrFirst as string[]            
+            };
+        }
+        
+        const externalMediaHosts = params.externalMediaHosts;
+
+        if (typeof externalMediaHosts === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "externalMediaHosts"');
+        }
+
+        const apiPath = '/v1/storage/tenant/settings';
+        const apiPayload: Payload = {};
+        if (typeof externalMediaHosts !== 'undefined') {
+            apiPayload['external_media_hosts'] = externalMediaHosts;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'patch',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Break this tenant's library down by asset kind — `image`, `video`,
      * `audio`, `pdf`, `document`, `archive`, `model3d`, `other` — with a count
      * and a byte total for each kind that has at least one asset, alongside the
@@ -1955,9 +2171,9 @@ export class Storage {
      * the breakdown by asset kind, see `GET /tenant/stats`.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<{ asset_count: number; storage_bytes_max: number | null; storage_bytes_used: number; tenant_id: string }>}
+     * @returns {Promise<{ asset_count: number; storage_bytes_max: number; storage_bytes_used: number; tenant_id: string }>}
      */
-    tenantUsage(): Promise<{ asset_count: number; storage_bytes_max: number | null; storage_bytes_used: number; tenant_id: string }> {
+    tenantUsage(): Promise<{ asset_count: number; storage_bytes_max: number; storage_bytes_used: number; tenant_id: string }> {
 
         const apiPath = '/v1/storage/tenant/usage';
         const apiPayload: Payload = {};
@@ -1969,6 +2185,370 @@ export class Storage {
 
         return this.client.call(
             'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Announce a file that is too large for `POST /assets`. The name, the size
+     * and the remaining storage quota are checked here, before any byte is
+     * sent. The answer says how to cut the file: `part_count` parts of
+     * `part_size` bytes, the last one shorter. Send them with
+     * `PUT /uploads/{id}/parts/{number}`, part 1 first, then call
+     * `POST /uploads/{id}/complete`. An upload that receives nothing until
+     * `expires_at` is removed. `folder_id`, `visibility`, `alt_text`,
+     * `description`, `display_name` and `tags` are applied to the asset.
+     *
+     * @param {string} params.fileName - 
+     * @param {number} params.sizeBytes - 
+     * @param {string} params.altText - 
+     * @param {string} params.description - 
+     * @param {string} params.displayName - 
+     * @param {string} params.folderId - 
+     * @param {string[]} params.tags - 
+     * @param {UploadStoreVisibility} params.visibility - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     */
+    uploadStore(params: { fileName: string, sizeBytes: number, altText?: string, description?: string, displayName?: string, folderId?: string, tags?: string[], visibility?: UploadStoreVisibility }): Promise<{ data: Models.UploadResource }>;
+    /**
+     * Announce a file that is too large for `POST /assets`. The name, the size
+     * and the remaining storage quota are checked here, before any byte is
+     * sent. The answer says how to cut the file: `part_count` parts of
+     * `part_size` bytes, the last one shorter. Send them with
+     * `PUT /uploads/{id}/parts/{number}`, part 1 first, then call
+     * `POST /uploads/{id}/complete`. An upload that receives nothing until
+     * `expires_at` is removed. `folder_id`, `visibility`, `alt_text`,
+     * `description`, `display_name` and `tags` are applied to the asset.
+     *
+     * @param {string} fileName - 
+     * @param {number} sizeBytes - 
+     * @param {string} altText - 
+     * @param {string} description - 
+     * @param {string} displayName - 
+     * @param {string} folderId - 
+     * @param {string[]} tags - 
+     * @param {UploadStoreVisibility} visibility - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    uploadStore(fileName: string, sizeBytes: number, altText?: string, description?: string, displayName?: string, folderId?: string, tags?: string[], visibility?: UploadStoreVisibility): Promise<{ data: Models.UploadResource }>;
+    uploadStore(
+        paramsOrFirst: { fileName: string, sizeBytes: number, altText?: string, description?: string, displayName?: string, folderId?: string, tags?: string[], visibility?: UploadStoreVisibility } | string,
+        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string[])?, (UploadStoreVisibility)?]    
+    ): Promise<{ data: Models.UploadResource }> {
+        let params: { fileName: string, sizeBytes: number, altText?: string, description?: string, displayName?: string, folderId?: string, tags?: string[], visibility?: UploadStoreVisibility };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { fileName: string, sizeBytes: number, altText?: string, description?: string, displayName?: string, folderId?: string, tags?: string[], visibility?: UploadStoreVisibility };
+        } else {
+            params = {
+                fileName: paramsOrFirst as string,
+                sizeBytes: rest[0] as number,
+                altText: rest[1] as string,
+                description: rest[2] as string,
+                displayName: rest[3] as string,
+                folderId: rest[4] as string,
+                tags: rest[5] as string[],
+                visibility: rest[6] as UploadStoreVisibility            
+            };
+        }
+        
+        const fileName = params.fileName;
+        const sizeBytes = params.sizeBytes;
+        const altText = params.altText;
+        const description = params.description;
+        const displayName = params.displayName;
+        const folderId = params.folderId;
+        const tags = params.tags;
+        const visibility = params.visibility;
+
+        if (typeof fileName === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "fileName"');
+        }
+        if (typeof sizeBytes === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "sizeBytes"');
+        }
+
+        const apiPath = '/v1/storage/uploads';
+        const apiPayload: Payload = {};
+        if (typeof altText !== 'undefined') {
+            apiPayload['alt_text'] = altText;
+        }
+        if (typeof description !== 'undefined') {
+            apiPayload['description'] = description;
+        }
+        if (typeof displayName !== 'undefined') {
+            apiPayload['display_name'] = displayName;
+        }
+        if (typeof fileName !== 'undefined') {
+            apiPayload['file_name'] = fileName;
+        }
+        if (typeof folderId !== 'undefined') {
+            apiPayload['folder_id'] = folderId;
+        }
+        if (typeof sizeBytes !== 'undefined') {
+            apiPayload['size_bytes'] = sizeBytes;
+        }
+        if (typeof tags !== 'undefined') {
+            apiPayload['tags'] = tags;
+        }
+        if (typeof visibility !== 'undefined') {
+            apiPayload['visibility'] = visibility;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Give up an upload and remove the parts stored so far. Possible while it
+     * is `open` or `failed`.
+     *
+     * @param {string} params.id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     */
+    uploadDestroy(params: { id: string }): Promise<{}>;
+    /**
+     * Give up an upload and remove the parts stored so far. Possible while it
+     * is `open` or `failed`.
+     *
+     * @param {string} id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{}>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    uploadDestroy(id: string): Promise<{}>;
+    uploadDestroy(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{}> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/storage/uploads/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+        }
+
+        return this.client.call(
+            'delete',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Report the state of an upload in parts. While it is `open`,
+     * `received_parts` lists what is stored, so a client that lost its
+     * connection sends only the rest. `scanning` means the file is complete and
+     * being checked for viruses. `completed` carries the `asset_id`.
+     * `infected` and `failed` carry an `error_code`.
+     *
+     * @param {string} params.id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     */
+    uploadShow(params: { id: string }): Promise<{ data: Models.UploadResource }>;
+    /**
+     * Report the state of an upload in parts. While it is `open`,
+     * `received_parts` lists what is stored, so a client that lost its
+     * connection sends only the rest. `scanning` means the file is complete and
+     * being checked for viruses. `completed` carries the `asset_id`.
+     * `infected` and `failed` carry an `error_code`.
+     *
+     * @param {string} id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    uploadShow(id: string): Promise<{ data: Models.UploadResource }>;
+    uploadShow(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{ data: Models.UploadResource }> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/storage/uploads/{id}'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Put the parts together and start the virus scan. The answer comes at
+     * once with status `scanning`; a large file takes minutes. Poll
+     * `GET /uploads/{id}` until it is `completed`, `infected` or `failed`. The
+     * file is in the media library only after it passed the scan. Calling this
+     * again is safe, and on a `failed` upload it starts the scan again.
+     *
+     * @param {string} params.id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     */
+    uploadComplete(params: { id: string }): Promise<{ data: Models.UploadResource }>;
+    /**
+     * Put the parts together and start the virus scan. The answer comes at
+     * once with status `scanning`; a large file takes minutes. Poll
+     * `GET /uploads/{id}` until it is `completed`, `infected` or `failed`. The
+     * file is in the media library only after it passed the scan. Calling this
+     * again is safe, and on a `failed` upload it starts the scan again.
+     *
+     * @param {string} id - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    uploadComplete(id: string): Promise<{ data: Models.UploadResource }>;
+    uploadComplete(
+        paramsOrFirst: { id: string } | string    
+    ): Promise<{ data: Models.UploadResource }> {
+        let params: { id: string };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string };
+        } else {
+            params = {
+                id: paramsOrFirst as string            
+            };
+        }
+        
+        const id = params.id;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/storage/uploads/{id}/complete'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Store one part of the file. The body is the raw bytes of the part, as
+     * `application/octet-stream`, exactly as long as the upload says. The media
+     * type of the file is read from part 1, so part 1 goes first; the others
+     * may follow in any order and side by side. Sending a part again replaces
+     * it.
+     *
+     * @param {string} params.id - 
+     * @param {number} params.number - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     */
+    uploadPart(params: { id: string, number: number }): Promise<{ data: Models.UploadResource }>;
+    /**
+     * Store one part of the file. The body is the raw bytes of the part, as
+     * `application/octet-stream`, exactly as long as the upload says. The media
+     * type of the file is read from part 1, so part 1 goes first; the others
+     * may follow in any order and side by side. Sending a part again replaces
+     * it.
+     *
+     * @param {string} id - 
+     * @param {number} number - 
+     * @throws {RevenexxException}
+     * @returns {Promise<{ data: Models.UploadResource }>}
+     * @deprecated Use the object parameter style method for a better developer experience.
+     */
+    uploadPart(id: string, number: number): Promise<{ data: Models.UploadResource }>;
+    uploadPart(
+        paramsOrFirst: { id: string, number: number } | string,
+        ...rest: [(number)?]    
+    ): Promise<{ data: Models.UploadResource }> {
+        let params: { id: string, number: number };
+        
+        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
+            params = (paramsOrFirst || {}) as { id: string, number: number };
+        } else {
+            params = {
+                id: paramsOrFirst as string,
+                number: rest[0] as number            
+            };
+        }
+        
+        const id = params.id;
+        const number = params.number;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof number === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "number"');
+        }
+
+        const apiPath = '/v1/storage/uploads/{id}/parts/{number}'.replace('{id}', encodeURIComponent(Client.simpleValue(id))).replace('{number}', encodeURIComponent(Client.simpleValue(number)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'put',
             uri,
             apiHeaders,
             apiPayload

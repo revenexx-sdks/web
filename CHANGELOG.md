@@ -1,3 +1,13 @@
+## v0.17.0
+
+Breaking release: 1 breaking change (Storage). 10 new methods, 4 new types, 7 new enums, 2 new enum
+cases, 4 compatible type changes.
+
+### Breaking
+**Storage**
+- `assetDownload`: return type: `object` → `ArrayBuffer`. Migrate: adjust the code that reads the
+  result.
+
 ## v0.16.0
 
 Adds 36 service classes for APIs that were already live when 0.15.0 shipped but missing from it

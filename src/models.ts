@@ -49,6 +49,9 @@ import { ApprovalRuleCreateRequestEffect } from "./enums/approval-rule-create-re
 import { ApprovalRuleUpdateRequestApproverType } from "./enums/approval-rule-update-request-approver-type"
 import { ApprovalRuleUpdateRequestCondition } from "./enums/approval-rule-update-request-condition"
 import { ApprovalRuleUpdateRequestEffect } from "./enums/approval-rule-update-request-effect"
+import { AssetResourceKind } from "./enums/asset-resource-kind"
+import { AssetResourceStatus } from "./enums/asset-resource-status"
+import { AssetResourceVisibility } from "./enums/asset-resource-visibility"
 import { AssetsLicense } from "./enums/assets-license"
 import { AssetsSource } from "./enums/assets-source"
 import { AssignmentRoleTone } from "./enums/assignment-role-tone"
@@ -252,6 +255,7 @@ import { CostCentersVocabularyTone } from "./enums/cost-centers-vocabulary-tone"
 import { CostCentersVocabularyName } from "./enums/cost-centers-vocabulary-name"
 import { CostCentersVocabularySource } from "./enums/cost-centers-vocabulary-source"
 import { CostCentersVocabularySummaryName } from "./enums/cost-centers-vocabulary-summary-name"
+import { CreateUploadRequestVisibility } from "./enums/create-upload-request-visibility"
 import { CustomFeatureDataType } from "./enums/custom-feature-data-type"
 import { CustomFeatureOrigin } from "./enums/custom-feature-origin"
 import { CustomerGroupTone } from "./enums/customer-group-tone"
@@ -268,6 +272,7 @@ import { DirectOrderStatus } from "./enums/direct-order-status"
 import { DocumentSource } from "./enums/document-source"
 import { DocumentVisibility } from "./enums/document-visibility"
 import { DocumentKindTone } from "./enums/document-kind-tone"
+import { DocumentRenderResourceStatus } from "./enums/document-render-resource-status"
 import { DocumentVocabularyDefaultTone } from "./enums/document-vocabulary-default-tone"
 import { DocumentVocabularyName } from "./enums/document-vocabulary-name"
 import { DocumentVocabularySource } from "./enums/document-vocabulary-source"
@@ -790,6 +795,7 @@ import { TaskCreateLinkKind } from "./enums/task-create-link-kind"
 import { TaskUpdateLinkKind } from "./enums/task-update-link-kind"
 import { TextMappingApplyResultApplyState } from "./enums/text-mapping-apply-result-apply-state"
 import { TurnoverEntrySource } from "./enums/turnover-entry-source"
+import { UploadResourceStatus } from "./enums/upload-resource-status"
 import { UsedValueKind } from "./enums/used-value-kind"
 import { UsedValueOrigin } from "./enums/used-value-origin"
 import { ValidationFailedResponseStatus } from "./enums/validation-failed-response-status"
@@ -3738,7 +3744,7 @@ export namespace Models {
         /**
          * 
          */
-        kind: string;
+        kind: AssetResourceKind;
         /**
          * 
          */
@@ -3778,7 +3784,7 @@ export namespace Models {
         /**
          * 
          */
-        status: string;
+        status: AssetResourceStatus;
         /**
          * 
          */
@@ -3803,7 +3809,7 @@ URL, so there is no path-addressed public URL to hand out.
         /**
          * 
          */
-        visibility: string;
+        visibility: AssetResourceVisibility;
         /**
          * 
          */
@@ -20164,6 +20170,44 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
+     * 
+     */
+    export type CreateUploadRequest = {
+        /**
+         * 
+         */
+        alt_text?: string | null;
+        /**
+         * 
+         */
+        description?: string | null;
+        /**
+         * 
+         */
+        display_name?: string | null;
+        /**
+         * 
+         */
+        file_name: string;
+        /**
+         * 
+         */
+        folder_id?: string | null;
+        /**
+         * 
+         */
+        size_bytes: number;
+        /**
+         * 
+         */
+        tags?: string[] | null;
+        /**
+         * 
+         */
+        visibility?: CreateUploadRequestVisibility;
+    }
+
+    /**
      * Figures of one currency.
      */
     export type CurrencyFigure = {
@@ -21930,6 +21974,40 @@ response carries no `tenant_id` (the listing envelope does) and no
          * True when nothing was done because the retention could not be read.
          */
         skipped?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type DocumentRenderResource = {
+        /**
+         * 
+         */
+        asset_id: string;
+        /**
+         * 
+         */
+        error_code: string | null;
+        /**
+         * 
+         */
+        page_count: number | null;
+        /**
+         * 
+         */
+        pages_done: number;
+        /**
+         * The revision being delivered. Null until the first render is done.
+         */
+        revision: string | null;
+        /**
+         * 
+         */
+        status: DocumentRenderResourceStatus;
+        /**
+         * 
+         */
+        updated_at: string | null;
     }
 
     /**
@@ -49654,6 +49732,24 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     /**
      * 
      */
+    export type ProductImageAltSetRequest = {
+        /**
+         * The alt text. Null or an empty text clears it.
+         */
+        alt: string | null;
+        /**
+         * The code the product holds the image under, as it stands in `images`.
+         */
+        image: string;
+        /**
+         * A language key the tenant writes. `all` is refused: an alt text is written per language.
+         */
+        locale: string;
+    }
+
+    /**
+     * 
+     */
     export type ProductLabel = {
         /**
          * The attribute code the name was read from.
@@ -67133,7 +67229,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         display_name?: string | null;
         /**
-         * 
+         * Maximum file size: 98304 kilobytes.
          */
         file: string;
         /**
@@ -69704,6 +69800,56 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * 
          */
         unread?: number;
+    }
+
+    /**
+     * 
+     */
+    export type UploadResource = {
+        /**
+         * 
+         */
+        asset_id: string | null;
+        /**
+         * 
+         */
+        created_at: string | null;
+        /**
+         * 
+         */
+        error_code: string | null;
+        /**
+         * 
+         */
+        expires_at: string | null;
+        /**
+         * 
+         */
+        file_name: string;
+        /**
+         * 
+         */
+        id: string;
+        /**
+         * 
+         */
+        part_count: number;
+        /**
+         * 
+         */
+        part_size: number;
+        /**
+         * 
+         */
+        received_parts: number[];
+        /**
+         * 
+         */
+        size_bytes: number;
+        /**
+         * 
+         */
+        status: UploadResourceStatus;
     }
 
     /**
