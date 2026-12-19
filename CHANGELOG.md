@@ -1,3 +1,7 @@
+## v0.17.1
+
+No breaking changes. 7 new classes, 45 new types, 48 new enums.
+
 ## v0.17.0
 
 Breaking release: 1 breaking change (Storage). 10 new methods, 4 new types, 7 new enums, 2 new enum

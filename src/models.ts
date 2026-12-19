@@ -25,6 +25,7 @@ import { AddressTypeRowCreateRequestTone } from "./enums/address-type-row-create
 import { AddressTypeRowUpdateRequestTone } from "./enums/address-type-row-update-request-tone"
 import { AddressUpdateRequestDeliveryPointType } from "./enums/address-update-request-delivery-point-type"
 import { AddressUpdateRequestValidationStatus } from "./enums/address-update-request-validation-status"
+import { AnchorReportSurface } from "./enums/anchor-report-surface"
 import { AnnouncementKind } from "./enums/announcement-kind"
 import { AnnouncementNotifyState } from "./enums/announcement-notify-state"
 import { AnnouncementPriority } from "./enums/announcement-priority"
@@ -308,6 +309,41 @@ import { FormSummaryAttentionTone } from "./enums/form-summary-attention-tone"
 import { FormsVocabularyTone } from "./enums/forms-vocabulary-tone"
 import { FormsVocabularyName } from "./enums/forms-vocabulary-name"
 import { FormsVocabularySummaryName } from "./enums/forms-vocabulary-summary-name"
+import { HelpAnchorState } from "./enums/help-anchor-state"
+import { HelpAnchorSurface } from "./enums/help-anchor-surface"
+import { HelpAnchorChangeSurface } from "./enums/help-anchor-change-surface"
+import { HelpAnchorWriteSurface } from "./enums/help-anchor-write-surface"
+import { HelpArticleAudience } from "./enums/help-article-audience"
+import { HelpArticleStatus } from "./enums/help-article-status"
+import { HelpArticleSurface } from "./enums/help-article-surface"
+import { HelpArticleChangeAudience } from "./enums/help-article-change-audience"
+import { HelpArticleChangeSurface } from "./enums/help-article-change-surface"
+import { HelpArticleWriteAudience } from "./enums/help-article-write-audience"
+import { HelpArticleWriteSurface } from "./enums/help-article-write-surface"
+import { HelpChecklistStatus } from "./enums/help-checklist-status"
+import { HelpChecklistSurface } from "./enums/help-checklist-surface"
+import { HelpChecklistChangeSurface } from "./enums/help-checklist-change-surface"
+import { HelpChecklistWriteSurface } from "./enums/help-checklist-write-surface"
+import { HelpItemDoneWhen } from "./enums/help-item-done-when"
+import { HelpItemChangeDoneWhen } from "./enums/help-item-change-done-when"
+import { HelpItemWriteDoneWhen } from "./enums/help-item-write-done-when"
+import { HelpProgressKind } from "./enums/help-progress-kind"
+import { HelpProgressState } from "./enums/help-progress-state"
+import { HelpProgressSurface } from "./enums/help-progress-surface"
+import { HelpStepAdvance } from "./enums/help-step-advance"
+import { HelpStepAnchorState } from "./enums/help-step-anchor-state"
+import { HelpStepPlacement } from "./enums/help-step-placement"
+import { HelpStepChangeAdvance } from "./enums/help-step-change-advance"
+import { HelpStepChangePlacement } from "./enums/help-step-change-placement"
+import { HelpStepWriteAdvance } from "./enums/help-step-write-advance"
+import { HelpStepWritePlacement } from "./enums/help-step-write-placement"
+import { HelpTourAudience } from "./enums/help-tour-audience"
+import { HelpTourStatus } from "./enums/help-tour-status"
+import { HelpTourSurface } from "./enums/help-tour-surface"
+import { HelpTourChangeAudience } from "./enums/help-tour-change-audience"
+import { HelpTourChangeSurface } from "./enums/help-tour-change-surface"
+import { HelpTourWriteAudience } from "./enums/help-tour-write-audience"
+import { HelpTourWriteSurface } from "./enums/help-tour-write-surface"
 import { HiddenEntryKind } from "./enums/hidden-entry-kind"
 import { HighlightOptionOrigin } from "./enums/highlight-option-origin"
 import { HighlightsAssignReportClassFeatures } from "./enums/highlights-assign-report-class-features"
@@ -433,6 +469,8 @@ import { MenuUpdateRequestSite } from "./enums/menu-update-request-site"
 import { MergeSourceStatus } from "./enums/merge-source-status"
 import { MessageWritePriority } from "./enums/message-write-priority"
 import { MessageWritePurpose } from "./enums/message-write-purpose"
+import { MyHelpAudience } from "./enums/my-help-audience"
+import { MyHelpSurface } from "./enums/my-help-surface"
 import { NoteRequestVisibility } from "./enums/note-request-visibility"
 import { OneAudienceReachChannel } from "./enums/one-audience-reach-channel"
 import { OpenQuoteItemDecision } from "./enums/open-quote-item-decision"
@@ -498,9 +536,9 @@ import { OrganizationChangeCreditRequestReason } from "./enums/organization-chan
 import { CreditLimitMode } from "./enums/credit-limit-mode"
 import { ShippingAdvice } from "./enums/shipping-advice"
 import { OrganizationRestoreResultStatus } from "./enums/organization-restore-result-status"
-import { PageStatus } from "./enums/page-status"
 import { PagePurgeResultStatus } from "./enums/page-purge-result-status"
 import { PageUpdateRequestSite } from "./enums/page-update-request-site"
+import { PageStatus } from "./enums/page-status"
 import { PagesVocabularyApp } from "./enums/pages-vocabulary-app"
 import { PagesVocabularyTone } from "./enums/pages-vocabulary-tone"
 import { PagesVocabularyName } from "./enums/pages-vocabulary-name"
@@ -2736,6 +2774,38 @@ export namespace Models {
          * Tasks due.
          */
         tasks_due?: Task[];
+    }
+
+    /**
+     * 
+     */
+    export type AnchorReport = {
+        /**
+         * 
+         */
+        found?: string[];
+        /**
+         * 
+         */
+        missing?: string[];
+        /**
+         * 
+         */
+        surface?: AnchorReportSurface;
+    }
+
+    /**
+     * 
+     */
+    export type AnchorReportStored = {
+        /**
+         * 
+         */
+        found?: number;
+        /**
+         * 
+         */
+        missing?: number;
     }
 
     /**
@@ -20708,6 +20778,24 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
+     * 
+     */
+    export type CustomerOnboarding = {
+        /**
+         * 
+         */
+        contacts?: ({ completed?: boolean; contact_id?: string; done?: number; email?: string | null; items?: ({ done?: boolean; id?: string; title?: string | null })[]; name?: string | null; total?: number; tours?: ({ key?: string; state?: ('started' | 'completed' | 'abandoned') | null })[] })[];
+        /**
+         * 
+         */
+        prepared_list_used?: boolean;
+        /**
+         * 
+         */
+        tours?: ({ duration_seconds?: number | null; key?: string; start_path?: string | null; step_count?: number; summary?: string | null; title?: string | null })[];
+    }
+
+    /**
      * No fields — send {}.
      */
     export type CustomersDefaultsRequest = {
@@ -22864,6 +22952,16 @@ response carries no `tenant_id` (the listing envelope does) and no
         [key: string]: any;
         [__default]: true;
     };
+
+    /**
+     * 
+     */
+    export type ExpectedAnchors = {
+        /**
+         * 
+         */
+        items?: ({ anchor?: string; path?: string | null; step?: number; tour?: string })[];
+    }
 
     /**
      * 
@@ -25560,6 +25658,944 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
          * 
          */
         sync_id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpAnchor = {
+        /**
+         * 
+         */
+        checked_at?: string | null;
+        /**
+         * 
+         */
+        created_at?: string | null;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * 
+         */
+        name?: string;
+        /**
+         * 
+         */
+        state?: HelpAnchorState;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpAnchorSurface;
+        /**
+         * 
+         */
+        updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpAnchorChange = {
+        /**
+         * 
+         */
+        name?: string;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpAnchorChangeSurface;
+    }
+
+    /**
+     * 
+     */
+    export type HelpAnchorDeleted = {
+        /**
+         * 
+         */
+        deleted?: boolean;
+        /**
+         * 
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpAnchorPage = {
+        /**
+         * 
+         */
+        items?: HelpAnchor[];
+        /**
+         * 
+         */
+        page?: Page2;
+    }
+
+    /**
+     * 
+     */
+    export type HelpAnchorWrite = {
+        /**
+         * 
+         */
+        name: string;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpAnchorWriteSurface;
+    }
+
+    /**
+     * 
+     */
+    export type HelpArticle = {
+        /**
+         * Everyone, or signed-in people only.
+         */
+        audience?: HelpArticleAudience;
+        /**
+         * One text per language.
+         */
+        body?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        created_at?: string | null;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key?: string;
+        /**
+         * Further words the search finds it by.
+         */
+        keywords?: string[] | null;
+        /**
+         * The pages it belongs to: shown first there.
+         */
+        pages?: string[] | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * 
+         */
+        published_at?: string | null;
+        /**
+         * Changed through publish and archive.
+         */
+        status?: HelpArticleStatus;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpArticleSurface;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * A tour that shows the same thing.
+         */
+        tour_key?: string | null;
+        /**
+         * 
+         */
+        updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpArticleChange = {
+        /**
+         * Everyone, or signed-in people only.
+         */
+        audience?: HelpArticleChangeAudience;
+        /**
+         * One text per language.
+         */
+        body?: (Record<string, string | null>) | null;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key?: string;
+        /**
+         * Further words the search finds it by.
+         */
+        keywords?: string[] | null;
+        /**
+         * The pages it belongs to: shown first there.
+         */
+        pages?: string[] | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpArticleChangeSurface;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * A tour that shows the same thing.
+         */
+        tour_key?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpArticleDeleted = {
+        /**
+         * 
+         */
+        deleted?: boolean;
+        /**
+         * 
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpArticlePage = {
+        /**
+         * 
+         */
+        items?: HelpArticle[];
+        /**
+         * 
+         */
+        page?: Page2;
+    }
+
+    /**
+     * 
+     */
+    export type HelpArticleWrite = {
+        /**
+         * Everyone, or signed-in people only.
+         */
+        audience?: HelpArticleWriteAudience;
+        /**
+         * One text per language.
+         */
+        body?: (Record<string, string | null>) | null;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key: string;
+        /**
+         * Further words the search finds it by.
+         */
+        keywords?: string[] | null;
+        /**
+         * The pages it belongs to: shown first there.
+         */
+        pages?: string[] | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpArticleWriteSurface;
+        /**
+         * One text per language.
+         */
+        title: (Record<string, string | null>) | null;
+        /**
+         * A tour that shows the same thing.
+         */
+        tour_key?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpChecklist = {
+        /**
+         * 
+         */
+        created_at?: string | null;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key?: string;
+        /**
+         * Changed through publish and archive.
+         */
+        status?: HelpChecklistStatus;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpChecklistSurface;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpChecklistChange = {
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key?: string;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpChecklistChangeSurface;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpChecklistDeleted = {
+        /**
+         * 
+         */
+        deleted?: boolean;
+        /**
+         * 
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpChecklistPage = {
+        /**
+         * 
+         */
+        items?: HelpChecklist[];
+        /**
+         * 
+         */
+        page?: Page2;
+    }
+
+    /**
+     * 
+     */
+    export type HelpChecklistWrite = {
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key: string;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpChecklistWriteSurface;
+        /**
+         * One text per language.
+         */
+        title: (Record<string, string | null>) | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpHelpArticle = {
+        /**
+         * 
+         */
+        body?: string;
+        /**
+         * 
+         */
+        key?: string;
+        /**
+         * 
+         */
+        pages?: string[];
+        /**
+         * 
+         */
+        title?: string | null;
+        /**
+         * A tour that shows the same thing.
+         */
+        tour?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpHelpTour = {
+        /**
+         * 
+         */
+        duration_seconds?: number | null;
+        /**
+         * 
+         */
+        key?: string;
+        /**
+         * 
+         */
+        preview?: boolean;
+        /**
+         * 
+         */
+        start_path?: string | null;
+        /**
+         * 
+         */
+        steps?: ({ advance?: 'next' | 'click'; anchor?: string; body?: string | null; id?: string; path?: string | null; placement?: 'auto' | 'top' | 'bottom' | 'left' | 'right'; position?: number; title?: string | null })[];
+        /**
+         * 
+         */
+        summary?: string | null;
+        /**
+         * 
+         */
+        title?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpItem = {
+        /**
+         * 
+         */
+        checklist_id?: string;
+        /**
+         * 
+         */
+        created_at?: string | null;
+        /**
+         * What completes the item.
+         */
+        done_when?: HelpItemDoneWhen;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * A page of the surface.
+         */
+        path?: string | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        tour_id?: string | null;
+        /**
+         * 
+         */
+        updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpItemChange = {
+        /**
+         * 
+         */
+        checklist_id?: string;
+        /**
+         * What completes the item.
+         */
+        done_when?: HelpItemChangeDoneWhen;
+        /**
+         * A page of the surface.
+         */
+        path?: string | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        tour_id?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpItemDeleted = {
+        /**
+         * 
+         */
+        deleted?: boolean;
+        /**
+         * 
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpItemPage = {
+        /**
+         * 
+         */
+        items?: HelpItem[];
+        /**
+         * 
+         */
+        page?: Page2;
+    }
+
+    /**
+     * 
+     */
+    export type HelpItemWrite = {
+        /**
+         * 
+         */
+        checklist_id: string;
+        /**
+         * What completes the item.
+         */
+        done_when?: HelpItemWriteDoneWhen;
+        /**
+         * A page of the surface.
+         */
+        path?: string | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * One text per language.
+         */
+        title: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        tour_id?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpProgress = {
+        /**
+         * A sales user opened this session for the buyer.
+         */
+        acting?: boolean;
+        /**
+         * With `acting`: let it count for the buyer. A welcome never does.
+         */
+        counts?: boolean;
+        /**
+         * 
+         */
+        kind: HelpProgressKind;
+        /**
+         * `welcome`, the tour's key or the checklist item's id.
+         */
+        ref: string;
+        /**
+         * 
+         */
+        state: HelpProgressState;
+        /**
+         * The step reached, from 1.
+         */
+        step?: number | null;
+        /**
+         * 
+         */
+        surface?: HelpProgressSurface;
+    }
+
+    /**
+     * 
+     */
+    export type HelpProgressStored = {
+        /**
+         * 
+         */
+        stored?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type HelpSearch = {
+        /**
+         * 
+         */
+        items?: ({ excerpt?: string; key?: string; title?: string | null; type?: 'article' | 'tour' })[];
+    }
+
+    /**
+     * 
+     */
+    export type HelpStep = {
+        /**
+         * How the person goes on: a button, or by using the marked place.
+         */
+        advance?: HelpStepAdvance;
+        /**
+         * The `data-tour` mark it points at.
+         */
+        anchor?: string;
+        /**
+         * What the last check of the pages found.
+         */
+        anchor_state?: HelpStepAnchorState;
+        /**
+         * One text per language.
+         */
+        body?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        created_at?: string | null;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * A page of the surface.
+         */
+        path?: string | null;
+        /**
+         * 
+         */
+        placement?: HelpStepPlacement;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        tour_id?: string;
+        /**
+         * 
+         */
+        updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpStepChange = {
+        /**
+         * How the person goes on: a button, or by using the marked place.
+         */
+        advance?: HelpStepChangeAdvance;
+        /**
+         * The `data-tour` mark it points at.
+         */
+        anchor?: string;
+        /**
+         * One text per language.
+         */
+        body?: (Record<string, string | null>) | null;
+        /**
+         * A page of the surface.
+         */
+        path?: string | null;
+        /**
+         * 
+         */
+        placement?: HelpStepChangePlacement;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        tour_id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpStepDeleted = {
+        /**
+         * 
+         */
+        deleted?: boolean;
+        /**
+         * 
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpStepPage = {
+        /**
+         * 
+         */
+        items?: HelpStep[];
+        /**
+         * 
+         */
+        page?: Page2;
+    }
+
+    /**
+     * 
+     */
+    export type HelpStepWrite = {
+        /**
+         * How the person goes on: a button, or by using the marked place.
+         */
+        advance?: HelpStepWriteAdvance;
+        /**
+         * The `data-tour` mark it points at.
+         */
+        anchor: string;
+        /**
+         * One text per language.
+         */
+        body?: (Record<string, string | null>) | null;
+        /**
+         * A page of the surface.
+         */
+        path?: string | null;
+        /**
+         * 
+         */
+        placement?: HelpStepWritePlacement;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * One text per language.
+         */
+        title: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        tour_id: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpTour = {
+        /**
+         * Everyone, or signed-in people only.
+         */
+        audience?: HelpTourAudience;
+        /**
+         * 
+         */
+        created_at?: string | null;
+        /**
+         * 
+         */
+        duration_seconds?: number | null;
+        /**
+         * 
+         */
+        id?: string;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key?: string;
+        /**
+         * The pages it belongs to: shown first there.
+         */
+        pages?: string[] | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * 
+         */
+        published_at?: string | null;
+        /**
+         * The page it starts on, without a language prefix.
+         */
+        start_path?: string | null;
+        /**
+         * Changed through publish and archive.
+         */
+        status?: HelpTourStatus;
+        /**
+         * One text per language.
+         */
+        summary?: (Record<string, string | null>) | null;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpTourSurface;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+        /**
+         * 
+         */
+        updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpTourChange = {
+        /**
+         * Everyone, or signed-in people only.
+         */
+        audience?: HelpTourChangeAudience;
+        /**
+         * 
+         */
+        duration_seconds?: number | null;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key?: string;
+        /**
+         * The pages it belongs to: shown first there.
+         */
+        pages?: string[] | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * The page it starts on, without a language prefix.
+         */
+        start_path?: string | null;
+        /**
+         * One text per language.
+         */
+        summary?: (Record<string, string | null>) | null;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpTourChangeSurface;
+        /**
+         * One text per language.
+         */
+        title?: (Record<string, string | null>) | null;
+    }
+
+    /**
+     * 
+     */
+    export type HelpTourDeleted = {
+        /**
+         * 
+         */
+        deleted?: boolean;
+        /**
+         * 
+         */
+        id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type HelpTourPage = {
+        /**
+         * 
+         */
+        items?: HelpTour[];
+        /**
+         * 
+         */
+        page?: Page2;
+    }
+
+    /**
+     * 
+     */
+    export type HelpTourWrite = {
+        /**
+         * Everyone, or signed-in people only.
+         */
+        audience?: HelpTourWriteAudience;
+        /**
+         * 
+         */
+        duration_seconds?: number | null;
+        /**
+         * Names the record in links and progress. Chosen once.
+         */
+        key: string;
+        /**
+         * The pages it belongs to: shown first there.
+         */
+        pages?: string[] | null;
+        /**
+         * The order, ascending.
+         */
+        position?: number | null;
+        /**
+         * The page it starts on, without a language prefix.
+         */
+        start_path?: string | null;
+        /**
+         * One text per language.
+         */
+        summary?: (Record<string, string | null>) | null;
+        /**
+         * Where it is shown. Chosen once.
+         */
+        surface?: HelpTourWriteSurface;
+        /**
+         * One text per language.
+         */
+        title: (Record<string, string | null>) | null;
     }
 
     /**
@@ -36330,6 +37366,48 @@ are no `created_at` / `updated_at` fields on this resource.
     /**
      * 
      */
+    export type MyHelp = {
+        /**
+         * 
+         */
+        articles?: ({ key?: string; pages?: string[]; title?: string | null })[];
+        /**
+         * 
+         */
+        audience?: MyHelpAudience;
+        /**
+         * The start checklist, or null when there is none.
+         */
+        checklist?: ({ completed?: boolean; done?: number; items?: ({ done?: boolean; duration_seconds?: number | null; id?: string; manual?: boolean; path?: string | null; title?: string | null; tour?: string | null })[]; key?: string; title?: string | null; total?: number }) | null;
+        /**
+         * 
+         */
+        contact?: { email?: string | null; name?: string | null; phone?: string | null };
+        /**
+         * The slug of a form of the forms app, or null.
+         */
+        request_form?: string | null;
+        /**
+         * 
+         */
+        surface?: MyHelpSurface;
+        /**
+         * 
+         */
+        tours?: ({ duration_seconds?: number | null; key?: string; pages?: string[]; start_path?: string | null; state?: ('started' | 'completed' | 'abandoned') | null; step_count?: number; summary?: string | null; title?: string | null })[];
+        /**
+         * 
+         */
+        visible?: boolean;
+        /**
+         * 
+         */
+        welcome?: { enabled?: boolean; seen?: boolean };
+    }
+
+    /**
+     * 
+     */
     export type NewsAudiencePreview = {
         /**
          * 
@@ -43719,89 +44797,29 @@ are no `created_at` / `updated_at` fields on this resource.
     }
 
     /**
-     * One addressable page of the storefront: its metadata and publish pointer. Its CONTENT is not here — blocks live behind the editor and delivery routes.
+     * 
      */
-    export type Page = {
+    export type Page2 = {
         /**
-         * Identifiers of findings the blökkli analyze feature was told to stop reporting for this page. Written by the `set_ignored_analyze` mutation and carried through publish, so dismissing a finding survives the next edit.
+         * 
          */
-        analyze_ignored?: string[];
+        hasMore?: boolean;
         /**
-         * The page TYPE, e.g. `standard` or a landing-page type the theme defines. It decides which fields the editor offers and which template the theme renders; the value set belongs to the active theme, not to this app.
+         * 
          */
-        bundle?: string;
+        limit?: number;
         /**
-         * When the page was created.
+         * 
          */
-        created_at?: string;
+        offset?: number;
         /**
-         * The user id that created the page.
+         * 
          */
-        created_by?: string | null;
+        returned?: number;
         /**
-         * The tombstone. A soft-deleted page is never listed, never delivered and answers 404 — and it drops out of the unique slug index at once, so deleting a page frees its slug immediately.
+         * 
          */
-        deleted_at?: string | null;
-        /**
-         * Page-level blökkli display options, as a flat `option key → value` map — the options that belong to the PAGE rather than to a block (background, width, whether the header is shown). The keys are defined by the theme; this app stores whatever the `update_host_options` mutation set.
-         */
-        host_options?: object;
-        /**
-         * The page id. Every editor and delivery route addresses a page by it, and it never changes — publishing replaces a page's blocks, never the page.
-         */
-        id?: string;
-        /**
-         * The page's metadata bag — SEO fields, social preview data, whatever the theme asks the editor for. One key is defined: `robots`, the page's robots directives as the robots meta tag carries them (`noindex, follow`), written by the editor's SEO tab; a value that is not comma-separated directives is refused with 400, and `GET /pages/delivery/pages` reports a page with `noindex` or `none` as not indexable. Every other key is stored, versioned into revisions and handed back to the renderer untouched, so the theme owns its shape.
-         */
-        meta?: object;
-        /**
-         * The revision the storefront is currently serving. `null` means nothing has ever been published, and delivery answers 404 for the page even when `status` says `published`.
-         */
-        published_revision_id?: string | null;
-        /**
-         * When a page in the trash is deleted for good by the nightly purge: its `deleted_at` plus the tenant's trash retention. `null` on a live page, and on a page in the trash while the tenant has switched auto-purge off. Set by the delete and brought in line with the current retention by every purge run.
-         */
-        purge_at?: string | null;
-        /**
-         * Why the nightly purge could not delete this page in the trash, as the data backend refused it. The page stays in the trash; `null` otherwise.
-         */
-        purge_blocked_reason?: string | null;
-        /**
-         * The storefront route this page is served at, when it is not served at its own slug: `/` for the home, `/cart`, `/checkout`, `/account/orders/:id`. A path starting with `/`, without spaces, `?` or `#`; a `:name` segment is a route parameter the storefront fills. `null` for a page served at `/<slug>`, which is most pages. The theme's seed sets it. Unique per tenant among live pages, so one page is the home. `GET /pages/delivery/pages` answers it, so a sitemap lists the page whose route is `/` at the domain root and leaves the other route pages out.
-         */
-        route?: string | null;
-        /**
-         * The title and the slug, joined by a line break: what `?q=` on `GET /pages/pages` searches. Computed by the database on every write and never written by a caller; a write naming it is refused.
-         */
-        search_text?: string | null;
-        /**
-         * The site the page belongs to: `shop`, the storefront buyers see, or `sales-portal`, the portal the sales reps work in. Chosen when the page is created and never changed afterwards. Slug and route are unique per site, so each site has its own home at `/`. Every delivery read answers the pages of one site only — the shop by default — and only shop pages are searchable in the shop and listed for its sitemap.
-         */
-        site?: PageSite;
-        /**
-         * The path segment the storefront routes this page under, without a leading slash. Unique per tenant among live pages, and `null` for a page that is only ever reached by id. `GET /pages/delivery/page?slug=` matches it first and the translations second.
-         */
-        slug?: string | null;
-        /**
-         * The language the page was authored in. It is the fallback for every field a translation leaves empty, so a page never renders as a hole.
-         */
-        source_language?: string;
-        /**
-         * Where the page sits in the editorial lifecycle. Only `published` is ever delivered, and only together with a `published_revision_id`.
-         */
-        status?: PageStatus;
-        /**
-         * The page title as an editor typed it, in the page's source language. Publishing overwrites it with the title the edit state carries, so this is always the last published (or last saved) wording.
-         */
-        title?: string;
-        /**
-         * When the page last changed. The default sort of `GET /pages/pages` is this column descending, because "what did we touch last" is the question an editorial list is opened with.
-         */
-        updated_at?: string;
-        /**
-         * The user id that last changed the page — set by an update, a soft delete and by publishing.
-         */
-        updated_by?: string | null;
+        total?: number;
     }
 
     /**
@@ -44709,6 +45727,92 @@ are no `created_at` / `updated_at` fields on this resource.
          * The whole preferences bag — replaced, not merged, so send all of it. Its keys vary by the editor build and this app reads none of them. Null or omitted stores `{}`, which is how a user resets their editor.
          */
         settings?: object | null;
+    }
+
+    /**
+     * One addressable page of the storefront: its metadata and publish pointer. Its CONTENT is not here — blocks live behind the editor and delivery routes.
+     */
+    export type Page = {
+        /**
+         * Identifiers of findings the blökkli analyze feature was told to stop reporting for this page. Written by the `set_ignored_analyze` mutation and carried through publish, so dismissing a finding survives the next edit.
+         */
+        analyze_ignored?: string[];
+        /**
+         * The page TYPE, e.g. `standard` or a landing-page type the theme defines. It decides which fields the editor offers and which template the theme renders; the value set belongs to the active theme, not to this app.
+         */
+        bundle?: string;
+        /**
+         * When the page was created.
+         */
+        created_at?: string;
+        /**
+         * The user id that created the page.
+         */
+        created_by?: string | null;
+        /**
+         * The tombstone. A soft-deleted page is never listed, never delivered and answers 404 — and it drops out of the unique slug index at once, so deleting a page frees its slug immediately.
+         */
+        deleted_at?: string | null;
+        /**
+         * Page-level blökkli display options, as a flat `option key → value` map — the options that belong to the PAGE rather than to a block (background, width, whether the header is shown). The keys are defined by the theme; this app stores whatever the `update_host_options` mutation set.
+         */
+        host_options?: object;
+        /**
+         * The page id. Every editor and delivery route addresses a page by it, and it never changes — publishing replaces a page's blocks, never the page.
+         */
+        id?: string;
+        /**
+         * The page's metadata bag — SEO fields, social preview data, whatever the theme asks the editor for. One key is defined: `robots`, the page's robots directives as the robots meta tag carries them (`noindex, follow`), written by the editor's SEO tab; a value that is not comma-separated directives is refused with 400, and `GET /pages/delivery/pages` reports a page with `noindex` or `none` as not indexable. Every other key is stored, versioned into revisions and handed back to the renderer untouched, so the theme owns its shape.
+         */
+        meta?: object;
+        /**
+         * The revision the storefront is currently serving. `null` means nothing has ever been published, and delivery answers 404 for the page even when `status` says `published`.
+         */
+        published_revision_id?: string | null;
+        /**
+         * When a page in the trash is deleted for good by the nightly purge: its `deleted_at` plus the tenant's trash retention. `null` on a live page, and on a page in the trash while the tenant has switched auto-purge off. Set by the delete and brought in line with the current retention by every purge run.
+         */
+        purge_at?: string | null;
+        /**
+         * Why the nightly purge could not delete this page in the trash, as the data backend refused it. The page stays in the trash; `null` otherwise.
+         */
+        purge_blocked_reason?: string | null;
+        /**
+         * The storefront route this page is served at, when it is not served at its own slug: `/` for the home, `/cart`, `/checkout`, `/account/orders/:id`. A path starting with `/`, without spaces, `?` or `#`; a `:name` segment is a route parameter the storefront fills. `null` for a page served at `/<slug>`, which is most pages. The theme's seed sets it. Unique per tenant among live pages, so one page is the home. `GET /pages/delivery/pages` answers it, so a sitemap lists the page whose route is `/` at the domain root and leaves the other route pages out.
+         */
+        route?: string | null;
+        /**
+         * The title and the slug, joined by a line break: what `?q=` on `GET /pages/pages` searches. Computed by the database on every write and never written by a caller; a write naming it is refused.
+         */
+        search_text?: string | null;
+        /**
+         * The site the page belongs to: `shop`, the storefront buyers see, or `sales-portal`, the portal the sales reps work in. Chosen when the page is created and never changed afterwards. Slug and route are unique per site, so each site has its own home at `/`. Every delivery read answers the pages of one site only — the shop by default — and only shop pages are searchable in the shop and listed for its sitemap.
+         */
+        site?: PageSite;
+        /**
+         * The path segment the storefront routes this page under, without a leading slash. Unique per tenant among live pages, and `null` for a page that is only ever reached by id. `GET /pages/delivery/page?slug=` matches it first and the translations second.
+         */
+        slug?: string | null;
+        /**
+         * The language the page was authored in. It is the fallback for every field a translation leaves empty, so a page never renders as a hole.
+         */
+        source_language?: string;
+        /**
+         * Where the page sits in the editorial lifecycle. Only `published` is ever delivered, and only together with a `published_revision_id`.
+         */
+        status?: PageStatus;
+        /**
+         * The page title as an editor typed it, in the page's source language. Publishing overwrites it with the title the edit state carries, so this is always the last published (or last saved) wording.
+         */
+        title?: string;
+        /**
+         * When the page last changed. The default sort of `GET /pages/pages` is this column descending, because "what did we touch last" is the question an editorial list is opened with.
+         */
+        updated_at?: string;
+        /**
+         * The user id that last changed the page — set by an update, a soft delete and by publishing.
+         */
+        updated_by?: string | null;
     }
 
     /**
@@ -66705,6 +67809,16 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     /**
      * 
      */
+    export type StandardContentLoaded = {
+        /**
+         * 
+         */
+        created?: Record<string, number>;
+    }
+
+    /**
+     * 
+     */
     export type StartProgramRequest = {
     }
 
@@ -69544,6 +70658,60 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * True (the default) writes nothing. False stores the thumbnails.
          */
         dry_run?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type TourFigures = {
+        /**
+         * 
+         */
+        abandoned?: number;
+        /**
+         * 
+         */
+        completed?: number;
+        /**
+         * 
+         */
+        completion_percent?: number | null;
+        /**
+         * 
+         */
+        started?: number;
+        /**
+         * 
+         */
+        steps?: ({ abandoned?: number; step?: number; title?: string | null })[];
+    }
+
+    /**
+     * 
+     */
+    export type TourPreview = {
+        /**
+         * 
+         */
+        expires_at?: string;
+        /**
+         * 
+         */
+        url?: string;
+    }
+
+    /**
+     * 
+     */
+    export type TourReadiness = {
+        /**
+         * 
+         */
+        items?: ({ action?: object | null; key?: string; label?: string; message?: string | null; state?: 'ok' | 'warning' | 'error' })[];
+        /**
+         * 
+         */
+        ready?: boolean;
     }
 
     /**
