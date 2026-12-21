@@ -1,0 +1,29 @@
+```javascript
+import { Client, Campaigns, AssetApp } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const campaigns = new Campaigns(client);
+
+const result = await campaigns.campaignsAttach({
+    id: '',
+    adCampaignLinkId: '', // optional
+    assetApp: AssetApp.Promotions, // optional
+    assetEntity: '', // optional
+    assetId: '', // optional
+    formId: '', // optional
+    journeyId: '', // optional
+    label: '', // optional
+    libraryItemId: '', // optional
+    mailingId: '', // optional
+    pageId: '', // optional
+    promotionId: '', // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```

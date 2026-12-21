@@ -845,7 +845,7 @@ import { VisitState } from "./enums/visit-state"
 import { VisitReportState2 } from "./enums/visit-report-state-2"
 import { VisitsCheckInKind } from "./enums/visits-check-in-kind"
 import { VisitsVocabularyValueVocabulary } from "./enums/visits-vocabulary-value-vocabulary"
-import { VocabularyValue2Vocabulary } from "./enums/vocabulary-value-2-vocabulary"
+import { VocabularyValueVocabulary } from "./enums/vocabulary-value-vocabulary"
 import { VocabularyValueCreateVocabulary } from "./enums/vocabulary-value-create-vocabulary"
 import { VocabularyValueUpdateVocabulary } from "./enums/vocabulary-value-update-vocabulary"
 import { VoucherStatus } from "./enums/voucher-status"
@@ -7837,13 +7837,25 @@ Which attributes an asset of this family has comes from `attributes` rows with `
     }
 
     /**
-     * The identity service's answer, forwarded verbatim.
+     * The identity service's answer, with the completed sign-in beside it.
      */
     export type AuthMfaChallengeConfirmResponse = {
         /**
          * The challenge that was answered.
          */
         $id?: string;
+        /**
+         * The customer record behind the session, as the password sign-in answers it.
+         */
+        contact?: Contact;
+        /**
+         * A contact's effective grants, derived from its role on every read — nothing here is stored, so a role change can never leave a stale grant behind. As the password sign-in answers it.
+         */
+        permissions?: ContactPermissions;
+        /**
+         * The session the factor completed. It never carries `secret`: the caller sent it.
+         */
+        session?: AuthSession;
     }
 
     export type DefaultAuthMfaChallengeConfirmResponse = AuthMfaChallengeConfirmResponse & {
@@ -8130,6 +8142,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         expire?: string;
         /**
+         * The same value as `$id`, under the name the API gateway reads when it signs a buyer in for an app.
+         */
+        id?: string;
+        /**
          * How the session was created. Server-minted sessions from this route are not the browser-facing email/password ones, so this says which mechanism issued it.
          */
         provider?: string;
@@ -8141,6 +8157,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          * The platform user this session belongs to — the `user_id` every other auth route takes. NOT the contact id: the contact is in `contact`.
          */
         userId?: string;
+        /**
+         * The same value as `userId`, under the name the API gateway reads.
+         */
+        user_id?: string;
     }
 
     /**
@@ -25733,7 +25753,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         /**
          * 
          */
-        page?: Page2;
+        page?: Page;
     }
 
     /**
@@ -25879,7 +25899,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         /**
          * 
          */
-        page?: Page2;
+        page?: Page;
     }
 
     /**
@@ -26001,7 +26021,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         /**
          * 
          */
-        page?: Page2;
+        page?: Page;
     }
 
     /**
@@ -26179,7 +26199,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         /**
          * 
          */
-        page?: Page2;
+        page?: Page;
     }
 
     /**
@@ -26383,7 +26403,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         /**
          * 
          */
-        page?: Page2;
+        page?: Page;
     }
 
     /**
@@ -26553,7 +26573,7 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
         /**
          * 
          */
-        page?: Page2;
+        page?: Page;
     }
 
     /**
@@ -26800,6 +26820,14 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
          * When the rep began acting for the buyer. Written when the entry is recorded, and it may be sent explicitly by whatever recorded it — a system that noticed afterwards must be able to say WHEN rather than when it got round to writing it down. Defaults to the moment of the write.
          */
         started_at?: string;
+        /**
+         * The tour of the help app the handover started in the shop, by its key, or null for none. Only the handover writes it, after the help app confirmed that this buyer can see the tour.
+         */
+        tour?: string | null;
+        /**
+         * Whether that tour counts as the buyer's own progress (`true`) or was only shown to them (`false`). Null on an entry without a tour.
+         */
+        tour_counts?: boolean | null;
     }
 
     /**
@@ -26868,6 +26896,14 @@ On the way IN a node is any object: this is unconstrained jsonb, FormKit owns th
          * The literal `?started_at=` value this call was understood to carry.
          */
         started_at?: string;
+        /**
+         * The literal `?tour=` value this call was understood to carry.
+         */
+        tour?: string;
+        /**
+         * The literal `?tour_counts=` value this call was understood to carry.
+         */
+        tour_counts?: string;
     }
 
     /**
@@ -44799,7 +44835,7 @@ are no `created_at` / `updated_at` fields on this resource.
     /**
      * 
      */
-    export type Page2 = {
+    export type Page = {
         /**
          * 
          */
@@ -45732,7 +45768,7 @@ are no `created_at` / `updated_at` fields on this resource.
     /**
      * One addressable page of the storefront: its metadata and publish pointer. Its CONTENT is not here — blocks live behind the editor and delivery routes.
      */
-    export type Page = {
+    export type PagesPage = {
         /**
          * Identifiers of findings the blökkli analyze feature was told to stop reporting for this page. Written by the `set_ignored_analyze` mutation and carried through publish, so dismissing a finding survives the next edit.
          */
@@ -47322,7 +47358,7 @@ are no `created_at` / `updated_at` fields on this resource.
         /**
          * Active values.
          */
-        values?: VocabularyValue2[];
+        values?: VocabularyValue[];
     }
 
     /**
@@ -52003,7 +52039,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     /**
      * 
      */
-    export type VocabularyValue = {
+    export type ProductsVocabularyValue = {
         /**
          * A plain string, or a locale map keyed by language tag ({ "en": …, "de": … }). Read the requested tag, fall back to `en`.
          */
@@ -59264,7 +59300,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     /**
      * 
      */
-    export type Vocabularies = {
+    export type QuotesVocabularies = {
         /**
          * One array per closed list.
          */
@@ -60870,6 +60906,14 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * Why the rep acts for this buyer, recorded in the log.
          */
         reason?: string | null;
+        /**
+         * The key of a tour of the help app to start in the shop. It has to be one this buyer can see. Left out or null, the handover starts none and the help app is not asked.
+         */
+        tour?: string | null;
+        /**
+         * Whether the tour counts as the buyer's own progress. Off by default: the rep is showing it. Without `tour` it has no effect.
+         */
+        tour_counts?: boolean;
     }
 
     /**
@@ -71997,7 +72041,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     /**
      * The Vocabulary records.
      */
-    export type Vocabularies2 = {
+    export type Vocabularies = {
         /**
          * The records.
          */
@@ -72077,7 +72121,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     /**
      * One vocabulary values record.
      */
-    export type VocabularyValue2 = {
+    export type VocabularyValue = {
         /**
          * The active.
          */
@@ -72101,7 +72145,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * The vocabulary.
          */
-        vocabulary?: VocabularyValue2Vocabulary;
+        vocabulary?: VocabularyValueVocabulary;
     }
 
     /**
@@ -72177,7 +72221,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * The records.
          */
-        items?: VocabularyValue2[];
+        items?: VocabularyValue[];
     }
 
     /**

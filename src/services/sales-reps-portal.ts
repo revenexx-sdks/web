@@ -311,7 +311,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
+     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. With `tour` the shop starts that tour of the help app: it is checked as the buyer before anything is recorded, and the link carries `tour` and `tour_counts` (`0` or `1`). ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
      *
      * @param {string} params.organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {string} params.contactId - The person to act as. It has to belong to the customer in the path.
@@ -321,12 +321,14 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @param {string} params.tour - The key of a tour of the help app to start in the shop. It has to be one this buyer can see. Left out or null, the handover starts none and the help app is not asked.
+     * @param {boolean} params.tourCounts - Whether the tour counts as the buyer's own progress. Off by default: the rep is showing it. Without `tour` it has no effect.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepActed>}
      */
-    salesRepsMyCustomersContactsAct(params: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string }): Promise<Models.RepActed>;
+    salesRepsMyCustomersContactsAct(params: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string, tour?: string, tourCounts?: boolean }): Promise<Models.RepActed>;
     /**
-     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
+     * Hand the signed-in rep a buyer session for one person of a customer they carry, and answer the shop address that opens it. In this order: one of the sales user's roles has to grant `revenexx.sales_reps.act_for_buyer`, the customer has to be within that key's reach (the customers they carry, their team's, or all), and the person has to belong to it; then the log entry is recorded (rep, customer, person, start, reason), and only then is the buyer session minted through the customers app's hand-off — so a session nobody can attribute never exists. A refused mint closes the entry at once. One handover per rep is open at a time: a new one ends the one before. The answer's `url` is the sign-in link page of the storefront serving the buyer's market (the tenant's storefronts in Experience Studio, at the page their theme declares; the setting `act_link_url` overrides it) carrying the sign-in secret, the landing the tenant chose (`act_landing`: `home` or `quick_order`), the entry's id as `acting`, and the market, locale and currency matching the buyer's language and country. With `tour` the shop starts that tour of the help app: it is checked as the buyer before anything is recorded, and the link carries `tour` and `tour_counts` (`0` or `1`). ⚠ `url` is a credential for one hour and one use: hand it to the rep's browser, never log it.
      *
      * @param {string} organizationId - The customer, as the customers app knows the organization. It has to be one the signed-in rep carries.
      * @param {string} contactId - The person to act as. It has to belong to the customer in the path.
@@ -336,25 +338,29 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @param {string} tour - The key of a tour of the help app to start in the shop. It has to be one this buyer can see. Left out or null, the handover starts none and the help app is not asked.
+     * @param {boolean} tourCounts - Whether the tour counts as the buyer's own progress. Off by default: the rep is showing it. Without `tour` it has no effect.
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepActed>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsMyCustomersContactsAct(organizationId: string, contactId: string, reason?: string, idempotencyKey?: string): Promise<Models.RepActed>;
+    salesRepsMyCustomersContactsAct(organizationId: string, contactId: string, reason?: string, idempotencyKey?: string, tour?: string, tourCounts?: boolean): Promise<Models.RepActed>;
     salesRepsMyCustomersContactsAct(
-        paramsOrFirst: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?]    
+        paramsOrFirst: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string, tour?: string, tourCounts?: boolean } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (boolean)?]    
     ): Promise<Models.RepActed> {
-        let params: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string };
+        let params: { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string, tour?: string, tourCounts?: boolean };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string };
+            params = (paramsOrFirst || {}) as { organizationId: string, contactId: string, reason?: string, idempotencyKey?: string, tour?: string, tourCounts?: boolean };
         } else {
             params = {
                 organizationId: paramsOrFirst as string,
                 contactId: rest[0] as string,
                 reason: rest[1] as string,
-                idempotencyKey: rest[2] as string            
+                idempotencyKey: rest[2] as string,
+                tour: rest[3] as string,
+                tourCounts: rest[4] as boolean            
             };
         }
         
@@ -362,6 +368,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const contactId = params.contactId;
         const reason = params.reason;
         const idempotencyKey = params.idempotencyKey;
+        const tour = params.tour;
+        const tourCounts = params.tourCounts;
 
         if (typeof organizationId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "organizationId"');
@@ -374,6 +382,12 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const apiPayload: Payload = {};
         if (typeof reason !== 'undefined') {
             apiPayload['reason'] = reason;
+        }
+        if (typeof tour !== 'undefined') {
+            apiPayload['tour'] = tour;
+        }
+        if (typeof tourCounts !== 'undefined') {
+            apiPayload['tour_counts'] = tourCounts;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

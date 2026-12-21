@@ -605,7 +605,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * The code the buyer typed, against the challenge it was sent for. The session becomes fully authenticated when this answers.
+     * The code the buyer typed, against the challenge it was sent for. The session becomes fully authenticated when this answers, and the answer is the one every completed sign-in gives: the session (without its secret, which the caller already holds) and the contact.
      *
      * @param {string} params.challengeId - The `$id` the send answered with.
      * @param {string} params.code - What the buyer typed.
@@ -621,7 +621,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      */
     customersAuthMfaChallengeConfirm(params: { challengeId: string, code: string, sessionSecret: string, userId?: string, idempotencyKey?: string }): Promise<Models.DefaultAuthMfaChallengeConfirmResponse>;
     /**
-     * The code the buyer typed, against the challenge it was sent for. The session becomes fully authenticated when this answers.
+     * The code the buyer typed, against the challenge it was sent for. The session becomes fully authenticated when this answers, and the answer is the one every completed sign-in gives: the session (without its secret, which the caller already holds) and the contact.
      *
      * @param {string} challengeId - The `$id` the send answered with.
      * @param {string} code - What the buyer typed.

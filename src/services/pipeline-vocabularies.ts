@@ -15,9 +15,9 @@ export class PipelineVocabularies {
      * Every value list with its active values in order: the loss reasons.
      *
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabularies2>}
+     * @returns {Promise<Models.Vocabularies>}
      */
-    pipelineVocabulariesList(): Promise<Models.Vocabularies2> {
+    pipelineVocabulariesList(): Promise<Models.Vocabularies> {
 
         const apiPath = '/v1/pipeline/vocabularies';
         const apiPayload: Payload = {};

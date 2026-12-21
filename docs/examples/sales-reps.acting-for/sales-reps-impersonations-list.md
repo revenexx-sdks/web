@@ -20,7 +20,9 @@ const result = await salesRepsActingFor.salesRepsImpersonationsList({
     createdAt: '2026-01-01T12:00:00Z', // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    tour: 'quick-order', // optional
+    tourCounts: true // optional
 });
 
 console.log(result);

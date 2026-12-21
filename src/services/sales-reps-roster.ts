@@ -39,7 +39,7 @@ export class SalesRepsRoster {
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsRepsList(params?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string }): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    salesRepsList(params?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string }): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. This is the roster: `?code=` resolves the one rep an ERP or a customer record names, `?active=false` is the list of the ones who have left, and `?territory=` groups a patch. Nothing in the answer is narrowed by who is asking: an operator and a storefront caller read the same rows, deliberately. A rep does not call this list — a rep reads their own customers at GET /sales-reps/my/customers, and a buyer the reps who carry them at GET /sales-reps/my/reps.
      *
@@ -70,8 +70,8 @@ export class SalesRepsRoster {
      * @returns {Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsList(id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    salesRepsRepsList(
+    salesRepsList(id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    salesRepsList(
         paramsOrFirst?: { id?: string, code?: string, name?: string, email?: string, phone?: string, territory?: string, active?: boolean, teamCode?: string, showsEmail?: boolean, showsPhone?: boolean, platformUserId?: string, hasLogin?: boolean, customerCount?: number, primaryCount?: number, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, photoPath?: string, photoAssetId?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (boolean)?, (string)?, (boolean)?, (boolean)?, (string)?, (boolean)?, (number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (string)?, (string)?]    
     ): Promise<{ filter?: Models.RepFilter; items?: Models.Rep[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
@@ -198,7 +198,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Rep>}
      */
-    salesRepsRepsCreate(params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string }): Promise<Models.Rep>;
+    salesRepsCreate(params: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string }): Promise<Models.Rep>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. Two fields are owed and no more: `code` and `name`. That is deliberate and it is the whole difference from the package this replaces — an import that knows only a salesperson code and a name records a usable rep, where an app keyed on the email address would have had to invent one. A code this tenant already holds is refused with 409 rather than merged into: the unique index `(tenant_id, code)` is the guard, the pre-flight read only makes the refusal readable, and two simultaneous creates are separated by the index rather than by that read. Nothing is mailed and nobody is told — creating a rep grants no access at all. Access is the invitation's: POST /sales-reps/reps/{id}/invite.
      *
@@ -227,8 +227,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.Rep>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsCreate(code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string): Promise<Models.Rep>;
-    salesRepsRepsCreate(
+    salesRepsCreate(code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string): Promise<Models.Rep>;
+    salesRepsCreate(
         paramsOrFirst: { code: string, name: string, active?: boolean, email?: string, externalId?: string, externalRefs?: object, metadata?: object, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string } | string,
         ...rest: [(string)?, (boolean)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.Rep> {
@@ -362,7 +362,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RecountResult>}
      */
-    salesRepsRepsRecount(params?: { idempotencyKey?: string }): Promise<Models.RecountResult>;
+    salesRepsRecount(params?: { idempotencyKey?: string }): Promise<Models.RecountResult>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. `customer_count` and `primary_count` on a rep follow every coverage write this app makes. Coverage that arrived another way — an import straight into the table — is not seen by those writes, so this call recounts every rep of the tenant from the coverage as it stands. Writing only the reps whose counts changed, it is free to repeat. It is also what fills the counts once after the columns arrive.
      *
@@ -375,8 +375,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RecountResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsRecount(idempotencyKey?: string): Promise<Models.RecountResult>;
-    salesRepsRepsRecount(
+    salesRepsRecount(idempotencyKey?: string): Promise<Models.RecountResult>;
+    salesRepsRecount(
         paramsOrFirst?: { idempotencyKey?: string } | string    
     ): Promise<Models.RecountResult> {
         let params: { idempotencyKey?: string };
@@ -423,7 +423,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepDeleted>}
      */
-    salesRepsRepsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.RepDeleted>;
+    salesRepsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.RepDeleted>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. Almost always the wrong call, and the refusals say so. A rep who still carries customers is a 409 naming how many, and a rep who has ever acted for a buyer is a 409 too — the log references them by code and has no reference this app could cascade, so deleting them would leave the only record that a person acted for a buyer pointing at nobody. `PUT` with `active: false` is what "this person has left" means, and it keeps everything the history needs. What this route is for is a row created by mistake: a typo in a code, a duplicate an import filed before it was fixed. A rep with a login takes it along when no contact of the customers app uses it: the login is deleted, sessions and all, and the answer carries `login`. A login a shop buyer shares is left as it is. When that cannot be settled — the customers app unreachable, the identity service refusing the delete — nothing is removed and the answer is a 502, so the call can simply be repeated.
      *
@@ -437,8 +437,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RepDeleted>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsDelete(id: string, idempotencyKey?: string): Promise<Models.RepDeleted>;
-    salesRepsRepsDelete(
+    salesRepsDelete(id: string, idempotencyKey?: string): Promise<Models.RepDeleted>;
+    salesRepsDelete(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.RepDeleted> {
@@ -486,7 +486,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Rep>}
      */
-    salesRepsRepsGet(params: { id: string }): Promise<Models.Rep>;
+    salesRepsGet(params: { id: string }): Promise<Models.Rep>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. The route that turns an id back into a rep. Note which handle goes where: this path takes the row's own `id`, while `assignments` and `impersonations` reference the rep by `code` — so a caller holding a code reads GET /sales-reps/reps?code=… instead of putting it here, where it would fail the uuid cast.
      *
@@ -495,8 +495,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.Rep>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsGet(id: string): Promise<Models.Rep>;
-    salesRepsRepsGet(
+    salesRepsGet(id: string): Promise<Models.Rep>;
+    salesRepsGet(
         paramsOrFirst: { id: string } | string    
     ): Promise<Models.Rep> {
         let params: { id: string };
@@ -559,7 +559,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepUpdated>}
      */
-    salesRepsRepsUpdate(params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string }): Promise<Models.RepUpdated>;
+    salesRepsUpdate(params: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string }): Promise<Models.RepUpdated>;
     /**
      * A rep is one field sales person, as a record this platform owns. They are identified by a `code` an ERP already holds — never by their email address, which is an ordinary nullable attribute here — and that code is fixed once created, because every assignment and every impersonation entry stores it. A partial update: omitted fields keep their value, and a body carrying no field at all is refused rather than answered as a no-op. ⚠ This is where a rep is DEACTIVATED, with `active: false`, and that is what "this person has left" means here — the record stays, the assignments stay, and the impersonation entries naming their code keep pointing at somebody, so the history stays answerable. `code` may be sent only unchanged: both other tables store it and neither has a reference this app could follow, so a rename would silently orphan every one of them. The provenance columns are the other ones to leave alone — `source_data` holds the ETag a write-back to the ERP has to return, and an edit here does not touch it. Deactivating ends the rep's access at once — every sign-in and `me` ask for an active rep — and when the rep has a login the answer carries `login`: it is switched off and its sessions deleted only when no contact of the customers app uses it, because a buyer sharing it keeps the shop. Reactivating switches it back on under the same rule.
      *
@@ -589,8 +589,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RepUpdated>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsUpdate(id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string): Promise<Models.RepUpdated>;
-    salesRepsRepsUpdate(
+    salesRepsUpdate(id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string): Promise<Models.RepUpdated>;
+    salesRepsUpdate(
         paramsOrFirst: { id: string, active?: boolean, code?: string, email?: string, externalId?: string, externalRefs?: object, metadata?: object, name?: string, phone?: string, platformUserId?: string, roles?: string[], showsEmail?: boolean, showsPhone?: boolean, sourceData?: object, sourceSyncedAt?: string, teamCode?: string, territory?: string, idempotencyKey?: string } | string,
         ...rest: [(boolean)?, (string)?, (string)?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string[])?, (boolean)?, (boolean)?, (object)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.RepUpdated> {
@@ -724,7 +724,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepPhoto>}
      */
-    salesRepsRepsPhotoDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.RepPhoto>;
+    salesRepsPhotoDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.RepPhoto>;
     /**
      * An administrator removes the photo of any rep, for instance when the person asks. A rep is not let in: this capability does not list `rep`. The file is removed first and the rep's record cleared after, so a removal the media storage did not confirm is a 502 and the photo stays. Removing a photo nobody has answers the same, without error. A browser or the edge may still show a removed picture from its cache for up to an hour; the path is never answered again.
      *
@@ -738,8 +738,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RepPhoto>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsPhotoDelete(id: string, idempotencyKey?: string): Promise<Models.RepPhoto>;
-    salesRepsRepsPhotoDelete(
+    salesRepsPhotoDelete(id: string, idempotencyKey?: string): Promise<Models.RepPhoto>;
+    salesRepsPhotoDelete(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.RepPhoto> {
@@ -793,7 +793,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepPhoto>}
      */
-    salesRepsRepsPhotoSet(params: { id: string, content: string, idempotencyKey?: string }): Promise<Models.RepPhoto>;
+    salesRepsPhotoSet(params: { id: string, content: string, idempotencyKey?: string }): Promise<Models.RepPhoto>;
     /**
      * An administrator sets the photo of any rep — a wrong one replaced, or one the rep asked for. A rep is not let in: this capability does not list `rep`, and a rep sets their own at PUT /sales-reps/my/photo. The file is stored as a public image of the merchant in the platform's media storage, under a name of this app's choosing that carries no part of the rep's code or name, tagged `sales-reps` and `sales-user-photo`. It is answered as a path under `/cdn/` on the merchant's own domain, never as a storage address. A new photo replaces the old one: the new file is stored first, the rep then points at it — only if their photo did not change meanwhile, else 409 `photo_changed` and the new file is removed again — and the old file is removed last. When the media storage refuses that last removal, the new photo stands and the old file stays in the merchant's media library. The rep's record changes, so the ordinary `rep.updated` event goes out.
      *
@@ -808,8 +808,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RepPhoto>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsPhotoSet(id: string, content: string, idempotencyKey?: string): Promise<Models.RepPhoto>;
-    salesRepsRepsPhotoSet(
+    salesRepsPhotoSet(id: string, content: string, idempotencyKey?: string): Promise<Models.RepPhoto>;
+    salesRepsPhotoSet(
         paramsOrFirst: { id: string, content: string, idempotencyKey?: string } | string,
         ...rest: [(string)?, (string)?]    
     ): Promise<Models.RepPhoto> {

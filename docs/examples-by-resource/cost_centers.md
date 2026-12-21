@@ -411,7 +411,7 @@ const result = await costCenters.costCentersContactLimitsUpdate({
 console.log(result);
 ```
 
-## cost-centers-cost-centers-list
+## cost-centers-list
 
 List CostCenter
 
@@ -426,7 +426,7 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersList({
+const result = await costCenters.costCentersList({
     limit: 1, // optional
     offset: 1, // optional
     order: '', // optional
@@ -437,7 +437,7 @@ const result = await costCenters.costCentersCostCentersList({
 console.log(result);
 ```
 
-## cost-centers-cost-centers-create
+## cost-centers-create
 
 Create a cost centre
 
@@ -452,7 +452,7 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersCreate({
+const result = await costCenters.costCentersCreate({
     code: '',
     name: '',
     organizationId: '',
@@ -481,7 +481,7 @@ const result = await costCenters.costCentersCostCentersCreate({
 console.log(result);
 ```
 
-## cost-centers-cost-centers-delete
+## cost-centers-delete
 
 Delete a cost centre
 
@@ -496,7 +496,7 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersDelete({
+const result = await costCenters.costCentersDelete({
     id: '',
     idempotencyKey: '' // optional
 });
@@ -504,7 +504,7 @@ const result = await costCenters.costCentersCostCentersDelete({
 console.log(result);
 ```
 
-## cost-centers-cost-centers-get
+## cost-centers-get
 
 Read one cost centre
 
@@ -519,14 +519,14 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersGet({
+const result = await costCenters.costCentersGet({
     id: ''
 });
 
 console.log(result);
 ```
 
-## cost-centers-cost-centers-update
+## cost-centers-update
 
 Update a cost centre
 
@@ -541,7 +541,7 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersUpdate({
+const result = await costCenters.costCentersUpdate({
     id: '',
     accountableContactId: '', // optional
     active: true, // optional
@@ -571,7 +571,7 @@ const result = await costCenters.costCentersCostCentersUpdate({
 console.log(result);
 ```
 
-## cost-centers-cost-centers-archive
+## cost-centers-archive
 
 Archive a cost centre: set it inactive so nothing books to it (idempotent). The way out for a centre that ever held a budget, which the store does not let go
 
@@ -586,7 +586,7 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersArchive({
+const result = await costCenters.costCentersArchive({
     id: '',
     idempotencyKey: '' // optional
 });
@@ -594,7 +594,7 @@ const result = await costCenters.costCentersCostCentersArchive({
 console.log(result);
 ```
 
-## cost-centers-cost-centers-consume
+## cost-centers-consume
 
 Spend across a cost centre budget stack in sequence (last may go negative)
 
@@ -609,7 +609,7 @@ const client = new Client()
 
 const costCenters = new CostCenters(client);
 
-const result = await costCenters.costCentersCostCentersConsume({
+const result = await costCenters.costCentersConsume({
     id: '',
     amount: 9.99,
     actor: '', // optional

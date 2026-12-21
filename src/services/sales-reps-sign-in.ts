@@ -1610,7 +1610,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepIdentity>}
      */
-    salesRepsRepsIdentity(params: { id: string, idempotencyKey?: string }): Promise<Models.RepIdentity>;
+    salesRepsIdentity(params: { id: string, idempotencyKey?: string }): Promise<Models.RepIdentity>;
     /**
      * The repair for reps an import wrote without a login: the same linking as the invitation, and no mail at all. Idempotent — a rep who has their login is answered 200 with `kept` and nothing is touched. Telling the rep is the invitation's job.
      *
@@ -1624,8 +1624,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RepIdentity>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsIdentity(id: string, idempotencyKey?: string): Promise<Models.RepIdentity>;
-    salesRepsRepsIdentity(
+    salesRepsIdentity(id: string, idempotencyKey?: string): Promise<Models.RepIdentity>;
+    salesRepsIdentity(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.RepIdentity> {
@@ -1681,7 +1681,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RepInvited>}
      */
-    salesRepsRepsInvite(params: { id: string, inviter?: string, team?: string, url?: string, idempotencyKey?: string }): Promise<Models.RepInvited>;
+    salesRepsInvite(params: { id: string, inviter?: string, team?: string, url?: string, idempotencyKey?: string }): Promise<Models.RepInvited>;
     /**
      * The one call that tells a rep anything: creating or importing a rep mails nobody. It links the platform user that already holds the rep's address, or creates one, then mails a link valid for seven days to the page that sets the password (PUT /sales-reps/auth/invitation). Repeatable; each call mails a new link. A mail that did not go out is a 502 — the login stays linked, and the call can simply be repeated.
      *
@@ -1698,8 +1698,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.RepInvited>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsRepsInvite(id: string, inviter?: string, team?: string, url?: string, idempotencyKey?: string): Promise<Models.RepInvited>;
-    salesRepsRepsInvite(
+    salesRepsInvite(id: string, inviter?: string, team?: string, url?: string, idempotencyKey?: string): Promise<Models.RepInvited>;
+    salesRepsInvite(
         paramsOrFirst: { id: string, inviter?: string, team?: string, url?: string, idempotencyKey?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (string)?]    
     ): Promise<Models.RepInvited> {

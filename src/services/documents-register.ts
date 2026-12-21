@@ -2,7 +2,7 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
-import { DocumentsDocumentsListSource } from '../enums/documents-documents-list-source';
+import { DocumentsListSource } from '../enums/documents-list-source';
 import { Visibility } from '../enums/visibility';
 import { DocumentTrashedMode } from '../enums/document-trashed-mode';
 import { DocumentSource } from '../enums/document-source';
@@ -24,7 +24,7 @@ export class DocumentsRegister {
      * @param {string} params.organizationId - Filter to one customer's documents, across every transaction.
      * @param {string} params.kind - Filter by kind. One of the kinds this tenant keeps (GET /documents/kinds); no enum is published, because the set is the merchant's and a value they added this morning must not be refused.
      * @param {string} params.number - Look a document up by the number printed on it — the search a service desk starts from when a customer quotes one. Exact match, and not unique: two documents of one order may legitimately share a number.
-     * @param {DocumentsDocumentsListSource} params.source - Filter by where the bytes are. The operational use is finding the external ones before a host is retired.
+     * @param {DocumentsListSource} params.source - Filter by where the bytes are. The operational use is finding the external ones before a host is retired.
      * @param {string} params.storageAssetId - Find the document that points at one stored file — the reverse lookup, for a clean-up that has an asset and needs its register entry.
      * @param {string} params.deliveryPath - Filter to rows whose `delivery_path` is exactly this value. Where the stored file is served from today — a CDN path, and a CACHE of an address rather than an authorisation. Do NOT fetch a document with it: a path is not a permission, so it answers a private asset with 403, and it is stale the moment the file moves. POST /documents/documents/{id}/link is the way to get the bytes; this column is kept for an operator tracing an object through the delivery plane. Null for an external document.
      * @param {string} params.externalUrl - Filter to rows whose `external_url` is exactly this value. The address of a file this platform does not hold. Required while `source` is 'external' and null otherwise. It is the tenant's own host — a document archive, a finance system's portal — and this app stores the address without fetching it.
@@ -53,7 +53,7 @@ export class DocumentsRegister {
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    documentsDocumentsList(params?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    documentsList(params?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This is the list an account area reads: filter `?entity_type=order&entity_id=…` for one transaction's papers, `?kind=invoice` for one sort of record, `?number=` for the one a customer quoted. Read `visibility` before trusting the answer to be complete — a STOREFRONT caller (one acting for a buyer, or one asking with `?audience=customer`) is confined to the customer documents in the query itself, so an internal one is absent from `items` AND from `page.total`, which is what stops the count telling a buyer how many documents it is not being shown. The narrowing only ever narrows: `?visibility=internal` from such a caller answers the customer ones, not a 403. A document in the trash is left out unless an operator asks with `?trashed=only` or `?trashed=include`, and a storefront caller never sees one. A SALES USER (a caller the rep portal or the Sales Companion asserts) needs revenexx.documents.read, and is answered like a storefront caller — customer documents only, every kind — and on top of that only the documents of the organizations in that permission's data scope, as the gateway states it: their own customers, their team's or all. A document outside the scope is absent from a list and a 404 at its address.
      *
@@ -63,7 +63,7 @@ export class DocumentsRegister {
      * @param {string} organizationId - Filter to one customer's documents, across every transaction.
      * @param {string} kind - Filter by kind. One of the kinds this tenant keeps (GET /documents/kinds); no enum is published, because the set is the merchant's and a value they added this morning must not be refused.
      * @param {string} number - Look a document up by the number printed on it — the search a service desk starts from when a customer quotes one. Exact match, and not unique: two documents of one order may legitimately share a number.
-     * @param {DocumentsDocumentsListSource} source - Filter by where the bytes are. The operational use is finding the external ones before a host is retired.
+     * @param {DocumentsListSource} source - Filter by where the bytes are. The operational use is finding the external ones before a host is retired.
      * @param {string} storageAssetId - Find the document that points at one stored file — the reverse lookup, for a clean-up that has an asset and needs its register entry.
      * @param {string} deliveryPath - Filter to rows whose `delivery_path` is exactly this value. Where the stored file is served from today — a CDN path, and a CACHE of an address rather than an authorisation. Do NOT fetch a document with it: a path is not a permission, so it answers a private asset with 403, and it is stale the moment the file moves. POST /documents/documents/{id}/link is the way to get the bytes; this column is kept for an operator tracing an object through the delivery plane. Null for an external document.
      * @param {string} externalUrl - Filter to rows whose `external_url` is exactly this value. The address of a file this platform does not hold. Required while `source` is 'external' and null otherwise. It is the tenant's own host — a document archive, a finance system's portal — and this app stores the address without fetching it.
@@ -93,15 +93,15 @@ export class DocumentsRegister {
      * @returns {Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsList(id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    documentsDocumentsList(
-        paramsOrFirst?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (DocumentsDocumentsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (number)?, (string)?, (Visibility)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (DocumentTrashedMode)?, (number)?, (number)?, (string)?]    
+    documentsList(id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    documentsList(
+        paramsOrFirst?: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (DocumentsListSource)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (number)?, (string)?, (Visibility)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (DocumentTrashedMode)?, (number)?, (number)?, (string)?]    
     ): Promise<{ filter?: Models.DocumentFilter; items?: Models.Document[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        let params: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsDocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, entityType?: string, entityId?: string, organizationId?: string, kind?: string, number?: string, source?: DocumentsListSource, storageAssetId?: string, deliveryPath?: string, externalUrl?: string, filename?: string, contentType?: string, byteSize?: number, issuedAt?: string, dueDate?: string, totalAmount?: number, currency?: string, visibility?: Visibility, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, deletedAt?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeAt?: string, purgeBlockedReason?: string, trashed?: DocumentTrashedMode, limit?: number, offset?: number, order?: string };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -110,7 +110,7 @@ export class DocumentsRegister {
                 organizationId: rest[2] as string,
                 kind: rest[3] as string,
                 number: rest[4] as string,
-                source: rest[5] as DocumentsDocumentsListSource,
+                source: rest[5] as DocumentsListSource,
                 storageAssetId: rest[6] as string,
                 deliveryPath: rest[7] as string,
                 externalUrl: rest[8] as string,
@@ -254,7 +254,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      */
-    documentsDocumentsCreate(params: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string }): Promise<Models.Document>;
+    documentsCreate(params: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string }): Promise<Models.Document>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This route is written for a FEED, because a feed re-runs: a body carrying an `external_id` this tenant already holds UPDATES that document and answers 200, and a body with none is a plain create and answers 201. That is what stops a retry, a restart or a full re-sync showing a buyer one invoice three times; the unique index behind `external_id` is the net under it rather than the mechanism. Four fields are owed — `entity_type`, `entity_id`, `kind` and `filename` — and two are decided for you: `source` defaults to 'storage' and `visibility` to 'customer', because a document a finance system issues to a customer is the normal case. Three refusals are worth knowing before the first call: `entity_type` accepts `order` and nothing else yet and its refusal NAMES what it accepts, `kind` has to be one this tenant keeps (GET /documents/kinds) and its refusal lists them, and the byte binding is the database's — `source: 'storage'` needs a `storage_asset_id`, `source: 'external'` an `external_url`.
      *
@@ -289,8 +289,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.Document>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsCreate(entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string): Promise<Models.Document>;
-    documentsDocumentsCreate(
+    documentsCreate(entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string): Promise<Models.Document>;
+    documentsCreate(
         paramsOrFirst: { entityId: string, entityType: string, filename: string, kind: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, externalId?: string, externalRefs?: object, externalUrl?: string, issuedAt?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string } | string,
         ...rest: [(string)?, (string)?, (string)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (object)?, (string)?, (string)?, (DocumentSource)?, (object)?, (string)?, (string)?, (number)?, (DocumentVisibility)?, (string)?]    
     ): Promise<Models.Document> {
@@ -461,7 +461,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentEmptyTrashResult>}
      */
-    documentsDocumentsEmptyTrash(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentEmptyTrashResult>;
+    documentsEmptyTrash(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentEmptyTrashResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Removes every register entry in the trash for good, oldest first, up to 1000 per call — the Cockpit's "empty the trash". What could not be deleted stays in the trash and is listed under `blocked` with the reason. The files are not touched.
      *
@@ -475,8 +475,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.DocumentEmptyTrashResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsEmptyTrash(data: object, idempotencyKey?: string): Promise<Models.DocumentEmptyTrashResult>;
-    documentsDocumentsEmptyTrash(
+    documentsEmptyTrash(data: object, idempotencyKey?: string): Promise<Models.DocumentEmptyTrashResult>;
+    documentsEmptyTrash(
         paramsOrFirst: { data: object, idempotencyKey?: string } | object,
         ...rest: [(string)?]    
     ): Promise<Models.DocumentEmptyTrashResult> {
@@ -533,7 +533,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentPurgeResult>}
      */
-    documentsDocumentsPurge(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentPurgeResult>;
+    documentsPurge(params: { data: object, idempotencyKey?: string }): Promise<Models.DocumentPurgeResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. The purge the nightly schedule runs, callable by hand: every document that went into the trash longer ago than the tenant's trash retention is deleted for good, and `purge_at` of the rest is brought in line with that retention. When the retention cannot be read the run does nothing and says so (`skipped: true`) — guessing would be the dangerous direction.
      *
@@ -547,8 +547,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.DocumentPurgeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsPurge(data: object, idempotencyKey?: string): Promise<Models.DocumentPurgeResult>;
-    documentsDocumentsPurge(
+    documentsPurge(data: object, idempotencyKey?: string): Promise<Models.DocumentPurgeResult>;
+    documentsPurge(
         paramsOrFirst: { data: object, idempotencyKey?: string } | object,
         ...rest: [(string)?]    
     ): Promise<Models.DocumentPurgeResult> {
@@ -605,7 +605,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentTrashResult>}
      */
-    documentsDocumentsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentTrashResult>;
+    documentsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentTrashResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Deleting is two steps. A live document goes into the TRASH: it stays where it is with `deleted_at` set, is left out of every list and every storefront answer, hands out no link and refuses edits — and POST /documents/documents/{id}/restore brings it back exactly as it was. A DELETE on a document that is already in the trash removes the register entry for good, and so do emptying the trash and the nightly purge once the tenant's trash retention (90 days unless the tenant set another) has passed. Neither step deletes the file: the bytes live in the platform's asset storage or on the tenant's own host, and this app has never held them. A feed re-sending a trashed document by its `external_id` is refused with 409 `in_trash` rather than reviving it.
      *
@@ -619,8 +619,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.DocumentTrashResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsDelete(id: string, idempotencyKey?: string): Promise<Models.DocumentTrashResult>;
-    documentsDocumentsDelete(
+    documentsDelete(id: string, idempotencyKey?: string): Promise<Models.DocumentTrashResult>;
+    documentsDelete(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.DocumentTrashResult> {
@@ -668,7 +668,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      */
-    documentsDocumentsGet(params: { id: string }): Promise<Models.Document>;
+    documentsGet(params: { id: string }): Promise<Models.Document>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This is the route that turns an id back into a document, and the one place the visibility promise is easiest to get wrong: an `internal` document answers 404 to a storefront caller rather than 403, because a refusal that admitted the document exists would confirm what a guessed address was fishing for. An operator reads the same row at the same address, a trashed one included; to a storefront caller a document in the trash is a 404 like an internal one. A SALES USER (a caller the rep portal or the Sales Companion asserts) needs revenexx.documents.read, and is answered like a storefront caller — customer documents only, every kind — and on top of that only the documents of the organizations in that permission's data scope, as the gateway states it: their own customers, their team's or all. A document outside the scope is absent from a list and a 404 at its address.
      *
@@ -677,8 +677,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.Document>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsGet(id: string): Promise<Models.Document>;
-    documentsDocumentsGet(
+    documentsGet(id: string): Promise<Models.Document>;
+    documentsGet(
         paramsOrFirst: { id: string } | string    
     ): Promise<Models.Document> {
         let params: { id: string };
@@ -747,7 +747,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Document>}
      */
-    documentsDocumentsUpdate(params: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string }): Promise<Models.Document>;
+    documentsUpdate(params: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string }): Promise<Models.Document>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. A partial update: omitted fields keep their value, and a body carrying no field at all is refused rather than answered as a no-op. The provenance columns are the ones to leave alone — `source_data` holds the ETag a write-back to the issuing system has to return, and an edit here does not touch it, so what the source said survives being re-filed as internal. The same guards as the create apply to `entity_type`, `kind` and the byte binding, and an internal document is a 404 to a storefront caller here too.
      *
@@ -783,8 +783,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.Document>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsUpdate(id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string): Promise<Models.Document>;
-    documentsDocumentsUpdate(
+    documentsUpdate(id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string): Promise<Models.Document>;
+    documentsUpdate(
         paramsOrFirst: { id: string, byteSize?: number, contentType?: string, currency?: string, deliveryPath?: string, dueDate?: string, entityId?: string, entityType?: string, externalId?: string, externalRefs?: object, externalUrl?: string, filename?: string, issuedAt?: string, kind?: string, metadata?: object, number?: string, organizationId?: string, source?: DocumentSource, sourceData?: object, sourceSyncedAt?: string, storageAssetId?: string, totalAmount?: number, visibility?: DocumentVisibility, idempotencyKey?: string } | string,
         ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (string)?, (DocumentSource)?, (object)?, (string)?, (string)?, (number)?, (DocumentVisibility)?, (string)?]    
     ): Promise<Models.Document> {
@@ -948,7 +948,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentLink>}
      */
-    documentsDocumentsLink(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentLink>;
+    documentsLink(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentLink>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. This is how the bytes are handed over, and the ONLY way: the storage bucket is private, so the answer is a signed URL valid for minutes, which the caller then fetches directly. Nothing streams through this app — a 40 MB invoice through a function with a 15-second timeout is a bad trade, and the signature is the authorisation, so proxying it would add a second copy of a check that is already in the URL. There is no upload route for the same reason in reverse: whoever ISSUES the document uploads it to POST /v1/storage/assets itself, takes the `ast_…` id back and records it here. It is a POST because each call mints a new signature with a new expiry, so the answer must not be cached. ⚠ The AUDIENCE RULE applies here exactly as it does at the document's own address: a storefront caller asking for a link to an `internal` document is answered 404 — not 403 — because a link is the one thing that would turn a guessed id into another buyer's invoice. An `external` document has no asset of ours to sign and is refused with its `external_url` instead. A SALES USER (a caller the rep portal or the Sales Companion asserts) needs revenexx.documents.read, and is answered like a storefront caller — customer documents only, every kind — and on top of that only the documents of the organizations in that permission's data scope, as the gateway states it: their own customers, their team's or all. A document outside the scope is absent from a list and a 404 at its address.
      *
@@ -962,8 +962,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.DocumentLink>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsLink(id: string, idempotencyKey?: string): Promise<Models.DocumentLink>;
-    documentsDocumentsLink(
+    documentsLink(id: string, idempotencyKey?: string): Promise<Models.DocumentLink>;
+    documentsLink(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.DocumentLink> {
@@ -1016,7 +1016,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.DocumentRestoreResult>}
      */
-    documentsDocumentsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentRestoreResult>;
+    documentsRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.DocumentRestoreResult>;
     /**
      * A document is one record a merchant issued and filed against a transaction — an invoice, a delivery note, a credit note, a return receipt. The row is the REGISTER entry: it says which transaction the document belongs to, what kind of record it is, the number a customer quotes, who may read it and where its bytes live. It never holds the bytes, and this app never produces a document. Restoring clears the trash columns and nothing else: the document is back in the lists, in the storefront's answers and at its link exactly as it was before it was deleted.
      *
@@ -1030,8 +1030,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.DocumentRestoreResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    documentsDocumentsRestore(id: string, idempotencyKey?: string): Promise<Models.DocumentRestoreResult>;
-    documentsDocumentsRestore(
+    documentsRestore(id: string, idempotencyKey?: string): Promise<Models.DocumentRestoreResult>;
+    documentsRestore(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<Models.DocumentRestoreResult> {

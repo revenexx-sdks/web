@@ -24,10 +24,12 @@ export class SalesRepsActingFor {
      * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
      * @param {number} params.offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} params.order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
+     * @param {string} params.tour - Filter to rows whose `tour` is exactly this value. The tour of the help app the handover started in the shop, by its key, or null for none. Only the handover writes it, after the help app confirmed that this buyer can see the tour.
+     * @param {boolean} params.tourCounts - Filter to rows whose `tour_counts` is exactly this value. Whether that tour counts as the buyer's own progress (`true`) or was only shown to them (`false`). Null on an entry without a tour.
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    salesRepsImpersonationsList(params?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    salesRepsImpersonationsList(params?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string, tour?: string, tourCounts?: boolean }): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * An impersonation entry records that a rep acted for a buyer — which rep, in which organization, as which contact, from when until when, and why. It is the only record anywhere that somebody else was behind a buyer's actions, and it is append-only. This list is the answer to three different questions, each one a filter: `?rep_code=` is what one rep has been doing, `?organization_id=` is what happened inside one customer — the question a buyer asks when an order appears that nobody there remembers placing — and `?contact_id=` is every occasion somebody acted as one person, which is what an erasure request is served by. Sort with `order=started_at.desc` for the most recent first. An entry with no `ended_at` is a session nobody closed, which is a fact rather than a missing value.
      *
@@ -42,19 +44,21 @@ export class SalesRepsActingFor {
      * @param {number} limit - Page size (default 50, max 200). A larger value is clamped rather than refused.
      * @param {number} offset - Row offset for pagination (default 0). Page with `page.total` and `page.hasMore`.
      * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc' — a bare column sorts ascending. The column has to be one this entity has; anything else is refused with 400.
+     * @param {string} tour - Filter to rows whose `tour` is exactly this value. The tour of the help app the handover started in the shop, by its key, or null for none. Only the handover writes it, after the help app confirmed that this buyer can see the tour.
+     * @param {boolean} tourCounts - Filter to rows whose `tour_counts` is exactly this value. Whether that tour counts as the buyer's own progress (`true`) or was only shown to them (`false`). Null on an entry without a tour.
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    salesRepsImpersonationsList(id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    salesRepsImpersonationsList(id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string, tour?: string, tourCounts?: boolean): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     salesRepsImpersonationsList(
-        paramsOrFirst?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
+        paramsOrFirst?: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string, tour?: string, tourCounts?: boolean } | string,
+        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (string)?, (boolean)?]    
     ): Promise<{ filter?: Models.ImpersonationFilter; items?: Models.Impersonation[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        let params: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
+        let params: { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string, tour?: string, tourCounts?: boolean };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
+            params = (paramsOrFirst || {}) as { id?: string, repCode?: string, organizationId?: string, contactId?: string, startedAt?: string, endedAt?: string, reason?: string, createdAt?: string, limit?: number, offset?: number, order?: string, tour?: string, tourCounts?: boolean };
         } else {
             params = {
                 id: paramsOrFirst as string,
@@ -67,7 +71,9 @@ export class SalesRepsActingFor {
                 createdAt: rest[6] as string,
                 limit: rest[7] as number,
                 offset: rest[8] as number,
-                order: rest[9] as string            
+                order: rest[9] as string,
+                tour: rest[10] as string,
+                tourCounts: rest[11] as boolean            
             };
         }
         
@@ -82,6 +88,8 @@ export class SalesRepsActingFor {
         const limit = params.limit;
         const offset = params.offset;
         const order = params.order;
+        const tour = params.tour;
+        const tourCounts = params.tourCounts;
 
 
         const apiPath = '/v1/sales-reps/impersonations';
@@ -94,6 +102,8 @@ export class SalesRepsActingFor {
         Client.appendQuery(uri, "started_at", startedAt);
         Client.appendQuery(uri, "ended_at", endedAt);
         Client.appendQuery(uri, "reason", reason);
+        Client.appendQuery(uri, "tour", tour);
+        Client.appendQuery(uri, "tour_counts", tourCounts);
         Client.appendQuery(uri, "created_at", createdAt);
         Client.appendQuery(uri, "limit", limit);
         Client.appendQuery(uri, "offset", offset);

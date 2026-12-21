@@ -15,7 +15,7 @@ const result = await sites.sitesUpdate({
     name: '',
     adapter: Adapter.Static, // optional
     buildCommand: 'npm run build', // optional
-    buildRuntime: BuildRuntime.Node180, // optional
+    buildRuntime: BuildRuntime.Node18_0, // optional
     enabled: true, // optional
     fallbackFile: 'index.html', // optional
     installCommand: 'npm install', // optional

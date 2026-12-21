@@ -22,7 +22,7 @@ const result = await audiencesMembers.audiencesMembersComposition({
 console.log(result);
 ```
 
-## audiences-audiences-import
+## audiences-import
 
 Import rows into a static audience, with the reason for every row refused
 
@@ -37,7 +37,7 @@ const client = new Client()
 
 const audiencesMembers = new AudiencesMembers(client);
 
-const result = await audiencesMembers.audiencesAudiencesImport({
+const result = await audiencesMembers.audiencesImport({
     id: '',
     emails: '', // optional
     filename: '', // optional

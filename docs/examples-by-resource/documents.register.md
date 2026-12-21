@@ -1,11 +1,11 @@
 # documents.register
 
-## documents-documents-list
+## documents-list
 
 List the documents filed against a transaction
 
 ```javascript
-import { Client, DocumentsRegister, DocumentsDocumentsListSource, Visibility, DocumentTrashedMode } from "@revenexx/sdk";
+import { Client, DocumentsRegister, DocumentsListSource, Visibility, DocumentTrashedMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,14 +15,14 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsList({
+const result = await documentsRegister.documentsList({
     id: '', // optional
     entityType: 'order', // optional
     entityId: '', // optional
     organizationId: '', // optional
     kind: 'invoice', // optional
     number: 'RE-2026-004711', // optional
-    source: DocumentsDocumentsListSource.Storage, // optional
+    source: DocumentsListSource.Storage, // optional
     storageAssetId: 'ast_8f2b1c4d9e', // optional
     deliveryPath: 'documents/2026/09/RE-2026-004711.pdf', // optional
     externalUrl: 'https://files.example.test/ls/LS-2026-008812.pdf', // optional
@@ -53,7 +53,7 @@ const result = await documentsRegister.documentsDocumentsList({
 console.log(result);
 ```
 
-## documents-documents-create
+## documents-create
 
 Record a document, or update the one its source already filed
 
@@ -68,7 +68,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsCreate({
+const result = await documentsRegister.documentsCreate({
     entityId: '',
     entityType: 'order',
     filename: 'RE-2026-004711.pdf',
@@ -108,7 +108,7 @@ const result = await documentsRegister.documentsDocumentsCreate({
 console.log(result);
 ```
 
-## documents-documents-empty-trash
+## documents-empty-trash
 
 Delete every document in the trash for good
 
@@ -123,7 +123,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsEmptyTrash({
+const result = await documentsRegister.documentsEmptyTrash({
     data: {},
     idempotencyKey: '' // optional
 });
@@ -131,7 +131,7 @@ const result = await documentsRegister.documentsDocumentsEmptyTrash({
 console.log(result);
 ```
 
-## documents-documents-purge
+## documents-purge
 
 Delete for good what outlived the trash retention
 
@@ -146,7 +146,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsPurge({
+const result = await documentsRegister.documentsPurge({
     data: {},
     idempotencyKey: '' // optional
 });
@@ -154,7 +154,7 @@ const result = await documentsRegister.documentsDocumentsPurge({
 console.log(result);
 ```
 
-## documents-documents-delete
+## documents-delete
 
 Move one document to the trash, or delete a trashed one for good
 
@@ -169,7 +169,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsDelete({
+const result = await documentsRegister.documentsDelete({
     id: '',
     idempotencyKey: '' // optional
 });
@@ -177,7 +177,7 @@ const result = await documentsRegister.documentsDocumentsDelete({
 console.log(result);
 ```
 
-## documents-documents-get
+## documents-get
 
 Read one document
 
@@ -192,14 +192,14 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsGet({
+const result = await documentsRegister.documentsGet({
     id: ''
 });
 
 console.log(result);
 ```
 
-## documents-documents-update
+## documents-update
 
 Edit one document
 
@@ -214,7 +214,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsUpdate({
+const result = await documentsRegister.documentsUpdate({
     id: '',
     byteSize: 148213, // optional
     contentType: 'application/pdf', // optional
@@ -255,7 +255,7 @@ const result = await documentsRegister.documentsDocumentsUpdate({
 console.log(result);
 ```
 
-## documents-documents-link
+## documents-link
 
 Mint a short-lived link to one document's bytes
 
@@ -270,7 +270,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsLink({
+const result = await documentsRegister.documentsLink({
     id: '',
     idempotencyKey: '' // optional
 });
@@ -278,7 +278,7 @@ const result = await documentsRegister.documentsDocumentsLink({
 console.log(result);
 ```
 
-## documents-documents-restore
+## documents-restore
 
 Take one document back out of the trash
 
@@ -293,7 +293,7 @@ const client = new Client()
 
 const documentsRegister = new DocumentsRegister(client);
 
-const result = await documentsRegister.documentsDocumentsRestore({
+const result = await documentsRegister.documentsRestore({
     id: '',
     idempotencyKey: '' // optional
 });

@@ -779,9 +779,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @param {Deleted} params.deleted - Send `only` for the trash: soft-deleted pages instead of live ones, default order `deleted_at.desc`. Every other filter, the search and `order` apply as on the live list. Any other value is refused with 400.
      * @param {PageSite} params.site - The site whose pages are listed: `shop` (the default) or `sales-portal`. Any other value is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.Page[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     * @returns {Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.PagesPage[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    pagesPagesList(params?: { limit?: number, offset?: number, order?: string, bundle?: string, status?: PageStatus, q?: string, deleted?: Deleted, site?: PageSite }): Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.Page[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    pagesList(params?: { limit?: number, offset?: number, order?: string, bundle?: string, status?: PageStatus, q?: string, deleted?: Deleted, site?: PageSite }): Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.PagesPage[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * The EDITORIAL index — every live page of the tenant, whatever its status, newest change first. This is the list the Cockpit shows a person: drafts and archived pages are in it, and a row here says nothing about whether a visitor can see the page, because a published status without a published revision still delivers nothing. A storefront wants `GET /pages/delivery/pages` instead, which answers only what is actually servable. Soft-deleted pages are not returned unless `?deleted=only` asks for the trash instead: then ONLY soft-deleted pages come back, most recently deleted first, each carrying its `deleted_at`, and `POST /pages/pages/{id}/restore` brings one back. The two collections never mix in one answer.
      *
@@ -794,14 +794,14 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @param {Deleted} deleted - Send `only` for the trash: soft-deleted pages instead of live ones, default order `deleted_at.desc`. Every other filter, the search and `order` apply as on the live list. Any other value is refused with 400.
      * @param {PageSite} site - The site whose pages are listed: `shop` (the default) or `sales-portal`. Any other value is refused with 400.
      * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.Page[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     * @returns {Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.PagesPage[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesList(limit?: number, offset?: number, order?: string, bundle?: string, status?: PageStatus, q?: string, deleted?: Deleted, site?: PageSite): Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.Page[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    pagesPagesList(
+    pagesList(limit?: number, offset?: number, order?: string, bundle?: string, status?: PageStatus, q?: string, deleted?: Deleted, site?: PageSite): Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.PagesPage[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    pagesList(
         paramsOrFirst?: { limit?: number, offset?: number, order?: string, bundle?: string, status?: PageStatus, q?: string, deleted?: Deleted, site?: PageSite } | number,
         ...rest: [(number)?, (string)?, (string)?, (PageStatus)?, (string)?, (Deleted)?, (PageSite)?]    
-    ): Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.Page[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+    ): Promise<{ filter?: { bundle?: string; deleted?: 'only'; deleted_at?: null; q?: string; site?: 'shop' | 'sales-portal'; status?: 'draft' | 'published' | 'archived'; [key: string]: any }; items?: Models.PagesPage[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
         let params: { limit?: number, offset?: number, order?: string, bundle?: string, status?: PageStatus, q?: string, deleted?: Deleted, site?: PageSite };
         
         if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -872,9 +872,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      */
-    pagesPagesCreate(params: { title: string, actor?: { id: string; name?: string }, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string, site?: PageSite, idempotencyKey?: string }): Promise<Models.Page>;
+    pagesCreate(params: { title: string, actor?: { id: string; name?: string }, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string, site?: PageSite, idempotencyKey?: string }): Promise<Models.PagesPage>;
     /**
      * Writes two rows, not one: the page itself and the translation row for its source language, so a page is never without the language it was authored in and `GET /pages/delivery/page?slug=` can match a localized URL from the first moment. Everything the caller leaves out comes from the tenant's settings, not from a literal in this app: `bundle` from default_page_bundle, `sourceLanguage` from default_source_language (resolved for the request's market), and the status of both the page and its source translation from default_page_status (draft | published).
      *
@@ -894,14 +894,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesCreate(title: string, actor?: { id: string; name?: string }, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string, site?: PageSite, idempotencyKey?: string): Promise<Models.Page>;
-    pagesPagesCreate(
+    pagesCreate(title: string, actor?: { id: string; name?: string }, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string, site?: PageSite, idempotencyKey?: string): Promise<Models.PagesPage>;
+    pagesCreate(
         paramsOrFirst: { title: string, actor?: { id: string; name?: string }, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string, site?: PageSite, idempotencyKey?: string } | string,
         ...rest: [({ id: string; name?: string })?, (string)?, (object)?, (object)?, (string)?, (string)?, (string)?, (string)?, (PageSite)?, (string)?]    
-    ): Promise<Models.Page> {
+    ): Promise<Models.PagesPage> {
         let params: { title: string, actor?: { id: string; name?: string }, bundle?: string, hostOptions?: object, meta?: object, route?: string, slug?: string, sourceLanguage?: string, templateId?: string, site?: PageSite, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -998,7 +998,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    pagesPagesBundles(params?: { limit?: number, offset?: number, deleted?: Deleted, site?: PageSite }): Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    pagesBundles(params?: { limit?: number, offset?: number, deleted?: Deleted, site?: PageSite }): Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * Every page type at least one live page has, with how many pages have it — what a type filter on the editorial list offers. The value set belongs to the active theme and is never published by this app, so this is the only place a client learns which types a tenant actually uses. A type whose last page was deleted is not listed. With `?deleted=only` the same answer is given over the trash. Sorted by type; `bundle` is the value `GET /pages/pages?bundle=` filters by.
      *
@@ -1010,8 +1010,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesBundles(limit?: number, offset?: number, deleted?: Deleted, site?: PageSite): Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    pagesPagesBundles(
+    pagesBundles(limit?: number, offset?: number, deleted?: Deleted, site?: PageSite): Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    pagesBundles(
         paramsOrFirst?: { limit?: number, offset?: number, deleted?: Deleted, site?: PageSite } | number,
         ...rest: [(number)?, (Deleted)?, (PageSite)?]    
     ): Promise<{ filter?: { deleted?: 'only'; deleted_at?: null; site?: 'shop' | 'sales-portal'; [key: string]: any }; items?: Models.PageBundleCount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
@@ -1067,7 +1067,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PublishSourceTranslationsResult>}
      */
-    pagesPagesPublishSourceTranslations(params?: { actor?: { id: string; name?: string }, dryRun?: boolean, idempotencyKey?: string }): Promise<Models.PublishSourceTranslationsResult>;
+    pagesPublishSourceTranslations(params?: { actor?: { id: string; name?: string }, dryRun?: boolean, idempotencyKey?: string }): Promise<Models.PublishSourceTranslationsResult>;
     /**
      * A one-off repair for pages published before version 1.0.1. A publish then kept the status the page's own language was created with, so `GET /pages/delivery/pages` listed a live page's source language as `draft` with no `published_at`. A publish now marks it published; this route does the same for every live, published page whose source language is not, and creates the entry where a page has none. No other language is touched and nothing is published. Each changed page has its `updated_at` stamped, so a reader of the delivery list with `updated_since` picks the change up. A dry run — the default — writes nothing and answers what a real run would change; a second real run finds nothing to change.
      *
@@ -1082,8 +1082,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.PublishSourceTranslationsResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesPublishSourceTranslations(actor?: { id: string; name?: string }, dryRun?: boolean, idempotencyKey?: string): Promise<Models.PublishSourceTranslationsResult>;
-    pagesPagesPublishSourceTranslations(
+    pagesPublishSourceTranslations(actor?: { id: string; name?: string }, dryRun?: boolean, idempotencyKey?: string): Promise<Models.PublishSourceTranslationsResult>;
+    pagesPublishSourceTranslations(
         paramsOrFirst?: { actor?: { id: string; name?: string }, dryRun?: boolean, idempotencyKey?: string } | { id: string; name?: string },
         ...rest: [(boolean)?, (string)?]    
     ): Promise<Models.PublishSourceTranslationsResult> {
@@ -1142,7 +1142,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PageTrashEmptyResult>}
      */
-    pagesPagesTrashEmpty(params?: { actor?: { id: string; name?: string }, idempotencyKey?: string }): Promise<Models.PageTrashEmptyResult>;
+    pagesTrashEmpty(params?: { actor?: { id: string; name?: string }, idempotencyKey?: string }): Promise<Models.PageTrashEmptyResult>;
     /**
      * Deletes every page in the trash for good, longest deleted first and at most fifty per call. A page deleted for good takes everything that hangs off it — its translations, blocks, edit state and its log, revisions, comments and preview grants — and cannot be restored; each one is announced as `page.deleted`. Live pages are never touched. A page the data backend refuses to remove stays in the trash and is listed in `blocked` with the reason. POST again while `more` is true. The back office's right, never a buyer's.
      *
@@ -1156,8 +1156,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.PageTrashEmptyResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesTrashEmpty(actor?: { id: string; name?: string }, idempotencyKey?: string): Promise<Models.PageTrashEmptyResult>;
-    pagesPagesTrashEmpty(
+    pagesTrashEmpty(actor?: { id: string; name?: string }, idempotencyKey?: string): Promise<Models.PageTrashEmptyResult>;
+    pagesTrashEmpty(
         paramsOrFirst?: { actor?: { id: string; name?: string }, idempotencyKey?: string } | { id: string; name?: string },
         ...rest: [(string)?]    
     ): Promise<Models.PageTrashEmptyResult> {
@@ -1211,7 +1211,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<{ deleted?: boolean; id?: string }>}
      */
-    pagesPagesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
+    pagesDelete(params: { id: string, idempotencyKey?: string }): Promise<{ deleted?: boolean; id?: string }>;
     /**
      * Writes a tombstone. The page leaves every list, every read and all delivery at once, and its slug is immediately free for another page — the unique index counts live rows only. Nothing is erased: the translations, blocks, edit state, revisions, comments and preview grants that hang off the page all keep their rows, because their `on delete cascade` belongs to a hard delete and this is not one. So a page comes back intact through `POST /pages/pages/{id}/restore`, and until then it is listed in the trash at `GET /pages/pages?deleted=only`; `POST /pages/pages/{id}/purge` or `POST /pages/pages/trash/empty` deletes it for good. Announced as `page.trashed`, with the page id as `topic_id`.
      *
@@ -1225,8 +1225,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<{ deleted?: boolean; id?: string }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
-    pagesPagesDelete(
+    pagesDelete(id: string, idempotencyKey?: string): Promise<{ deleted?: boolean; id?: string }>;
+    pagesDelete(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
     ): Promise<{ deleted?: boolean; id?: string }> {
@@ -1272,21 +1272,21 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      *
      * @param {string} params.id - The page id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      */
-    pagesPagesGet(params: { id: string }): Promise<Models.Page>;
+    pagesGet(params: { id: string }): Promise<Models.PagesPage>;
     /**
      * One page RECORD: what it is called, where it routes, what type it is, which revision is live. Not its content — the blocks are not on this row and no expansion here returns them. The editor reads them with `GET /pages/editor/{page_id}/state`, a renderer with `GET /pages/delivery/page`. A soft-deleted page answers 404 exactly like one that never existed, so this is also the check for whether an id is still good.
      *
      * @param {string} id - The page id.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesGet(id: string): Promise<Models.Page>;
-    pagesPagesGet(
+    pagesGet(id: string): Promise<Models.PagesPage>;
+    pagesGet(
         paramsOrFirst: { id: string } | string    
-    ): Promise<Models.Page> {
+    ): Promise<Models.PagesPage> {
         let params: { id: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1351,9 +1351,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      */
-    pagesPagesUpdate(params: { id: string, actor?: { id: string; name?: string }, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string, site?: Site, idempotencyKey?: string }): Promise<Models.Page>;
+    pagesUpdate(params: { id: string, actor?: { id: string; name?: string }, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string, site?: Site, idempotencyKey?: string }): Promise<Models.PagesPage>;
     /**
      * Corrects the page RECORD — the six fields an editor changes without opening the visual editor, which are `title`, `slug`, `route`, `status`, `meta` and `bundle`, and no others. The page as `GET /pages/pages/{id}` answered it may be sent back whole with some of those changed: every other field of the read is dropped when it repeats the record and refused with 400 when it says something else (`store_owned_field` for `id` and `tenant_id`, `read_only_field` for the rest, `details.field` naming it), and a body that changes nothing is answered with the record and writes nothing. A key that is neither one of the six nor a field of the read is refused with 400 (`unknown_field`, naming the keys) and nothing is written — only `_actor` and `at`, which every write may carry, are accepted besides. The block tree is unreachable from here by design: content moves only through the editor's mutation log, so a caller cannot half-edit a page behind the undo history's back. Two consequences worth knowing before you call it: a slug and a route are each unique among live pages, so claiming one that is held answers 409; and a page becomes published only through `POST /pages/editor/{page_id}/publish`, which writes the revision delivery serves — writing `status: published` here onto a page that is not published is refused with 400, while a published page may be sent the status it already has. Setting a published page back to draft announces `page.unpublished`, and archiving a page announces `page.archived`.
      *
@@ -1386,14 +1386,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesUpdate(id: string, actor?: { id: string; name?: string }, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string, site?: Site, idempotencyKey?: string): Promise<Models.Page>;
-    pagesPagesUpdate(
+    pagesUpdate(id: string, actor?: { id: string; name?: string }, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string, site?: Site, idempotencyKey?: string): Promise<Models.PagesPage>;
+    pagesUpdate(
         paramsOrFirst: { id: string, actor?: { id: string; name?: string }, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string, site?: Site, idempotencyKey?: string } | string,
         ...rest: [({ id: string; name?: string })?, (string[])?, (string)?, (string)?, (string)?, (string)?, (object)?, (string)?, (object)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (PageStatus)?, (string)?, (string)?, (string)?, (string)?, (Site)?, (string)?]    
-    ): Promise<Models.Page> {
+    ): Promise<Models.PagesPage> {
         let params: { id: string, actor?: { id: string; name?: string }, analyzeIgnored?: string[], bundle?: string, createdAt?: string, createdBy?: string, deletedAt?: string, hostOptions?: object, idBody?: string, meta?: object, publishedRevisionId?: string, purgeAt?: string, purgeBlockedReason?: string, route?: string, searchText?: string, slug?: string, sourceLanguage?: string, status?: PageStatus, tenantId?: string, title?: string, updatedAt?: string, updatedBy?: string, site?: Site, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1555,9 +1555,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      */
-    pagesPagesDuplicate(params: { id: string, actor?: { id: string; name?: string }, slug?: string, title?: string, idempotencyKey?: string }): Promise<Models.Page>;
+    pagesDuplicate(params: { id: string, actor?: { id: string; name?: string }, slug?: string, title?: string, idempotencyKey?: string }): Promise<Models.PagesPage>;
     /**
      * Creates a new page from what the source SHOWS: its blocks as they stand, which after a publish are the live tree, every language's title, its type, language, display options and metadata. An open draft on the source is not copied — it lives in the source's edit state, not in its blocks. Every block of the copy gets a new id, so editing the copy never touches the source, while a block that references a library item keeps referencing it. The copy is unpublished, has no revisions and no edit state, and starts at default_page_status. With an empty body (`{}`) its title is the source's plus a copy suffix in the source language and it has no slug, so it collides with nothing.
      *
@@ -1571,14 +1571,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesDuplicate(id: string, actor?: { id: string; name?: string }, slug?: string, title?: string, idempotencyKey?: string): Promise<Models.Page>;
-    pagesPagesDuplicate(
+    pagesDuplicate(id: string, actor?: { id: string; name?: string }, slug?: string, title?: string, idempotencyKey?: string): Promise<Models.PagesPage>;
+    pagesDuplicate(
         paramsOrFirst: { id: string, actor?: { id: string; name?: string }, slug?: string, title?: string, idempotencyKey?: string } | string,
         ...rest: [({ id: string; name?: string })?, (string)?, (string)?, (string)?]    
-    ): Promise<Models.Page> {
+    ): Promise<Models.PagesPage> {
         let params: { id: string, actor?: { id: string; name?: string }, slug?: string, title?: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1645,7 +1645,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PagePurgeResult>}
      */
-    pagesPagesPurge(params: { id: string, actor?: { id: string; name?: string }, idempotencyKey?: string }): Promise<Models.PagePurgeResult>;
+    pagesPurge(params: { id: string, actor?: { id: string; name?: string }, idempotencyKey?: string }): Promise<Models.PagePurgeResult>;
     /**
      * Deletes one page in the trash for good, with everything that hangs off it — its translations, blocks, edit state and its log, revisions, comments and preview grants. It cannot be restored afterwards, and it is announced as `page.deleted`. Only a page already in the trash: a live page is refused with 409, so destroying one always takes a DELETE first. The back office's right, never a buyer's.
      *
@@ -1660,8 +1660,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.PagePurgeResult>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesPurge(id: string, actor?: { id: string; name?: string }, idempotencyKey?: string): Promise<Models.PagePurgeResult>;
-    pagesPagesPurge(
+    pagesPurge(id: string, actor?: { id: string; name?: string }, idempotencyKey?: string): Promise<Models.PagePurgeResult>;
+    pagesPurge(
         paramsOrFirst: { id: string, actor?: { id: string; name?: string }, idempotencyKey?: string } | string,
         ...rest: [({ id: string; name?: string })?, (string)?]    
     ): Promise<Models.PagePurgeResult> {
@@ -1718,9 +1718,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      */
-    pagesPagesRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.Page>;
+    pagesRestore(params: { id: string, idempotencyKey?: string }): Promise<Models.PagesPage>;
     /**
      * Clears the tombstone, and that is the whole restore: a soft delete never touched the translations, blocks, edit state, revisions, comments or preview grants, so the page returns to every list, read and delivery exactly as it was, including its published revision. Only the slug and the route can have moved on — deleting freed both, so another live page may hold one now. Then the page stays in the trash and the call answers 409; free or change the other page's slug or route and restore again. A restore is announced as `page.restored`.
      *
@@ -1731,14 +1731,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.Page>}
+     * @returns {Promise<Models.PagesPage>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesRestore(id: string, idempotencyKey?: string): Promise<Models.Page>;
-    pagesPagesRestore(
+    pagesRestore(id: string, idempotencyKey?: string): Promise<Models.PagesPage>;
+    pagesRestore(
         paramsOrFirst: { id: string, idempotencyKey?: string } | string,
         ...rest: [(string)?]    
-    ): Promise<Models.Page> {
+    ): Promise<Models.PagesPage> {
         let params: { id: string, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -1790,7 +1790,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    pagesPagesRevisions(params: { id: string, limit?: number, offset?: number, order?: string, label?: string, createdBy?: string, createdByName?: string, createdAt?: string }): Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    pagesRevisions(params: { id: string, limit?: number, offset?: number, order?: string, label?: string, createdBy?: string, createdByName?: string, createdAt?: string }): Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
     /**
      * One entry per publication, newest first, which is the order a history is read in and the one this route sorts by unless `order` says otherwise. The `snapshot` — the whole published page, in every language — is deliberately not in the index: it is page-sized, and nothing that renders a history needs it.
      *
@@ -1806,8 +1806,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pagesPagesRevisions(id: string, limit?: number, offset?: number, order?: string, label?: string, createdBy?: string, createdByName?: string, createdAt?: string): Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    pagesPagesRevisions(
+    pagesRevisions(id: string, limit?: number, offset?: number, order?: string, label?: string, createdBy?: string, createdByName?: string, createdAt?: string): Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
+    pagesRevisions(
         paramsOrFirst: { id: string, limit?: number, offset?: number, order?: string, label?: string, createdBy?: string, createdByName?: string, createdAt?: string } | string,
         ...rest: [(number)?, (number)?, (string)?, (string)?, (string)?, (string)?, (string)?]    
     ): Promise<{ filter?: { created_at?: string; created_by?: string; created_by_name?: string; label?: string; page_id?: string; [key: string]: any }; items?: Models.PageRevisionRef[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {

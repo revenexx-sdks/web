@@ -1,6 +1,6 @@
 # sales-reps.roster
 
-## sales-reps-reps-list
+## sales-reps-list
 
 List the field sales reps this merchant employs
 
@@ -15,7 +15,7 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsList({
+const result = await salesRepsRoster.salesRepsList({
     id: '', // optional
     code: 'VK-04711', // optional
     name: 'Sabine Vogt', // optional
@@ -44,7 +44,7 @@ const result = await salesRepsRoster.salesRepsRepsList({
 console.log(result);
 ```
 
-## sales-reps-reps-create
+## sales-reps-create
 
 Create one rep
 
@@ -59,7 +59,7 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsCreate({
+const result = await salesRepsRoster.salesRepsCreate({
     code: 'VK-04711',
     name: 'Sabine Vogt',
     active: true, // optional
@@ -93,7 +93,7 @@ const result = await salesRepsRoster.salesRepsRepsCreate({
 console.log(result);
 ```
 
-## sales-reps-reps-recount
+## sales-reps-recount
 
 Recount what every rep carries and leads
 
@@ -108,14 +108,14 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsRecount({
+const result = await salesRepsRoster.salesRepsRecount({
     idempotencyKey: '' // optional
 });
 
 console.log(result);
 ```
 
-## sales-reps-reps-delete
+## sales-reps-delete
 
 Remove one rep, if nothing still names them
 
@@ -130,7 +130,7 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsDelete({
+const result = await salesRepsRoster.salesRepsDelete({
     id: '',
     idempotencyKey: '' // optional
 });
@@ -138,7 +138,7 @@ const result = await salesRepsRoster.salesRepsRepsDelete({
 console.log(result);
 ```
 
-## sales-reps-reps-get
+## sales-reps-get
 
 Read one rep
 
@@ -153,14 +153,14 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsGet({
+const result = await salesRepsRoster.salesRepsGet({
     id: ''
 });
 
 console.log(result);
 ```
 
-## sales-reps-reps-update
+## sales-reps-update
 
 Edit one rep, or deactivate them
 
@@ -175,7 +175,7 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsUpdate({
+const result = await salesRepsRoster.salesRepsUpdate({
     id: '',
     active: true, // optional
     code: 'VK-04711', // optional
@@ -210,7 +210,7 @@ const result = await salesRepsRoster.salesRepsRepsUpdate({
 console.log(result);
 ```
 
-## sales-reps-reps-photo-delete
+## sales-reps-photo-delete
 
 Remove any rep's photo
 
@@ -225,7 +225,7 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsPhotoDelete({
+const result = await salesRepsRoster.salesRepsPhotoDelete({
     id: '',
     idempotencyKey: '' // optional
 });
@@ -233,7 +233,7 @@ const result = await salesRepsRoster.salesRepsRepsPhotoDelete({
 console.log(result);
 ```
 
-## sales-reps-reps-photo-set
+## sales-reps-photo-set
 
 Upload or replace any rep's photo
 
@@ -248,7 +248,7 @@ const client = new Client()
 
 const salesRepsRoster = new SalesRepsRoster(client);
 
-const result = await salesRepsRoster.salesRepsRepsPhotoSet({
+const result = await salesRepsRoster.salesRepsPhotoSet({
     id: '',
     content: '',
     idempotencyKey: '' // optional

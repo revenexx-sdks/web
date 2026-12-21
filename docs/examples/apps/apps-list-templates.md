@@ -10,7 +10,7 @@ const client = new Client()
 const apps = new Apps(client);
 
 const result = await apps.appsListTemplates({
-    runtimes: [Runtimes.Node180], // optional
+    runtimes: [Runtimes.Node18_0], // optional
     useCases: [UseCases.Starter], // optional
     limit: 1, // optional
     offset: 1, // optional

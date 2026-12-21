@@ -1,3 +1,163 @@
+## v0.18.0
+
+Breaking release: 70 breaking changes in 20 areas. 8 new classes, 39 new methods, 27 new optional
+fields, 3 new types, 12 new enums, 180 new enum cases, 8 compatible type changes.
+
+### Breaking
+**AudiencesAudiences**
+- `AudiencesAudiences`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Audiences`.
+**AudiencesMembers**
+- `audiencesAudiencesImport`: method removed (SDK change: the name no longer repeats its App).
+  Migrate: drop the repeated `Audiences`: `audiencesAudiencesCreate` is now `audiencesCreate`, and
+  so on.
+**BuildRuntime**
+- `BuildRuntime`: removed cases `Bun10`, `Bun11`, `Bun12`, `Bun13`, `Dart218`, `Dart219`, `Dart30`,
+  `Dart31`, `Dart310`, `Dart33`, `Dart35`, `Dart38`, `Dart39`, `Deno146`, `Deno20`, `Deno25`,
+  `Deno26`, `Dotnet80`, `Flutter324`, `Flutter327`, `Flutter329`, `Flutter332`, `Flutter335`,
+  `Flutter338`, `Go123`, `Go124`, `Go125`, `Go126`, `Java110`, `Java170`, `Java210`, `Java80`,
+  `Kotlin18`, `Kotlin19`, `Kotlin20`, `Kotlin23`, `Node180`, `Node200`, `Php81`, `Php82`, `Php83`,
+  `Php84`, `Python310`, `Python311`, `Python312`, `Python313`, `Python314`, `Python39`,
+  `Pythonml311`, `Pythonml312`, `Pythonml313`, `Ruby31`, `Ruby32`, `Ruby33`, `Ruby34`, `Ruby40`,
+  `Swift510`, `Swift58`, `Swift59`, `Swift62` (SDK change: versions keep their dot). Migrate: use
+  the member with the dot as `_`: `Dart3_10` for `Dart310`, `Node18_0` for `Node180`, and so on.
+**CampaignsCampaigns**
+- `CampaignsCampaigns`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Campaigns`.
+**CostCenters**
+- `costCentersCostCentersArchive`, `costCentersCostCentersConsume`, `costCentersCostCentersCreate`,
+  `costCentersCostCentersDelete`, `costCentersCostCentersGet`, `costCentersCostCentersList`,
+  `costCentersCostCentersUpdate`: method removed (SDK change: the name no longer repeats its App).
+  Migrate: drop the repeated `CostCenters`: `costCentersCostCentersCreate` is now
+  `costCentersCreate`, and so on.
+**DocumentsRegister**
+- `documentsDocumentsCreate`, `documentsDocumentsDelete`, `documentsDocumentsEmptyTrash`,
+  `documentsDocumentsGet`, `documentsDocumentsLink`, `documentsDocumentsList`,
+  `documentsDocumentsPurge`, `documentsDocumentsRestore` and 1 more: method removed (SDK change: the
+  name no longer repeats its App). Migrate: drop the repeated `Documents`:
+  `documentsDocumentsCreate` is now `documentsCreate`, and so on.
+**JourneysJourneys**
+- `JourneysJourneys`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Journeys`.
+**MailingsMailings**
+- `MailingsMailings`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Mailings`.
+**Pages**
+- `pagesPagesBundles`, `pagesPagesDelete`, `pagesPagesPublishSourceTranslations`, `pagesPagesPurge`,
+  `pagesPagesRevisions`, `pagesPagesTrashEmpty`: method removed (SDK change: the name no longer
+  repeats its App). Migrate: drop the repeated `Pages`: `pagesPagesCreate` is now `pagesCreate`, and
+  so on.
+- `pagesPagesCreate`: method removed (SDK change: the name no longer repeats its App, and the page
+  it returns is `PagesPage` (the former `Page`)). Migrate: call `pagesCreate` instead of
+  `pagesPagesCreate`; type its result as `PagesPage` where you used `Page`.
+- `pagesPagesDuplicate`: method removed (SDK change: the name no longer repeats its App, and the
+  page it returns is `PagesPage` (the former `Page`)). Migrate: call `pagesDuplicate` instead of
+  `pagesPagesDuplicate`; type its result as `PagesPage` where you used `Page`.
+- `pagesPagesGet`: method removed (SDK change: the name no longer repeats its App, and the page it
+  returns is `PagesPage` (the former `Page`)). Migrate: call `pagesGet` instead of `pagesPagesGet`;
+  type its result as `PagesPage` where you used `Page`.
+- `pagesPagesList`: method removed (SDK change: the name no longer repeats its App, and the page it
+  returns is `PagesPage` (the former `Page`)). Migrate: call `pagesList` instead of
+  `pagesPagesList`; type its result as `PagesPage` where you used `Page`.
+- `pagesPagesRestore`: method removed (SDK change: the name no longer repeats its App, and the page
+  it returns is `PagesPage` (the former `Page`)). Migrate: call `pagesRestore` instead of
+  `pagesPagesRestore`; type its result as `PagesPage` where you used `Page`.
+- `pagesPagesUpdate`: method removed (SDK change: the name no longer repeats its App, and the page
+  it returns is `PagesPage` (the former `Page`)). Migrate: call `pagesUpdate` instead of
+  `pagesPagesUpdate`; type its result as `PagesPage` where you used `Page`.
+**PipelineVocabularyValues**
+- `Models.VocabularyValue2`: type removed; used by `pipelineVocabularyValuesCreate`,
+  `pipelineVocabularyValuesUpdate` (SDK change: the spec's own schema takes its name back). Migrate:
+  use `VocabularyValue`.
+**PromotionsPromotions**
+- `PromotionsPromotions`: class removed (SDK change: the name no longer repeats its App). Migrate:
+  use `Promotions`.
+**QuotesQuotes**
+- `QuotesQuotes`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Quotes`.
+**ReviewsReviews**
+- `ReviewsReviews`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Reviews`.
+**Runtime**
+- `Runtime`: removed cases `Bun10`, `Bun11`, `Bun12`, `Bun13`, `Dart218`, `Dart219`, `Dart30`,
+  `Dart31`, `Dart310`, `Dart33`, `Dart35`, `Dart38`, `Dart39`, `Deno146`, `Deno20`, `Deno25`,
+  `Deno26`, `Dotnet80`, `Flutter324`, `Flutter327`, `Flutter329`, `Flutter332`, `Flutter335`,
+  `Flutter338`, `Go123`, `Go124`, `Go125`, `Go126`, `Java110`, `Java170`, `Java210`, `Java80`,
+  `Kotlin18`, `Kotlin19`, `Kotlin20`, `Kotlin23`, `Node180`, `Node200`, `Php81`, `Php82`, `Php83`,
+  `Php84`, `Python310`, `Python311`, `Python312`, `Python313`, `Python314`, `Python39`,
+  `Pythonml311`, `Pythonml312`, `Pythonml313`, `Ruby31`, `Ruby32`, `Ruby33`, `Ruby34`, `Ruby40`,
+  `Swift510`, `Swift58`, `Swift59`, `Swift62` (SDK change: versions keep their dot). Migrate: use
+  the member with the dot as `_`: `Dart3_10` for `Dart310`, `Node18_0` for `Node180`, and so on.
+**Runtimes**
+- `Runtimes`: removed cases `Bun10`, `Bun11`, `Bun12`, `Bun13`, `Dart218`, `Dart219`, `Dart30`,
+  `Dart31`, `Dart310`, `Dart33`, `Dart35`, `Dart38`, `Dart39`, `Deno146`, `Deno20`, `Deno25`,
+  `Deno26`, `Dotnet80`, `Flutter324`, `Flutter327`, `Flutter329`, `Flutter332`, `Flutter335`,
+  `Flutter338`, `Go123`, `Go124`, `Go125`, `Go126`, `Java110`, `Java170`, `Java210`, `Java80`,
+  `Kotlin18`, `Kotlin19`, `Kotlin20`, `Kotlin23`, `Node180`, `Node200`, `Php81`, `Php82`, `Php83`,
+  `Php84`, `Python310`, `Python311`, `Python312`, `Python313`, `Python314`, `Python39`,
+  `Pythonml311`, `Pythonml312`, `Pythonml313`, `Ruby31`, `Ruby32`, `Ruby33`, `Ruby34`, `Ruby40`,
+  `Swift510`, `Swift58`, `Swift59`, `Swift62` (SDK change: versions keep their dot). Migrate: use
+  the member with the dot as `_`: `Dart3_10` for `Dart310`, `Node18_0` for `Node180`, and so on.
+**SalesRepsRoster**
+- `salesRepsRepsCreate`, `salesRepsRepsDelete`, `salesRepsRepsGet`, `salesRepsRepsList`,
+  `salesRepsRepsPhotoDelete`, `salesRepsRepsPhotoSet`, `salesRepsRepsRecount`,
+  `salesRepsRepsUpdate`: method removed (SDK change: the name no longer repeats its App). Migrate:
+  drop the repeated `Reps`: `salesRepsRepsCreate` is now `salesRepsCreate`, and so on.
+**SalesRepsSignIn**
+- `salesRepsRepsIdentity`, `salesRepsRepsInvite`: method removed (SDK change: the name no longer
+  repeats its App). Migrate: drop the repeated `Reps`: `salesRepsRepsCreate` is now
+  `salesRepsCreate`, and so on.
+**VisitsVisits**
+- `VisitsVisits`: class removed (SDK change: the name no longer repeats its App). Migrate: use
+  `Visits`.
+**Models**
+- `Models.Page`: removed `analyze_ignored`, `bundle`, `created_at`, `created_by`, `deleted_at`,
+  `host_options`, `id`, `meta`, `published_revision_id`, `purge_at`, `purge_blocked_reason`,
+  `route`, `search_text`, `site`, `slug`, `source_language`, `status`, `title`, `updated_at`,
+  `updated_by` (SDK change: the spec's own schema takes its name back). Migrate: `Page` is now the
+  list envelope (the former `Page2`); the pages App's page is `PagesPage`.
+- `Models.Page2`: type removed (SDK change: the spec's own schema takes its name back). Migrate: use
+  `Page`.
+- `Models.PipelineVocabulary`: `values`: `[]: VocabularyValue2 → VocabularyValue` (SDK change: the
+  spec's own schema takes its name back). Migrate: use `VocabularyValue` where you used
+  `VocabularyValue2`.
+- `Models.Vocabularies`: removed `vocabularies` (SDK change: the spec's own schema takes its name
+  back). Migrate: `Vocabularies` is now the former `Vocabularies2`; the quotes App's vocabularies
+  are `QuotesVocabularies`.
+- `Models.Vocabularies2`: type removed (SDK change: the spec's own schema takes its name back).
+  Migrate: use `Vocabularies`.
+- `Models.VocabularyValue`: removed `description`, `final`, `key`, `title`, `tone` (SDK change: the
+  spec's own schema takes its name back). Migrate: `VocabularyValue` is now the former
+  `VocabularyValue2`; the products App's vocabulary value is `ProductsVocabularyValue`.
+- `Models.VocabularyValues`: `items`: `[]: VocabularyValue2 → VocabularyValue` (SDK change: the
+  spec's own schema takes its name back). Migrate: use `VocabularyValue` where you used
+  `VocabularyValue2`.
+**Enums**
+- `CampaignsCampaignsCreateStatus`: enum removed (SDK change: the name no longer repeats its App).
+  Migrate: use `CampaignsCreateStatus`.
+- `CampaignsCampaignsPerformanceModel`: enum removed (SDK change: the name no longer repeats its
+  App). Migrate: use `CampaignsPerformanceModel`.
+- `PromotionsPromotionsCopyParts`: enum removed (SDK change: the name no longer repeats its App).
+  Migrate: use `PromotionsCopyParts`.
+- `PromotionsPromotionsCreateStatus`: enum removed (SDK change: the name no longer repeats its App).
+  Migrate: use `PromotionsCreateStatus`.
+- `QuotesQuotesCopyParts`: enum removed (SDK change: the name no longer repeats its App). Migrate:
+  use `QuotesCopyParts`.
+- `QuotesQuotesVocabularyName`: enum removed (SDK change: the name no longer repeats its App).
+  Migrate: use `QuotesVocabularyName`.
+- `ReviewsReviewsCreateSource`: enum removed (SDK change: the name no longer repeats its App).
+  Migrate: use `ReviewsCreateSource`.
+- `ReviewsReviewsCreateState`: enum removed (SDK change: the name no longer repeats its App).
+  Migrate: use `ReviewsCreateState`.
+- `VisitsVisitsCheckInKind`: enum removed (SDK change: the name no longer repeats its App). Migrate:
+  use `VisitsCheckInKind`.
+- `VisitsVisitsListOrder`: enum removed (SDK change: the name no longer repeats its App). Migrate:
+  use `VisitsListOrder`.
+- `VisitsVisitsListState`: enum removed (SDK change: the name no longer repeats its App). Migrate:
+  use `VisitsListState`.
+- `VocabularyValue2Vocabulary`: enum removed (SDK change: the spec's own schema takes its name
+  back). Migrate: use `VocabularyValueVocabulary`.
+
 ## v0.17.1
 
 No breaking changes. 7 new classes, 45 new types, 48 new enums.

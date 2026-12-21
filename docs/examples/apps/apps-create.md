@@ -12,7 +12,7 @@ const apps = new Apps(client);
 const result = await apps.appsCreate({
     functionId: '',
     name: '',
-    runtime: Runtime.Node180,
+    runtime: Runtime.Node18_0,
     commands: 'npm install', // optional
     enabled: true, // optional
     entrypoint: 'src/main.js', // optional

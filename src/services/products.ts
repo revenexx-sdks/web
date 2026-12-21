@@ -3243,21 +3243,21 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      *
      * @param {string} params.name - The vocabulary name, as listed by GET /products/vocabularies.
      * @throws {RevenexxException}
-     * @returns {Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.VocabularyValue[] }>}
+     * @returns {Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.ProductsVocabularyValue[] }>}
      */
-    productsVocabulariesGet(params: { name: string }): Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.VocabularyValue[] }>;
+    productsVocabulariesGet(params: { name: string }): Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.ProductsVocabularyValue[] }>;
     /**
      * One vocabulary with every value it admits, each with a title, a description and the badge tone a UI should paint it in. The value set is parsed out of the CHECK constraint in schema.json, so what is served IS what is enforced. Labels are curated on top and can only add words and colour — a permitted value nobody labelled still appears, titled from its own key.
      *
      * @param {string} name - The vocabulary name, as listed by GET /products/vocabularies.
      * @throws {RevenexxException}
-     * @returns {Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.VocabularyValue[] }>}
+     * @returns {Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.ProductsVocabularyValue[] }>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    productsVocabulariesGet(name: string): Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.VocabularyValue[] }>;
+    productsVocabulariesGet(name: string): Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.ProductsVocabularyValue[] }>;
     productsVocabulariesGet(
         paramsOrFirst: { name: string } | string    
-    ): Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.VocabularyValue[] }> {
+    ): Promise<{ app?: string; closed?: boolean; default_tone?: string; description?: (Record<string, string> | string) | null; name?: string; source?: string; title?: Record<string, string> | string; values?: Models.ProductsVocabularyValue[] }> {
         let params: { name: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

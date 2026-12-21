@@ -1,0 +1,19 @@
+```javascript
+import { Client, Visits } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const visits = new Visits(client);
+
+const result = await visits.visitsCancel({
+    id: '',
+    reason: '', // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```

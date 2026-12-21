@@ -74,9 +74,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyValue2>}
+     * @returns {Promise<Models.VocabularyValue>}
      */
-    pipelineVocabularyValuesCreate(params: { code: string, labels: object, vocabulary: Vocabulary, position?: number, idempotencyKey?: string }): Promise<Models.VocabularyValue2>;
+    pipelineVocabularyValuesCreate(params: { code: string, labels: object, vocabulary: Vocabulary, position?: number, idempotencyKey?: string }): Promise<Models.VocabularyValue>;
     /**
      * Adds a value to a list.
      *
@@ -90,14 +90,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyValue2>}
+     * @returns {Promise<Models.VocabularyValue>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pipelineVocabularyValuesCreate(code: string, labels: object, vocabulary: Vocabulary, position?: number, idempotencyKey?: string): Promise<Models.VocabularyValue2>;
+    pipelineVocabularyValuesCreate(code: string, labels: object, vocabulary: Vocabulary, position?: number, idempotencyKey?: string): Promise<Models.VocabularyValue>;
     pipelineVocabularyValuesCreate(
         paramsOrFirst: { code: string, labels: object, vocabulary: Vocabulary, position?: number, idempotencyKey?: string } | string,
         ...rest: [(object)?, (Vocabulary)?, (number)?, (string)?]    
-    ): Promise<Models.VocabularyValue2> {
+    ): Promise<Models.VocabularyValue> {
         let params: { code: string, labels: object, vocabulary: Vocabulary, position?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
@@ -241,9 +241,9 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyValue2>}
+     * @returns {Promise<Models.VocabularyValue>}
      */
-    pipelineVocabularyValuesUpdate(params: { id: string, active?: boolean, labels?: object, position?: number, idempotencyKey?: string }): Promise<Models.VocabularyValue2>;
+    pipelineVocabularyValuesUpdate(params: { id: string, active?: boolean, labels?: object, position?: number, idempotencyKey?: string }): Promise<Models.VocabularyValue>;
     /**
      * Changes the names, the order or the active flag. A switched-off value is no longer offered.
      *
@@ -257,14 +257,14 @@ The first call with a key runs. A later call with the same key and the same requ
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
      * @throws {RevenexxException}
-     * @returns {Promise<Models.VocabularyValue2>}
+     * @returns {Promise<Models.VocabularyValue>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    pipelineVocabularyValuesUpdate(id: string, active?: boolean, labels?: object, position?: number, idempotencyKey?: string): Promise<Models.VocabularyValue2>;
+    pipelineVocabularyValuesUpdate(id: string, active?: boolean, labels?: object, position?: number, idempotencyKey?: string): Promise<Models.VocabularyValue>;
     pipelineVocabularyValuesUpdate(
         paramsOrFirst: { id: string, active?: boolean, labels?: object, position?: number, idempotencyKey?: string } | string,
         ...rest: [(boolean)?, (object)?, (number)?, (string)?]    
-    ): Promise<Models.VocabularyValue2> {
+    ): Promise<Models.VocabularyValue> {
         let params: { id: string, active?: boolean, labels?: object, position?: number, idempotencyKey?: string };
         
         if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {

@@ -78,7 +78,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceImport>}
      */
-    audiencesAudiencesImport(params: { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string }): Promise<Models.AudienceImport>;
+    audiencesImport(params: { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string }): Promise<Models.AudienceImport>;
     /**
      * Each row names a contact id or a mail address of an existing contact. A row that matches nobody is refused with its reason rather than creating a person. At most 1000 rows per call.
      *
@@ -95,8 +95,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @returns {Promise<Models.AudienceImport>}
      * @deprecated Use the object parameter style method for a better developer experience.
      */
-    audiencesAudiencesImport(id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string): Promise<Models.AudienceImport>;
-    audiencesAudiencesImport(
+    audiencesImport(id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string): Promise<Models.AudienceImport>;
+    audiencesImport(
         paramsOrFirst: { id: string, emails?: string, filename?: string, rows?: { contact_id?: string; email?: string }[], idempotencyKey?: string } | string,
         ...rest: [(string)?, (string)?, ({ contact_id?: string; email?: string }[])?, (string)?]    
     ): Promise<Models.AudienceImport> {

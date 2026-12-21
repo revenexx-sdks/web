@@ -10,7 +10,7 @@ const client = new Client()
 const sites = new Sites(client);
 
 const result = await sites.sitesCreate({
-    buildRuntime: BuildRuntime.Node180,
+    buildRuntime: BuildRuntime.Node18_0,
     framework: Framework.Analog,
     name: '',
     siteId: '',
