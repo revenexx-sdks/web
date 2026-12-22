@@ -70,7 +70,7 @@ console.log(result);
 Read the suggested consent text
 
 ```javascript
-import { Client, MarketingConsentsTypes, Locale } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, MarketingConsentsConsentTextsSuggestionLocale } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -81,7 +81,7 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsSuggestion({
-    locale: Locale.De // optional
+    locale: MarketingConsentsConsentTextsSuggestionLocale.De // optional
 });
 
 console.log(result);
@@ -252,7 +252,7 @@ console.log(result);
 Draft the suggested consent text for a Verteiler
 
 ```javascript
-import { Client, MarketingConsentsTypes, Locales } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, SetupConsentTextsRequestLocales } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -263,7 +263,7 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSetupConsentTexts({
-    locales: [Locales.De], // optional
+    locales: [SetupConsentTextsRequestLocales.De], // optional
     subscriptionTypeId: '', // optional
     idempotencyKey: '' // optional
 });
@@ -317,7 +317,7 @@ console.log(result);
 Create a subscription type
 
 ```javascript
-import { Client, MarketingConsentsTypes, Channels } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, SubscriptionTypeCreateRequestChannels } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -334,7 +334,7 @@ const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesCr
         "en": "Newsletter"
     },
     allowsExistingCustomer: true, // optional
-    channels: [Channels.Email, Channels.Sms], // optional
+    channels: [SubscriptionTypeCreateRequestChannels.Email, SubscriptionTypeCreateRequestChannels.Sms], // optional
     descriptions: {}, // optional
     position: 10, // optional
     requiresDoi: true, // optional
@@ -442,7 +442,7 @@ console.log(result);
 Edit a subscription type; its code is fixed
 
 ```javascript
-import { Client, MarketingConsentsTypes, Channels } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, SubscriptionTypeUpdateRequestChannels } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -455,7 +455,7 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesUpdate({
     id: '',
     allowsExistingCustomer: true, // optional
-    channels: [Channels.Email, Channels.Sms], // optional
+    channels: [SubscriptionTypeUpdateRequestChannels.Email, SubscriptionTypeUpdateRequestChannels.Sms], // optional
     code: 'newsletter', // optional
     descriptions: {}, // optional
     labels: {

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Pages, Deleted, PageSite } from "@revenexx/sdk";
+import { Client, Pages, PagesDeleted, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const pages = new Pages(client);
 const result = await pages.pagesBundles({
     limit: 1, // optional
     offset: 1, // optional
-    deleted: Deleted.Only, // optional
+    deleted: PagesDeleted.Only, // optional
     site: PageSite.Shop // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerRegistry, ConsentManagerCookiesListKind } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, CookieUpdateRequestKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await consentManagerRegistry.consentManagerCookiesUpdate({
     }, // optional
     host: 'first-party', // optional
     idBody: '', // optional
-    kind: ConsentManagerCookiesListKind.Cookie, // optional
+    kind: CookieUpdateRequestKind.Cookie, // optional
     name: '_ga', // optional
     position: 1, // optional
     updatedAt: '', // optional

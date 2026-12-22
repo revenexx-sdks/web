@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Storage, AssetStoreVisibility } from "@revenexx/sdk";
+import { Client, Storage, AssetUpdateVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,7 +17,7 @@ const result = await storage.assetUpdate({
     folderId: '', // optional
     name: '', // optional
     tags: [], // optional
-    visibility: AssetStoreVisibility.Public // optional
+    visibility: AssetUpdateVisibility.Public // optional
 });
 
 console.log(result);

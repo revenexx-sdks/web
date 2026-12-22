@@ -25,7 +25,7 @@ console.log(result);
 Read the address rules of one country
 
 ```javascript
-import { Client, CustomersOrganizations, Country } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, CustomersAddressFormatGetCountry } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -36,7 +36,7 @@ const client = new Client()
 const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersAddressFormatGet({
-    country: Country.AC
+    country: CustomersAddressFormatGetCountry.AC
 });
 
 console.log(result);
@@ -47,7 +47,7 @@ console.log(result);
 Browse the stored postal addresses
 
 ```javascript
-import { Client, CustomersOrganizations, DeliveryPointType, ValidationStatus } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, CustomersAddressesListDeliveryPointType, CustomersAddressesListValidationStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -80,11 +80,11 @@ const result = await customersOrganizations.customersAddressesList({
     streetName: 'Musterstraße', // optional
     houseNumber: '12', // optional
     houseNumberAddition: 'a', // optional
-    deliveryPointType: DeliveryPointType.Street, // optional
+    deliveryPointType: CustomersAddressesListDeliveryPointType.Street, // optional
     deliveryPointId: '123', // optional
     languageCode: 'ja', // optional
     script: 'Jpan', // optional
-    validationStatus: ValidationStatus.Unchecked, // optional
+    validationStatus: CustomersAddressesListValidationStatus.Unchecked, // optional
     validatedAt: '2026-01-01T12:00:00Z', // optional
     validationSource: 'endereco', // optional
     isDefault: true, // optional
@@ -105,7 +105,7 @@ console.log(result);
 Add a postal address
 
 ```javascript
-import { Client, CustomersOrganizations, DeliveryPointType, ValidationStatus } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, AddressCreateRequestDeliveryPointType, AddressCreateRequestValidationStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -129,7 +129,7 @@ const result = await customersOrganizations.customersAddressesCreate({
     countryCode: '', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     deliveryPointId: '123', // optional
-    deliveryPointType: DeliveryPointType.Packstation, // optional
+    deliveryPointType: AddressCreateRequestDeliveryPointType.Packstation, // optional
     dependentLocality: 'Copacabana', // optional
     email: 'wareneingang@example.com', // optional
     externalId: 'R_ADD000005', // optional
@@ -157,7 +157,7 @@ const result = await customersOrganizations.customersAddressesCreate({
     type: 'shipping', // optional
     validatedAt: '2026-01-01T12:00:00Z', // optional
     validationSource: 'endereco', // optional
-    validationStatus: ValidationStatus.Unchecked, // optional
+    validationStatus: AddressCreateRequestValidationStatus.Unchecked, // optional
     zip: '10115', // optional
     idempotencyKey: '' // optional
 });
@@ -215,7 +215,7 @@ console.log(result);
 Update an address
 
 ```javascript
-import { Client, CustomersOrganizations, DeliveryPointType, ValidationStatus } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, AddressUpdateRequestDeliveryPointType, AddressUpdateRequestValidationStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -239,7 +239,7 @@ const result = await customersOrganizations.customersAddressesUpdate({
     country: 'DE', // optional
     countryCode: '', // optional
     deliveryPointId: '123', // optional
-    deliveryPointType: DeliveryPointType.Packstation, // optional
+    deliveryPointType: AddressUpdateRequestDeliveryPointType.Packstation, // optional
     dependentLocality: 'Copacabana', // optional
     email: 'wareneingang@example.com', // optional
     externalId: 'R_ADD000005', // optional
@@ -267,7 +267,7 @@ const result = await customersOrganizations.customersAddressesUpdate({
     type: 'shipping', // optional
     validatedAt: '2026-01-01T12:00:00Z', // optional
     validationSource: 'endereco', // optional
-    validationStatus: ValidationStatus.Unchecked, // optional
+    validationStatus: AddressUpdateRequestValidationStatus.Unchecked, // optional
     zip: '10115', // optional
     idempotencyKey: '' // optional
 });
@@ -846,7 +846,7 @@ console.log(result);
 Block a company from ordering or from delivery
 
 ```javascript
-import { Client, CustomersOrganizations, CustomersOrganizationsBlockReason, CustomersOrganizationsBlockKind } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, OrganizationBlockRequestReason, OrganizationBlockRequestKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -858,9 +858,9 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsBlock({
     id: '',
-    reason: CustomersOrganizationsBlockReason.PaymentOverdue,
+    reason: OrganizationBlockRequestReason.PaymentOverdue,
     actor: '', // optional
-    kind: CustomersOrganizationsBlockKind.Order, // optional
+    kind: OrganizationBlockRequestKind.Order, // optional
     note: '', // optional
     idempotencyKey: '' // optional
 });
@@ -895,7 +895,7 @@ console.log(result);
 Change a company's credit, with a reason
 
 ```javascript
-import { Client, CustomersOrganizations, CustomersOrganizationsChangeCreditReason, CreditLimitMode } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, OrganizationChangeCreditRequestReason, OrganizationChangeCreditRequestCreditLimitMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -907,9 +907,9 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsChangeCredit({
     id: '',
-    reason: CustomersOrganizationsChangeCreditReason.RatingChanged,
+    reason: OrganizationChangeCreditRequestReason.RatingChanged,
     creditLimit: 9.99, // optional
-    creditLimitMode: CreditLimitMode.Unset, // optional
+    creditLimitMode: OrganizationChangeCreditRequestCreditLimitMode.Unset, // optional
     note: '', // optional
     idempotencyKey: '' // optional
 });

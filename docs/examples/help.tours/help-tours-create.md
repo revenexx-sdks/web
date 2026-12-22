@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpTours, HelpArticlesListAudience, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpTours, HelpTourWriteAudience, HelpTourWriteSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,13 +12,13 @@ const helpTours = new HelpTours(client);
 const result = await helpTours.helpToursCreate({
     key: '',
     title: {},
-    audience: HelpArticlesListAudience.Everyone, // optional
+    audience: HelpTourWriteAudience.Everyone, // optional
     durationSeconds: 1, // optional
     pages: [], // optional
     position: 1, // optional
     startPath: '', // optional
     summary: {}, // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpTourWriteSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 

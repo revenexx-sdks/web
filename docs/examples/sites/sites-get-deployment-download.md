@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Sites, AppsGetDeploymentDownloadType } from "@revenexx/sdk";
+import { Client, Sites, SitesGetDeploymentDownloadType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const sites = new Sites(client);
 const result = await sites.sitesGetDeploymentDownload({
     siteId: '',
     deploymentId: '',
-    type: AppsGetDeploymentDownloadType.Source // optional
+    type: SitesGetDeploymentDownloadType.Source // optional
 });
 
 console.log(result);

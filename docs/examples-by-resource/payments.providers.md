@@ -5,7 +5,7 @@
 Serve a provider logo
 
 ```javascript
-import { Client, PaymentsProviders, Variant } from "@revenexx/sdk";
+import { Client, PaymentsProviders, PaymentsLogosGetVariant } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,7 +17,7 @@ const paymentsProviders = new PaymentsProviders(client);
 
 const result = await paymentsProviders.paymentsLogosGet({
     slug: 'stripe',
-    variant: Variant.Logo // optional
+    variant: PaymentsLogosGetVariant.Logo // optional
 });
 
 console.log(result);

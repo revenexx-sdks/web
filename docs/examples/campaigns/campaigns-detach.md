@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Campaigns, AssetApp } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignDetachRequestAssetApp } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const campaigns = new Campaigns(client);
 const result = await campaigns.campaignsDetach({
     id: '',
     adCampaignLinkId: '', // optional
-    assetApp: AssetApp.Promotions, // optional
+    assetApp: CampaignDetachRequestAssetApp.Promotions, // optional
     assetEntity: '', // optional
     assetId: '', // optional
     formId: '', // optional

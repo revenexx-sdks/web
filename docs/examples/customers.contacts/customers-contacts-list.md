@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersContacts, CustomersContactsListStatus, ShopAccess, OrderApprovalMode, RegistrationStatus, LeadSource, Trashed } from "@revenexx/sdk";
+import { Client, CustomersContacts, CustomersContactsListStatus, CustomersContactsListShopAccess, OrderApprovalMode, RegistrationStatus, LeadSource, Trashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -21,7 +21,7 @@ const result = await customersContacts.customersContactsList({
     salutation: 'Frau', // optional
     role: 'buyer', // optional
     status: CustomersContactsListStatus.Invited, // optional
-    shopAccess: ShopAccess.CanOrder, // optional
+    shopAccess: CustomersContactsListShopAccess.CanOrder, // optional
     invitedAt: '2026-01-01T12:00:00Z', // optional
     accessBlockedReason: '', // optional
     orderApprovalMode: OrderApprovalMode.None, // optional

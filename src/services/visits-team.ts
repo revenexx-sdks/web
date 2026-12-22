@@ -18,34 +18,10 @@ export class VisitsTeam {
      * @throws {RevenexxException}
      * @returns {Promise<Models.TeamSummary>}
      */
-    visitsTeamSummary(params?: { from?: string, to?: string }): Promise<Models.TeamSummary>;
-    /**
-     * Per person in the caller's team scope (all for a Cockpit user): visits completed, appointments planned, reports submitted, tasks open and done, activities logged. Refused with 409 team_view_off while the tenant switched the team view off.
-     *
-     * @param {string} from - First day; default 30 days back.
-     * @param {string} to - Last day; default today.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.TeamSummary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsTeamSummary(from?: string, to?: string): Promise<Models.TeamSummary>;
-    visitsTeamSummary(
-        paramsOrFirst?: { from?: string, to?: string } | string,
-        ...rest: [(string)?]    
-    ): Promise<Models.TeamSummary> {
-        let params: { from?: string, to?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { from?: string, to?: string };
-        } else {
-            params = {
-                from: paramsOrFirst as string,
-                to: rest[0] as string            
-            };
-        }
-        
-        const from = params.from;
-        const to = params.to;
+    visitsTeamSummary(params?: { from?: string, to?: string }): Promise<Models.TeamSummary> {
+        Client.onlyParams(arguments, ['from', 'to']);
+        const from = params?.from;
+        const to = params?.to;
 
 
         const apiPath = '/v1/visits/team/summary';

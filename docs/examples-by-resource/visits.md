@@ -5,7 +5,7 @@
 List visits in reach
 
 ```javascript
-import { Client, Visits, VisitsListOrder, VisitsListState, ReportState } from "@revenexx/sdk";
+import { Client, Visits, VisitsListOrder, VisitsListState, VisitsListReportState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -25,7 +25,7 @@ const result = await visits.visitsList({
     purpose: '', // optional
     outcome: '', // optional
     appointmentId: '', // optional
-    reportState: ReportState.None, // optional
+    reportState: VisitsListReportState.None, // optional
     visitDate: '2026-01-01' // optional
 });
 

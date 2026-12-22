@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Reviews, ReviewsCreateSource, ReviewsCreateState } from "@revenexx/sdk";
+import { Client, Reviews, ReviewWriteSource, ReviewWriteState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,10 +24,10 @@ const result = await reviews.reviewsCreate({
     productName: '', // optional
     publishedAt: '2026-01-01T12:00:00Z', // optional
     sku: '', // optional
-    source: ReviewsCreateSource.Admin, // optional
+    source: ReviewWriteSource.Admin, // optional
     sourceData: {}, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    state: ReviewsCreateState.Pending, // optional
+    state: ReviewWriteState.Pending, // optional
     title: '', // optional
     idempotencyKey: '' // optional
 });

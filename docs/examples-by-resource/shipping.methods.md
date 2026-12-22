@@ -5,7 +5,7 @@
 List shipping method configurations
 
 ```javascript
-import { Client, ShippingMethods, PricingType } from "@revenexx/sdk";
+import { Client, ShippingMethods, ShippingMethodsListPricingType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -21,7 +21,7 @@ const result = await shippingMethods.shippingMethodsList({
     order: 'position.asc', // optional
     code: 'express', // optional
     enabled: true, // optional
-    pricingType: PricingType.Matrix, // optional
+    pricingType: ShippingMethodsListPricingType.Matrix, // optional
     carrierId: '8a4d1c7e-2b93-4f61-b0d2-6c5a9e3f1a44', // optional
     carrier: 'acme-parcel', // optional
     externalId: 'VERSANDART-02', // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Procurement, BudgetBasis } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestUpdateRequestBudgetBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsUpdate({
     id: '',
     billingAddress: {}, // optional
-    budgetBasis: BudgetBasis.Discounted, // optional
+    budgetBasis: PurchaseRequestUpdateRequestBudgetBasis.Discounted, // optional
     buyer: {}, // optional
     cartId: '', // optional
     channelId: '', // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Sites, Framework, Adapter, BuildRuntime, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Sites, SitesUpdateFramework, SitesUpdateAdapter, SitesUpdateBuildRuntime, SitesUpdateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,11 +11,11 @@ const sites = new Sites(client);
 
 const result = await sites.sitesUpdate({
     siteId: '',
-    framework: Framework.Analog,
+    framework: SitesUpdateFramework.Analog,
     name: '',
-    adapter: Adapter.Static, // optional
+    adapter: SitesUpdateAdapter.Static, // optional
     buildCommand: 'npm run build', // optional
-    buildRuntime: BuildRuntime.Node18_0, // optional
+    buildRuntime: SitesUpdateBuildRuntime.Node18_0, // optional
     enabled: true, // optional
     fallbackFile: 'index.html', // optional
     installCommand: 'npm install', // optional
@@ -29,7 +29,7 @@ const result = await sites.sitesUpdate({
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: SitesUpdateVcsTriggerMode.Push // optional
 });
 
 console.log(result);

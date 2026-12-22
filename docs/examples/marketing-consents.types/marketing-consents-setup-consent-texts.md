@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsTypes, Locales } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, SetupConsentTextsRequestLocales } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsSetupConsentTexts({
-    locales: [Locales.De], // optional
+    locales: [SetupConsentTextsRequestLocales.De], // optional
     subscriptionTypeId: '', // optional
     idempotencyKey: '' // optional
 });

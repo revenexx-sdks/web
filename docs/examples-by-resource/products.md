@@ -5,7 +5,7 @@
 List products
 
 ```javascript
-import { Client, Products, ProductsListTrashed, ProductsListKind, ProductsListStatus } from "@revenexx/sdk";
+import { Client, Products, ProductsTrashed, ProductsKind, ProductsListStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,10 +19,10 @@ const result = await products.productsList({
     limit: 1, // optional
     offset: 1, // optional
     order: 'created_at.desc', // optional
-    trashed: ProductsListTrashed.Only, // optional
+    trashed: ProductsTrashed.Only, // optional
     id: '', // optional
     sku: 'ACME-4711-BLK', // optional
-    kind: ProductsListKind.Simple, // optional
+    kind: ProductsKind.Simple, // optional
     parentId: '', // optional
     familyId: '', // optional
     familyVariantId: '', // optional
@@ -273,7 +273,7 @@ console.log(result);
 Browse the product grid
 
 ```javascript
-import { Client, Products, ProductsListKind } from "@revenexx/sdk";
+import { Client, Products, ProductsKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -288,7 +288,7 @@ const result = await products.productsGrid({
     offset: 1, // optional
     order: 'created_at.desc', // optional
     q: 'cordless drill', // optional
-    kind: ProductsListKind.Simple, // optional
+    kind: ProductsKind.Simple, // optional
     enabled: true, // optional
     familyId: '' // optional
 });
@@ -486,7 +486,7 @@ console.log(result);
 List product classifications
 
 ```javascript
-import { Client, Products, ProductsProductClassificationsListSource, CheckState } from "@revenexx/sdk";
+import { Client, Products, ProductsProductClassificationsListSource, ProductsProductClassificationsListCheckState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -506,7 +506,7 @@ const result = await products.productsProductClassificationsList({
     release: '10.0', // optional
     classCode: 'EC000062', // optional
     source: ProductsProductClassificationsListSource.Import, // optional
-    checkState: CheckState.Verified, // optional
+    checkState: ProductsProductClassificationsListCheckState.Verified, // optional
     completeness: '{}', // optional
     position: 1, // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
@@ -735,7 +735,7 @@ console.log(result);
 List text mappings
 
 ```javascript
-import { Client, Products, ApplyState } from "@revenexx/sdk";
+import { Client, Products, ProductsTextMappingsListApplyState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -759,7 +759,7 @@ const result = await products.productsTextMappingsList({
     valueCode: 'EV000154', // optional
     featureLabel: '{}', // optional
     valueLabel: '{}', // optional
-    applyState: ApplyState.Pending, // optional
+    applyState: ProductsTextMappingsListApplyState.Pending, // optional
     applyCursor: '', // optional
     appliedProducts: 1, // optional
     appliedAt: '2026-01-01T12:00:00Z', // optional
@@ -1165,7 +1165,7 @@ console.log(result);
 Assign sales channels to a product
 
 ```javascript
-import { Client, Products, ProductsChannelsAssignMode } from "@revenexx/sdk";
+import { Client, Products, ProductChannelsAssignRequestMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1178,7 +1178,7 @@ const products = new Products(client);
 const result = await products.productsChannelsAssign({
     id: '',
     channels: ["webshop-de","punchout"],
-    mode: ProductsChannelsAssignMode.Add, // optional
+    mode: ProductChannelsAssignRequestMode.Add, // optional
     idempotencyKey: '' // optional
 });
 
@@ -1320,7 +1320,7 @@ console.log(result);
 Copy a product
 
 ```javascript
-import { Client, Products, ProductsCopyParts } from "@revenexx/sdk";
+import { Client, Products, ProductCopyRequestParts } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1333,7 +1333,7 @@ const products = new Products(client);
 const result = await products.productsCopy({
     id: '',
     sku: 'ACME-4712-BLK',
-    parts: [ProductsCopyParts.Attributes, ProductsCopyParts.Images], // optional
+    parts: [ProductCopyRequestParts.Attributes, ProductCopyRequestParts.Images], // optional
     idempotencyKey: '' // optional
 });
 

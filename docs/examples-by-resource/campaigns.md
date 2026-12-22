@@ -51,7 +51,7 @@ console.log(result);
 Write a campaign down
 
 ```javascript
-import { Client, Campaigns, AttributionModel, GoalMetric, CampaignsCreateStatus } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignWriteAttributionModel, CampaignWriteGoalMetric, CampaignWriteStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -63,7 +63,7 @@ const campaigns = new Campaigns(client);
 
 const result = await campaigns.campaignsCreate({
     name: '',
-    attributionModel: AttributionModel.FirstTouch, // optional
+    attributionModel: CampaignWriteAttributionModel.FirstTouch, // optional
     audienceIds: null, // optional
     code: '', // optional
     compareCampaignId: '', // optional
@@ -72,14 +72,14 @@ const result = await campaigns.campaignsCreate({
     endsAt: '2026-01-01T12:00:00Z', // optional
     externalId: '', // optional
     externalRefs: null, // optional
-    goalMetric: GoalMetric.Revenue, // optional
+    goalMetric: CampaignWriteGoalMetric.Revenue, // optional
     goalValue: 9.99, // optional
     metadata: null, // optional
     ownerId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: CampaignsCreateStatus.Draft, // optional
+    status: CampaignWriteStatus.Draft, // optional
     tags: null, // optional
     utmCampaign: '', // optional
     idempotencyKey: '' // optional
@@ -182,7 +182,7 @@ console.log(result);
 Correct a campaign
 
 ```javascript
-import { Client, Campaigns, AttributionModel, GoalMetric, CampaignsCreateStatus } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignPatchAttributionModel, CampaignPatchGoalMetric, CampaignPatchStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -194,7 +194,7 @@ const campaigns = new Campaigns(client);
 
 const result = await campaigns.campaignsUpdate({
     id: '',
-    attributionModel: AttributionModel.FirstTouch, // optional
+    attributionModel: CampaignPatchAttributionModel.FirstTouch, // optional
     audienceIds: null, // optional
     code: '', // optional
     compareCampaignId: '', // optional
@@ -203,7 +203,7 @@ const result = await campaigns.campaignsUpdate({
     endsAt: '2026-01-01T12:00:00Z', // optional
     externalId: '', // optional
     externalRefs: null, // optional
-    goalMetric: GoalMetric.Revenue, // optional
+    goalMetric: CampaignPatchGoalMetric.Revenue, // optional
     goalValue: 9.99, // optional
     metadata: null, // optional
     name: '', // optional
@@ -211,7 +211,7 @@ const result = await campaigns.campaignsUpdate({
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: CampaignsCreateStatus.Draft, // optional
+    status: CampaignPatchStatus.Draft, // optional
     tags: null, // optional
     utmCampaign: '', // optional
     idempotencyKey: '' // optional
@@ -225,7 +225,7 @@ console.log(result);
 Attach an asset to a campaign
 
 ```javascript
-import { Client, Campaigns, AssetApp } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignAttachRequestAssetApp } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -238,7 +238,7 @@ const campaigns = new Campaigns(client);
 const result = await campaigns.campaignsAttach({
     id: '',
     adCampaignLinkId: '', // optional
-    assetApp: AssetApp.Promotions, // optional
+    assetApp: CampaignAttachRequestAssetApp.Promotions, // optional
     assetEntity: '', // optional
     assetId: '', // optional
     formId: '', // optional
@@ -283,7 +283,7 @@ console.log(result);
 Release an asset from a campaign
 
 ```javascript
-import { Client, Campaigns, AssetApp } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignDetachRequestAssetApp } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -296,7 +296,7 @@ const campaigns = new Campaigns(client);
 const result = await campaigns.campaignsDetach({
     id: '',
     adCampaignLinkId: '', // optional
-    assetApp: AssetApp.Promotions, // optional
+    assetApp: CampaignDetachRequestAssetApp.Promotions, // optional
     assetEntity: '', // optional
     assetId: '', // optional
     formId: '', // optional
@@ -345,7 +345,7 @@ console.log(result);
 Read what a campaign achieved against its goal
 
 ```javascript
-import { Client, Campaigns, CampaignsPerformanceModel } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignsModel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -357,7 +357,7 @@ const campaigns = new Campaigns(client);
 
 const result = await campaigns.campaignsPerformance({
     id: '',
-    model: CampaignsPerformanceModel.FirstTouch // optional
+    model: CampaignsModel.FirstTouch // optional
 });
 
 console.log(result);
@@ -391,7 +391,7 @@ console.log(result);
 Read the result of a campaign: one main figure, a comparison, revenue per euro of budget, the best channels
 
 ```javascript
-import { Client, Campaigns, CampaignsPerformanceModel } from "@revenexx/sdk";
+import { Client, Campaigns, CampaignsModel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -403,7 +403,7 @@ const campaigns = new Campaigns(client);
 
 const result = await campaigns.campaignsResults({
     id: '',
-    model: CampaignsPerformanceModel.FirstTouch // optional
+    model: CampaignsModel.FirstTouch // optional
 });
 
 console.log(result);

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsMappings, Relation } from "@revenexx/sdk";
+import { Client, ClassificationsMappings, ClassificationsMappingsUpdateRelation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const classificationsMappings = new ClassificationsMappings(client);
 const result = await classificationsMappings.classificationsMappingsUpdate({
     id: '',
     note: '', // optional
-    relation: Relation.Exact, // optional
+    relation: ClassificationsMappingsUpdateRelation.Exact, // optional
     idempotencyKey: '' // optional
 });
 

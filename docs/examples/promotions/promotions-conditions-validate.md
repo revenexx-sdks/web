@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, Promotions, ConditionValidateRequestKind, ConditionValidateRequestMatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,8 +14,8 @@ const result = await promotions.promotionsConditionsValidate({
     compareValueTo: null, // optional
     comparison: '', // optional
     depth: 1, // optional
-    kind: AudiencesRulesCreateKind.Group, // optional
-    matchMode: MatchMode.All, // optional
+    kind: ConditionValidateRequestKind.Group, // optional
+    matchMode: ConditionValidateRequestMatchMode.All, // optional
     rightSubject: '', // optional
     subject: '', // optional
     idempotencyKey: '' // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsMappings, ClassificationsHiddenListKind, Relation } from "@revenexx/sdk";
+import { Client, ClassificationsMappings, ClassificationsMappingsListKind, ClassificationsMappingsListRelation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,12 +11,12 @@ const classificationsMappings = new ClassificationsMappings(client);
 
 const result = await classificationsMappings.classificationsMappingsList({
     id: '', // optional
-    kind: ClassificationsHiddenListKind.Class, // optional
+    kind: ClassificationsMappingsListKind.Class, // optional
     fromSystem: '', // optional
     fromCode: '', // optional
     toSystem: '', // optional
     toCode: '', // optional
-    relation: Relation.Exact, // optional
+    relation: ClassificationsMappingsListRelation.Exact, // optional
     note: '', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional

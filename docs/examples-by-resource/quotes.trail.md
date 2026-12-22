@@ -5,7 +5,7 @@
 Attach a file to a quote
 
 ```javascript
-import { Client, QuotesTrail, QuotesTrailAttachDirection, Visibility } from "@revenexx/sdk";
+import { Client, QuotesTrail, AttachRequestDirection, AttachRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -21,9 +21,9 @@ const result = await quotesTrail.quotesTrailAttach({
     filename: '',
     byteSize: 1, // optional
     contentType: '', // optional
-    direction: QuotesTrailAttachDirection.Buyer, // optional
+    direction: AttachRequestDirection.Buyer, // optional
     metadata: {}, // optional
-    visibility: Visibility.Internal, // optional
+    visibility: AttachRequestVisibility.Internal, // optional
     idempotencyKey: '' // optional
 });
 
@@ -35,7 +35,7 @@ console.log(result);
 Write a note on a quote
 
 ```javascript
-import { Client, QuotesTrail, Visibility } from "@revenexx/sdk";
+import { Client, QuotesTrail, NoteRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -49,7 +49,7 @@ const result = await quotesTrail.quotesTrailNote({
     id: '',
     body: '',
     actor: '', // optional
-    visibility: Visibility.Internal, // optional
+    visibility: NoteRequestVisibility.Internal, // optional
     idempotencyKey: '' // optional
 });
 

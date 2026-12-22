@@ -51,7 +51,7 @@ console.log(result);
 List Budget
 
 ```javascript
-import { Client, CostCenters, Discarded } from "@revenexx/sdk";
+import { Client, CostCenters, CostCentersBudgetsListDiscarded } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -65,7 +65,7 @@ const result = await costCenters.costCentersBudgetsList({
     limit: 1, // optional
     offset: 1, // optional
     order: '', // optional
-    discarded: Discarded.Include // optional
+    discarded: CostCentersBudgetsListDiscarded.Include // optional
 });
 
 console.log(result);
@@ -442,7 +442,7 @@ console.log(result);
 Create a cost centre
 
 ```javascript
-import { Client, CostCenters, BudgetType } from "@revenexx/sdk";
+import { Client, CostCenters, CostCenterCreateRequestBudgetType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -458,7 +458,7 @@ const result = await costCenters.costCentersCreate({
     organizationId: '',
     accountableContactId: '', // optional
     active: true, // optional
-    budgetType: BudgetType.Monetary, // optional
+    budgetType: CostCenterCreateRequestBudgetType.Monetary, // optional
     currency: '', // optional
     externalId: 'KOSTENSTELLE-4711', // optional
     externalRefs: {
@@ -531,7 +531,7 @@ console.log(result);
 Update a cost centre
 
 ```javascript
-import { Client, CostCenters, BudgetType } from "@revenexx/sdk";
+import { Client, CostCenters, CostCenterUpdateRequestBudgetType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -545,7 +545,7 @@ const result = await costCenters.costCentersUpdate({
     id: '',
     accountableContactId: '', // optional
     active: true, // optional
-    budgetType: BudgetType.Monetary, // optional
+    budgetType: CostCenterUpdateRequestBudgetType.Monetary, // optional
     code: '', // optional
     currency: '', // optional
     externalId: 'KOSTENSTELLE-4711', // optional
@@ -628,7 +628,7 @@ console.log(result);
 Evaluate budget-aware conditions (availableBudget, personalLimit) for a spend; refuses a cost centre this punchout session may not book to
 
 ```javascript
-import { Client, CostCenters, Conditions } from "@revenexx/sdk";
+import { Client, CostCenters, EvaluateRequestConditions } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -640,7 +640,7 @@ const costCenters = new CostCenters(client);
 
 const result = await costCenters.costCentersEvaluate({
     amount: 9.99,
-    conditions: [Conditions.AvailableBudget], // optional
+    conditions: [EvaluateRequestConditions.AvailableBudget], // optional
     contactId: '', // optional
     costCenterId: '', // optional
     currency: '', // optional
@@ -763,7 +763,7 @@ console.log(result);
 Create a restriction
 
 ```javascript
-import { Client, CostCenters, CostCentersRestrictionsCreateType } from "@revenexx/sdk";
+import { Client, CostCenters, CostCenterRestrictionCreateRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -776,7 +776,7 @@ const costCenters = new CostCenters(client);
 const result = await costCenters.costCentersRestrictionsCreate({
     costCenterId: '',
     parameters: {},
-    type: CostCentersRestrictionsCreateType.Contact,
+    type: CostCenterRestrictionCreateRequestType.Contact,
     active: true, // optional
     idempotencyKey: '' // optional
 });
@@ -834,7 +834,7 @@ console.log(result);
 Update a restriction
 
 ```javascript
-import { Client, CostCenters, CostCentersRestrictionsCreateType } from "@revenexx/sdk";
+import { Client, CostCenters, CostCenterRestrictionUpdateRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -849,7 +849,7 @@ const result = await costCenters.costCentersRestrictionsUpdate({
     active: true, // optional
     costCenterId: '', // optional
     parameters: {}, // optional
-    type: CostCentersRestrictionsCreateType.Contact, // optional
+    type: CostCenterRestrictionUpdateRequestType.Contact, // optional
     idempotencyKey: '' // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, QuotesTrail, QuotesTrailAttachDirection, Visibility } from "@revenexx/sdk";
+import { Client, QuotesTrail, AttachRequestDirection, AttachRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,9 +15,9 @@ const result = await quotesTrail.quotesTrailAttach({
     filename: '',
     byteSize: 1, // optional
     contentType: '', // optional
-    direction: QuotesTrailAttachDirection.Buyer, // optional
+    direction: AttachRequestDirection.Buyer, // optional
     metadata: {}, // optional
-    visibility: Visibility.Internal, // optional
+    visibility: AttachRequestVisibility.Internal, // optional
     idempotencyKey: '' // optional
 });
 

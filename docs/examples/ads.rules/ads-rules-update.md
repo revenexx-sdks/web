@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AdsRules, Event, ValueSource } from "@revenexx/sdk";
+import { Client, AdsRules, ConversionRulePatchEvent, ConversionRulePatchValueSource } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,12 +14,12 @@ const result = await adsRules.adsRulesUpdate({
     active: true, // optional
     adAccountId: '', // optional
     consentPurpose: '', // optional
-    event: Event.OrderPlaced, // optional
+    event: ConversionRulePatchEvent.OrderPlaced, // optional
     externalConversionRef: '', // optional
     fixedValue: 9.99, // optional
     metadata: null, // optional
     name: '', // optional
-    valueSource: ValueSource.OrderNet, // optional
+    valueSource: ConversionRulePatchValueSource.OrderNet, // optional
     idempotencyKey: '' // optional
 });
 

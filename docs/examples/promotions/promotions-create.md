@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, ConditionMatch, Reach, RecurrenceKind, ReturnBehaviour, PromotionsCreateStatus } from "@revenexx/sdk";
+import { Client, Promotions, PromotionWriteConditionMatch, PromotionWriteReach, PromotionWriteRecurrenceKind, PromotionWriteReturnBehaviour, PromotionWriteStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await promotions.promotionsCreate({
     campaignRef: '', // optional
     channelId: '', // optional
     code: '', // optional
-    conditionMatch: ConditionMatch.All, // optional
+    conditionMatch: PromotionWriteConditionMatch.All, // optional
     currency: '', // optional
     deletedAt: '2026-01-01T12:00:00Z', // optional
     deletedBy: '', // optional
@@ -39,16 +39,16 @@ const result = await promotions.promotionsCreate({
     productSync: null, // optional
     purgeAt: '2026-01-01T12:00:00Z', // optional
     purgeBlockedReason: '', // optional
-    reach: Reach.Automatic, // optional
+    reach: PromotionWriteReach.Automatic, // optional
     recurrenceDays: null, // optional
     recurrenceFrom: '', // optional
-    recurrenceKind: RecurrenceKind.None, // optional
+    recurrenceKind: PromotionWriteRecurrenceKind.None, // optional
     recurrenceUntil: '', // optional
     recurrenceWeekdays: null, // optional
-    returnBehaviour: ReturnBehaviour.ReverseProportionally, // optional
+    returnBehaviour: PromotionWriteReturnBehaviour.ReverseProportionally, // optional
     searchBestCombination: true, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: PromotionsCreateStatus.Draft, // optional
+    status: PromotionWriteStatus.Draft, // optional
     tags: null, // optional
     template: '', // optional
     timezone: '', // optional

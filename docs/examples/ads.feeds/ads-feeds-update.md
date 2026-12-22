@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AdsFeeds, Destination } from "@revenexx/sdk";
+import { Client, AdsFeeds, FeedRefPatchDestination } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const adsFeeds = new AdsFeeds(client);
 const result = await adsFeeds.adsFeedsUpdate({
     id: '',
     active: true, // optional
-    destination: Destination.GoogleMerchantCenter, // optional
+    destination: FeedRefPatchDestination.GoogleMerchantCenter, // optional
     feedId: '', // optional
     feedUrl: '', // optional
     label: '', // optional

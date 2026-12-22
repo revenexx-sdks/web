@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Procurement, Unmatched } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestImportRequestUnmatched } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsImport({
     rows: [],
     dryRun: true, // optional
-    unmatched: Unmatched.Reject, // optional
+    unmatched: PurchaseRequestImportRequestUnmatched.Reject, // optional
     idempotencyKey: '' // optional
 });
 

@@ -29,7 +29,7 @@ console.log(result);
 Add a service level
 
 ```javascript
-import { Client, ShippingValueLists, Tone } from "@revenexx/sdk";
+import { Client, ShippingValueLists, ShippingServiceLevelCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -54,7 +54,7 @@ const result = await shippingValueLists.shippingServiceLevelsCreate({
         "en": "Night courier"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ShippingServiceLevelCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -111,7 +111,7 @@ console.log(result);
 Rename a service level or move it in the order
 
 ```javascript
-import { Client, ShippingValueLists, Tone } from "@revenexx/sdk";
+import { Client, ShippingValueLists, ShippingServiceLevelUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -136,7 +136,7 @@ const result = await shippingValueLists.shippingServiceLevelsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Night courier', // optional
-    tone: Tone.Neutral, // optional
+    tone: ShippingServiceLevelUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -238,7 +238,7 @@ console.log(result);
 Add a weight unit
 
 ```javascript
-import { Client, ShippingValueLists, Tone } from "@revenexx/sdk";
+import { Client, ShippingValueLists, ShippingWeightUnitCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -264,7 +264,7 @@ const result = await shippingValueLists.shippingWeightUnitsCreate({
         "en": "Tonne"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ShippingWeightUnitCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -321,7 +321,7 @@ console.log(result);
 Rename a weight unit or correct its factor
 
 ```javascript
-import { Client, ShippingValueLists, Tone } from "@revenexx/sdk";
+import { Client, ShippingValueLists, ShippingWeightUnitUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -347,7 +347,7 @@ const result = await shippingValueLists.shippingWeightUnitsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Tonne', // optional
-    tone: Tone.Neutral, // optional
+    tone: ShippingWeightUnitUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

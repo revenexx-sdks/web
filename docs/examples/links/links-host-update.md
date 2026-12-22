@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Links, CodeAlphabet, UnknownPath } from "@revenexx/sdk";
+import { Client, Links, LinksHostSettingsCodeAlphabet, LinksHostSettingsUnknownPath } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,11 +11,11 @@ const links = new Links(client);
 
 const result = await links.linksHostUpdate({
     host: '',
-    codeAlphabet: CodeAlphabet.PrintSafe, // optional
+    codeAlphabet: LinksHostSettingsCodeAlphabet.PrintSafe, // optional
     codeCaseSensitive: true, // optional
     codeLength: 4, // optional
     rootRedirect: '', // optional
-    unknownPath: UnknownPath.RedirectRoot // optional
+    unknownPath: LinksHostSettingsUnknownPath.RedirectRoot // optional
 });
 
 console.log(result);

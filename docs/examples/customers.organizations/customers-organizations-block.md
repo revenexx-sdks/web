@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersOrganizations, CustomersOrganizationsBlockReason, CustomersOrganizationsBlockKind } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, OrganizationBlockRequestReason, OrganizationBlockRequestKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,9 +11,9 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsBlock({
     id: '',
-    reason: CustomersOrganizationsBlockReason.PaymentOverdue,
+    reason: OrganizationBlockRequestReason.PaymentOverdue,
     actor: '', // optional
-    kind: CustomersOrganizationsBlockKind.Order, // optional
+    kind: OrganizationBlockRequestKind.Order, // optional
     note: '', // optional
     idempotencyKey: '' // optional
 });

@@ -238,7 +238,7 @@ console.log(result);
 Count the tenant's missed firings
 
 ```javascript
-import { Client, Integrations, IntegrationsListDeadLettersStatus } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsGetDeadLettersSummaryStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -249,7 +249,7 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsGetDeadLettersSummary({
-    status: [IntegrationsListDeadLettersStatus.Pending], // optional
+    status: [IntegrationsGetDeadLettersSummaryStatus.Pending], // optional
     workflowId: 1, // optional
     since: '', // optional
     until: '', // optional
@@ -310,7 +310,7 @@ console.log(result);
 List nodes
 
 ```javascript
-import { Client, Integrations, Fields } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsListNodesFields } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -323,7 +323,7 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsListNodes({
     namespace: '', // optional
     fields: '', // optional
-    fieldsBody: Fields.Summary // optional
+    fieldsBody: IntegrationsListNodesFields.Summary // optional
 });
 
 console.log(result);
@@ -426,7 +426,7 @@ console.log(result);
 Create integration
 
 ```javascript
-import { Client, Integrations, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreatePackageVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -447,7 +447,7 @@ const result = await integrations.integrationsCreatePackage({
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: IntegrationsCreatePackageVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -502,7 +502,7 @@ console.log(result);
 Update integration
 
 ```javascript
-import { Client, Integrations, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsUpdatePackageVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -523,7 +523,7 @@ const result = await integrations.integrationsUpdatePackage({
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: IntegrationsUpdatePackageVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -559,7 +559,7 @@ console.log(result);
 Create deployment
 
 ```javascript
-import { Client, Integrations, ReleaseMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreatePackageDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -573,7 +573,7 @@ const result = await integrations.integrationsCreatePackageDeployment({
     packageId: '',
     code: document.getElementById('uploader').files[0],
     activate: true, // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: IntegrationsCreatePackageDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);
@@ -584,7 +584,7 @@ console.log(result);
 Create VCS deployment
 
 ```javascript
-import { Client, Integrations, CubesCreateVcsDeploymentType } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreatePackageVcsDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -597,7 +597,7 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsCreatePackageVcsDeployment({
     packageId: '',
     reference: '',
-    type: CubesCreateVcsDeploymentType.Branch,
+    type: IntegrationsCreatePackageVcsDeploymentType.Branch,
     activate: true // optional
 });
 
@@ -702,7 +702,7 @@ console.log(result);
 List the tenant's runs
 
 ```javascript
-import { Client, Integrations, IntegrationsListTenantRunsStatus, TriggerType, Sort, Direction } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsStatus, IntegrationsTriggerType, IntegrationsSort, IntegrationsDirection } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -713,16 +713,16 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsListTenantRuns({
-    status: [IntegrationsListTenantRunsStatus.Pending], // optional
+    status: [IntegrationsStatus.Pending], // optional
     workflowId: 1, // optional
     since: '', // optional
     until: '', // optional
     page: 1, // optional
     perPage: 1, // optional
-    triggerType: TriggerType.Manual, // optional
+    triggerType: IntegrationsTriggerType.Manual, // optional
     search: '', // optional
-    sort: Sort.CreatedAt, // optional
-    direction: Direction.Asc // optional
+    sort: IntegrationsSort.CreatedAt, // optional
+    direction: IntegrationsDirection.Asc // optional
 });
 
 console.log(result);
@@ -753,7 +753,7 @@ console.log(result);
 Count the tenant's runs
 
 ```javascript
-import { Client, Integrations, IntegrationsListTenantRunsStatus, TriggerType, Sort, Direction } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsStatus, IntegrationsTriggerType, IntegrationsSort, IntegrationsDirection } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -764,16 +764,16 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsGetRunsSummary({
-    status: [IntegrationsListTenantRunsStatus.Pending], // optional
+    status: [IntegrationsStatus.Pending], // optional
     workflowId: 1, // optional
     since: '', // optional
     until: '', // optional
     page: 1, // optional
     perPage: 1, // optional
-    triggerType: TriggerType.Manual, // optional
+    triggerType: IntegrationsTriggerType.Manual, // optional
     search: '', // optional
-    sort: Sort.CreatedAt, // optional
-    direction: Direction.Asc // optional
+    sort: IntegrationsSort.CreatedAt, // optional
+    direction: IntegrationsDirection.Asc // optional
 });
 
 console.log(result);
@@ -896,7 +896,7 @@ console.log(result);
 List templates
 
 ```javascript
-import { Client, Integrations, Include } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsListTemplatesInclude } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -909,7 +909,7 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsListTemplates({
     include: '', // optional
     slugs: '', // optional
-    includeBody: Include.Definition, // optional
+    includeBody: IntegrationsListTemplatesInclude.Definition, // optional
     slugsBody: '' // optional
 });
 
@@ -1009,7 +1009,7 @@ console.log(result);
 Create a workflow
 
 ```javascript
-import { Client, Integrations, BlobDefinitionVersion, ExecutionMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreateWorkflowBlobDefinitionVersion, IntegrationsCreateWorkflowExecutionMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1020,12 +1020,12 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsCreateWorkflow({
-    blobDefinitionVersion: BlobDefinitionVersion.V0draft,
+    blobDefinitionVersion: IntegrationsCreateWorkflowBlobDefinitionVersion.V0draft,
     name: '',
     active: true, // optional
     blob: {}, // optional
     description: '', // optional
-    executionMode: ExecutionMode.AsyncOnly, // optional
+    executionMode: IntegrationsCreateWorkflowExecutionMode.AsyncOnly, // optional
     triggers: [] // optional
 });
 
@@ -1081,7 +1081,7 @@ console.log(result);
 Replace a workflow
 
 ```javascript
-import { Client, Integrations, BlobDefinitionVersion, ExecutionMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsUpdateWorkflowBlobDefinitionVersion, IntegrationsUpdateWorkflowExecutionMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1094,8 +1094,8 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsUpdateWorkflow({
     id: '',
     active: true,
-    blobDefinitionVersion: BlobDefinitionVersion.V0draft,
-    executionMode: ExecutionMode.AsyncOnly,
+    blobDefinitionVersion: IntegrationsUpdateWorkflowBlobDefinitionVersion.V0draft,
+    executionMode: IntegrationsUpdateWorkflowExecutionMode.AsyncOnly,
     name: '',
     blob: {}, // optional
     description: '', // optional
@@ -1134,7 +1134,7 @@ console.log(result);
 List runs for a workflow
 
 ```javascript
-import { Client, Integrations, IntegrationsListTenantRunsStatus, TriggerType, Sort, Direction } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsStatus, IntegrationsTriggerType, IntegrationsSort, IntegrationsDirection } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1148,10 +1148,10 @@ const result = await integrations.integrationsListRuns({
     workflowId: '',
     page: 1, // optional
     perPage: 1, // optional
-    status: [IntegrationsListTenantRunsStatus.Pending], // optional
-    triggerType: TriggerType.Manual, // optional
-    sort: Sort.CreatedAt, // optional
-    direction: Direction.Asc, // optional
+    status: [IntegrationsStatus.Pending], // optional
+    triggerType: IntegrationsTriggerType.Manual, // optional
+    sort: IntegrationsSort.CreatedAt, // optional
+    direction: IntegrationsDirection.Asc, // optional
     workflowIdQuery: '', // optional
     since: '', // optional
     until: '', // optional
@@ -1356,7 +1356,7 @@ console.log(result);
 Get the per-node steps of a workflow run
 
 ```javascript
-import { Client, Integrations, IncludePayloads } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsListRunStepsIncludePayloads } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1369,7 +1369,7 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsListRunSteps({
     workflowId: '',
     runId: '',
-    includePayloads: IncludePayloads.True // optional
+    includePayloads: IntegrationsListRunStepsIncludePayloads.True // optional
 });
 
 console.log(result);
@@ -1500,7 +1500,7 @@ console.log(result);
 Update a trigger
 
 ```javascript
-import { Client, Integrations, IntegrationsCreateTriggerType } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsUpdateTriggerType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1514,7 +1514,7 @@ const result = await integrations.integrationsUpdateTrigger({
     workflowId: '',
     triggerId: '',
     active: true,
-    type: IntegrationsCreateTriggerType.Manual,
+    type: IntegrationsUpdateTriggerType.Manual,
     config: {}, // optional
     name: '' // optional
 });

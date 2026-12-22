@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Messaging, SuppressionIndexReason, SuppressionIndexScope } from "@revenexx/sdk";
+import { Client, Messaging, SuppressionStoreReason, SuppressionStoreScope } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,10 +12,10 @@ const messaging = new Messaging(client);
 const result = await messaging.suppressionStore({
     address: '',
     channel: '',
-    reason: SuppressionIndexReason.HardBounce,
+    reason: SuppressionStoreReason.HardBounce,
     expiresAt: '2026-01-01T12:00:00Z', // optional
     note: '', // optional
-    scope: SuppressionIndexScope.All // optional
+    scope: SuppressionStoreScope.All // optional
 });
 
 console.log(result);

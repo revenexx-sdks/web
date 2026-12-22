@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CostCenters, CostCentersRestrictionsCreateType } from "@revenexx/sdk";
+import { Client, CostCenters, CostCenterRestrictionCreateRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const costCenters = new CostCenters(client);
 const result = await costCenters.costCentersRestrictionsCreate({
     costCenterId: '',
     parameters: {},
-    type: CostCentersRestrictionsCreateType.Contact,
+    type: CostCenterRestrictionCreateRequestType.Contact,
     active: true, // optional
     idempotencyKey: '' // optional
 });

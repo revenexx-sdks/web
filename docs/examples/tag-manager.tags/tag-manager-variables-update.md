@@ -1,5 +1,5 @@
 ```javascript
-import { Client, TagManagerTags, TagManagerVariablesCreateKind } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerVariableInputKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await tagManagerTags.tagManagerVariablesUpdate({
     id: '',
     code: '', // optional
     constantValue: null, // optional
-    kind: TagManagerVariablesCreateKind.EventField, // optional
+    kind: TagManagerVariableInputKind.EventField, // optional
     name: '', // optional
     path: '', // optional
     idempotencyKey: '' // optional

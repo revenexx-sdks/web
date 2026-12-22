@@ -44,7 +44,7 @@ console.log(result);
 Add an ad account
 
 ```javascript
-import { Client, AdsAccounts, Platform } from "@revenexx/sdk";
+import { Client, AdsAccounts, AdAccountWritePlatform } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -57,7 +57,7 @@ const adsAccounts = new AdsAccounts(client);
 const result = await adsAccounts.adsAccountsCreate({
     externalAccountId: '',
     name: '',
-    platform: Platform.Meta,
+    platform: AdAccountWritePlatform.Meta,
     clicksTotal: 1, // optional
     connectionRef: '', // optional
     conversionValueTotal: 9.99, // optional
@@ -170,7 +170,7 @@ console.log(result);
 Rename an ad account or change its connection
 
 ```javascript
-import { Client, AdsAccounts, Platform } from "@revenexx/sdk";
+import { Client, AdsAccounts, AdAccountPatchPlatform } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -192,7 +192,7 @@ const result = await adsAccounts.adsAccountsUpdate({
     figuresAt: '2026-01-01T12:00:00Z', // optional
     metadata: null, // optional
     name: '', // optional
-    platform: Platform.Meta, // optional
+    platform: AdAccountPatchPlatform.Meta, // optional
     roas: 9.99, // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
@@ -231,7 +231,7 @@ console.log(result);
 Report the state of an ad account connection
 
 ```javascript
-import { Client, AdsAccounts, Status } from "@revenexx/sdk";
+import { Client, AdsAccounts, AccountStatusStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -243,7 +243,7 @@ const adsAccounts = new AdsAccounts(client);
 
 const result = await adsAccounts.adsAccountsStatus({
     id: '',
-    status: Status.Connected,
+    status: AccountStatusStatus.Connected,
     error: '', // optional
     idempotencyKey: '' // optional
 });

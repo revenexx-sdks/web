@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Apps, Runtime, Scopes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Apps, AppsUpdateRuntime, AppsUpdateScopes, AppsUpdateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -23,13 +23,13 @@ const result = await apps.appsUpdate({
     providerRepositoryId: '', // optional
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
-    runtime: Runtime.Node18_0, // optional
+    runtime: AppsUpdateRuntime.Node18_0, // optional
     schedule: '0 3 * * *', // optional
-    scopes: [Scopes.SessionsWrite], // optional
+    scopes: [AppsUpdateScopes.SessionsWrite], // optional
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: AppsUpdateVcsTriggerMode.Push // optional
 });
 
 console.log(result);

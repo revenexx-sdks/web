@@ -5,7 +5,7 @@
 List categories
 
 ```javascript
-import { Client, ProductsCategories, ProductsListTrashed, RuleMatch } from "@revenexx/sdk";
+import { Client, ProductsCategories, ProductsTrashed, RuleMatch } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await productsCategories.productsCategoriesList({
     limit: 1, // optional
     offset: 1, // optional
     order: 'created_at.desc', // optional
-    trashed: ProductsListTrashed.Only, // optional
+    trashed: ProductsTrashed.Only, // optional
     id: '', // optional
     code: 'cordless_drills', // optional
     parentId: '', // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, NewsAnnouncements, Priority, Purpose } from "@revenexx/sdk";
+import { Client, NewsAnnouncements, AnnouncementChangePriority, AnnouncementChangePurpose } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,10 +19,10 @@ const result = await newsAnnouncements.newsAnnouncementsUpdate({
     notifyEmail: true, // optional
     notifyPush: true, // optional
     pinnedUntil: '2026-01-01T12:00:00Z', // optional
-    priority: Priority.Normal, // optional
+    priority: AnnouncementChangePriority.Normal, // optional
     productIds: [], // optional
     publishAt: '2026-01-01T12:00:00Z', // optional
-    purpose: Purpose.Service, // optional
+    purpose: AnnouncementChangePurpose.Service, // optional
     requiresAck: true, // optional
     title: '', // optional
     translations: {}, // optional

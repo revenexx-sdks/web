@@ -113,7 +113,7 @@ console.log(result);
 Compare two releases of a standard, with the tenant's products per class
 
 ```javascript
-import { Client, ClassificationsReleases, ClassificationsReleasesCompareKind, Change } from "@revenexx/sdk";
+import { Client, ClassificationsReleases, ClassificationsReleasesCompareKind, ClassificationsReleasesCompareChange } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -128,7 +128,7 @@ const result = await classificationsReleases.classificationsReleasesCompare({
     from: '9.0', // optional
     to: '10.0', // optional
     kind: ClassificationsReleasesCompareKind.Classes, // optional
-    change: Change.New, // optional
+    change: ClassificationsReleasesCompareChange.New, // optional
     q: '', // optional
     lang: '', // optional
     page: 1, // optional

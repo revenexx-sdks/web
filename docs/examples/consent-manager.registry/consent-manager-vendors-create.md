@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasisOverride } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, VendorCreateRequestLegalBasisOverride } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -25,7 +25,7 @@ const result = await consentManagerRegistry.consentManagerVendorsCreate({
     hosts: ["www.google-analytics.com"], // optional
     id: '', // optional
     isActive: true, // optional
-    legalBasisOverride: LegalBasisOverride.LegitimateInterest, // optional
+    legalBasisOverride: VendorCreateRequestLegalBasisOverride.LegitimateInterest, // optional
     logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=', // optional
     position: 1, // optional
     privacyPolicyUrl: 'https://policies.google.com/privacy', // optional

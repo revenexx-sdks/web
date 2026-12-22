@@ -5,7 +5,7 @@
 List announcements
 
 ```javascript
-import { Client, NewsAnnouncements, NewsAnnouncementsListState, NewsAnnouncementsListKind, Purpose } from "@revenexx/sdk";
+import { Client, NewsAnnouncements, NewsAnnouncementsListState, NewsAnnouncementsListKind, NewsAnnouncementsListPurpose } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -20,7 +20,7 @@ const result = await newsAnnouncements.newsAnnouncementsList({
     offset: 1, // optional
     state: NewsAnnouncementsListState.Draft, // optional
     kind: NewsAnnouncementsListKind.Announcement, // optional
-    purpose: Purpose.Service, // optional
+    purpose: NewsAnnouncementsListPurpose.Service, // optional
     author: '' // optional
 });
 
@@ -32,7 +32,7 @@ console.log(result);
 Write an announcement as a draft
 
 ```javascript
-import { Client, NewsAnnouncements, Priority, Purpose } from "@revenexx/sdk";
+import { Client, NewsAnnouncements, AnnouncementWritePriority, AnnouncementWritePurpose } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -52,10 +52,10 @@ const result = await newsAnnouncements.newsAnnouncementsCreate({
     notifyEmail: true, // optional
     notifyPush: true, // optional
     pinnedUntil: '2026-01-01T12:00:00Z', // optional
-    priority: Priority.Normal, // optional
+    priority: AnnouncementWritePriority.Normal, // optional
     productIds: [], // optional
     publishAt: '2026-01-01T12:00:00Z', // optional
-    purpose: Purpose.Service, // optional
+    purpose: AnnouncementWritePurpose.Service, // optional
     requiresAck: true, // optional
     translations: {}, // optional
     validFrom: '2026-01-01T12:00:00Z', // optional
@@ -93,7 +93,7 @@ console.log(result);
 Change an announcement
 
 ```javascript
-import { Client, NewsAnnouncements, Priority, Purpose } from "@revenexx/sdk";
+import { Client, NewsAnnouncements, AnnouncementChangePriority, AnnouncementChangePurpose } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -113,10 +113,10 @@ const result = await newsAnnouncements.newsAnnouncementsUpdate({
     notifyEmail: true, // optional
     notifyPush: true, // optional
     pinnedUntil: '2026-01-01T12:00:00Z', // optional
-    priority: Priority.Normal, // optional
+    priority: AnnouncementChangePriority.Normal, // optional
     productIds: [], // optional
     publishAt: '2026-01-01T12:00:00Z', // optional
-    purpose: Purpose.Service, // optional
+    purpose: AnnouncementChangePurpose.Service, // optional
     requiresAck: true, // optional
     title: '', // optional
     translations: {}, // optional

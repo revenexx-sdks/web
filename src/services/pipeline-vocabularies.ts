@@ -42,30 +42,9 @@ export class PipelineVocabularies {
      * @throws {RevenexxException}
      * @returns {Promise<Models.PipelineVocabulary>}
      */
-    pipelineVocabulariesGet(params: { name: PipelineVocabulariesGetName }): Promise<Models.PipelineVocabulary>;
-    /**
-     * The active values of one list, in order.
-     *
-     * @param {PipelineVocabulariesGetName} name - The list.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.PipelineVocabulary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    pipelineVocabulariesGet(name: PipelineVocabulariesGetName): Promise<Models.PipelineVocabulary>;
-    pipelineVocabulariesGet(
-        paramsOrFirst: { name: PipelineVocabulariesGetName } | PipelineVocabulariesGetName    
-    ): Promise<Models.PipelineVocabulary> {
-        let params: { name: PipelineVocabulariesGetName };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('name' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: PipelineVocabulariesGetName };
-        } else {
-            params = {
-                name: paramsOrFirst as PipelineVocabulariesGetName            
-            };
-        }
-        
-        const name = params.name;
+    pipelineVocabulariesGet(params: { name: PipelineVocabulariesGetName }): Promise<Models.PipelineVocabulary> {
+        Client.onlyParams(arguments, ['name']);
+        const name = params?.name;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Apps, Runtimes, UseCases } from "@revenexx/sdk";
+import { Client, Apps, AppsListTemplatesRuntimes, AppsListTemplatesUseCases } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,8 +10,8 @@ const client = new Client()
 const apps = new Apps(client);
 
 const result = await apps.appsListTemplates({
-    runtimes: [Runtimes.Node18_0], // optional
-    useCases: [UseCases.Starter], // optional
+    runtimes: [AppsListTemplatesRuntimes.Node18_0], // optional
+    useCases: [AppsListTemplatesUseCases.Starter], // optional
     limit: 1, // optional
     offset: 1, // optional
     total: true // optional

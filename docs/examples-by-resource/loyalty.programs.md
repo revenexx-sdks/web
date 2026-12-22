@@ -45,7 +45,7 @@ console.log(result);
 Create a loyalty programme
 
 ```javascript
-import { Client, LoyaltyPrograms, LoyaltyProgramsCreateKind, Holder, Period } from "@revenexx/sdk";
+import { Client, LoyaltyPrograms, LoyaltyProgramWriteKind, LoyaltyProgramWriteHolder, LoyaltyProgramWritePeriod } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -56,7 +56,7 @@ const client = new Client()
 const loyaltyPrograms = new LoyaltyPrograms(client);
 
 const result = await loyaltyPrograms.loyaltyProgramsCreate({
-    kind: LoyaltyProgramsCreateKind.Points,
+    kind: LoyaltyProgramWriteKind.Points,
     labels: null,
     active: true, // optional
     autoEnroll: true, // optional
@@ -65,9 +65,9 @@ const result = await loyaltyPrograms.loyaltyProgramsCreate({
     description: '', // optional
     externalId: '', // optional
     externalRefs: null, // optional
-    holder: Holder.Contact, // optional
+    holder: LoyaltyProgramWriteHolder.Contact, // optional
     metadata: null, // optional
-    period: Period.CalendarYear, // optional
+    period: LoyaltyProgramWritePeriod.CalendarYear, // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     idempotencyKey: '' // optional
@@ -170,7 +170,7 @@ console.log(result);
 Correct a programme
 
 ```javascript
-import { Client, LoyaltyPrograms, Holder, LoyaltyProgramsCreateKind, Period } from "@revenexx/sdk";
+import { Client, LoyaltyPrograms, LoyaltyProgramPatchHolder, LoyaltyProgramPatchKind, LoyaltyProgramPatchPeriod } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -189,11 +189,11 @@ const result = await loyaltyPrograms.loyaltyProgramsUpdate({
     description: '', // optional
     externalId: '', // optional
     externalRefs: null, // optional
-    holder: Holder.Contact, // optional
-    kind: LoyaltyProgramsCreateKind.Points, // optional
+    holder: LoyaltyProgramPatchHolder.Contact, // optional
+    kind: LoyaltyProgramPatchKind.Points, // optional
     labels: null, // optional
     metadata: null, // optional
-    period: Period.CalendarYear, // optional
+    period: LoyaltyProgramPatchPeriod.CalendarYear, // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     idempotencyKey: '' // optional
@@ -251,7 +251,7 @@ console.log(result);
 List the holders just below their next tier
 
 ```javascript
-import { Client, LoyaltyPrograms, Order } from "@revenexx/sdk";
+import { Client, LoyaltyPrograms, LoyaltyProgramsNearNextTierOrder } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -267,7 +267,7 @@ const result = await loyaltyPrograms.loyaltyProgramsNearNextTier({
     gap: 5000, // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: Order.GapAsc // optional
+    order: LoyaltyProgramsNearNextTierOrder.GapAsc // optional
 });
 
 console.log(result);

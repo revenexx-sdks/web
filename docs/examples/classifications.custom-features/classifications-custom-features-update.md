@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsCustomFeatures, DataType } from "@revenexx/sdk";
+import { Client, ClassificationsCustomFeatures, ClassificationsCustomFeaturesUpdateDataType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const classificationsCustomFeatures = new ClassificationsCustomFeatures(client);
 const result = await classificationsCustomFeatures.classificationsCustomFeaturesUpdate({
     id: '',
     allowedValues: [], // optional
-    dataType: DataType.Select, // optional
+    dataType: ClassificationsCustomFeaturesUpdateDataType.Select, // optional
     labels: {
         "de": "Leuchte",
         "en": "Luminaire"

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Sites, CubesCreateVcsDeploymentType } from "@revenexx/sdk";
+import { Client, Sites, SitesCreateTemplateDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await sites.sitesCreateTemplateDeployment({
     reference: '',
     repository: '',
     rootDirectory: '',
-    type: CubesCreateVcsDeploymentType.Branch,
+    type: SitesCreateTemplateDeploymentType.Branch,
     activate: true // optional
 });
 

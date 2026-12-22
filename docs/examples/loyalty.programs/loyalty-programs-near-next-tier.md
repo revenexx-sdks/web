@@ -1,5 +1,5 @@
 ```javascript
-import { Client, LoyaltyPrograms, Order } from "@revenexx/sdk";
+import { Client, LoyaltyPrograms, LoyaltyProgramsNearNextTierOrder } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await loyaltyPrograms.loyaltyProgramsNearNextTier({
     gap: 5000, // optional
     limit: 50, // optional
     offset: 0, // optional
-    order: Order.GapAsc // optional
+    order: LoyaltyProgramsNearNextTierOrder.GapAsc // optional
 });
 
 console.log(result);

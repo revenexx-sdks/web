@@ -84,7 +84,7 @@ console.log(result);
 Declare a cookie under a vendor
 
 ```javascript
-import { Client, ConsentManagerRegistry, ConsentManagerCookiesListKind } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, CookieCreateRequestKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -105,7 +105,7 @@ const result = await consentManagerRegistry.consentManagerCookiesCreate({
     }, // optional
     host: 'first-party', // optional
     id: '', // optional
-    kind: ConsentManagerCookiesListKind.Cookie, // optional
+    kind: CookieCreateRequestKind.Cookie, // optional
     position: 1, // optional
     updatedAt: '', // optional
     idempotencyKey: '' // optional
@@ -164,7 +164,7 @@ console.log(result);
 Edit a cookie
 
 ```javascript
-import { Client, ConsentManagerRegistry, ConsentManagerCookiesListKind } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, CookieUpdateRequestKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -184,7 +184,7 @@ const result = await consentManagerRegistry.consentManagerCookiesUpdate({
     }, // optional
     host: 'first-party', // optional
     idBody: '', // optional
-    kind: ConsentManagerCookiesListKind.Cookie, // optional
+    kind: CookieUpdateRequestKind.Cookie, // optional
     name: '_ga', // optional
     position: 1, // optional
     updatedAt: '', // optional
@@ -223,7 +223,7 @@ console.log(result);
 List the purposes and their legal basis
 
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasis } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, ConsentManagerPurposesListLegalBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -236,7 +236,7 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerPurposesList({
     id: '', // optional
     code: 'statistics', // optional
-    legalBasis: LegalBasis.Consent, // optional
+    legalBasis: ConsentManagerPurposesListLegalBasis.Consent, // optional
     position: 1, // optional
     isActive: true, // optional
     isSystem: true, // optional
@@ -255,7 +255,7 @@ console.log(result);
 Add a purpose
 
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasis, GoogleSignals } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, PurposeCreateRequestLegalBasis, PurposeCreateRequestGoogleSignals } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -267,14 +267,14 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerPurposesCreate({
     code: 'statistics',
-    legalBasis: LegalBasis.Consent,
+    legalBasis: PurposeCreateRequestLegalBasis.Consent,
     name: {
         "de": "Statistik",
         "en": "Statistics"
     },
     createdAt: '', // optional
     description: null, // optional
-    googleSignals: [GoogleSignals.AnalyticsStorage], // optional
+    googleSignals: [PurposeCreateRequestGoogleSignals.AnalyticsStorage], // optional
     id: '', // optional
     isActive: true, // optional
     position: 1, // optional
@@ -335,7 +335,7 @@ console.log(result);
 Edit a purpose; its code is fixed
 
 ```javascript
-import { Client, ConsentManagerRegistry, GoogleSignals, LegalBasis } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, PurposeUpdateRequestGoogleSignals, PurposeUpdateRequestLegalBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -350,10 +350,10 @@ const result = await consentManagerRegistry.consentManagerPurposesUpdate({
     code: 'statistics', // optional
     createdAt: '', // optional
     description: null, // optional
-    googleSignals: [GoogleSignals.AnalyticsStorage], // optional
+    googleSignals: [PurposeUpdateRequestGoogleSignals.AnalyticsStorage], // optional
     idBody: '', // optional
     isActive: true, // optional
-    legalBasis: LegalBasis.Consent, // optional
+    legalBasis: PurposeUpdateRequestLegalBasis.Consent, // optional
     name: {
         "de": "Statistik",
         "en": "Statistics"
@@ -371,7 +371,7 @@ console.log(result);
 List the vendors, flagged when the catalogue is newer
 
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasisOverride } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, ConsentManagerVendorsListLegalBasisOverride } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -395,7 +395,7 @@ const result = await consentManagerRegistry.consentManagerVendorsList({
     transferBasis: 'EU-US Data Privacy Framework; standard contractual clauses', // optional
     registryKey: 'googleAnalytics', // optional
     logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=', // optional
-    legalBasisOverride: LegalBasisOverride.Consent, // optional
+    legalBasisOverride: ConsentManagerVendorsListLegalBasisOverride.Consent, // optional
     catalogKey: 'google-analytics', // optional
     catalogVersion: '2026.10.1', // optional
     position: 1, // optional
@@ -415,7 +415,7 @@ console.log(result);
 Declare a vendor
 
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasisOverride } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, VendorCreateRequestLegalBasisOverride } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -441,7 +441,7 @@ const result = await consentManagerRegistry.consentManagerVendorsCreate({
     hosts: ["www.google-analytics.com"], // optional
     id: '', // optional
     isActive: true, // optional
-    legalBasisOverride: LegalBasisOverride.LegitimateInterest, // optional
+    legalBasisOverride: VendorCreateRequestLegalBasisOverride.LegitimateInterest, // optional
     logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=', // optional
     position: 1, // optional
     privacyPolicyUrl: 'https://policies.google.com/privacy', // optional
@@ -507,7 +507,7 @@ console.log(result);
 Edit a vendor; its code is fixed
 
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasisOverride } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, VendorUpdateRequestLegalBasisOverride } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -533,7 +533,7 @@ const result = await consentManagerRegistry.consentManagerVendorsUpdate({
     hosts: ["www.google-analytics.com"], // optional
     idBody: '', // optional
     isActive: true, // optional
-    legalBasisOverride: LegalBasisOverride.LegitimateInterest, // optional
+    legalBasisOverride: VendorUpdateRequestLegalBasisOverride.LegitimateInterest, // optional
     logo: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciLz4=', // optional
     name: 'Google Analytics 4', // optional
     position: 1, // optional

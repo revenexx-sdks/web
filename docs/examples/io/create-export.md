@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Io, Format } from "@revenexx/sdk";
+import { Client, Io, CreateExportFormat } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await io.createExport({
     app: '',
     entity: '',
     vendor: '',
-    format: Format.Csv, // optional
+    format: CreateExportFormat.Csv, // optional
     profileId: '' // optional
 });
 

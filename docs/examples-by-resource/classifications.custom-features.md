@@ -5,7 +5,7 @@
 List own features
 
 ```javascript
-import { Client, ClassificationsCustomFeatures, DataType, ClassificationsCustomFeaturesListOrigin } from "@revenexx/sdk";
+import { Client, ClassificationsCustomFeatures, ClassificationsCustomFeaturesListDataType, ClassificationsCustomFeaturesListOrigin } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -20,7 +20,7 @@ const result = await classificationsCustomFeatures.classificationsCustomFeatures
     system: '', // optional
     classCode: '', // optional
     code: '', // optional
-    dataType: DataType.Select, // optional
+    dataType: ClassificationsCustomFeaturesListDataType.Select, // optional
     unit: '', // optional
     unitSymbol: '', // optional
     origin: ClassificationsCustomFeaturesListOrigin.Own, // optional
@@ -40,7 +40,7 @@ console.log(result);
 Add an own feature to a class
 
 ```javascript
-import { Client, ClassificationsCustomFeatures, DataType } from "@revenexx/sdk";
+import { Client, ClassificationsCustomFeatures, ClassificationsCustomFeaturesCreateDataType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -55,7 +55,7 @@ const result = await classificationsCustomFeatures.classificationsCustomFeatures
     code: 'X-FINISH',
     system: 'ETIM',
     allowedValues: [], // optional
-    dataType: DataType.Select, // optional
+    dataType: ClassificationsCustomFeaturesCreateDataType.Select, // optional
     labels: {
         "de": "Leuchte",
         "en": "Luminaire"
@@ -141,7 +141,7 @@ console.log(result);
 Change an own feature
 
 ```javascript
-import { Client, ClassificationsCustomFeatures, DataType } from "@revenexx/sdk";
+import { Client, ClassificationsCustomFeatures, ClassificationsCustomFeaturesUpdateDataType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -154,7 +154,7 @@ const classificationsCustomFeatures = new ClassificationsCustomFeatures(client);
 const result = await classificationsCustomFeatures.classificationsCustomFeaturesUpdate({
     id: '',
     allowedValues: [], // optional
-    dataType: DataType.Select, // optional
+    dataType: ClassificationsCustomFeaturesUpdateDataType.Select, // optional
     labels: {
         "de": "Leuchte",
         "en": "Luminaire"

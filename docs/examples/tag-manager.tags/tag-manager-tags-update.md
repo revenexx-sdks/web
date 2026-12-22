@@ -1,5 +1,5 @@
 ```javascript
-import { Client, TagManagerTags, TagManagerTagsCreateKind, Load } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerMarketingTagInputKind, TagManagerMarketingTagInputLoad } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,8 +17,8 @@ const result = await tagManagerTags.tagManagerTagsUpdate({
     description: '', // optional
     eventMap: {}, // optional
     isActive: true, // optional
-    kind: TagManagerTagsCreateKind.Registry, // optional
-    load: Load.Immediate, // optional
+    kind: TagManagerMarketingTagInputKind.Registry, // optional
+    load: TagManagerMarketingTagInputLoad.Immediate, // optional
     name: '', // optional
     purposeCode: '', // optional
     registryKey: '', // optional

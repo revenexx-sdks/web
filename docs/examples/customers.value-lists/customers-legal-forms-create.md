@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, LegalFormCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await customersValueLists.customersLegalFormsCreate({
         "en": "GmbH"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: LegalFormCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

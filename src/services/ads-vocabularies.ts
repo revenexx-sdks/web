@@ -39,29 +39,9 @@ export class AdsVocabularies {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Vocabulary>}
      */
-    adsVocabulariesGet(params: { name: string }): Promise<Models.Vocabulary>;
-    /**
-     *
-     * @param {string} name - e.g. conversion-states
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.Vocabulary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    adsVocabulariesGet(name: string): Promise<Models.Vocabulary>;
-    adsVocabulariesGet(
-        paramsOrFirst: { name: string } | string    
-    ): Promise<Models.Vocabulary> {
-        let params: { name: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string };
-        } else {
-            params = {
-                name: paramsOrFirst as string            
-            };
-        }
-        
-        const name = params.name;
+    adsVocabulariesGet(params: { name: string }): Promise<Models.Vocabulary> {
+        Client.onlyParams(arguments, ['name']);
+        const name = params?.name;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');

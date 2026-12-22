@@ -4,7 +4,7 @@ import type { Models } from '../models';
 
 import { VisitsListOrder } from '../enums/visits-list-order';
 import { VisitsListState } from '../enums/visits-list-state';
-import { ReportState } from '../enums/report-state';
+import { VisitsListReportState } from '../enums/visits-list-report-state';
 import { VisitsCheckInKind } from '../enums/visits-check-in-kind';
 
 export class Visits {
@@ -26,66 +26,24 @@ export class Visits {
      * @param {string} params.purpose - Only this purpose.
      * @param {string} params.outcome - Only this outcome.
      * @param {string} params.appointmentId - Only the visit of this appointment.
-     * @param {ReportState} params.reportState - Only this report state.
+     * @param {VisitsListReportState} params.reportState - Only this report state.
      * @param {string} params.visitDate - Only this day.
      * @throws {RevenexxException}
      * @returns {Promise<Models.VisitList>}
      */
-    visitsList(params?: { limit?: number, offset?: number, order?: VisitsListOrder, owner?: string, organizationId?: string, state?: VisitsListState, purpose?: string, outcome?: string, appointmentId?: string, reportState?: ReportState, visitDate?: string }): Promise<Models.VisitList>;
-    /**
-     * The visits the caller reaches, newest first.
-     *
-     * @param {number} limit - Page size (default 50, max 200).
-     * @param {number} offset - Row offset for pagination (default 0).
-     * @param {VisitsListOrder} order - Sort as column.asc or column.desc.
-     * @param {string} owner - Only this owner.
-     * @param {string} organizationId - Only this customer.
-     * @param {VisitsListState} state - Only this state.
-     * @param {string} purpose - Only this purpose.
-     * @param {string} outcome - Only this outcome.
-     * @param {string} appointmentId - Only the visit of this appointment.
-     * @param {ReportState} reportState - Only this report state.
-     * @param {string} visitDate - Only this day.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.VisitList>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsList(limit?: number, offset?: number, order?: VisitsListOrder, owner?: string, organizationId?: string, state?: VisitsListState, purpose?: string, outcome?: string, appointmentId?: string, reportState?: ReportState, visitDate?: string): Promise<Models.VisitList>;
-    visitsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: VisitsListOrder, owner?: string, organizationId?: string, state?: VisitsListState, purpose?: string, outcome?: string, appointmentId?: string, reportState?: ReportState, visitDate?: string } | number,
-        ...rest: [(number)?, (VisitsListOrder)?, (string)?, (string)?, (VisitsListState)?, (string)?, (string)?, (string)?, (ReportState)?, (string)?]    
-    ): Promise<Models.VisitList> {
-        let params: { limit?: number, offset?: number, order?: VisitsListOrder, owner?: string, organizationId?: string, state?: VisitsListState, purpose?: string, outcome?: string, appointmentId?: string, reportState?: ReportState, visitDate?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: VisitsListOrder, owner?: string, organizationId?: string, state?: VisitsListState, purpose?: string, outcome?: string, appointmentId?: string, reportState?: ReportState, visitDate?: string };
-        } else {
-            params = {
-                limit: paramsOrFirst as number,
-                offset: rest[0] as number,
-                order: rest[1] as VisitsListOrder,
-                owner: rest[2] as string,
-                organizationId: rest[3] as string,
-                state: rest[4] as VisitsListState,
-                purpose: rest[5] as string,
-                outcome: rest[6] as string,
-                appointmentId: rest[7] as string,
-                reportState: rest[8] as ReportState,
-                visitDate: rest[9] as string            
-            };
-        }
-        
-        const limit = params.limit;
-        const offset = params.offset;
-        const order = params.order;
-        const owner = params.owner;
-        const organizationId = params.organizationId;
-        const state = params.state;
-        const purpose = params.purpose;
-        const outcome = params.outcome;
-        const appointmentId = params.appointmentId;
-        const reportState = params.reportState;
-        const visitDate = params.visitDate;
+    visitsList(params?: { limit?: number, offset?: number, order?: VisitsListOrder, owner?: string, organizationId?: string, state?: VisitsListState, purpose?: string, outcome?: string, appointmentId?: string, reportState?: VisitsListReportState, visitDate?: string }): Promise<Models.VisitList> {
+        Client.onlyParams(arguments, ['limit', 'offset', 'order', 'owner', 'organizationId', 'state', 'purpose', 'outcome', 'appointmentId', 'reportState', 'visitDate']);
+        const limit = params?.limit;
+        const offset = params?.offset;
+        const order = params?.order;
+        const owner = params?.owner;
+        const organizationId = params?.organizationId;
+        const state = params?.state;
+        const purpose = params?.purpose;
+        const outcome = params?.outcome;
+        const appointmentId = params?.appointmentId;
+        const reportState = params?.reportState;
+        const visitDate = params?.visitDate;
 
 
         const apiPath = '/v1/visits/visits';
@@ -136,65 +94,19 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Visit>}
      */
-    visitsStart(params: { contacts: ({ contact_id: string; name?: string | null })[], purpose: string, appointmentId?: string, clientId?: string, organizationId?: string, owner?: string, placeLatitude?: number, placeLongitude?: number, startedAt?: string, visitDate?: string, idempotencyKey?: string }): Promise<Models.Visit>;
-    /**
-     * Records a visit at a customer in scope, from an appointment or unplanned, with a purpose from the tenant's list and at least one contact. The start time is stored only while the tenant records visit times.
-     *
-     * @param {({ contact_id: string; name?: string | null })[]} contacts - The contacts met; at least one.
-     * @param {string} purpose - A purpose from the tenant's value list.
-     * @param {string} appointmentId - The appointment it comes from.
-     * @param {string} clientId - A UUID the device made.
-     * @param {string} organizationId - The customer; taken from the appointment when absent.
-     * @param {string} owner - A Cockpit user may record for another person.
-     * @param {number} placeLatitude - Latitude of the place.
-     * @param {number} placeLongitude - Longitude of the place.
-     * @param {string} startedAt - When it started; default now.
-     * @param {string} visitDate - The day; default today.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.Visit>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsStart(contacts: ({ contact_id: string; name?: string | null })[], purpose: string, appointmentId?: string, clientId?: string, organizationId?: string, owner?: string, placeLatitude?: number, placeLongitude?: number, startedAt?: string, visitDate?: string, idempotencyKey?: string): Promise<Models.Visit>;
-    visitsStart(
-        paramsOrFirst: { contacts: ({ contact_id: string; name?: string | null })[], purpose: string, appointmentId?: string, clientId?: string, organizationId?: string, owner?: string, placeLatitude?: number, placeLongitude?: number, startedAt?: string, visitDate?: string, idempotencyKey?: string } | ({ contact_id: string; name?: string | null })[],
-        ...rest: [(string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<Models.Visit> {
-        let params: { contacts: ({ contact_id: string; name?: string | null })[], purpose: string, appointmentId?: string, clientId?: string, organizationId?: string, owner?: string, placeLatitude?: number, placeLongitude?: number, startedAt?: string, visitDate?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('contacts' in paramsOrFirst || 'purpose' in paramsOrFirst || 'appointmentId' in paramsOrFirst || 'clientId' in paramsOrFirst || 'organizationId' in paramsOrFirst || 'owner' in paramsOrFirst || 'placeLatitude' in paramsOrFirst || 'placeLongitude' in paramsOrFirst || 'startedAt' in paramsOrFirst || 'visitDate' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contacts: ({ contact_id: string; name?: string | null })[], purpose: string, appointmentId?: string, clientId?: string, organizationId?: string, owner?: string, placeLatitude?: number, placeLongitude?: number, startedAt?: string, visitDate?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                contacts: paramsOrFirst as ({ contact_id: string; name?: string | null })[],
-                purpose: rest[0] as string,
-                appointmentId: rest[1] as string,
-                clientId: rest[2] as string,
-                organizationId: rest[3] as string,
-                owner: rest[4] as string,
-                placeLatitude: rest[5] as number,
-                placeLongitude: rest[6] as number,
-                startedAt: rest[7] as string,
-                visitDate: rest[8] as string,
-                idempotencyKey: rest[9] as string            
-            };
-        }
-        
-        const contacts = params.contacts;
-        const purpose = params.purpose;
-        const appointmentId = params.appointmentId;
-        const clientId = params.clientId;
-        const organizationId = params.organizationId;
-        const owner = params.owner;
-        const placeLatitude = params.placeLatitude;
-        const placeLongitude = params.placeLongitude;
-        const startedAt = params.startedAt;
-        const visitDate = params.visitDate;
-        const idempotencyKey = params.idempotencyKey;
+    visitsStart(params: { contacts: ({ contact_id: string; name?: string | null })[], purpose: string, appointmentId?: string, clientId?: string, organizationId?: string, owner?: string, placeLatitude?: number, placeLongitude?: number, startedAt?: string, visitDate?: string, idempotencyKey?: string }): Promise<Models.Visit> {
+        Client.onlyParams(arguments, ['contacts', 'purpose', 'appointmentId', 'clientId', 'organizationId', 'owner', 'placeLatitude', 'placeLongitude', 'startedAt', 'visitDate', 'idempotencyKey']);
+        const contacts = params?.contacts;
+        const purpose = params?.purpose;
+        const appointmentId = params?.appointmentId;
+        const clientId = params?.clientId;
+        const organizationId = params?.organizationId;
+        const owner = params?.owner;
+        const placeLatitude = params?.placeLatitude;
+        const placeLongitude = params?.placeLongitude;
+        const startedAt = params?.startedAt;
+        const visitDate = params?.visitDate;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof contacts === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contacts"');
@@ -260,30 +172,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Visit>}
      */
-    visitsGet(params: { id: string }): Promise<Models.Visit>;
-    /**
-     * One visit in reach.
-     *
-     * @param {string} id - The visit.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.Visit>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsGet(id: string): Promise<Models.Visit>;
-    visitsGet(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<Models.Visit> {
-        let params: { id: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string            
-            };
-        }
-        
-        const id = params.id;
+    visitsGet(params: { id: string }): Promise<Models.Visit> {
+        Client.onlyParams(arguments, ['id']);
+        const id = params?.id;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -318,41 +209,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Visit>}
      */
-    visitsCancel(params: { id: string, reason?: string, idempotencyKey?: string }): Promise<Models.Visit>;
-    /**
-     * Cancels a visit opened by mistake; refused once its report is submitted.
-     *
-     * @param {string} id - The visit.
-     * @param {string} reason - Why.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.Visit>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsCancel(id: string, reason?: string, idempotencyKey?: string): Promise<Models.Visit>;
-    visitsCancel(
-        paramsOrFirst: { id: string, reason?: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (string)?]    
-    ): Promise<Models.Visit> {
-        let params: { id: string, reason?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, reason?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                reason: rest[0] as string,
-                idempotencyKey: rest[1] as string            
-            };
-        }
-        
-        const id = params.id;
-        const reason = params.reason;
-        const idempotencyKey = params.idempotencyKey;
+    visitsCancel(params: { id: string, reason?: string, idempotencyKey?: string }): Promise<Models.Visit> {
+        Client.onlyParams(arguments, ['id', 'reason', 'idempotencyKey']);
+        const id = params?.id;
+        const reason = params?.reason;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -388,30 +249,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.CheckInList>}
      */
-    visitsCheckInsList(params: { id: string }): Promise<Models.CheckInList>;
-    /**
-     * Visible to the person, a manager whose team scope covers them, and Cockpit users; anybody else reads 404.
-     *
-     * @param {string} id - The visit.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.CheckInList>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsCheckInsList(id: string): Promise<Models.CheckInList>;
-    visitsCheckInsList(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<Models.CheckInList> {
-        let params: { id: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string            
-            };
-        }
-        
-        const id = params.id;
+    visitsCheckInsList(params: { id: string }): Promise<Models.CheckInList> {
+        Client.onlyParams(arguments, ['id']);
+        const id = params?.id;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -451,56 +291,16 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.CheckIn>}
      */
-    visitsCheckIn(params: { id: string, kind: VisitsCheckInKind, accuracyM?: number, at?: string, clientId?: string, latitude?: number, longitude?: number, idempotencyKey?: string }): Promise<Models.CheckIn>;
-    /**
-     * One tap on arrival or on leaving, by the visit's owner, with at most one location. What is stored follows the recording policy: nothing while check-in is off (409), the time only, or one location — as coordinates, or only whether the person was near the customer. Publishes no event.
-     *
-     * @param {string} id - The visit.
-     * @param {VisitsCheckInKind} kind - Arrival or departure.
-     * @param {number} accuracyM - Accuracy in metres.
-     * @param {string} at - When; default now.
-     * @param {string} clientId - A UUID the device made.
-     * @param {number} latitude - Latitude of the one location.
-     * @param {number} longitude - Longitude of the one location.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.CheckIn>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsCheckIn(id: string, kind: VisitsCheckInKind, accuracyM?: number, at?: string, clientId?: string, latitude?: number, longitude?: number, idempotencyKey?: string): Promise<Models.CheckIn>;
-    visitsCheckIn(
-        paramsOrFirst: { id: string, kind: VisitsCheckInKind, accuracyM?: number, at?: string, clientId?: string, latitude?: number, longitude?: number, idempotencyKey?: string } | string,
-        ...rest: [(VisitsCheckInKind)?, (number)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<Models.CheckIn> {
-        let params: { id: string, kind: VisitsCheckInKind, accuracyM?: number, at?: string, clientId?: string, latitude?: number, longitude?: number, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, kind: VisitsCheckInKind, accuracyM?: number, at?: string, clientId?: string, latitude?: number, longitude?: number, idempotencyKey?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                kind: rest[0] as VisitsCheckInKind,
-                accuracyM: rest[1] as number,
-                at: rest[2] as string,
-                clientId: rest[3] as string,
-                latitude: rest[4] as number,
-                longitude: rest[5] as number,
-                idempotencyKey: rest[6] as string            
-            };
-        }
-        
-        const id = params.id;
-        const kind = params.kind;
-        const accuracyM = params.accuracyM;
-        const at = params.at;
-        const clientId = params.clientId;
-        const latitude = params.latitude;
-        const longitude = params.longitude;
-        const idempotencyKey = params.idempotencyKey;
+    visitsCheckIn(params: { id: string, kind: VisitsCheckInKind, accuracyM?: number, at?: string, clientId?: string, latitude?: number, longitude?: number, idempotencyKey?: string }): Promise<Models.CheckIn> {
+        Client.onlyParams(arguments, ['id', 'kind', 'accuracyM', 'at', 'clientId', 'latitude', 'longitude', 'idempotencyKey']);
+        const id = params?.id;
+        const kind = params?.kind;
+        const accuracyM = params?.accuracyM;
+        const at = params?.at;
+        const clientId = params?.clientId;
+        const latitude = params?.latitude;
+        const longitude = params?.longitude;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -561,44 +361,12 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.Visit>}
      */
-    visitsComplete(params: { id: string, endedAt?: string, outcome?: string, idempotencyKey?: string }): Promise<Models.Visit>;
-    /**
-     * Completes an open visit with an outcome; marks its appointment done; publishes visit.completed without times or places. Refused with 409 report_required while the tenant requires a submitted report.
-     *
-     * @param {string} id - The visit.
-     * @param {string} endedAt - When it ended; default now.
-     * @param {string} outcome - An outcome from the tenant's value list.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.Visit>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsComplete(id: string, endedAt?: string, outcome?: string, idempotencyKey?: string): Promise<Models.Visit>;
-    visitsComplete(
-        paramsOrFirst: { id: string, endedAt?: string, outcome?: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?]    
-    ): Promise<Models.Visit> {
-        let params: { id: string, endedAt?: string, outcome?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, endedAt?: string, outcome?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                endedAt: rest[0] as string,
-                outcome: rest[1] as string,
-                idempotencyKey: rest[2] as string            
-            };
-        }
-        
-        const id = params.id;
-        const endedAt = params.endedAt;
-        const outcome = params.outcome;
-        const idempotencyKey = params.idempotencyKey;
+    visitsComplete(params: { id: string, endedAt?: string, outcome?: string, idempotencyKey?: string }): Promise<Models.Visit> {
+        Client.onlyParams(arguments, ['id', 'endedAt', 'outcome', 'idempotencyKey']);
+        const id = params?.id;
+        const endedAt = params?.endedAt;
+        const outcome = params?.outcome;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');

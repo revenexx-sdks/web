@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasis, GoogleSignals } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, PurposeCreateRequestLegalBasis, PurposeCreateRequestGoogleSignals } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,14 +11,14 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 
 const result = await consentManagerRegistry.consentManagerPurposesCreate({
     code: 'statistics',
-    legalBasis: LegalBasis.Consent,
+    legalBasis: PurposeCreateRequestLegalBasis.Consent,
     name: {
         "de": "Statistik",
         "en": "Statistics"
     },
     createdAt: '', // optional
     description: null, // optional
-    googleSignals: [GoogleSignals.AnalyticsStorage], // optional
+    googleSignals: [PurposeCreateRequestGoogleSignals.AnalyticsStorage], // optional
     id: '', // optional
     isActive: true, // optional
     position: 1, // optional

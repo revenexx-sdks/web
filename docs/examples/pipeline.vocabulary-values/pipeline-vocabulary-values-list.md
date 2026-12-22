@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PipelineVocabularyValues, Vocabulary } from "@revenexx/sdk";
+import { Client, PipelineVocabularyValues, PipelineVocabularyValuesListVocabulary } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const pipelineVocabularyValues = new PipelineVocabularyValues(client);
 
 const result = await pipelineVocabularyValues.pipelineVocabularyValuesList({
-    vocabulary: Vocabulary.LostReasons // optional
+    vocabulary: PipelineVocabularyValuesListVocabulary.LostReasons // optional
 });
 
 console.log(result);

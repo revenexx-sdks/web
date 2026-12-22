@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Carts, Name } from "@revenexx/sdk";
+import { Client, Carts, CartsVocabulariesGetName } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const carts = new Carts(client);
 
 const result = await carts.cartsVocabulariesGet({
-    name: Name.Ioapplymodes
+    name: CartsVocabulariesGetName.Ioapplymodes
 });
 
 console.log(result);

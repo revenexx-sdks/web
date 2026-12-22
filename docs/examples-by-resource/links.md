@@ -25,7 +25,7 @@ console.log(result);
 Change a host's link settings
 
 ```javascript
-import { Client, Links, CodeAlphabet, UnknownPath } from "@revenexx/sdk";
+import { Client, Links, LinksHostSettingsCodeAlphabet, LinksHostSettingsUnknownPath } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -37,11 +37,11 @@ const links = new Links(client);
 
 const result = await links.linksHostUpdate({
     host: '',
-    codeAlphabet: CodeAlphabet.PrintSafe, // optional
+    codeAlphabet: LinksHostSettingsCodeAlphabet.PrintSafe, // optional
     codeCaseSensitive: true, // optional
     codeLength: 4, // optional
     rootRedirect: '', // optional
-    unknownPath: UnknownPath.RedirectRoot // optional
+    unknownPath: LinksHostSettingsUnknownPath.RedirectRoot // optional
 });
 
 console.log(result);
@@ -77,7 +77,7 @@ console.log(result);
 Create a link on one of the tenant's hosts
 
 ```javascript
-import { Client, Links, LinksLinkStoreKind, Match, RedirectStatus, LinksLinkStoreStatus } from "@revenexx/sdk";
+import { Client, Links, LinkInputKind, LinkInputMatch, LinkInputRedirectStatus, LinkInputStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -91,12 +91,12 @@ const result = await links.linksLinkStore({
     campaignId: '', // optional
     expiresAt: '2026-01-01T12:00:00Z', // optional
     host: '', // optional
-    kind: LinksLinkStoreKind.Short, // optional
-    match: Match.Exact, // optional
+    kind: LinkInputKind.Short, // optional
+    match: LinkInputMatch.Exact, // optional
     passQuery: true, // optional
     path: '', // optional
-    redirectStatus: RedirectStatus._301, // optional
-    status: LinksLinkStoreStatus.Active, // optional
+    redirectStatus: LinkInputRedirectStatus._301, // optional
+    status: LinkInputStatus.Active, // optional
     tags: [], // optional
     targets: [], // optional
     title: '' // optional
@@ -154,7 +154,7 @@ console.log(result);
 Change a link
 
 ```javascript
-import { Client, Links, LinksLinkStoreKind, Match, RedirectStatus, LinksLinkStoreStatus } from "@revenexx/sdk";
+import { Client, Links, LinkInputKind, LinkInputMatch, LinkInputRedirectStatus, LinkInputStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -169,12 +169,12 @@ const result = await links.linksLinkUpdate({
     campaignId: '', // optional
     expiresAt: '2026-01-01T12:00:00Z', // optional
     host: '', // optional
-    kind: LinksLinkStoreKind.Short, // optional
-    match: Match.Exact, // optional
+    kind: LinkInputKind.Short, // optional
+    match: LinkInputMatch.Exact, // optional
     passQuery: true, // optional
     path: '', // optional
-    redirectStatus: RedirectStatus._301, // optional
-    status: LinksLinkStoreStatus.Active, // optional
+    redirectStatus: LinkInputRedirectStatus._301, // optional
+    status: LinkInputStatus.Active, // optional
     tags: [], // optional
     targets: [], // optional
     title: '' // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Apps, Runtime, Scopes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateRuntime, AppsCreateScopes, AppsCreateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const apps = new Apps(client);
 const result = await apps.appsCreate({
     functionId: '',
     name: '',
-    runtime: Runtime.Node18_0,
+    runtime: AppsCreateRuntime.Node18_0,
     commands: 'npm install', // optional
     enabled: true, // optional
     entrypoint: 'src/main.js', // optional
@@ -25,11 +25,11 @@ const result = await apps.appsCreate({
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
     schedule: '0 3 * * *', // optional
-    scopes: [Scopes.SessionsWrite], // optional
+    scopes: [AppsCreateScopes.SessionsWrite], // optional
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: AppsCreateVcsTriggerMode.Push // optional
 });
 
 console.log(result);

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Products, ProductsCopyParts } from "@revenexx/sdk";
+import { Client, Products, ProductCopyRequestParts } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const products = new Products(client);
 const result = await products.productsCopy({
     id: '',
     sku: 'ACME-4712-BLK',
-    parts: [ProductsCopyParts.Attributes, ProductsCopyParts.Images], // optional
+    parts: [ProductCopyRequestParts.Attributes, ProductCopyRequestParts.Images], // optional
     idempotencyKey: '' // optional
 });
 

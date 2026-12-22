@@ -34,74 +34,22 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionAvailability>}
      */
-    promotionsEvaluationAvailable(params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string }): Promise<Models.PromotionAvailability>;
-    /**
-     * A different question from what a cart is owed: a shop that can only answer the second can only tell a buyer about a discount after they have earned it. With a cart, each promotion states how far away it is — "12 euro more" is the sentence that raises an order value. A promotion needing a code is listed as needing one, and no code appears in the answer.
-     *
-     * @param {string} currency - The three-letter currency the cart is stated in. A promotion in another currency is skipped rather than converted.
-     * @param {string} channel - The sales channel.
-     * @param {string} contactId - The person buying.
-     * @param {number} itemCount - Units in the cart, for a quantity condition. Derived from the lines when absent.
-     * @param {Models.PricedCartLine[]} lines - The priced cart lines. At most 500.
-     * @param {string} market - The market the call is for. Also taken from the x-revenexx-market header.
-     * @param {string} organizationId - The company they buy for.
-     * @param {number} paymentFee - The payment fee, so an effect can reduce it.
-     * @param {number} precision - Decimals every derived amount is rounded to. Follows the tenant price policy.
-     * @param {string} rounding - How a fraction of a cent is rounded: half_up, half_even, up or down.
-     * @param {number} shipping - The freight cost, so an effect can reduce it.
-     * @param {number} subtotal - The goods value before any promotion. Derived from the lines when absent.
-     * @param {boolean} taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.PromotionAvailability>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    promotionsEvaluationAvailable(currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string): Promise<Models.PromotionAvailability>;
-    promotionsEvaluationAvailable(
-        paramsOrFirst: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string)?, (number)?, (number)?, (boolean)?, (string)?]    
-    ): Promise<Models.PromotionAvailability> {
-        let params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
-        } else {
-            params = {
-                currency: paramsOrFirst as string,
-                channel: rest[0] as string,
-                contactId: rest[1] as string,
-                itemCount: rest[2] as number,
-                lines: rest[3] as Models.PricedCartLine[],
-                market: rest[4] as string,
-                organizationId: rest[5] as string,
-                paymentFee: rest[6] as number,
-                precision: rest[7] as number,
-                rounding: rest[8] as string,
-                shipping: rest[9] as number,
-                subtotal: rest[10] as number,
-                taxIncluded: rest[11] as boolean,
-                idempotencyKey: rest[12] as string            
-            };
-        }
-        
-        const currency = params.currency;
-        const channel = params.channel;
-        const contactId = params.contactId;
-        const itemCount = params.itemCount;
-        const lines = params.lines;
-        const market = params.market;
-        const organizationId = params.organizationId;
-        const paymentFee = params.paymentFee;
-        const precision = params.precision;
-        const rounding = params.rounding;
-        const shipping = params.shipping;
-        const subtotal = params.subtotal;
-        const taxIncluded = params.taxIncluded;
-        const idempotencyKey = params.idempotencyKey;
+    promotionsEvaluationAvailable(params: { currency: string, channel?: string, contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string }): Promise<Models.PromotionAvailability> {
+        Client.onlyParams(arguments, ['currency', 'channel', 'contactId', 'itemCount', 'lines', 'market', 'organizationId', 'paymentFee', 'precision', 'rounding', 'shipping', 'subtotal', 'taxIncluded', 'idempotencyKey']);
+        const currency = params?.currency;
+        const channel = params?.channel;
+        const contactId = params?.contactId;
+        const itemCount = params?.itemCount;
+        const lines = params?.lines;
+        const market = params?.market;
+        const organizationId = params?.organizationId;
+        const paymentFee = params?.paymentFee;
+        const precision = params?.precision;
+        const rounding = params?.rounding;
+        const shipping = params?.shipping;
+        const subtotal = params?.subtotal;
+        const taxIncluded = params?.taxIncluded;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof currency === 'undefined') {
             throw new RevenexxException('Missing required parameter: "currency"');
@@ -179,41 +127,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionCodeCheck>}
      */
-    promotionsEvaluationCheckCode(params: { code: string, contactId?: string, idempotencyKey?: string }): Promise<Models.PromotionCodeCheck>;
-    /**
-     * A landing page shows an offer before a buyer has added anything, and should not have to invent a cart to find out whether it is still live. The answer never says WHO a code belongs to — the address is reachable by anyone who can guess a code, and one that answered with a customer name would be a data leak with a search box.
-     *
-     * @param {string} code - The code to check.
-     * @param {string} contactId - Who is asking, so a code held for them is reported as usable.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.PromotionCodeCheck>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    promotionsEvaluationCheckCode(code: string, contactId?: string, idempotencyKey?: string): Promise<Models.PromotionCodeCheck>;
-    promotionsEvaluationCheckCode(
-        paramsOrFirst: { code: string, contactId?: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (string)?]    
-    ): Promise<Models.PromotionCodeCheck> {
-        let params: { code: string, contactId?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { code: string, contactId?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                code: paramsOrFirst as string,
-                contactId: rest[0] as string,
-                idempotencyKey: rest[1] as string            
-            };
-        }
-        
-        const code = params.code;
-        const contactId = params.contactId;
-        const idempotencyKey = params.idempotencyKey;
+    promotionsEvaluationCheckCode(params: { code: string, contactId?: string, idempotencyKey?: string }): Promise<Models.PromotionCodeCheck> {
+        Client.onlyParams(arguments, ['code', 'contactId', 'idempotencyKey']);
+        const code = params?.code;
+        const contactId = params?.contactId;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof code === 'undefined') {
             throw new RevenexxException('Missing required parameter: "code"');
@@ -271,80 +189,24 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionEvaluation>}
      */
-    promotionsEvaluationEvaluate(params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string }): Promise<Models.PromotionEvaluation>;
-    /**
-     * THE promotion call, and the designated override point. A priced cart goes in; a list of attributed effects comes out, each naming the promotion behind it and the amount it takes off. It writes nothing, so a storefront may call it on every keystroke, and it prices nothing, so a line with no resolved unit price is refused rather than guessed at. Promotions that matched and lost are named with the reason, unless the tenant switched disclosure off. The answer carries the policy it was computed under, so a discount can be re-derived from its own payload.
-     *
-     * @param {string} currency - The three-letter currency the cart is stated in. A promotion in another currency is skipped rather than converted.
-     * @param {string} channel - The sales channel.
-     * @param {string[]} codes - Codes the buyer entered. Matched trimmed and case-insensitively unless the tenant made codes case-sensitive.
-     * @param {string} contactId - The person buying.
-     * @param {number} itemCount - Units in the cart, for a quantity condition. Derived from the lines when absent.
-     * @param {Models.PricedCartLine[]} lines - The priced cart lines. At most 500.
-     * @param {string} market - The market the call is for. Also taken from the x-revenexx-market header.
-     * @param {string} organizationId - The company they buy for.
-     * @param {number} paymentFee - The payment fee, so an effect can reduce it.
-     * @param {number} precision - Decimals every derived amount is rounded to. Follows the tenant price policy.
-     * @param {string[]} previewPromotionIds - Promotions to evaluate although they are not live — a merchant testing a drafted offer against a real cart. Nothing about them is changed.
-     * @param {string} rounding - How a fraction of a cent is rounded: half_up, half_even, up or down.
-     * @param {number} shipping - The freight cost, so an effect can reduce it.
-     * @param {number} subtotal - The goods value before any promotion. Derived from the lines when absent.
-     * @param {boolean} taxIncluded - Whether the prices are gross. A net discount subtracted from a gross line is wrong by exactly the tax rate.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.PromotionEvaluation>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    promotionsEvaluationEvaluate(currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string): Promise<Models.PromotionEvaluation>;
-    promotionsEvaluationEvaluate(
-        paramsOrFirst: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (string[])?, (string)?, (number)?, (Models.PricedCartLine[])?, (string)?, (string)?, (number)?, (number)?, (string[])?, (string)?, (number)?, (number)?, (boolean)?, (string)?]    
-    ): Promise<Models.PromotionEvaluation> {
-        let params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string };
-        } else {
-            params = {
-                currency: paramsOrFirst as string,
-                channel: rest[0] as string,
-                codes: rest[1] as string[],
-                contactId: rest[2] as string,
-                itemCount: rest[3] as number,
-                lines: rest[4] as Models.PricedCartLine[],
-                market: rest[5] as string,
-                organizationId: rest[6] as string,
-                paymentFee: rest[7] as number,
-                precision: rest[8] as number,
-                previewPromotionIds: rest[9] as string[],
-                rounding: rest[10] as string,
-                shipping: rest[11] as number,
-                subtotal: rest[12] as number,
-                taxIncluded: rest[13] as boolean,
-                idempotencyKey: rest[14] as string            
-            };
-        }
-        
-        const currency = params.currency;
-        const channel = params.channel;
-        const codes = params.codes;
-        const contactId = params.contactId;
-        const itemCount = params.itemCount;
-        const lines = params.lines;
-        const market = params.market;
-        const organizationId = params.organizationId;
-        const paymentFee = params.paymentFee;
-        const precision = params.precision;
-        const previewPromotionIds = params.previewPromotionIds;
-        const rounding = params.rounding;
-        const shipping = params.shipping;
-        const subtotal = params.subtotal;
-        const taxIncluded = params.taxIncluded;
-        const idempotencyKey = params.idempotencyKey;
+    promotionsEvaluationEvaluate(params: { currency: string, channel?: string, codes?: string[], contactId?: string, itemCount?: number, lines?: Models.PricedCartLine[], market?: string, organizationId?: string, paymentFee?: number, precision?: number, previewPromotionIds?: string[], rounding?: string, shipping?: number, subtotal?: number, taxIncluded?: boolean, idempotencyKey?: string }): Promise<Models.PromotionEvaluation> {
+        Client.onlyParams(arguments, ['currency', 'channel', 'codes', 'contactId', 'itemCount', 'lines', 'market', 'organizationId', 'paymentFee', 'precision', 'previewPromotionIds', 'rounding', 'shipping', 'subtotal', 'taxIncluded', 'idempotencyKey']);
+        const currency = params?.currency;
+        const channel = params?.channel;
+        const codes = params?.codes;
+        const contactId = params?.contactId;
+        const itemCount = params?.itemCount;
+        const lines = params?.lines;
+        const market = params?.market;
+        const organizationId = params?.organizationId;
+        const paymentFee = params?.paymentFee;
+        const precision = params?.precision;
+        const previewPromotionIds = params?.previewPromotionIds;
+        const rounding = params?.rounding;
+        const shipping = params?.shipping;
+        const subtotal = params?.subtotal;
+        const taxIncluded = params?.taxIncluded;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof currency === 'undefined') {
             throw new RevenexxException('Missing required parameter: "currency"');
@@ -423,34 +285,10 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionProductMarks>}
      */
-    promotionsEvaluationProducts(params?: { skus?: string, productIds?: string }): Promise<Models.PromotionProductMarks>;
-    /**
-     * The read a product page, a listing tile and a cart line make: for each SKU or product id, the promotions running now that mark it — by naming it, or through an effect that selects it — with their label, name and end. Only offers every shopper can get are named: a promotion that needs a code, names a channel, segment, role or market, or asks about the buyer is left out, because this answer is cached for the tenant, not the buyer. A "while in stock" promotion leaves out a product inventories reports with nothing available. Writes nothing and prices nothing; whether a promotion actually reduces a price is `POST /promotions/evaluate`. Answered from the gateway cache for up to five minutes.
-     *
-     * @param {string} skus - Comma-separated SKUs. At most 200.
-     * @param {string} productIds - Comma-separated product ids. At most 200.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.PromotionProductMarks>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    promotionsEvaluationProducts(skus?: string, productIds?: string): Promise<Models.PromotionProductMarks>;
-    promotionsEvaluationProducts(
-        paramsOrFirst?: { skus?: string, productIds?: string } | string,
-        ...rest: [(string)?]    
-    ): Promise<Models.PromotionProductMarks> {
-        let params: { skus?: string, productIds?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { skus?: string, productIds?: string };
-        } else {
-            params = {
-                skus: paramsOrFirst as string,
-                productIds: rest[0] as string            
-            };
-        }
-        
-        const skus = params.skus;
-        const productIds = params.productIds;
+    promotionsEvaluationProducts(params?: { skus?: string, productIds?: string }): Promise<Models.PromotionProductMarks> {
+        Client.onlyParams(arguments, ['skus', 'productIds']);
+        const skus = params?.skus;
+        const productIds = params?.productIds;
 
 
         const apiPath = '/v1/promotions/products';
@@ -501,29 +339,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.PromotionVocabulary>}
      */
-    promotionsEvaluationVocabulary(params: { name: string }): Promise<Models.PromotionVocabulary>;
-    /**
-     *
-     * @param {string} name - The vocabulary name, as the list answers it.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.PromotionVocabulary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    promotionsEvaluationVocabulary(name: string): Promise<Models.PromotionVocabulary>;
-    promotionsEvaluationVocabulary(
-        paramsOrFirst: { name: string } | string    
-    ): Promise<Models.PromotionVocabulary> {
-        let params: { name: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string };
-        } else {
-            params = {
-                name: paramsOrFirst as string            
-            };
-        }
-        
-        const name = params.name;
+    promotionsEvaluationVocabulary(params: { name: string }): Promise<Models.PromotionVocabulary> {
+        Client.onlyParams(arguments, ['name']);
+        const name = params?.name;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');

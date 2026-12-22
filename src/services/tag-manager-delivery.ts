@@ -41,30 +41,9 @@ export class TagManagerDelivery {
      * @throws {RevenexxException}
      * @returns {Promise<Models.TagManagerContainer>}
      */
-    tagManagerDeliveryPreview(params: { token: string }): Promise<Models.TagManagerContainer>;
-    /**
-     * The unpublished draft, built now, for a valid preview token. Never cached. An unknown and an expired token are answered alike, with 404.
-     *
-     * @param {string} token - The preview token.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.TagManagerContainer>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    tagManagerDeliveryPreview(token: string): Promise<Models.TagManagerContainer>;
-    tagManagerDeliveryPreview(
-        paramsOrFirst: { token: string } | string    
-    ): Promise<Models.TagManagerContainer> {
-        let params: { token: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { token: string };
-        } else {
-            params = {
-                token: paramsOrFirst as string            
-            };
-        }
-        
-        const token = params.token;
+    tagManagerDeliveryPreview(params: { token: string }): Promise<Models.TagManagerContainer> {
+        Client.onlyParams(arguments, ['token']);
+        const token = params?.token;
 
         if (typeof token === 'undefined') {
             throw new RevenexxException('Missing required parameter: "token"');

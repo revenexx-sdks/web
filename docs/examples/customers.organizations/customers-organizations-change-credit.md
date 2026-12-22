@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersOrganizations, CustomersOrganizationsChangeCreditReason, CreditLimitMode } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, OrganizationChangeCreditRequestReason, OrganizationChangeCreditRequestCreditLimitMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,9 +11,9 @@ const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersOrganizationsChangeCredit({
     id: '',
-    reason: CustomersOrganizationsChangeCreditReason.RatingChanged,
+    reason: OrganizationChangeCreditRequestReason.RatingChanged,
     creditLimit: 9.99, // optional
-    creditLimitMode: CreditLimitMode.Unset, // optional
+    creditLimitMode: OrganizationChangeCreditRequestCreditLimitMode.Unset, // optional
     note: '', // optional
     idempotencyKey: '' // optional
 });

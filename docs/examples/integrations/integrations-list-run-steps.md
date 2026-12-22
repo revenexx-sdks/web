@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, IncludePayloads } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsListRunStepsIncludePayloads } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsListRunSteps({
     workflowId: '',
     runId: '',
-    includePayloads: IncludePayloads.True // optional
+    includePayloads: IntegrationsListRunStepsIncludePayloads.True // optional
 });
 
 console.log(result);

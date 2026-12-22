@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, PromotionsCopyParts } from "@revenexx/sdk";
+import { Client, Promotions, PromotionCopyRequestParts } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const promotions = new Promotions(client);
 const result = await promotions.promotionsCopy({
     id: '',
     code: '',
-    parts: [PromotionsCopyParts.Conditions], // optional
+    parts: [PromotionCopyRequestParts.Conditions], // optional
     idempotencyKey: '' // optional
 });
 

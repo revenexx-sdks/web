@@ -5,7 +5,7 @@
 List manufacturers
 
 ```javascript
-import { Client, ProductsManufacturers, ProductsListTrashed } from "@revenexx/sdk";
+import { Client, ProductsManufacturers, ProductsTrashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await productsManufacturers.productsManufacturersList({
     limit: 1, // optional
     offset: 1, // optional
     order: 'created_at.desc', // optional
-    trashed: ProductsListTrashed.Only, // optional
+    trashed: ProductsTrashed.Only, // optional
     id: '', // optional
     code: 'paul_horn', // optional
     name: 'Paul Horn', // optional

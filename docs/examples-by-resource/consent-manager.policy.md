@@ -25,7 +25,7 @@ console.log(result);
 Save the banner draft for this market
 
 ```javascript
-import { Client, ConsentManagerPolicy, Layout } from "@revenexx/sdk";
+import { Client, ConsentManagerPolicy, BannerDraftUpdateRequestLayout } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -37,7 +37,7 @@ const consentManagerPolicy = new ConsentManagerPolicy(client);
 
 const result = await consentManagerPolicy.consentManagerBannerUpdate({
     imprintUrl: '/impressum', // optional
-    layout: Layout.Box, // optional
+    layout: BannerDraftUpdateRequestLayout.Box, // optional
     privacyUrl: '/datenschutz', // optional
     texts: {}, // optional
     idempotencyKey: '' // optional
@@ -51,7 +51,7 @@ console.log(result);
 Save one banner draft by its id
 
 ```javascript
-import { Client, ConsentManagerPolicy, Layout } from "@revenexx/sdk";
+import { Client, ConsentManagerPolicy, BannerDraftUpdateByIdRequestLayout } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -66,7 +66,7 @@ const result = await consentManagerPolicy.consentManagerBannerUpdateById({
     createdAt: '', // optional
     idBody: '', // optional
     imprintUrl: '/impressum', // optional
-    layout: Layout.Box, // optional
+    layout: BannerDraftUpdateByIdRequestLayout.Box, // optional
     market: 'de', // optional
     privacyUrl: '/datenschutz', // optional
     texts: {}, // optional

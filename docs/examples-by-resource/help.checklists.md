@@ -30,7 +30,7 @@ console.log(result);
 Create an item
 
 ```javascript
-import { Client, HelpChecklists, DoneWhen } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpItemWriteDoneWhen } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -43,7 +43,7 @@ const helpChecklists = new HelpChecklists(client);
 const result = await helpChecklists.helpChecklistsItemsCreate({
     checklistId: '',
     title: {},
-    doneWhen: DoneWhen.TourCompleted, // optional
+    doneWhen: HelpItemWriteDoneWhen.TourCompleted, // optional
     path: '', // optional
     position: 1, // optional
     tourId: '', // optional
@@ -103,7 +103,7 @@ console.log(result);
 Change an item
 
 ```javascript
-import { Client, HelpChecklists, DoneWhen } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpItemChangeDoneWhen } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -116,7 +116,7 @@ const helpChecklists = new HelpChecklists(client);
 const result = await helpChecklists.helpChecklistsItemsUpdate({
     id: '',
     checklistId: '', // optional
-    doneWhen: DoneWhen.TourCompleted, // optional
+    doneWhen: HelpItemChangeDoneWhen.TourCompleted, // optional
     path: '', // optional
     position: 1, // optional
     title: {}, // optional
@@ -132,7 +132,7 @@ console.log(result);
 List checklists
 
 ```javascript
-import { Client, HelpChecklists, HelpAnchorsListSurface, HelpArticlesListStatus } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpSurface, HelpStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -143,8 +143,8 @@ const client = new Client()
 const helpChecklists = new HelpChecklists(client);
 
 const result = await helpChecklists.helpChecklistsList({
-    surface: HelpAnchorsListSurface.Shop, // optional
-    status: HelpArticlesListStatus.Draft, // optional
+    surface: HelpSurface.Shop, // optional
+    status: HelpStatus.Draft, // optional
     key: '', // optional
     limit: 1, // optional
     offset: 1, // optional
@@ -159,7 +159,7 @@ console.log(result);
 Create a checklist
 
 ```javascript
-import { Client, HelpChecklists, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpChecklistWriteSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -172,7 +172,7 @@ const helpChecklists = new HelpChecklists(client);
 const result = await helpChecklists.helpChecklistsCreate({
     key: '',
     title: {},
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpChecklistWriteSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 
@@ -229,7 +229,7 @@ console.log(result);
 Change a checklist
 
 ```javascript
-import { Client, HelpChecklists, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpChecklistChangeSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -242,7 +242,7 @@ const helpChecklists = new HelpChecklists(client);
 const result = await helpChecklists.helpChecklistsUpdate({
     id: '',
     key: '', // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpChecklistChangeSurface.Shop, // optional
     title: {}, // optional
     idempotencyKey: '' // optional
 });

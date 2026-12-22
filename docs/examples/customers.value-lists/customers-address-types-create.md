@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, AddressTypeRowCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await customersValueLists.customersAddressTypesCreate({
         "en": "Shipping address"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: AddressTypeRowCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

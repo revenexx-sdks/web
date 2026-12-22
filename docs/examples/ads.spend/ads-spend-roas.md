@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AdsSpend, Model } from "@revenexx/sdk";
+import { Client, AdsSpend, AdsSpendRoasModel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const adsSpend = new AdsSpend(client);
 
 const result = await adsSpend.adsSpendRoas({
     campaignId: '',
-    model: Model.FirstTouch // optional
+    model: AdsSpendRoasModel.FirstTouch // optional
 });
 
 console.log(result);

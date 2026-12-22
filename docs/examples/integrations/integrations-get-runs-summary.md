@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, IntegrationsListTenantRunsStatus, TriggerType, Sort, Direction } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsStatus, IntegrationsTriggerType, IntegrationsSort, IntegrationsDirection } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,16 +10,16 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsGetRunsSummary({
-    status: [IntegrationsListTenantRunsStatus.Pending], // optional
+    status: [IntegrationsStatus.Pending], // optional
     workflowId: 1, // optional
     since: '', // optional
     until: '', // optional
     page: 1, // optional
     perPage: 1, // optional
-    triggerType: TriggerType.Manual, // optional
+    triggerType: IntegrationsTriggerType.Manual, // optional
     search: '', // optional
-    sort: Sort.CreatedAt, // optional
-    direction: Direction.Asc // optional
+    sort: IntegrationsSort.CreatedAt, // optional
+    direction: IntegrationsDirection.Asc // optional
 });
 
 console.log(result);

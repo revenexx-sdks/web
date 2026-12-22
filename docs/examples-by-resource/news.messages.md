@@ -5,7 +5,7 @@
 Send a message to one recipient
 
 ```javascript
-import { Client, NewsMessages, Priority, Purpose } from "@revenexx/sdk";
+import { Client, NewsMessages, MessageWritePriority, MessageWritePurpose } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -25,10 +25,10 @@ const result = await newsMessages.newsMessagesSend({
     notifyEmail: true, // optional
     notifyPush: true, // optional
     pinnedUntil: '2026-01-01T12:00:00Z', // optional
-    priority: Priority.Normal, // optional
+    priority: MessageWritePriority.Normal, // optional
     productIds: [], // optional
     publishAt: '2026-01-01T12:00:00Z', // optional
-    purpose: Purpose.Service, // optional
+    purpose: MessageWritePurpose.Service, // optional
     requiresAck: true, // optional
     translations: {}, // optional
     validFrom: '2026-01-01T12:00:00Z', // optional

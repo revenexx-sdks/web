@@ -5,7 +5,7 @@
 List articles
 
 ```javascript
-import { Client, HelpArticles, HelpAnchorsListSurface, HelpArticlesListStatus, HelpArticlesListAudience } from "@revenexx/sdk";
+import { Client, HelpArticles, HelpSurface, HelpStatus, HelpAudience } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,9 +16,9 @@ const client = new Client()
 const helpArticles = new HelpArticles(client);
 
 const result = await helpArticles.helpArticlesList({
-    surface: HelpAnchorsListSurface.Shop, // optional
-    status: HelpArticlesListStatus.Draft, // optional
-    audience: HelpArticlesListAudience.Everyone, // optional
+    surface: HelpSurface.Shop, // optional
+    status: HelpStatus.Draft, // optional
+    audience: HelpAudience.Everyone, // optional
     key: '', // optional
     limit: 1, // optional
     offset: 1, // optional
@@ -33,7 +33,7 @@ console.log(result);
 Create an article
 
 ```javascript
-import { Client, HelpArticles, HelpArticlesListAudience, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpArticles, HelpArticleWriteAudience, HelpArticleWriteSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -46,12 +46,12 @@ const helpArticles = new HelpArticles(client);
 const result = await helpArticles.helpArticlesCreate({
     key: '',
     title: {},
-    audience: HelpArticlesListAudience.Everyone, // optional
+    audience: HelpArticleWriteAudience.Everyone, // optional
     body: {}, // optional
     keywords: [], // optional
     pages: [], // optional
     position: 1, // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpArticleWriteSurface.Shop, // optional
     tourKey: '', // optional
     idempotencyKey: '' // optional
 });
@@ -109,7 +109,7 @@ console.log(result);
 Change an article
 
 ```javascript
-import { Client, HelpArticles, HelpArticlesListAudience, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpArticles, HelpArticleChangeAudience, HelpArticleChangeSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -121,13 +121,13 @@ const helpArticles = new HelpArticles(client);
 
 const result = await helpArticles.helpArticlesUpdate({
     id: '',
-    audience: HelpArticlesListAudience.Everyone, // optional
+    audience: HelpArticleChangeAudience.Everyone, // optional
     body: {}, // optional
     key: '', // optional
     keywords: [], // optional
     pages: [], // optional
     position: 1, // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpArticleChangeSurface.Shop, // optional
     title: {}, // optional
     tourKey: '', // optional
     idempotencyKey: '' // optional

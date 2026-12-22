@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreatePackageVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -20,7 +20,7 @@ const result = await integrations.integrationsCreatePackage({
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: IntegrationsCreatePackageVcsTriggerMode.Push // optional
 });
 
 console.log(result);

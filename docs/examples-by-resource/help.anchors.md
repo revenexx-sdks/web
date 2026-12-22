@@ -5,7 +5,7 @@
 List anchors
 
 ```javascript
-import { Client, HelpAnchors, HelpAnchorsListSurface, HelpAnchorsListState } from "@revenexx/sdk";
+import { Client, HelpAnchors, HelpSurface, HelpAnchorsListState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,7 +16,7 @@ const client = new Client()
 const helpAnchors = new HelpAnchors(client);
 
 const result = await helpAnchors.helpAnchorsList({
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpSurface.Shop, // optional
     state: HelpAnchorsListState.Unknown, // optional
     name: '', // optional
     limit: 1, // optional
@@ -32,7 +32,7 @@ console.log(result);
 Create an anchor
 
 ```javascript
-import { Client, HelpAnchors, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpAnchors, HelpAnchorWriteSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -44,7 +44,7 @@ const helpAnchors = new HelpAnchors(client);
 
 const result = await helpAnchors.helpAnchorsCreate({
     name: '',
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpAnchorWriteSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 
@@ -56,7 +56,7 @@ console.log(result);
 List the anchors the live tours need
 
 ```javascript
-import { Client, HelpAnchors, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpAnchors, HelpSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -67,7 +67,7 @@ const client = new Client()
 const helpAnchors = new HelpAnchors(client);
 
 const result = await helpAnchors.helpAnchorsExpected({
-    surface: HelpAnchorsListSurface.Shop // optional
+    surface: HelpSurface.Shop // optional
 });
 
 console.log(result);
@@ -78,7 +78,7 @@ console.log(result);
 Report what a check of the pages found
 
 ```javascript
-import { Client, HelpAnchors, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpAnchors, AnchorReportSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -91,7 +91,7 @@ const helpAnchors = new HelpAnchors(client);
 const result = await helpAnchors.helpAnchorsReport({
     found: [], // optional
     missing: [], // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: AnchorReportSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 
@@ -148,7 +148,7 @@ console.log(result);
 Change an anchor
 
 ```javascript
-import { Client, HelpAnchors, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpAnchors, HelpAnchorChangeSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -161,7 +161,7 @@ const helpAnchors = new HelpAnchors(client);
 const result = await helpAnchors.helpAnchorsUpdate({
     id: '',
     name: '', // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpAnchorChangeSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 

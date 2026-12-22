@@ -40,7 +40,7 @@ console.log(result);
 Add one role
 
 ```javascript
-import { Client, SalesRepsCoverage, Tone } from "@revenexx/sdk";
+import { Client, SalesRepsCoverage, AssignmentRoleCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -66,7 +66,7 @@ const result = await salesRepsCoverage.salesRepsAssignmentRolesCreate({
         "en": "Field sales"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: AssignmentRoleCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -146,7 +146,7 @@ console.log(result);
 Rename, re-tone or reorder one role
 
 ```javascript
-import { Client, SalesRepsCoverage, Tone } from "@revenexx/sdk";
+import { Client, SalesRepsCoverage, AssignmentRoleUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -173,7 +173,7 @@ const result = await salesRepsCoverage.salesRepsAssignmentRolesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Field sales', // optional
-    tone: Tone.Neutral, // optional
+    tone: AssignmentRoleUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

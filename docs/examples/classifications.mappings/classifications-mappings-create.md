@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsMappings, ClassificationsHiddenListKind, Relation } from "@revenexx/sdk";
+import { Client, ClassificationsMappings, ClassificationsMappingsCreateKind, ClassificationsMappingsCreateRelation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,9 +14,9 @@ const result = await classificationsMappings.classificationsMappingsCreate({
     fromSystem: 'ETIM',
     toCode: '39111800',
     toSystem: 'UNSPSC',
-    kind: ClassificationsHiddenListKind.Class, // optional
+    kind: ClassificationsMappingsCreateKind.Class, // optional
     note: '', // optional
-    relation: Relation.Exact, // optional
+    relation: ClassificationsMappingsCreateRelation.Exact, // optional
     idempotencyKey: '' // optional
 });
 

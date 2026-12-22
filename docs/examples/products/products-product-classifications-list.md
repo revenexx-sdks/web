@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Products, ProductsProductClassificationsListSource, CheckState } from "@revenexx/sdk";
+import { Client, Products, ProductsProductClassificationsListSource, ProductsProductClassificationsListCheckState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await products.productsProductClassificationsList({
     release: '10.0', // optional
     classCode: 'EC000062', // optional
     source: ProductsProductClassificationsListSource.Import, // optional
-    checkState: CheckState.Verified, // optional
+    checkState: ProductsProductClassificationsListCheckState.Verified, // optional
     completeness: '{}', // optional
     position: 1, // optional
     createdAt: '2026-01-01T12:00:00Z', // optional

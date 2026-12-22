@@ -29,7 +29,7 @@ console.log(result);
 Create app
 
 ```javascript
-import { Client, Apps, Runtime, Scopes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateRuntime, AppsCreateScopes, AppsCreateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -42,7 +42,7 @@ const apps = new Apps(client);
 const result = await apps.appsCreate({
     functionId: '',
     name: '',
-    runtime: Runtime.Node18_0,
+    runtime: AppsCreateRuntime.Node18_0,
     commands: 'npm install', // optional
     enabled: true, // optional
     entrypoint: 'src/main.js', // optional
@@ -55,11 +55,11 @@ const result = await apps.appsCreate({
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
     schedule: '0 3 * * *', // optional
-    scopes: [Scopes.SessionsWrite], // optional
+    scopes: [AppsCreateScopes.SessionsWrite], // optional
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: AppsCreateVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -181,7 +181,7 @@ console.log(result);
 List app templates
 
 ```javascript
-import { Client, Apps, Runtimes, UseCases } from "@revenexx/sdk";
+import { Client, Apps, AppsListTemplatesRuntimes, AppsListTemplatesUseCases } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -192,8 +192,8 @@ const client = new Client()
 const apps = new Apps(client);
 
 const result = await apps.appsListTemplates({
-    runtimes: [Runtimes.Node18_0], // optional
-    useCases: [UseCases.Starter], // optional
+    runtimes: [AppsListTemplatesRuntimes.Node18_0], // optional
+    useCases: [AppsListTemplatesUseCases.Starter], // optional
     limit: 1, // optional
     offset: 1, // optional
     total: true // optional
@@ -229,7 +229,7 @@ console.log(result);
 List apps usage
 
 ```javascript
-import { Client, Apps, Range } from "@revenexx/sdk";
+import { Client, Apps, AppsRange } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -240,7 +240,7 @@ const client = new Client()
 const apps = new Apps(client);
 
 const result = await apps.appsListUsage({
-    range: Range._24h // optional
+    range: AppsRange._24h // optional
 });
 
 console.log(result);
@@ -295,7 +295,7 @@ console.log(result);
 Update app
 
 ```javascript
-import { Client, Apps, Runtime, Scopes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Apps, AppsUpdateRuntime, AppsUpdateScopes, AppsUpdateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -319,13 +319,13 @@ const result = await apps.appsUpdate({
     providerRepositoryId: '', // optional
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
-    runtime: Runtime.Node18_0, // optional
+    runtime: AppsUpdateRuntime.Node18_0, // optional
     schedule: '0 3 * * *', // optional
-    scopes: [Scopes.SessionsWrite], // optional
+    scopes: [AppsUpdateScopes.SessionsWrite], // optional
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: AppsUpdateVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -384,7 +384,7 @@ console.log(result);
 Create app deployment
 
 ```javascript
-import { Client, Apps, ReleaseMode } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -400,7 +400,7 @@ const result = await apps.appsCreateDeployment({
     code: document.getElementById('uploader').files[0],
     commands: '', // optional
     entrypoint: '', // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: AppsCreateDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);
@@ -435,7 +435,7 @@ console.log(result);
 Create app template deployment
 
 ```javascript
-import { Client, Apps, Type } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateTemplateDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -451,7 +451,7 @@ const result = await apps.appsCreateTemplateDeployment({
     reference: '',
     repository: '',
     rootDirectory: '',
-    type: Type.Commit,
+    type: AppsCreateTemplateDeploymentType.Commit,
     activate: true // optional
 });
 
@@ -605,7 +605,7 @@ console.log(result);
 Create app execution
 
 ```javascript
-import { Client, Apps, Method } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateExecutionMethod } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -620,7 +620,7 @@ const result = await apps.appsCreateExecution({
     async: true, // optional
     body: '', // optional
     headers: {}, // optional
-    method: Method.GET, // optional
+    method: AppsCreateExecutionMethod.GET, // optional
     path: '/', // optional
     scheduledAt: '' // optional
 });
@@ -791,7 +791,7 @@ console.log(result);
 Get app usage
 
 ```javascript
-import { Client, Apps, Range } from "@revenexx/sdk";
+import { Client, Apps, AppsRange } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -803,7 +803,7 @@ const apps = new Apps(client);
 
 const result = await apps.appsGetUsage({
     functionId: '',
-    range: Range._24h // optional
+    range: AppsRange._24h // optional
 });
 
 console.log(result);

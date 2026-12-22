@@ -1,5 +1,5 @@
 ```javascript
-import { Client, TagManagerTags, TagManagerTriggersCreateKind } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerTriggerInputKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await tagManagerTags.tagManagerTriggersUpdate({
     code: '', // optional
     conditions: {}, // optional
     eventName: '', // optional
-    kind: TagManagerTriggersCreateKind.PageView, // optional
+    kind: TagManagerTriggerInputKind.PageView, // optional
     name: '', // optional
     idempotencyKey: '' // optional
 });

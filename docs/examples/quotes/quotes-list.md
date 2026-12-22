@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Quotes, Origin } from "@revenexx/sdk";
+import { Client, Quotes, QuotesListOrigin } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await quotes.quotesList({
     offset: 0, // optional
     order: 'created_at.desc', // optional
     status: '', // optional
-    origin: Origin.Buyer, // optional
+    origin: QuotesListOrigin.Buyer, // optional
     organizationId: '', // optional
     contactId: '', // optional
     ownerId: '', // optional

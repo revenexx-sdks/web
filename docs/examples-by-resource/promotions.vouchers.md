@@ -39,7 +39,7 @@ console.log(result);
 Create a code batch
 
 ```javascript
-import { Client, PromotionsVouchers, PromotionsBatchesCreateStatus } from "@revenexx/sdk";
+import { Client, PromotionsVouchers, VoucherBatchWriteStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -57,7 +57,7 @@ const result = await promotionsVouchers.promotionsBatchesCreate({
     pattern: '', // optional
     requestRef: '', // optional
     requested: 1, // optional
-    status: PromotionsBatchesCreateStatus.Active, // optional
+    status: VoucherBatchWriteStatus.Active, // optional
     idempotencyKey: '' // optional
 });
 
@@ -114,7 +114,7 @@ console.log(result);
 Correct a batch
 
 ```javascript
-import { Client, PromotionsVouchers, PromotionsBatchesCreateStatus } from "@revenexx/sdk";
+import { Client, PromotionsVouchers, VoucherBatchPatchStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -133,7 +133,7 @@ const result = await promotionsVouchers.promotionsBatchesUpdate({
     promotionId: '', // optional
     requestRef: '', // optional
     requested: 1, // optional
-    status: PromotionsBatchesCreateStatus.Active, // optional
+    status: VoucherBatchPatchStatus.Active, // optional
     idempotencyKey: '' // optional
 });
 
@@ -452,7 +452,7 @@ console.log(result);
 Issue a voucher code
 
 ```javascript
-import { Client, PromotionsVouchers, PromotionsBatchesCreateStatus } from "@revenexx/sdk";
+import { Client, PromotionsVouchers, VoucherWriteStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -475,7 +475,7 @@ const result = await promotionsVouchers.promotionsVouchersCreate({
     reservationRequired: true, // optional
     residualValue: 9.99, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: PromotionsBatchesCreateStatus.Active, // optional
+    status: VoucherWriteStatus.Active, // optional
     usageLimit: 1, // optional
     idempotencyKey: '' // optional
 });
@@ -533,7 +533,7 @@ console.log(result);
 Correct a voucher
 
 ```javascript
-import { Client, PromotionsVouchers, PromotionsBatchesCreateStatus } from "@revenexx/sdk";
+import { Client, PromotionsVouchers, VoucherPatchStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -557,7 +557,7 @@ const result = await promotionsVouchers.promotionsVouchersUpdate({
     reservationRequired: true, // optional
     residualValue: 9.99, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: PromotionsBatchesCreateStatus.Active, // optional
+    status: VoucherPatchStatus.Active, // optional
     usageLimit: 1, // optional
     idempotencyKey: '' // optional
 });

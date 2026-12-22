@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Io, Format, Mode, CreateImportTarget } from "@revenexx/sdk";
+import { Client, Io, CreateImportFormat, CreateImportMode, CreateImportTarget } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,10 +15,10 @@ const result = await io.createImport({
     objectKey: '',
     vendor: '',
     dryRun: true, // optional
-    format: Format.Csv, // optional
+    format: CreateImportFormat.Csv, // optional
     keys: [], // optional
     maxRejects: 1, // optional
-    mode: Mode.Upsert, // optional
+    mode: CreateImportMode.Upsert, // optional
     profileId: '', // optional
     target: CreateImportTarget.Live // optional
 });

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Products, ProductsListTrashed, ProductsListKind, ProductsListStatus } from "@revenexx/sdk";
+import { Client, Products, ProductsTrashed, ProductsKind, ProductsListStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,10 +13,10 @@ const result = await products.productsList({
     limit: 1, // optional
     offset: 1, // optional
     order: 'created_at.desc', // optional
-    trashed: ProductsListTrashed.Only, // optional
+    trashed: ProductsTrashed.Only, // optional
     id: '', // optional
     sku: 'ACME-4711-BLK', // optional
-    kind: ProductsListKind.Simple, // optional
+    kind: ProductsKind.Simple, // optional
     parentId: '', // optional
     familyId: '', // optional
     familyVariantId: '', // optional

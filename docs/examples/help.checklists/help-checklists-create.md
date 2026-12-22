@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpChecklists, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpChecklistWriteSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const helpChecklists = new HelpChecklists(client);
 const result = await helpChecklists.helpChecklistsCreate({
     key: '',
     title: {},
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpChecklistWriteSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 

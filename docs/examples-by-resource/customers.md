@@ -153,7 +153,7 @@ console.log(result);
 Send a second-factor code
 
 ```javascript
-import { Client, Customers, Factor } from "@revenexx/sdk";
+import { Client, Customers, AuthMfaChallengeRequestFactor } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -165,7 +165,7 @@ const customers = new Customers(client);
 
 const result = await customers.customersAuthMfaChallenge({
     sessionSecret: '',
-    factor: Factor.Email, // optional
+    factor: AuthMfaChallengeRequestFactor.Email, // optional
     idempotencyKey: '' // optional
 });
 

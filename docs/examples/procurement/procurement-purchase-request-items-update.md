@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Procurement, ProcurementPurchaseRequestItemsCreateType } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestItemUpdateRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -38,7 +38,7 @@ const result = await procurement.procurementPurchaseRequestItemsUpdate({
     sourceSyncedAt: '2026-11-20T06:00:00Z', // optional
     taxAmount: 9.99, // optional
     taxRate: 9.99, // optional
-    type: ProcurementPurchaseRequestItemsCreateType.Product, // optional
+    type: PurchaseRequestItemUpdateRequestType.Product, // optional
     unit: '', // optional
     unitPrice: 9.99, // optional
     userData: {}, // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ShippingValueLists, Tone } from "@revenexx/sdk";
+import { Client, ShippingValueLists, ShippingWeightUnitCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -25,7 +25,7 @@ const result = await shippingValueLists.shippingWeightUnitsCreate({
         "en": "Tonne"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ShippingWeightUnitCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

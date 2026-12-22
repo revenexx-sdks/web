@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Messaging, MessageClass, WhatsappCategory } from "@revenexx/sdk";
+import { Client, Messaging, TemplateUpdateMessageClass, TemplateUpdateWhatsappCategory } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -18,7 +18,7 @@ const result = await messaging.templateUpdate({
     enabled: true, // optional
     layoutId: '', // optional
     markets: [], // optional
-    messageClass: MessageClass.Transactional, // optional
+    messageClass: TemplateUpdateMessageClass.Transactional, // optional
     subject: '', // optional
     testMode: true, // optional
     title: '', // optional
@@ -26,7 +26,7 @@ const result = await messaging.templateUpdate({
     validUntil: '2026-01-01T12:00:00Z', // optional
     variableDefaults: [], // optional
     variables: [], // optional
-    whatsappCategory: WhatsappCategory.Marketing // optional
+    whatsappCategory: TemplateUpdateWhatsappCategory.Marketing // optional
 });
 
 console.log(result);

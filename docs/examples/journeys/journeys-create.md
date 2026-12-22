@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Journeys, TriggerKind } from "@revenexx/sdk";
+import { Client, Journeys, JourneyWriteTriggerKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -21,7 +21,7 @@ const result = await journeys.journeysCreate({
     reenrolGapDays: 1, // optional
     steps: [], // optional
     triggerConfig: null, // optional
-    triggerKind: TriggerKind.Event, // optional
+    triggerKind: JourneyWriteTriggerKind.Event, // optional
     idempotencyKey: '' // optional
 });
 

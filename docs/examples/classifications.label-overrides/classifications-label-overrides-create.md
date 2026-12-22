@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsLabelOverrides, ClassificationsHiddenListKind } from "@revenexx/sdk";
+import { Client, ClassificationsLabelOverrides, ClassificationsLabelOverridesCreateKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const classificationsLabelOverrides = new ClassificationsLabelOverrides(client);
 
 const result = await classificationsLabelOverrides.classificationsLabelOverridesCreate({
     code: 'EC000062',
-    kind: ClassificationsHiddenListKind.Class,
+    kind: ClassificationsLabelOverridesCreateKind.Class,
     labels: {
         "de": "Leuchte",
         "en": "Luminaire"

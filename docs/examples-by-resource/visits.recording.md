@@ -47,7 +47,7 @@ console.log(result);
 Change the recording switches
 
 ```javascript
-import { Client, VisitsRecording, CheckIn, OnSwitchOff } from "@revenexx/sdk";
+import { Client, VisitsRecording, RecordingPolicyUpdateCheckIn, RecordingPolicyUpdateOnSwitchOff } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -60,8 +60,8 @@ const visitsRecording = new VisitsRecording(client);
 const result = await visitsRecording.visitsRecordingUpdate({
     id: '',
     changedBy: '', // optional
-    checkIn: CheckIn.Off, // optional
-    onSwitchOff: OnSwitchOff.Keep, // optional
+    checkIn: RecordingPolicyUpdateCheckIn.Off, // optional
+    onSwitchOff: RecordingPolicyUpdateOnSwitchOff.Keep, // optional
     recordTimes: true, // optional
     retentionDays: 1, // optional
     storeCoordinates: true, // optional

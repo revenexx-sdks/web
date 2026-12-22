@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Company, Entity } from "@revenexx/sdk";
+import { Client, Company, CompanyListRevisionsEntity } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const company = new Company(client);
 
 const result = await company.companyListRevisions({
-    entity: Entity.LegalEntity, // optional
+    entity: CompanyListRevisionsEntity.LegalEntity, // optional
     key: '', // optional
     before: 1 // optional
 });

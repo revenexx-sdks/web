@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Apps, Range } from "@revenexx/sdk";
+import { Client, Apps, AppsRange } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const apps = new Apps(client);
 
 const result = await apps.appsListUsage({
-    range: Range._24h // optional
+    range: AppsRange._24h // optional
 });
 
 console.log(result);

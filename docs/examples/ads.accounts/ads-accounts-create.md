@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AdsAccounts, Platform } from "@revenexx/sdk";
+import { Client, AdsAccounts, AdAccountWritePlatform } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const adsAccounts = new AdsAccounts(client);
 const result = await adsAccounts.adsAccountsCreate({
     externalAccountId: '',
     name: '',
-    platform: Platform.Meta,
+    platform: AdAccountWritePlatform.Meta,
     clicksTotal: 1, // optional
     connectionRef: '', // optional
     conversionValueTotal: 9.99, // optional

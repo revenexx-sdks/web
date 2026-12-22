@@ -22,46 +22,14 @@ export class MailingsVariants {
      * @throws {RevenexxException}
      * @returns {Promise<{ items?: Models.MailingVariant[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    mailingsVariantsList(params?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, isWinner?: string }): Promise<{ items?: Models.MailingVariant[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    /**
-     * Filter `?mailing_id=` for the variants of one mailing. Each row carries its share, the content it overrides, whether it won and its figures.
-     *
-     * @param {number} limit - Page size (default 50, max 200).
-     * @param {number} offset - Row offset for pagination (default 0).
-     * @param {string} order - Sort by one column: 'column' | 'column.asc' | 'column.desc'.
-     * @param {string} id - Keep only rows whose `id` equals this.
-     * @param {string} mailingId - Keep only rows whose `mailing_id` equals this.
-     * @param {string} isWinner - Keep only rows whose `is_winner` equals this.
-     * @throws {RevenexxException}
-     * @returns {Promise<{ items?: Models.MailingVariant[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsVariantsList(limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, isWinner?: string): Promise<{ items?: Models.MailingVariant[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    mailingsVariantsList(
-        paramsOrFirst?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, isWinner?: string } | number,
-        ...rest: [(number)?, (string)?, (string)?, (string)?, (string)?]    
-    ): Promise<{ items?: Models.MailingVariant[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        let params: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, isWinner?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, isWinner?: string };
-        } else {
-            params = {
-                limit: paramsOrFirst as number,
-                offset: rest[0] as number,
-                order: rest[1] as string,
-                id: rest[2] as string,
-                mailingId: rest[3] as string,
-                isWinner: rest[4] as string            
-            };
-        }
-        
-        const limit = params.limit;
-        const offset = params.offset;
-        const order = params.order;
-        const id = params.id;
-        const mailingId = params.mailingId;
-        const isWinner = params.isWinner;
+    mailingsVariantsList(params?: { limit?: number, offset?: number, order?: string, id?: string, mailingId?: string, isWinner?: string }): Promise<{ items?: Models.MailingVariant[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        Client.onlyParams(arguments, ['limit', 'offset', 'order', 'id', 'mailingId', 'isWinner']);
+        const limit = params?.limit;
+        const offset = params?.offset;
+        const order = params?.order;
+        const id = params?.id;
+        const mailingId = params?.mailingId;
+        const isWinner = params?.isWinner;
 
 
         const apiPath = '/v1/mailings/variants';
@@ -104,56 +72,16 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingVariant>}
      */
-    mailingsVariantsCreate(params: { mailingId: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string }): Promise<Models.MailingVariant>;
-    /**
-     * A mailing with two to five variants is an A/B test. A variant overrides the subject, the preview text or the template and takes the rest from the mailing. Only while the mailing is a draft (or cancelled or failed with nobody reached).
-     *
-     * @param {string} mailingId - The mailing this row belongs to.
-     * @param {string} label - What the variant is called, e.g. A. Empty on create: the next free letter.
-     * @param {number} position - Its place among the variants; on a tie the first wins.
-     * @param {string} previewText - Its preview text. Empty: the mailing preview text.
-     * @param {number} share - Percent of the audience that receives this variant, 1 to 100; all variants together at most 100. Omitted on create: the mailing `ab_test_share` (20 by default), or what is left.
-     * @param {string} subject - Its subject line. Empty: the mailing subject.
-     * @param {string} templateKey - Its marketing template. Empty: the mailing template.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.MailingVariant>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsVariantsCreate(mailingId: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string): Promise<Models.MailingVariant>;
-    mailingsVariantsCreate(
-        paramsOrFirst: { mailingId: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<Models.MailingVariant> {
-        let params: { mailingId: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { mailingId: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                mailingId: paramsOrFirst as string,
-                label: rest[0] as string,
-                position: rest[1] as number,
-                previewText: rest[2] as string,
-                share: rest[3] as number,
-                subject: rest[4] as string,
-                templateKey: rest[5] as string,
-                idempotencyKey: rest[6] as string            
-            };
-        }
-        
-        const mailingId = params.mailingId;
-        const label = params.label;
-        const position = params.position;
-        const previewText = params.previewText;
-        const share = params.share;
-        const subject = params.subject;
-        const templateKey = params.templateKey;
-        const idempotencyKey = params.idempotencyKey;
+    mailingsVariantsCreate(params: { mailingId: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string }): Promise<Models.MailingVariant> {
+        Client.onlyParams(arguments, ['mailingId', 'label', 'position', 'previewText', 'share', 'subject', 'templateKey', 'idempotencyKey']);
+        const mailingId = params?.mailingId;
+        const label = params?.label;
+        const position = params?.position;
+        const previewText = params?.previewText;
+        const share = params?.share;
+        const subject = params?.subject;
+        const templateKey = params?.templateKey;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof mailingId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "mailingId"');
@@ -212,38 +140,10 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeleteResult>}
      */
-    mailingsVariantsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult>;
-    /**
-     * Only while the mailing is open. A mailing left with one variant does not pass the checklist; with none it is a mailing without a test.
-     *
-     * @param {string} id - The row id, as it came back from the list.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.DeleteResult>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsVariantsDelete(id: string, idempotencyKey?: string): Promise<Models.DeleteResult>;
-    mailingsVariantsDelete(
-        paramsOrFirst: { id: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?]    
-    ): Promise<Models.DeleteResult> {
-        let params: { id: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, idempotencyKey?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                idempotencyKey: rest[0] as string            
-            };
-        }
-        
-        const id = params.id;
-        const idempotencyKey = params.idempotencyKey;
+    mailingsVariantsDelete(params: { id: string, idempotencyKey?: string }): Promise<Models.DeleteResult> {
+        Client.onlyParams(arguments, ['id', 'idempotencyKey']);
+        const id = params?.id;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -274,29 +174,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingVariant>}
      */
-    mailingsVariantsGet(params: { id: string }): Promise<Models.MailingVariant>;
-    /**
-     *
-     * @param {string} id - The row id, as it came back from the list.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.MailingVariant>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsVariantsGet(id: string): Promise<Models.MailingVariant>;
-    mailingsVariantsGet(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<Models.MailingVariant> {
-        let params: { id: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string            
-            };
-        }
-        
-        const id = params.id;
+    mailingsVariantsGet(params: { id: string }): Promise<Models.MailingVariant> {
+        Client.onlyParams(arguments, ['id']);
+        const id = params?.id;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -336,56 +216,16 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingVariant>}
      */
-    mailingsVariantsUpdate(params: { id: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string }): Promise<Models.MailingVariant>;
-    /**
-     * One field or the whole row as read back: id, mailing_id, figures and timestamps are ignored. Only while the mailing is open.
-     *
-     * @param {string} id - The row id, as it came back from the list.
-     * @param {string} label - What the variant is called, e.g. A. Empty on create: the next free letter.
-     * @param {number} position - Its place among the variants; on a tie the first wins.
-     * @param {string} previewText - Its preview text. Empty: the mailing preview text.
-     * @param {number} share - Percent of the audience that receives this variant, 1 to 100; all variants together at most 100. Omitted on create: the mailing `ab_test_share` (20 by default), or what is left.
-     * @param {string} subject - Its subject line. Empty: the mailing subject.
-     * @param {string} templateKey - Its marketing template. Empty: the mailing template.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.MailingVariant>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsVariantsUpdate(id: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string): Promise<Models.MailingVariant>;
-    mailingsVariantsUpdate(
-        paramsOrFirst: { id: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string } | string,
-        ...rest: [(string)?, (number)?, (string)?, (number)?, (string)?, (string)?, (string)?]    
-    ): Promise<Models.MailingVariant> {
-        let params: { id: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                label: rest[0] as string,
-                position: rest[1] as number,
-                previewText: rest[2] as string,
-                share: rest[3] as number,
-                subject: rest[4] as string,
-                templateKey: rest[5] as string,
-                idempotencyKey: rest[6] as string            
-            };
-        }
-        
-        const id = params.id;
-        const label = params.label;
-        const position = params.position;
-        const previewText = params.previewText;
-        const share = params.share;
-        const subject = params.subject;
-        const templateKey = params.templateKey;
-        const idempotencyKey = params.idempotencyKey;
+    mailingsVariantsUpdate(params: { id: string, label?: string, position?: number, previewText?: string, share?: number, subject?: string, templateKey?: string, idempotencyKey?: string }): Promise<Models.MailingVariant> {
+        Client.onlyParams(arguments, ['id', 'label', 'position', 'previewText', 'share', 'subject', 'templateKey', 'idempotencyKey']);
+        const id = params?.id;
+        const label = params?.label;
+        const position = params?.position;
+        const previewText = params?.previewText;
+        const share = params?.share;
+        const subject = params?.subject;
+        const templateKey = params?.templateKey;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -442,41 +282,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingVariantWinResult>}
      */
-    mailingsVariantsWin(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.MailingVariantWinResult>;
-    /**
-     * While the variants go out or the test waits, under any rule: the variant becomes the winner, decided by hand, and the rest of the audience receives it with the next send run.
-     *
-     * @param {string} id - The row id, as it came back from the list.
-     * @param {object} data - Request body
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.MailingVariantWinResult>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsVariantsWin(id: string, data: object, idempotencyKey?: string): Promise<Models.MailingVariantWinResult>;
-    mailingsVariantsWin(
-        paramsOrFirst: { id: string, data: object, idempotencyKey?: string } | string,
-        ...rest: [(object)?, (string)?]    
-    ): Promise<Models.MailingVariantWinResult> {
-        let params: { id: string, data: object, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string, data: object, idempotencyKey?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                data: rest[0] as object,
-                idempotencyKey: rest[1] as string            
-            };
-        }
-        
-        const id = params.id;
-        const data = params.data;
-        const idempotencyKey = params.idempotencyKey;
+    mailingsVariantsWin(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.MailingVariantWinResult> {
+        Client.onlyParams(arguments, ['id', 'data', 'idempotencyKey']);
+        const id = params?.id;
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');

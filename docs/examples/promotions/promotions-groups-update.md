@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, PromotionsGroupsCreateMode } from "@revenexx/sdk";
+import { Client, Promotions, StackingGroupPatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await promotions.promotionsGroupsUpdate({
     code: '', // optional
     labels: null, // optional
     metadata: null, // optional
-    mode: PromotionsGroupsCreateMode.Stack, // optional
+    mode: StackingGroupPatchMode.Stack, // optional
     name: '', // optional
     parentId: '', // optional
     position: 1, // optional

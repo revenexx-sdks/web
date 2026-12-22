@@ -31,7 +31,7 @@ console.log(result);
 Create a step
 
 ```javascript
-import { Client, HelpTours, Advance, Placement } from "@revenexx/sdk";
+import { Client, HelpTours, HelpStepWriteAdvance, HelpStepWritePlacement } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -45,10 +45,10 @@ const result = await helpTours.helpToursStepsCreate({
     anchor: '',
     title: {},
     tourId: '',
-    advance: Advance.Next, // optional
+    advance: HelpStepWriteAdvance.Next, // optional
     body: {}, // optional
     path: '', // optional
-    placement: Placement.Auto, // optional
+    placement: HelpStepWritePlacement.Auto, // optional
     position: 1, // optional
     idempotencyKey: '' // optional
 });
@@ -106,7 +106,7 @@ console.log(result);
 Change a step
 
 ```javascript
-import { Client, HelpTours, Advance, Placement } from "@revenexx/sdk";
+import { Client, HelpTours, HelpStepChangeAdvance, HelpStepChangePlacement } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -118,11 +118,11 @@ const helpTours = new HelpTours(client);
 
 const result = await helpTours.helpToursStepsUpdate({
     id: '',
-    advance: Advance.Next, // optional
+    advance: HelpStepChangeAdvance.Next, // optional
     anchor: '', // optional
     body: {}, // optional
     path: '', // optional
-    placement: Placement.Auto, // optional
+    placement: HelpStepChangePlacement.Auto, // optional
     position: 1, // optional
     title: {}, // optional
     tourId: '', // optional
@@ -137,7 +137,7 @@ console.log(result);
 List tours
 
 ```javascript
-import { Client, HelpTours, HelpAnchorsListSurface, HelpArticlesListStatus, HelpArticlesListAudience } from "@revenexx/sdk";
+import { Client, HelpTours, HelpSurface, HelpStatus, HelpAudience } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -148,9 +148,9 @@ const client = new Client()
 const helpTours = new HelpTours(client);
 
 const result = await helpTours.helpToursList({
-    surface: HelpAnchorsListSurface.Shop, // optional
-    status: HelpArticlesListStatus.Draft, // optional
-    audience: HelpArticlesListAudience.Everyone, // optional
+    surface: HelpSurface.Shop, // optional
+    status: HelpStatus.Draft, // optional
+    audience: HelpAudience.Everyone, // optional
     key: '', // optional
     limit: 1, // optional
     offset: 1, // optional
@@ -165,7 +165,7 @@ console.log(result);
 Create a tour
 
 ```javascript
-import { Client, HelpTours, HelpArticlesListAudience, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpTours, HelpTourWriteAudience, HelpTourWriteSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -178,13 +178,13 @@ const helpTours = new HelpTours(client);
 const result = await helpTours.helpToursCreate({
     key: '',
     title: {},
-    audience: HelpArticlesListAudience.Everyone, // optional
+    audience: HelpTourWriteAudience.Everyone, // optional
     durationSeconds: 1, // optional
     pages: [], // optional
     position: 1, // optional
     startPath: '', // optional
     summary: {}, // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpTourWriteSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 
@@ -241,7 +241,7 @@ console.log(result);
 Change a tour
 
 ```javascript
-import { Client, HelpTours, HelpArticlesListAudience, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpTours, HelpTourChangeAudience, HelpTourChangeSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -253,14 +253,14 @@ const helpTours = new HelpTours(client);
 
 const result = await helpTours.helpToursUpdate({
     id: '',
-    audience: HelpArticlesListAudience.Everyone, // optional
+    audience: HelpTourChangeAudience.Everyone, // optional
     durationSeconds: 1, // optional
     key: '', // optional
     pages: [], // optional
     position: 1, // optional
     startPath: '', // optional
     summary: {}, // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpTourChangeSurface.Shop, // optional
     title: {}, // optional
     idempotencyKey: '' // optional
 });

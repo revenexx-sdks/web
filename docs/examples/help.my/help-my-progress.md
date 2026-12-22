@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpMy, HelpMyProgressKind, HelpMyProgressState, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpMy, HelpProgressKind, HelpProgressState, HelpProgressSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,13 +10,13 @@ const client = new Client()
 const helpMy = new HelpMy(client);
 
 const result = await helpMy.helpMyProgress({
-    kind: HelpMyProgressKind.Welcome,
+    kind: HelpProgressKind.Welcome,
     ref: '',
-    state: HelpMyProgressState.Started,
+    state: HelpProgressState.Started,
     acting: true, // optional
     counts: true, // optional
     step: 1, // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpProgressSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 

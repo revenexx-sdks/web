@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersSegments, RuleMatch, MemberType, Trashed } from "@revenexx/sdk";
+import { Client, CustomersSegments, RuleMatch, CustomersSegmentsListMemberType, Trashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await customersSegments.customersSegmentsList({
     position: 1, // optional
     active: true, // optional
     ruleMatch: RuleMatch.All, // optional
-    memberType: MemberType.Organization, // optional
+    memberType: CustomersSegmentsListMemberType.Organization, // optional
     rulesComputedAt: '2026-01-01T12:00:00Z', // optional
     externalId: 'PREISGRUPPE-03', // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional

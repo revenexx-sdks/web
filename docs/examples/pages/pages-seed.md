@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Pages, PagesSeedMode, PageSite } from "@revenexx/sdk";
+import { Client, Pages, SeedRequestMode, PageSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await pages.pagesSeed({
     actor: {}, // optional
     library: [], // optional
     menus: [], // optional
-    mode: PagesSeedMode.Fill, // optional
+    mode: SeedRequestMode.Fill, // optional
     pages: [], // optional
     settings: {}, // optional
     site: PageSite.Shop, // optional

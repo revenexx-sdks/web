@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsCustomFeatures, DataType } from "@revenexx/sdk";
+import { Client, ClassificationsCustomFeatures, ClassificationsCustomFeaturesCreateDataType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await classificationsCustomFeatures.classificationsCustomFeatures
     code: 'X-FINISH',
     system: 'ETIM',
     allowedValues: [], // optional
-    dataType: DataType.Select, // optional
+    dataType: ClassificationsCustomFeaturesCreateDataType.Select, // optional
     labels: {
         "de": "Leuchte",
         "en": "Luminaire"

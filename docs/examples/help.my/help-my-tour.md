@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpMy, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpMy, HelpSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const helpMy = new HelpMy(client);
 
 const result = await helpMy.helpMyTour({
     key: '',
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: HelpSurface.Shop, // optional
     lang: '', // optional
     preview: '' // optional
 });

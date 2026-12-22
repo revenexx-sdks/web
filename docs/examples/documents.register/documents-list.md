@@ -1,5 +1,5 @@
 ```javascript
-import { Client, DocumentsRegister, DocumentsListSource, Visibility, DocumentTrashedMode } from "@revenexx/sdk";
+import { Client, DocumentsRegister, DocumentsListSource, DocumentsListVisibility, DocumentTrashedMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -27,7 +27,7 @@ const result = await documentsRegister.documentsList({
     dueDate: '2026-09-28', // optional
     totalAmount: 1284.5, // optional
     currency: 'EUR', // optional
-    visibility: Visibility.Internal, // optional
+    visibility: DocumentsListVisibility.Internal, // optional
     externalId: 'BC-INV-000412', // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional

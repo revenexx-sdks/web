@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Cubes, ReleaseMode } from "@revenexx/sdk";
+import { Client, Cubes, CubesCreateDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await cubes.cubesCreateDeployment({
     cubeId: '',
     code: document.getElementById('uploader').files[0],
     activate: true, // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: CubesCreateDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);

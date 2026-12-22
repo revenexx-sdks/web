@@ -100,7 +100,7 @@ console.log(result);
 Add a position to a quote being shaped
 
 ```javascript
-import { Client, QuotesPricing, PriceReason } from "@revenexx/sdk";
+import { Client, QuotesPricing, AddItemRequestPriceReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -124,7 +124,7 @@ const result = await quotesPricing.quotesPricingAddItem({
     metadata: {}, // optional
     name: '', // optional
     position: 1, // optional
-    priceReason: PriceReason.Volume, // optional
+    priceReason: AddItemRequestPriceReason.Volume, // optional
     productId: '', // optional
     quantity: 10, // optional
     quotedPrice: 9.99, // optional
@@ -150,7 +150,7 @@ console.log(result);
 Price one position
 
 ```javascript
-import { Client, QuotesPricing, PriceReason } from "@revenexx/sdk";
+import { Client, QuotesPricing, PriceItemRequestPriceReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -166,7 +166,7 @@ const result = await quotesPricing.quotesPricingItem({
     discountPercent: 8, // optional
     effectiveDiscountPercent: 8, // optional
     leadTimeDays: 1, // optional
-    priceReason: PriceReason.Volume, // optional
+    priceReason: PriceItemRequestPriceReason.Volume, // optional
     quantity: 12, // optional
     quotedPrice: 980, // optional
     unitPrice: 980, // optional

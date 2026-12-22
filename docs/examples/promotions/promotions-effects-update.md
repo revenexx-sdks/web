@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, PromotionsEffectsCreateKind, TargetScope, UnitChoice, ValueType } from "@revenexx/sdk";
+import { Client, Promotions, PromotionEffectPatchKind, PromotionEffectPatchTargetScope, PromotionEffectPatchUnitChoice, PromotionEffectPatchValueType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await promotions.promotionsEffectsUpdate({
     customTypeId: '', // optional
     freeItemQuantity: 1, // optional
     freeItems: null, // optional
-    kind: PromotionsEffectsCreateKind.Discount, // optional
+    kind: PromotionEffectPatchKind.Discount, // optional
     maxDiscount: 9.99, // optional
     message: null, // optional
     metadata: null, // optional
@@ -27,10 +27,10 @@ const result = await promotions.promotionsEffectsUpdate({
     promotionId: '', // optional
     requiresChoice: true, // optional
     spread: true, // optional
-    targetScope: TargetScope.UnitPrice, // optional
-    unitChoice: UnitChoice.Cheapest, // optional
+    targetScope: PromotionEffectPatchTargetScope.UnitPrice, // optional
+    unitChoice: PromotionEffectPatchUnitChoice.Cheapest, // optional
     unitPosition: 1, // optional
-    valueType: ValueType.Percentage, // optional
+    valueType: PromotionEffectPatchValueType.Percentage, // optional
     idempotencyKey: '' // optional
 });
 

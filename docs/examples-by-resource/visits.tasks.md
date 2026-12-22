@@ -39,7 +39,7 @@ console.log(result);
 Create a task
 
 ```javascript
-import { Client, VisitsTasks, VisitsTasksCreateLinkKind } from "@revenexx/sdk";
+import { Client, VisitsTasks, TaskCreateLinkKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -57,7 +57,7 @@ const result = await visitsTasks.visitsTasksCreate({
     contactName: '', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional
     linkId: '', // optional
-    linkKind: VisitsTasksCreateLinkKind.Visit, // optional
+    linkKind: TaskCreateLinkKind.Visit, // optional
     note: '', // optional
     organizationId: '', // optional
     remindAt: '2026-01-01T12:00:00Z', // optional
@@ -94,7 +94,7 @@ console.log(result);
 Change a task
 
 ```javascript
-import { Client, VisitsTasks, VisitsTasksCreateLinkKind } from "@revenexx/sdk";
+import { Client, VisitsTasks, TaskUpdateLinkKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -112,7 +112,7 @@ const result = await visitsTasks.visitsTasksUpdate({
     contactName: '', // optional
     dueAt: '2026-01-01T12:00:00Z', // optional
     linkId: '', // optional
-    linkKind: VisitsTasksCreateLinkKind.Visit, // optional
+    linkKind: TaskUpdateLinkKind.Visit, // optional
     note: '', // optional
     organizationId: '', // optional
     remindAt: '2026-01-01T12:00:00Z', // optional

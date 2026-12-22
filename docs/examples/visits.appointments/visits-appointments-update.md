@@ -1,5 +1,5 @@
 ```javascript
-import { Client, VisitsAppointments, VisitsAppointmentsListKind, VisitsAppointmentsUpdateState } from "@revenexx/sdk";
+import { Client, VisitsAppointments, AppointmentUpdateKind, AppointmentUpdateState } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,14 +16,14 @@ const result = await visitsAppointments.visitsAppointmentsUpdate({
     contactId: '', // optional
     contactName: '', // optional
     endsAt: '2026-01-01T12:00:00Z', // optional
-    kind: VisitsAppointmentsListKind.Visit, // optional
+    kind: AppointmentUpdateKind.Visit, // optional
     note: '', // optional
     organizationId: '', // optional
     owner: '', // optional
     placeLatitude: 9.99, // optional
     placeLongitude: 9.99, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    state: VisitsAppointmentsUpdateState.Planned, // optional
+    state: AppointmentUpdateState.Planned, // optional
     street: '', // optional
     title: '', // optional
     version: 1, // optional

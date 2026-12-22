@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactLifecycleStageCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await customersValueLists.customersContactLifecycleStagesCreate({
         "en": "Lead"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactLifecycleStageCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Markets, MarketsLocalesCreateStatus } from "@revenexx/sdk";
+import { Client, Markets, MarketLocaleCreateRequestStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,7 +16,7 @@ const result = await markets.marketsLocalesCreate({
     isDefault: true, // optional
     language: 'de', // optional
     position: 0, // optional
-    status: MarketsLocalesCreateStatus.Active, // optional
+    status: MarketLocaleCreateRequestStatus.Active, // optional
     idempotencyKey: '' // optional
 });
 

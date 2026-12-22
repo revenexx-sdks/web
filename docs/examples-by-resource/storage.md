@@ -27,7 +27,7 @@ console.log(result);
 Upload an asset
 
 ```javascript
-import { Client, Storage, AssetStoreVisibility } from "@revenexx/sdk";
+import { Client, Storage, StoreAssetRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -46,7 +46,7 @@ const result = await storage.assetStore({
     keepArchive: true, // optional
     tags: [], // optional
     unpack: true, // optional
-    visibility: AssetStoreVisibility.Public // optional
+    visibility: StoreAssetRequestVisibility.Public // optional
 });
 
 console.log(result);
@@ -124,7 +124,7 @@ console.log(result);
 Update an asset
 
 ```javascript
-import { Client, Storage, AssetStoreVisibility } from "@revenexx/sdk";
+import { Client, Storage, AssetUpdateVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -142,7 +142,7 @@ const result = await storage.assetUpdate({
     folderId: '', // optional
     name: '', // optional
     tags: [], // optional
-    visibility: AssetStoreVisibility.Public // optional
+    visibility: AssetUpdateVisibility.Public // optional
 });
 
 console.log(result);
@@ -714,7 +714,7 @@ console.log(result);
 Start an upload in parts
 
 ```javascript
-import { Client, Storage, UploadStoreVisibility } from "@revenexx/sdk";
+import { Client, Storage, CreateUploadRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -732,7 +732,7 @@ const result = await storage.uploadStore({
     displayName: '', // optional
     folderId: '', // optional
     tags: [], // optional
-    visibility: UploadStoreVisibility.Public // optional
+    visibility: CreateUploadRequestVisibility.Public // optional
 });
 
 console.log(result);

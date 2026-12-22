@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Pages, Site } from "@revenexx/sdk";
+import { Client, Pages, MenuUpdateRequestSite } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await pages.pagesMenusUpdate({
     purgeBlockedReason: 'this record is still referenced by other records', // optional
     tenantId: '', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
-    site: Site.Shop, // optional
+    site: MenuUpdateRequestSite.Shop, // optional
     idempotencyKey: '' // optional
 });
 

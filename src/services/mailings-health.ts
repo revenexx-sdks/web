@@ -44,37 +44,11 @@ export class MailingsHealth {
      * @throws {RevenexxException}
      * @returns {Promise<Models.MailingSummary>}
      */
-    mailingsHealthSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.MailingSummary>;
-    /**
-     * For the Cockpit's marketing start page „Was steht an?“: mails sent this month (tenant time zone) as a KPI with how many are scheduled; the complaint alert of the sending health and mails that failed in the last 14 days as things that need attention; the scheduled mails whose send time lies in the window `from`…`to` (today … today + 14 days by default), dated in the tenant time zone, and mails being sent or prepared now as `ongoing`. Plain strings in the language of `lang` or Accept-Language (de unless en).
-     *
-     * @param {Lang} lang - Language of the texts; Accept-Language otherwise.
-     * @param {string} from - First day of the window (tenant time zone); today when absent.
-     * @param {string} to - Last day of the window; 14 days after `from` when absent.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.MailingSummary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    mailingsHealthSummary(lang?: Lang, from?: string, to?: string): Promise<Models.MailingSummary>;
-    mailingsHealthSummary(
-        paramsOrFirst?: { lang?: Lang, from?: string, to?: string } | Lang,
-        ...rest: [(string)?, (string)?]    
-    ): Promise<Models.MailingSummary> {
-        let params: { lang?: Lang, from?: string, to?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('lang' in paramsOrFirst || 'from' in paramsOrFirst || 'to' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { lang?: Lang, from?: string, to?: string };
-        } else {
-            params = {
-                lang: paramsOrFirst as Lang,
-                from: rest[0] as string,
-                to: rest[1] as string            
-            };
-        }
-        
-        const lang = params.lang;
-        const from = params.from;
-        const to = params.to;
+    mailingsHealthSummary(params?: { lang?: Lang, from?: string, to?: string }): Promise<Models.MailingSummary> {
+        Client.onlyParams(arguments, ['lang', 'from', 'to']);
+        const lang = params?.lang;
+        const from = params?.from;
+        const to = params?.to;
 
 
         const apiPath = '/v1/mailings/summary';

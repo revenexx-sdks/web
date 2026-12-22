@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Links, LinksLinkStoreKind, Match, RedirectStatus, LinksLinkStoreStatus } from "@revenexx/sdk";
+import { Client, Links, LinkInputKind, LinkInputMatch, LinkInputRedirectStatus, LinkInputStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,12 +13,12 @@ const result = await links.linksLinkStore({
     campaignId: '', // optional
     expiresAt: '2026-01-01T12:00:00Z', // optional
     host: '', // optional
-    kind: LinksLinkStoreKind.Short, // optional
-    match: Match.Exact, // optional
+    kind: LinkInputKind.Short, // optional
+    match: LinkInputMatch.Exact, // optional
     passQuery: true, // optional
     path: '', // optional
-    redirectStatus: RedirectStatus._301, // optional
-    status: LinksLinkStoreStatus.Active, // optional
+    redirectStatus: LinkInputRedirectStatus._301, // optional
+    status: LinkInputStatus.Active, // optional
     tags: [], // optional
     targets: [], // optional
     title: '' // optional

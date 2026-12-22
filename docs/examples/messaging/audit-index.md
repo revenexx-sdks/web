@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Messaging, ResourceType } from "@revenexx/sdk";
+import { Client, Messaging, AuditIndexResourceType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const messaging = new Messaging(client);
 
 const result = await messaging.auditIndex({
-    resourceType: ResourceType.Template, // optional
+    resourceType: AuditIndexResourceType.Template, // optional
     resourceId: '', // optional
     subject: '', // optional
     limit: 1 // optional

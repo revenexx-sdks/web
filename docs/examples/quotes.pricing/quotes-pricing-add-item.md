@@ -1,5 +1,5 @@
 ```javascript
-import { Client, QuotesPricing, PriceReason } from "@revenexx/sdk";
+import { Client, QuotesPricing, AddItemRequestPriceReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -23,7 +23,7 @@ const result = await quotesPricing.quotesPricingAddItem({
     metadata: {}, // optional
     name: '', // optional
     position: 1, // optional
-    priceReason: PriceReason.Volume, // optional
+    priceReason: AddItemRequestPriceReason.Volume, // optional
     productId: '', // optional
     quantity: 10, // optional
     quotedPrice: 9.99, // optional

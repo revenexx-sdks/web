@@ -491,7 +491,7 @@ console.log(result);
 Read an account's mapping configuration off the old platform into this vocabulary
 
 ```javascript
-import { Client, Punchout, Protocol } from "@revenexx/sdk";
+import { Client, Punchout, PunchoutFieldMappingImportRequestProtocol } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -504,7 +504,7 @@ const punchout = new Punchout(client);
 const result = await punchout.punchoutFieldMappingsImport({
     accountId: '',
     configuration: {},
-    protocol: Protocol.Oci, // optional
+    protocol: PunchoutFieldMappingImportRequestProtocol.Oci, // optional
     idempotencyKey: '' // optional
 });
 

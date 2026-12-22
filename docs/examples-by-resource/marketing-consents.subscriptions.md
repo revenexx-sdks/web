@@ -54,7 +54,7 @@ console.log(result);
 Ask which recipients may get a marketing send of a type
 
 ```javascript
-import { Client, MarketingConsentsSubscriptions, AudiencesRulesCreateChannel } from "@revenexx/sdk";
+import { Client, MarketingConsentsSubscriptions, EligibilityRequestChannel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -67,7 +67,7 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 const result = await marketingConsentsSubscriptions.marketingConsentsEligibilityCheck({
     recipients: [],
     subscriptionType: 'newsletter',
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: EligibilityRequestChannel.Email, // optional
     idempotencyKey: '' // optional
 });
 
@@ -101,7 +101,7 @@ console.log(result);
 Issue preference centre links for addresses
 
 ```javascript
-import { Client, MarketingConsentsSubscriptions, AudiencesRulesCreateChannel } from "@revenexx/sdk";
+import { Client, MarketingConsentsSubscriptions, PreferenceLinksRequestChannel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -113,7 +113,7 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsPreferencesLinks({
     recipients: [],
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: PreferenceLinksRequestChannel.Email, // optional
     idempotencyKey: '' // optional
 });
 
@@ -176,7 +176,7 @@ console.log(result);
 List the subscriptions
 
 ```javascript
-import { Client, MarketingConsentsSubscriptions, AudiencesRulesCreateChannel, MarketingConsentsSubscriptionsListState, MarketingConsentsConsentEventsListLegalBasis, MarketingConsentsSubscriptionsListSource } from "@revenexx/sdk";
+import { Client, MarketingConsentsSubscriptions, MarketingConsentsChannel, MarketingConsentsSubscriptionsListState, MarketingConsentsLegalBasis, MarketingConsentsSubscriptionsListSource } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -189,12 +189,12 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptionsList({
     id: '', // optional
     contactId: '', // optional
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: MarketingConsentsChannel.Email, // optional
     address: '', // optional
     addressHash: '', // optional
     subscriptionTypeId: '', // optional
     state: MarketingConsentsSubscriptionsListState.Pending, // optional
-    legalBasis: MarketingConsentsConsentEventsListLegalBasis.ConsentDoi, // optional
+    legalBasis: MarketingConsentsLegalBasis.ConsentDoi, // optional
     consentTextId: '', // optional
     locale: '', // optional
     market: '', // optional
@@ -226,7 +226,7 @@ console.log(result);
 Sign an address up for a subscription type
 
 ```javascript
-import { Client, MarketingConsentsSubscriptions, AudiencesRulesCreateChannel, MarketingConsentsSubscriptionsRequestSource } from "@revenexx/sdk";
+import { Client, MarketingConsentsSubscriptions, SubscriptionRequestChannel, SubscriptionRequestSource } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -251,7 +251,7 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
         "utm_source": "google"
     }, // optional
     campaignRef: '7a8b9c0d-0000-4000-8000-000000000000', // optional
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: SubscriptionRequestChannel.Email, // optional
     consentTextId: '', // optional
     contactId: '', // optional
     email: 'anna.berger@example.com', // optional
@@ -261,7 +261,7 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
     locale: 'de', // optional
     pageUrl: 'https://shop.example.com/newsletter', // optional
     phone: '+4915112345678', // optional
-    source: MarketingConsentsSubscriptionsRequestSource.Form, // optional
+    source: SubscriptionRequestSource.Form, // optional
     sourceRef: 'form:5e6f7a8b-0000-4000-8000-000000000000', // optional
     userAgent: '', // optional
     idempotencyKey: '' // optional

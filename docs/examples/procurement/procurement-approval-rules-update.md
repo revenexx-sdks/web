@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Procurement, ApproverType, ConditionEnum, Effect } from "@revenexx/sdk";
+import { Client, Procurement, ApprovalRuleUpdateRequestApproverType, ApprovalRuleUpdateRequestCondition, ApprovalRuleUpdateRequestEffect } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,11 +14,11 @@ const result = await procurement.procurementApprovalRulesUpdate({
     active: true, // optional
     approverContactId: '', // optional
     approverRole: '', // optional
-    approverType: ApproverType.Contact, // optional
-    condition: ConditionEnum.Always, // optional
+    approverType: ApprovalRuleUpdateRequestApproverType.Contact, // optional
+    condition: ApprovalRuleUpdateRequestCondition.Always, // optional
     conditionParameters: {}, // optional
     costCenterId: '', // optional
-    effect: Effect.PendingOrder, // optional
+    effect: ApprovalRuleUpdateRequestEffect.PendingOrder, // optional
     effectParameters: {}, // optional
     metadata: {}, // optional
     name: '', // optional

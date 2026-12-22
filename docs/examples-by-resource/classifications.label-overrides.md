@@ -5,7 +5,7 @@
 List own labels
 
 ```javascript
-import { Client, ClassificationsLabelOverrides, ClassificationsHiddenListKind } from "@revenexx/sdk";
+import { Client, ClassificationsLabelOverrides, ClassificationsLabelOverridesListKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -18,7 +18,7 @@ const classificationsLabelOverrides = new ClassificationsLabelOverrides(client);
 const result = await classificationsLabelOverrides.classificationsLabelOverridesList({
     id: '', // optional
     system: '', // optional
-    kind: ClassificationsHiddenListKind.Class, // optional
+    kind: ClassificationsLabelOverridesListKind.Class, // optional
     code: '', // optional
     note: '', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
@@ -36,7 +36,7 @@ console.log(result);
 Give a class, feature or value an own label
 
 ```javascript
-import { Client, ClassificationsLabelOverrides, ClassificationsHiddenListKind } from "@revenexx/sdk";
+import { Client, ClassificationsLabelOverrides, ClassificationsLabelOverridesCreateKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -48,7 +48,7 @@ const classificationsLabelOverrides = new ClassificationsLabelOverrides(client);
 
 const result = await classificationsLabelOverrides.classificationsLabelOverridesCreate({
     code: 'EC000062',
-    kind: ClassificationsHiddenListKind.Class,
+    kind: ClassificationsLabelOverridesCreateKind.Class,
     labels: {
         "de": "Leuchte",
         "en": "Luminaire"

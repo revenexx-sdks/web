@@ -1,5 +1,5 @@
 ```javascript
-import { Client, LoyaltyTiers, ThresholdKind } from "@revenexx/sdk";
+import { Client, LoyaltyTiers, LoyaltyTierPatchThresholdKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await loyaltyTiers.loyaltyTiersUpdate({
     programId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    thresholdKind: ThresholdKind.Absolute, // optional
+    thresholdKind: LoyaltyTierPatchThresholdKind.Absolute, // optional
     thresholdValue: 9.99, // optional
     idempotencyKey: '' // optional
 });

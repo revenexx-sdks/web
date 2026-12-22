@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, When } from "@revenexx/sdk";
+import { Client, Promotions, PromotionEndRequestWhen } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await promotions.promotionsEnd({
     id: '',
     at: '2026-01-01T12:00:00Z', // optional
     honourReservations: true, // optional
-    when: When.Now, // optional
+    when: PromotionEndRequestWhen.Now, // optional
     idempotencyKey: '' // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerPolicy, Layout } from "@revenexx/sdk";
+import { Client, ConsentManagerPolicy, BannerDraftUpdateByIdRequestLayout } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await consentManagerPolicy.consentManagerBannerUpdateById({
     createdAt: '', // optional
     idBody: '', // optional
     imprintUrl: '/impressum', // optional
-    layout: Layout.Box, // optional
+    layout: BannerDraftUpdateByIdRequestLayout.Box, // optional
     market: 'de', // optional
     privacyUrl: '/datenschutz', // optional
     texts: {}, // optional

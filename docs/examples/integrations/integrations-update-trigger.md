@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, IntegrationsCreateTriggerType } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsUpdateTriggerType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await integrations.integrationsUpdateTrigger({
     workflowId: '',
     triggerId: '',
     active: true,
-    type: IntegrationsCreateTriggerType.Manual,
+    type: IntegrationsUpdateTriggerType.Manual,
     config: {}, // optional
     name: '' // optional
 });

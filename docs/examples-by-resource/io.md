@@ -74,7 +74,7 @@ console.log(result);
 Export a tenant's entity to object storage
 
 ```javascript
-import { Client, Io, Format } from "@revenexx/sdk";
+import { Client, Io, CreateExportFormat } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -88,7 +88,7 @@ const result = await io.createExport({
     app: '',
     entity: '',
     vendor: '',
-    format: Format.Csv, // optional
+    format: CreateExportFormat.Csv, // optional
     profileId: '' // optional
 });
 
@@ -122,7 +122,7 @@ console.log(result);
 Register an uploaded object as an import job
 
 ```javascript
-import { Client, Io, Format, Mode, CreateImportTarget } from "@revenexx/sdk";
+import { Client, Io, CreateImportFormat, CreateImportMode, CreateImportTarget } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -138,10 +138,10 @@ const result = await io.createImport({
     objectKey: '',
     vendor: '',
     dryRun: true, // optional
-    format: Format.Csv, // optional
+    format: CreateImportFormat.Csv, // optional
     keys: [], // optional
     maxRejects: 1, // optional
-    mode: Mode.Upsert, // optional
+    mode: CreateImportMode.Upsert, // optional
     profileId: '', // optional
     target: CreateImportTarget.Live // optional
 });
@@ -196,7 +196,7 @@ console.log(result);
 Create an import/export profile
 
 ```javascript
-import { Client, Io, CreateProfileDirection, CreateProfileFormat, ApplyMode } from "@revenexx/sdk";
+import { Client, Io, CreateProfileDirection, CreateProfileFormat, CreateProfileApplyMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -213,7 +213,7 @@ const result = await io.createProfile({
     format: CreateProfileFormat.Csv,
     name: '',
     vendor: '',
-    applyMode: ApplyMode.Upsert, // optional
+    applyMode: CreateProfileApplyMode.Upsert, // optional
     mapping: {}, // optional
     markets: [], // optional
     options: {} // optional
@@ -271,7 +271,7 @@ console.log(result);
 Update an import/export profile
 
 ```javascript
-import { Client, Io, CreateProfileDirection, CreateProfileFormat, ApplyMode } from "@revenexx/sdk";
+import { Client, Io, UpdateProfileDirection, UpdateProfileFormat, UpdateProfileApplyMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -284,12 +284,12 @@ const io = new Io(client);
 const result = await io.updateProfile({
     id: '',
     app: '',
-    direction: CreateProfileDirection.Import,
+    direction: UpdateProfileDirection.Import,
     entity: '',
-    format: CreateProfileFormat.Csv,
+    format: UpdateProfileFormat.Csv,
     name: '',
     vendor: '',
-    applyMode: ApplyMode.Upsert, // optional
+    applyMode: UpdateProfileApplyMode.Upsert, // optional
     mapping: {}, // optional
     markets: [], // optional
     options: {} // optional

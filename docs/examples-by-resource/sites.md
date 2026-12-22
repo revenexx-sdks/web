@@ -29,7 +29,7 @@ console.log(result);
 Create site
 
 ```javascript
-import { Client, Sites, BuildRuntime, Framework, Adapter, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Sites, SitesCreateBuildRuntime, SitesCreateFramework, SitesCreateAdapter, SitesCreateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -40,11 +40,11 @@ const client = new Client()
 const sites = new Sites(client);
 
 const result = await sites.sitesCreate({
-    buildRuntime: BuildRuntime.Node18_0,
-    framework: Framework.Analog,
+    buildRuntime: SitesCreateBuildRuntime.Node18_0,
+    framework: SitesCreateFramework.Analog,
     name: '',
     siteId: '',
-    adapter: Adapter.Static, // optional
+    adapter: SitesCreateAdapter.Static, // optional
     buildCommand: 'npm run build', // optional
     enabled: true, // optional
     fallbackFile: 'index.html', // optional
@@ -59,7 +59,7 @@ const result = await sites.sitesCreate({
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: SitesCreateVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -154,7 +154,7 @@ console.log(result);
 Update site
 
 ```javascript
-import { Client, Sites, Framework, Adapter, BuildRuntime, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Sites, SitesUpdateFramework, SitesUpdateAdapter, SitesUpdateBuildRuntime, SitesUpdateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -166,11 +166,11 @@ const sites = new Sites(client);
 
 const result = await sites.sitesUpdate({
     siteId: '',
-    framework: Framework.Analog,
+    framework: SitesUpdateFramework.Analog,
     name: '',
-    adapter: Adapter.Static, // optional
+    adapter: SitesUpdateAdapter.Static, // optional
     buildCommand: 'npm run build', // optional
-    buildRuntime: BuildRuntime.Node18_0, // optional
+    buildRuntime: SitesUpdateBuildRuntime.Node18_0, // optional
     enabled: true, // optional
     fallbackFile: 'index.html', // optional
     installCommand: 'npm install', // optional
@@ -184,7 +184,7 @@ const result = await sites.sitesUpdate({
     specification: 's-1vcpu-512mb', // optional
     timeout: 1, // optional
     vcsPreviewsEnabled: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: SitesUpdateVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -243,7 +243,7 @@ console.log(result);
 Create deployment
 
 ```javascript
-import { Client, Sites, ReleaseMode } from "@revenexx/sdk";
+import { Client, Sites, SitesCreateDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -260,7 +260,7 @@ const result = await sites.sitesCreateDeployment({
     buildCommand: '', // optional
     installCommand: '', // optional
     outputDirectory: '', // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: SitesCreateDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);
@@ -294,7 +294,7 @@ console.log(result);
 Create template deployment
 
 ```javascript
-import { Client, Sites, CubesCreateVcsDeploymentType } from "@revenexx/sdk";
+import { Client, Sites, SitesCreateTemplateDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -310,7 +310,7 @@ const result = await sites.sitesCreateTemplateDeployment({
     reference: '',
     repository: '',
     rootDirectory: '',
-    type: CubesCreateVcsDeploymentType.Branch,
+    type: SitesCreateTemplateDeploymentType.Branch,
     activate: true // optional
 });
 
@@ -322,7 +322,7 @@ console.log(result);
 Create VCS deployment
 
 ```javascript
-import { Client, Sites, CubesCreateVcsDeploymentType } from "@revenexx/sdk";
+import { Client, Sites, SitesCreateVcsDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -335,7 +335,7 @@ const sites = new Sites(client);
 const result = await sites.sitesCreateVcsDeployment({
     siteId: '',
     reference: 'main',
-    type: CubesCreateVcsDeploymentType.Branch,
+    type: SitesCreateVcsDeploymentType.Branch,
     activate: true // optional
 });
 
@@ -393,7 +393,7 @@ console.log(result);
 Get deployment download
 
 ```javascript
-import { Client, Sites, AppsGetDeploymentDownloadType } from "@revenexx/sdk";
+import { Client, Sites, SitesGetDeploymentDownloadType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -406,7 +406,7 @@ const sites = new Sites(client);
 const result = await sites.sitesGetDeploymentDownload({
     siteId: '',
     deploymentId: '',
-    type: AppsGetDeploymentDownloadType.Source // optional
+    type: SitesGetDeploymentDownloadType.Source // optional
 });
 
 console.log(result);

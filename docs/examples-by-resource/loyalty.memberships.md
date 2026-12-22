@@ -43,7 +43,7 @@ console.log(result);
 Enrol a contact or a company
 
 ```javascript
-import { Client, LoyaltyMemberships, LoyaltyMembershipsCreateStatus } from "@revenexx/sdk";
+import { Client, LoyaltyMemberships, LoyaltyMembershipWriteStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -63,7 +63,7 @@ const result = await loyaltyMemberships.loyaltyMembershipsCreate({
     organizationId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    status: LoyaltyMembershipsCreateStatus.Active, // optional
+    status: LoyaltyMembershipWriteStatus.Active, // optional
     idempotencyKey: '' // optional
 });
 
@@ -143,7 +143,7 @@ console.log(result);
 Pause, resume or end a membership
 
 ```javascript
-import { Client, LoyaltyMemberships, LoyaltyMembershipsCreateStatus } from "@revenexx/sdk";
+import { Client, LoyaltyMemberships, LoyaltyMembershipPatchStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -164,7 +164,7 @@ const result = await loyaltyMemberships.loyaltyMembershipsUpdate({
     programId: '', // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
-    status: LoyaltyMembershipsCreateStatus.Active, // optional
+    status: LoyaltyMembershipPatchStatus.Active, // optional
     idempotencyKey: '' // optional
 });
 

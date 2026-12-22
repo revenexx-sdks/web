@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PromotionsVouchers, PromotionsBatchesCreateStatus } from "@revenexx/sdk";
+import { Client, PromotionsVouchers, VoucherBatchPatchStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -18,7 +18,7 @@ const result = await promotionsVouchers.promotionsBatchesUpdate({
     promotionId: '', // optional
     requestRef: '', // optional
     requested: 1, // optional
-    status: PromotionsBatchesCreateStatus.Active, // optional
+    status: VoucherBatchPatchStatus.Active, // optional
     idempotencyKey: '' // optional
 });
 

@@ -142,7 +142,7 @@ console.log(result);
 Report what a shopper did with a result
 
 ```javascript
-import { Client, Search, SearchEventsType } from "@revenexx/sdk";
+import { Client, Search, EventRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -154,7 +154,7 @@ const search = new Search(client);
 
 const result = await search.searchEvents({
     collection: '',
-    type: SearchEventsType.Click,
+    type: EventRequestType.Click,
     docId: '', // optional
     position: 1, // optional
     q: '', // optional

@@ -35,7 +35,7 @@ console.log(result);
 Log a note or a call for a customer
 
 ```javascript
-import { Client, VisitsActivities, VisitsActivitiesListKind } from "@revenexx/sdk";
+import { Client, VisitsActivities, ActivityCreateKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -46,7 +46,7 @@ const client = new Client()
 const visitsActivities = new VisitsActivities(client);
 
 const result = await visitsActivities.visitsActivitiesCreate({
-    kind: VisitsActivitiesListKind.Note,
+    kind: ActivityCreateKind.Note,
     organizationId: '',
     text: '',
     clientId: '', // optional

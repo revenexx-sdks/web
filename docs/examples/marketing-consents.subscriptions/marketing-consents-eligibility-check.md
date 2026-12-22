@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsSubscriptions, AudiencesRulesCreateChannel } from "@revenexx/sdk";
+import { Client, MarketingConsentsSubscriptions, EligibilityRequestChannel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 const result = await marketingConsentsSubscriptions.marketingConsentsEligibilityCheck({
     recipients: [],
     subscriptionType: 'newsletter',
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: EligibilityRequestChannel.Email, // optional
     idempotencyKey: '' // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpAnchors, HelpAnchorsListSurface } from "@revenexx/sdk";
+import { Client, HelpAnchors, AnchorReportSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const helpAnchors = new HelpAnchors(client);
 const result = await helpAnchors.helpAnchorsReport({
     found: [], // optional
     missing: [], // optional
-    surface: HelpAnchorsListSurface.Shop, // optional
+    surface: AnchorReportSurface.Shop, // optional
     idempotencyKey: '' // optional
 });
 

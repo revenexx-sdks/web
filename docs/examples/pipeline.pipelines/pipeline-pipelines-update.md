@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PipelinePipelines, ValueBasis, WonRule } from "@revenexx/sdk";
+import { Client, PipelinePipelines, PipelineUpdateValueBasis, PipelineUpdateWonRule } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,8 +19,8 @@ const result = await pipelinePipelines.pipelinePipelinesUpdate({
     name: '', // optional
     position: 1, // optional
     staleAfterDays: 1, // optional
-    valueBasis: ValueBasis.GoodsNet, // optional
-    wonRule: WonRule.QuoteAccepted, // optional
+    valueBasis: PipelineUpdateValueBasis.GoodsNet, // optional
+    wonRule: PipelineUpdateWonRule.QuoteAccepted, // optional
     idempotencyKey: '' // optional
 });
 

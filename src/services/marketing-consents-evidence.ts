@@ -2,12 +2,14 @@ import { Service } from '../service';
 import { RevenexxException, Client, type Payload, UploadProgress } from '../client';
 import type { Models } from '../models';
 
-import { AudiencesRulesCreateChannel } from '../enums/audiences-rules-create-channel';
+import { MarketingConsentsChannel } from '../enums/marketing-consents-channel';
 import { MarketingConsentsConsentEventsListKind } from '../enums/marketing-consents-consent-events-list-kind';
 import { MarketingConsentsConsentEventsListSource } from '../enums/marketing-consents-consent-events-list-source';
-import { MarketingConsentsConsentEventsListLegalBasis } from '../enums/marketing-consents-consent-events-list-legal-basis';
+import { MarketingConsentsLegalBasis } from '../enums/marketing-consents-legal-basis';
 import { MarketingConsentsImportsListLegalBasis } from '../enums/marketing-consents-imports-list-legal-basis';
-import { State } from '../enums/state';
+import { MarketingConsentsImportsListState } from '../enums/marketing-consents-imports-list-state';
+import { ConsentImportRequestLegalBasis } from '../enums/consent-import-request-legal-basis';
+import { ConsentImportRequestChannel } from '../enums/consent-import-request-channel';
 
 export class MarketingConsentsEvidence {
     client: Client;
@@ -23,12 +25,12 @@ export class MarketingConsentsEvidence {
      * @param {string} params.subscriptionId - Filter to rows whose `subscription_id` is exactly this value. The subscription this fact belongs to.
      * @param {string} params.contactId - Filter to rows whose `contact_id` is exactly this value. The `customers` contact holding the address. Null until one exists — a sign-up creates one at lifecycle stage `subscriber` — and after an erasure.
      * @param {string} params.subscriptionTypeId - Filter to rows whose `subscription_type_id` is exactly this value. The subscription type this row belongs to.
-     * @param {AudiencesRulesCreateChannel} params.channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
+     * @param {MarketingConsentsChannel} params.channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
      * @param {string} params.addressHash - Filter to rows whose `address_hash` is exactly this value. SHA-256 of the normalised address, hex. Every lookup goes through it, and it is the only part of the address an erasure keeps.
      * @param {MarketingConsentsConsentEventsListKind} params.kind - Filter to rows whose `kind` is exactly this value. What happened: requested, confirmation_sent, confirmed, withdrawn, lapsed, imported, basis_changed or erased.
      * @param {MarketingConsentsConsentEventsListSource} params.source - Filter to rows whose `source` is exactly this value. Where it came from: form, storefront (a shop sign-up box), import, admin, unsubscribe_header (RFC 8058 one-click), preference_centre, order, complaint (a spam report) — and, on events only, system (the lapse job).
      * @param {string} params.sourceRef - Filter to rows whose `source_ref` is exactly this value. What exactly it came from: a form id, an order id, a message id, an import id.
-     * @param {MarketingConsentsConsentEventsListLegalBasis} params.legalBasis - Filter to rows whose `legal_basis` is exactly this value. Why a send is allowed: consent_doi (double opt-in), consent_single (imported single opt-in, weaker proof), existing_customer (§7 (3) UWG) or contract (never a basis for advertising).
+     * @param {MarketingConsentsLegalBasis} params.legalBasis - Filter to rows whose `legal_basis` is exactly this value. Why a send is allowed: consent_doi (double opt-in), consent_single (imported single opt-in, weaker proof), existing_customer (§7 (3) UWG) or contract (never a basis for advertising).
      * @param {string} params.consentTextId - Filter to rows whose `consent_text_id` is exactly this value. The published consent text — wording and version — the person agreed to. Null for the existing-customer basis and for imports, which saw no wording.
      * @param {string} params.campaignRef - Filter to rows whose `campaign_ref` is exactly this value. The campaign the sign-up came from, as the caller named it (a campaigns id). Attribution only.
      * @param {string} params.pageUrl - Filter to rows whose `page_url` is exactly this value. The page the sign-up or confirmation happened on, when the caller sent it.
@@ -43,91 +45,29 @@ export class MarketingConsentsEvidence {
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: { address_hash?: string; at?: string; campaign_ref?: string; channel?: string; consent_text_id?: string; contact_id?: string; created_at?: string; id?: string; ip?: string; ip_truncated_at?: string; kind?: string; legal_basis?: string; page_url?: string; source?: string; source_ref?: string; subscription_id?: string; subscription_type_id?: string; user_agent?: string }; items?: Models.ConsentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    marketingConsentsConsentEventsList(params?: { id?: string, subscriptionId?: string, contactId?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, addressHash?: string, kind?: MarketingConsentsConsentEventsListKind, source?: MarketingConsentsConsentEventsListSource, sourceRef?: string, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, campaignRef?: string, pageUrl?: string, ip?: string, userAgent?: string, ipTruncatedAt?: string, at?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { address_hash?: string; at?: string; campaign_ref?: string; channel?: string; consent_text_id?: string; contact_id?: string; created_at?: string; id?: string; ip?: string; ip_truncated_at?: string; kind?: string; legal_basis?: string; page_url?: string; source?: string; source_ref?: string; subscription_id?: string; subscription_type_id?: string; user_agent?: string }; items?: Models.ConsentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    /**
-     * The proof, newest last when ordered by `at`. Filter by `subscription_id`, `contact_id`, `kind`, `source`. Read only — no address answers PUT or DELETE.
-     *
-     * @param {string} id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
-     * @param {string} subscriptionId - Filter to rows whose `subscription_id` is exactly this value. The subscription this fact belongs to.
-     * @param {string} contactId - Filter to rows whose `contact_id` is exactly this value. The `customers` contact holding the address. Null until one exists — a sign-up creates one at lifecycle stage `subscriber` — and after an erasure.
-     * @param {string} subscriptionTypeId - Filter to rows whose `subscription_type_id` is exactly this value. The subscription type this row belongs to.
-     * @param {AudiencesRulesCreateChannel} channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
-     * @param {string} addressHash - Filter to rows whose `address_hash` is exactly this value. SHA-256 of the normalised address, hex. Every lookup goes through it, and it is the only part of the address an erasure keeps.
-     * @param {MarketingConsentsConsentEventsListKind} kind - Filter to rows whose `kind` is exactly this value. What happened: requested, confirmation_sent, confirmed, withdrawn, lapsed, imported, basis_changed or erased.
-     * @param {MarketingConsentsConsentEventsListSource} source - Filter to rows whose `source` is exactly this value. Where it came from: form, storefront (a shop sign-up box), import, admin, unsubscribe_header (RFC 8058 one-click), preference_centre, order, complaint (a spam report) — and, on events only, system (the lapse job).
-     * @param {string} sourceRef - Filter to rows whose `source_ref` is exactly this value. What exactly it came from: a form id, an order id, a message id, an import id.
-     * @param {MarketingConsentsConsentEventsListLegalBasis} legalBasis - Filter to rows whose `legal_basis` is exactly this value. Why a send is allowed: consent_doi (double opt-in), consent_single (imported single opt-in, weaker proof), existing_customer (§7 (3) UWG) or contract (never a basis for advertising).
-     * @param {string} consentTextId - Filter to rows whose `consent_text_id` is exactly this value. The published consent text — wording and version — the person agreed to. Null for the existing-customer basis and for imports, which saw no wording.
-     * @param {string} campaignRef - Filter to rows whose `campaign_ref` is exactly this value. The campaign the sign-up came from, as the caller named it (a campaigns id). Attribution only.
-     * @param {string} pageUrl - Filter to rows whose `page_url` is exactly this value. The page the sign-up or confirmation happened on, when the caller sent it.
-     * @param {string} ip - Filter to rows whose `ip` is exactly this value. The IP address of the person at a sign-up or confirmation, when the caller sent it. Shortened after `ip_retention_days`.
-     * @param {string} userAgent - Filter to rows whose `user_agent` is exactly this value. The browser of the person at a sign-up or confirmation, when the caller sent it (at most 512 characters).
-     * @param {string} ipTruncatedAt - Filter to rows whose `ip_truncated_at` is exactly this value. When the IP address was shortened by the retention job.
-     * @param {string} at - Filter to rows whose `at` is exactly this value. When it happened. Server time — the authoritative time of the proof.
-     * @param {string} createdAt - Filter to rows whose `created_at` is exactly this value. When the row was created. Server-set.
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped.
-     * @param {number} offset - Row offset (default 0).
-     * @param {string} order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
-     * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { address_hash?: string; at?: string; campaign_ref?: string; channel?: string; consent_text_id?: string; contact_id?: string; created_at?: string; id?: string; ip?: string; ip_truncated_at?: string; kind?: string; legal_basis?: string; page_url?: string; source?: string; source_ref?: string; subscription_id?: string; subscription_type_id?: string; user_agent?: string }; items?: Models.ConsentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsConsentEventsList(id?: string, subscriptionId?: string, contactId?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, addressHash?: string, kind?: MarketingConsentsConsentEventsListKind, source?: MarketingConsentsConsentEventsListSource, sourceRef?: string, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, campaignRef?: string, pageUrl?: string, ip?: string, userAgent?: string, ipTruncatedAt?: string, at?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: { address_hash?: string; at?: string; campaign_ref?: string; channel?: string; consent_text_id?: string; contact_id?: string; created_at?: string; id?: string; ip?: string; ip_truncated_at?: string; kind?: string; legal_basis?: string; page_url?: string; source?: string; source_ref?: string; subscription_id?: string; subscription_type_id?: string; user_agent?: string }; items?: Models.ConsentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    marketingConsentsConsentEventsList(
-        paramsOrFirst?: { id?: string, subscriptionId?: string, contactId?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, addressHash?: string, kind?: MarketingConsentsConsentEventsListKind, source?: MarketingConsentsConsentEventsListSource, sourceRef?: string, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, campaignRef?: string, pageUrl?: string, ip?: string, userAgent?: string, ipTruncatedAt?: string, at?: string, createdAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (string)?, (string)?, (AudiencesRulesCreateChannel)?, (string)?, (MarketingConsentsConsentEventsListKind)?, (MarketingConsentsConsentEventsListSource)?, (string)?, (MarketingConsentsConsentEventsListLegalBasis)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{ filter?: { address_hash?: string; at?: string; campaign_ref?: string; channel?: string; consent_text_id?: string; contact_id?: string; created_at?: string; id?: string; ip?: string; ip_truncated_at?: string; kind?: string; legal_basis?: string; page_url?: string; source?: string; source_ref?: string; subscription_id?: string; subscription_type_id?: string; user_agent?: string }; items?: Models.ConsentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        let params: { id?: string, subscriptionId?: string, contactId?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, addressHash?: string, kind?: MarketingConsentsConsentEventsListKind, source?: MarketingConsentsConsentEventsListSource, sourceRef?: string, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, campaignRef?: string, pageUrl?: string, ip?: string, userAgent?: string, ipTruncatedAt?: string, at?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, subscriptionId?: string, contactId?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, addressHash?: string, kind?: MarketingConsentsConsentEventsListKind, source?: MarketingConsentsConsentEventsListSource, sourceRef?: string, legalBasis?: MarketingConsentsConsentEventsListLegalBasis, consentTextId?: string, campaignRef?: string, pageUrl?: string, ip?: string, userAgent?: string, ipTruncatedAt?: string, at?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                subscriptionId: rest[0] as string,
-                contactId: rest[1] as string,
-                subscriptionTypeId: rest[2] as string,
-                channel: rest[3] as AudiencesRulesCreateChannel,
-                addressHash: rest[4] as string,
-                kind: rest[5] as MarketingConsentsConsentEventsListKind,
-                source: rest[6] as MarketingConsentsConsentEventsListSource,
-                sourceRef: rest[7] as string,
-                legalBasis: rest[8] as MarketingConsentsConsentEventsListLegalBasis,
-                consentTextId: rest[9] as string,
-                campaignRef: rest[10] as string,
-                pageUrl: rest[11] as string,
-                ip: rest[12] as string,
-                userAgent: rest[13] as string,
-                ipTruncatedAt: rest[14] as string,
-                at: rest[15] as string,
-                createdAt: rest[16] as string,
-                limit: rest[17] as number,
-                offset: rest[18] as number,
-                order: rest[19] as string            
-            };
-        }
-        
-        const id = params.id;
-        const subscriptionId = params.subscriptionId;
-        const contactId = params.contactId;
-        const subscriptionTypeId = params.subscriptionTypeId;
-        const channel = params.channel;
-        const addressHash = params.addressHash;
-        const kind = params.kind;
-        const source = params.source;
-        const sourceRef = params.sourceRef;
-        const legalBasis = params.legalBasis;
-        const consentTextId = params.consentTextId;
-        const campaignRef = params.campaignRef;
-        const pageUrl = params.pageUrl;
-        const ip = params.ip;
-        const userAgent = params.userAgent;
-        const ipTruncatedAt = params.ipTruncatedAt;
-        const at = params.at;
-        const createdAt = params.createdAt;
-        const limit = params.limit;
-        const offset = params.offset;
-        const order = params.order;
+    marketingConsentsConsentEventsList(params?: { id?: string, subscriptionId?: string, contactId?: string, subscriptionTypeId?: string, channel?: MarketingConsentsChannel, addressHash?: string, kind?: MarketingConsentsConsentEventsListKind, source?: MarketingConsentsConsentEventsListSource, sourceRef?: string, legalBasis?: MarketingConsentsLegalBasis, consentTextId?: string, campaignRef?: string, pageUrl?: string, ip?: string, userAgent?: string, ipTruncatedAt?: string, at?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { address_hash?: string; at?: string; campaign_ref?: string; channel?: string; consent_text_id?: string; contact_id?: string; created_at?: string; id?: string; ip?: string; ip_truncated_at?: string; kind?: string; legal_basis?: string; page_url?: string; source?: string; source_ref?: string; subscription_id?: string; subscription_type_id?: string; user_agent?: string }; items?: Models.ConsentEvent[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        Client.onlyParams(arguments, ['id', 'subscriptionId', 'contactId', 'subscriptionTypeId', 'channel', 'addressHash', 'kind', 'source', 'sourceRef', 'legalBasis', 'consentTextId', 'campaignRef', 'pageUrl', 'ip', 'userAgent', 'ipTruncatedAt', 'at', 'createdAt', 'limit', 'offset', 'order']);
+        const id = params?.id;
+        const subscriptionId = params?.subscriptionId;
+        const contactId = params?.contactId;
+        const subscriptionTypeId = params?.subscriptionTypeId;
+        const channel = params?.channel;
+        const addressHash = params?.addressHash;
+        const kind = params?.kind;
+        const source = params?.source;
+        const sourceRef = params?.sourceRef;
+        const legalBasis = params?.legalBasis;
+        const consentTextId = params?.consentTextId;
+        const campaignRef = params?.campaignRef;
+        const pageUrl = params?.pageUrl;
+        const ip = params?.ip;
+        const userAgent = params?.userAgent;
+        const ipTruncatedAt = params?.ipTruncatedAt;
+        const at = params?.at;
+        const createdAt = params?.createdAt;
+        const limit = params?.limit;
+        const offset = params?.offset;
+        const order = params?.order;
 
 
         const apiPath = '/v1/marketing-consents/consent-events';
@@ -174,30 +114,9 @@ export class MarketingConsentsEvidence {
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConsentEvent>}
      */
-    marketingConsentsConsentEventsGet(params: { id: string }): Promise<Models.ConsentEvent>;
-    /**
-     * One fact of the proof by id.
-     *
-     * @param {string} id - The consent event.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.ConsentEvent>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsConsentEventsGet(id: string): Promise<Models.ConsentEvent>;
-    marketingConsentsConsentEventsGet(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<Models.ConsentEvent> {
-        let params: { id: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string            
-            };
-        }
-        
-        const id = params.id;
+    marketingConsentsConsentEventsGet(params: { id: string }): Promise<Models.ConsentEvent> {
+        Client.onlyParams(arguments, ['id']);
+        const id = params?.id;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -226,30 +145,9 @@ export class MarketingConsentsEvidence {
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactConsentRecord>}
      */
-    marketingConsentsContactsGet(params: { contactId: string }): Promise<Models.ContactConsentRecord>;
-    /**
-     * What the contact agreed to, when, where, under which wording and from which IP — every subscription with its full history.
-     *
-     * @param {string} contactId - The contact.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.ContactConsentRecord>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsContactsGet(contactId: string): Promise<Models.ContactConsentRecord>;
-    marketingConsentsContactsGet(
-        paramsOrFirst: { contactId: string } | string    
-    ): Promise<Models.ContactConsentRecord> {
-        let params: { contactId: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string };
-        } else {
-            params = {
-                contactId: paramsOrFirst as string            
-            };
-        }
-        
-        const contactId = params.contactId;
+    marketingConsentsContactsGet(params: { contactId: string }): Promise<Models.ContactConsentRecord> {
+        Client.onlyParams(arguments, ['contactId']);
+        const contactId = params?.contactId;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -284,41 +182,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.EraseResponse>}
      */
-    marketingConsentsContactsErase(params: { contactId: string, data: object, idempotencyKey?: string }): Promise<Models.EraseResponse>;
-    /**
-     * An erasure request (Art. 17 GDPR). Withdraws every open subscription first (so the sequencer suppresses), then removes address, contact, IP, browser and page from every row and keeps type, basis, times and the address hash — so eligibility answers `erased` and an import cannot bring the address back. Publishes `consents.erased` per address.
-     *
-     * @param {string} contactId - The contact.
-     * @param {object} data - Request body
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.EraseResponse>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsContactsErase(contactId: string, data: object, idempotencyKey?: string): Promise<Models.EraseResponse>;
-    marketingConsentsContactsErase(
-        paramsOrFirst: { contactId: string, data: object, idempotencyKey?: string } | string,
-        ...rest: [(object)?, (string)?]    
-    ): Promise<Models.EraseResponse> {
-        let params: { contactId: string, data: object, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string, data: object, idempotencyKey?: string };
-        } else {
-            params = {
-                contactId: paramsOrFirst as string,
-                data: rest[0] as object,
-                idempotencyKey: rest[1] as string            
-            };
-        }
-        
-        const contactId = params.contactId;
-        const data = params.data;
-        const idempotencyKey = params.idempotencyKey;
+    marketingConsentsContactsErase(params: { contactId: string, data: object, idempotencyKey?: string }): Promise<Models.EraseResponse> {
+        Client.onlyParams(arguments, ['contactId', 'data', 'idempotencyKey']);
+        const contactId = params?.contactId;
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -357,30 +225,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.ContactConsentExport>}
      */
-    marketingConsentsContactsExport(params: { contactId: string }): Promise<Models.ContactConsentExport>;
-    /**
-     * The record as one document: addresses, subscriptions, events and the exact wording of every consent text they point at — for a data-subject request or a dispute.
-     *
-     * @param {string} contactId - The contact.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.ContactConsentExport>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsContactsExport(contactId: string): Promise<Models.ContactConsentExport>;
-    marketingConsentsContactsExport(
-        paramsOrFirst: { contactId: string } | string    
-    ): Promise<Models.ContactConsentExport> {
-        let params: { contactId: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { contactId: string };
-        } else {
-            params = {
-                contactId: paramsOrFirst as string            
-            };
-        }
-        
-        const contactId = params.contactId;
+    marketingConsentsContactsExport(params: { contactId: string }): Promise<Models.ContactConsentExport> {
+        Client.onlyParams(arguments, ['contactId']);
+        const contactId = params?.contactId;
 
         if (typeof contactId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "contactId"');
@@ -407,14 +254,14 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      *
      * @param {string} params.id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
      * @param {string} params.subscriptionTypeId - Filter to rows whose `subscription_type_id` is exactly this value. The subscription type this row belongs to.
-     * @param {AudiencesRulesCreateChannel} params.channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
+     * @param {MarketingConsentsChannel} params.channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
      * @param {MarketingConsentsImportsListLegalBasis} params.legalBasis - Filter to rows whose `legal_basis` is exactly this value. The basis every imported row gets: consent_single or existing_customer — never double opt-in, the import did not see a click.
      * @param {string} params.fileRef - Filter to rows whose `file_ref` is exactly this value. Which file the rows came from, in the uploader's words.
      * @param {string} params.proofNote - Filter to rows whose `proof_note` is exactly this value. Where the consent of these addresses is documented: system, period, form. Required, because an import without it is a claim without proof.
      * @param {number} params.rows - Filter to rows whose `rows` is exactly this value. Rows sent.
      * @param {number} params.accepted - Filter to rows whose `accepted` is exactly this value. Rows that became or stayed confirmed subscriptions.
      * @param {number} params.rejected - Filter to rows whose `rejected` is exactly this value. Rows refused: an invalid address, an existing withdrawal or erasure (an import never overrules an objection), or already subscribed.
-     * @param {State} params.state - Filter to rows whose `state` is exactly this value. running, completed or failed.
+     * @param {MarketingConsentsImportsListState} params.state - Filter to rows whose `state` is exactly this value. running, completed or failed.
      * @param {string} params.createdBy - Filter to rows whose `created_by` is exactly this value. Who ran the import.
      * @param {string} params.finishedAt - Filter to rows whose `finished_at` is exactly this value. When the import finished.
      * @param {string} params.createdAt - Filter to rows whose `created_at` is exactly this value. When the row was created. Server-set.
@@ -424,76 +271,24 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<{ filter?: { accepted?: string; channel?: string; created_at?: string; created_by?: string; file_ref?: string; finished_at?: string; id?: string; legal_basis?: string; proof_note?: string; rejected?: string; rows?: string; state?: string; subscription_type_id?: string }; items?: Models.ConsentImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    marketingConsentsImportsList(params?: { id?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, legalBasis?: MarketingConsentsImportsListLegalBasis, fileRef?: string, proofNote?: string, rows?: number, accepted?: number, rejected?: number, state?: State, createdBy?: string, finishedAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { accepted?: string; channel?: string; created_at?: string; created_by?: string; file_ref?: string; finished_at?: string; id?: string; legal_basis?: string; proof_note?: string; rejected?: string; rows?: string; state?: string; subscription_type_id?: string }; items?: Models.ConsentImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    /**
-     * Every list import with its basis, proof note and counts.
-     *
-     * @param {string} id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
-     * @param {string} subscriptionTypeId - Filter to rows whose `subscription_type_id` is exactly this value. The subscription type this row belongs to.
-     * @param {AudiencesRulesCreateChannel} channel - Filter to rows whose `channel` is exactly this value. How the address is reached: email, sms or whatsapp.
-     * @param {MarketingConsentsImportsListLegalBasis} legalBasis - Filter to rows whose `legal_basis` is exactly this value. The basis every imported row gets: consent_single or existing_customer — never double opt-in, the import did not see a click.
-     * @param {string} fileRef - Filter to rows whose `file_ref` is exactly this value. Which file the rows came from, in the uploader's words.
-     * @param {string} proofNote - Filter to rows whose `proof_note` is exactly this value. Where the consent of these addresses is documented: system, period, form. Required, because an import without it is a claim without proof.
-     * @param {number} rows - Filter to rows whose `rows` is exactly this value. Rows sent.
-     * @param {number} accepted - Filter to rows whose `accepted` is exactly this value. Rows that became or stayed confirmed subscriptions.
-     * @param {number} rejected - Filter to rows whose `rejected` is exactly this value. Rows refused: an invalid address, an existing withdrawal or erasure (an import never overrules an objection), or already subscribed.
-     * @param {State} state - Filter to rows whose `state` is exactly this value. running, completed or failed.
-     * @param {string} createdBy - Filter to rows whose `created_by` is exactly this value. Who ran the import.
-     * @param {string} finishedAt - Filter to rows whose `finished_at` is exactly this value. When the import finished.
-     * @param {string} createdAt - Filter to rows whose `created_at` is exactly this value. When the row was created. Server-set.
-     * @param {number} limit - Page size (default 50, max 200). A larger value is clamped.
-     * @param {number} offset - Row offset (default 0).
-     * @param {string} order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
-     * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { accepted?: string; channel?: string; created_at?: string; created_by?: string; file_ref?: string; finished_at?: string; id?: string; legal_basis?: string; proof_note?: string; rejected?: string; rows?: string; state?: string; subscription_type_id?: string }; items?: Models.ConsentImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsImportsList(id?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, legalBasis?: MarketingConsentsImportsListLegalBasis, fileRef?: string, proofNote?: string, rows?: number, accepted?: number, rejected?: number, state?: State, createdBy?: string, finishedAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string): Promise<{ filter?: { accepted?: string; channel?: string; created_at?: string; created_by?: string; file_ref?: string; finished_at?: string; id?: string; legal_basis?: string; proof_note?: string; rejected?: string; rows?: string; state?: string; subscription_type_id?: string }; items?: Models.ConsentImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>;
-    marketingConsentsImportsList(
-        paramsOrFirst?: { id?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, legalBasis?: MarketingConsentsImportsListLegalBasis, fileRef?: string, proofNote?: string, rows?: number, accepted?: number, rejected?: number, state?: State, createdBy?: string, finishedAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string } | string,
-        ...rest: [(string)?, (AudiencesRulesCreateChannel)?, (MarketingConsentsImportsListLegalBasis)?, (string)?, (string)?, (number)?, (number)?, (number)?, (State)?, (string)?, (string)?, (string)?, (number)?, (number)?, (string)?]    
-    ): Promise<{ filter?: { accepted?: string; channel?: string; created_at?: string; created_by?: string; file_ref?: string; finished_at?: string; id?: string; legal_basis?: string; proof_note?: string; rejected?: string; rows?: string; state?: string; subscription_type_id?: string }; items?: Models.ConsentImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        let params: { id?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, legalBasis?: MarketingConsentsImportsListLegalBasis, fileRef?: string, proofNote?: string, rows?: number, accepted?: number, rejected?: number, state?: State, createdBy?: string, finishedAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id?: string, subscriptionTypeId?: string, channel?: AudiencesRulesCreateChannel, legalBasis?: MarketingConsentsImportsListLegalBasis, fileRef?: string, proofNote?: string, rows?: number, accepted?: number, rejected?: number, state?: State, createdBy?: string, finishedAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string,
-                subscriptionTypeId: rest[0] as string,
-                channel: rest[1] as AudiencesRulesCreateChannel,
-                legalBasis: rest[2] as MarketingConsentsImportsListLegalBasis,
-                fileRef: rest[3] as string,
-                proofNote: rest[4] as string,
-                rows: rest[5] as number,
-                accepted: rest[6] as number,
-                rejected: rest[7] as number,
-                state: rest[8] as State,
-                createdBy: rest[9] as string,
-                finishedAt: rest[10] as string,
-                createdAt: rest[11] as string,
-                limit: rest[12] as number,
-                offset: rest[13] as number,
-                order: rest[14] as string            
-            };
-        }
-        
-        const id = params.id;
-        const subscriptionTypeId = params.subscriptionTypeId;
-        const channel = params.channel;
-        const legalBasis = params.legalBasis;
-        const fileRef = params.fileRef;
-        const proofNote = params.proofNote;
-        const rows = params.rows;
-        const accepted = params.accepted;
-        const rejected = params.rejected;
-        const state = params.state;
-        const createdBy = params.createdBy;
-        const finishedAt = params.finishedAt;
-        const createdAt = params.createdAt;
-        const limit = params.limit;
-        const offset = params.offset;
-        const order = params.order;
+    marketingConsentsImportsList(params?: { id?: string, subscriptionTypeId?: string, channel?: MarketingConsentsChannel, legalBasis?: MarketingConsentsImportsListLegalBasis, fileRef?: string, proofNote?: string, rows?: number, accepted?: number, rejected?: number, state?: MarketingConsentsImportsListState, createdBy?: string, finishedAt?: string, createdAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { accepted?: string; channel?: string; created_at?: string; created_by?: string; file_ref?: string; finished_at?: string; id?: string; legal_basis?: string; proof_note?: string; rejected?: string; rows?: string; state?: string; subscription_type_id?: string }; items?: Models.ConsentImport[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        Client.onlyParams(arguments, ['id', 'subscriptionTypeId', 'channel', 'legalBasis', 'fileRef', 'proofNote', 'rows', 'accepted', 'rejected', 'state', 'createdBy', 'finishedAt', 'createdAt', 'limit', 'offset', 'order']);
+        const id = params?.id;
+        const subscriptionTypeId = params?.subscriptionTypeId;
+        const channel = params?.channel;
+        const legalBasis = params?.legalBasis;
+        const fileRef = params?.fileRef;
+        const proofNote = params?.proofNote;
+        const rows = params?.rows;
+        const accepted = params?.accepted;
+        const rejected = params?.rejected;
+        const state = params?.state;
+        const createdBy = params?.createdBy;
+        const finishedAt = params?.finishedAt;
+        const createdAt = params?.createdAt;
+        const limit = params?.limit;
+        const offset = params?.offset;
+        const order = params?.order;
 
 
         const apiPath = '/v1/marketing-consents/imports';
@@ -531,11 +326,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * Up to 1000 rows per call. Every accepted row becomes a confirmed subscription on the basis the import claims — consent_single or existing_customer, never double opt-in — with an `imported` proof pointing at the import. Unknown addresses become `customers` contacts first. An address that withdrew or was erased is refused: an import never overrules an objection.
      *
-     * @param {MarketingConsentsImportsListLegalBasis} params.legalBasis - The basis every imported row gets: consent_single or existing_customer — never double opt-in, the import did not see a click.
+     * @param {ConsentImportRequestLegalBasis} params.legalBasis - The basis every imported row gets: consent_single or existing_customer — never double opt-in, the import did not see a click.
      * @param {string} params.proofNote - Where the consent of these addresses is documented: system, period, form. Required, because an import without it is a claim without proof.
      * @param {{ address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[]} params.rows - Up to 1000 rows.
      * @param {string} params.subscriptionType - The code of the type.
-     * @param {AudiencesRulesCreateChannel} params.channel - Defaults to email.
+     * @param {ConsentImportRequestChannel} params.channel - Defaults to email.
      * @param {string} params.fileRef - Which file the rows came from, in the uploader's words.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -545,53 +340,15 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConsentImport>}
      */
-    marketingConsentsImportsCreate(params: { legalBasis: MarketingConsentsImportsListLegalBasis, proofNote: string, rows: { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, fileRef?: string, idempotencyKey?: string }): Promise<Models.ConsentImport>;
-    /**
-     * Up to 1000 rows per call. Every accepted row becomes a confirmed subscription on the basis the import claims — consent_single or existing_customer, never double opt-in — with an `imported` proof pointing at the import. Unknown addresses become `customers` contacts first. An address that withdrew or was erased is refused: an import never overrules an objection.
-     *
-     * @param {MarketingConsentsImportsListLegalBasis} legalBasis - The basis every imported row gets: consent_single or existing_customer — never double opt-in, the import did not see a click.
-     * @param {string} proofNote - Where the consent of these addresses is documented: system, period, form. Required, because an import without it is a claim without proof.
-     * @param {{ address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[]} rows - Up to 1000 rows.
-     * @param {string} subscriptionType - The code of the type.
-     * @param {AudiencesRulesCreateChannel} channel - Defaults to email.
-     * @param {string} fileRef - Which file the rows came from, in the uploader's words.
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.ConsentImport>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsImportsCreate(legalBasis: MarketingConsentsImportsListLegalBasis, proofNote: string, rows: { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, fileRef?: string, idempotencyKey?: string): Promise<Models.ConsentImport>;
-    marketingConsentsImportsCreate(
-        paramsOrFirst: { legalBasis: MarketingConsentsImportsListLegalBasis, proofNote: string, rows: { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, fileRef?: string, idempotencyKey?: string } | MarketingConsentsImportsListLegalBasis,
-        ...rest: [(string)?, ({ address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[])?, (string)?, (AudiencesRulesCreateChannel)?, (string)?, (string)?]    
-    ): Promise<Models.ConsentImport> {
-        let params: { legalBasis: MarketingConsentsImportsListLegalBasis, proofNote: string, rows: { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, fileRef?: string, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('legalBasis' in paramsOrFirst || 'proofNote' in paramsOrFirst || 'rows' in paramsOrFirst || 'subscriptionType' in paramsOrFirst || 'channel' in paramsOrFirst || 'fileRef' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { legalBasis: MarketingConsentsImportsListLegalBasis, proofNote: string, rows: { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[], subscriptionType: string, channel?: AudiencesRulesCreateChannel, fileRef?: string, idempotencyKey?: string };
-        } else {
-            params = {
-                legalBasis: paramsOrFirst as MarketingConsentsImportsListLegalBasis,
-                proofNote: rest[0] as string,
-                rows: rest[1] as { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[],
-                subscriptionType: rest[2] as string,
-                channel: rest[3] as AudiencesRulesCreateChannel,
-                fileRef: rest[4] as string,
-                idempotencyKey: rest[5] as string            
-            };
-        }
-        
-        const legalBasis = params.legalBasis;
-        const proofNote = params.proofNote;
-        const rows = params.rows;
-        const subscriptionType = params.subscriptionType;
-        const channel = params.channel;
-        const fileRef = params.fileRef;
-        const idempotencyKey = params.idempotencyKey;
+    marketingConsentsImportsCreate(params: { legalBasis: ConsentImportRequestLegalBasis, proofNote: string, rows: { address?: string; consented_at?: string; first_name?: string; last_name?: string; locale?: string; source_ref?: string }[], subscriptionType: string, channel?: ConsentImportRequestChannel, fileRef?: string, idempotencyKey?: string }): Promise<Models.ConsentImport> {
+        Client.onlyParams(arguments, ['legalBasis', 'proofNote', 'rows', 'subscriptionType', 'channel', 'fileRef', 'idempotencyKey']);
+        const legalBasis = params?.legalBasis;
+        const proofNote = params?.proofNote;
+        const rows = params?.rows;
+        const subscriptionType = params?.subscriptionType;
+        const channel = params?.channel;
+        const fileRef = params?.fileRef;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof legalBasis === 'undefined') {
             throw new RevenexxException('Missing required parameter: "legalBasis"');
@@ -651,30 +408,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.ConsentImport>}
      */
-    marketingConsentsImportsGet(params: { id: string }): Promise<Models.ConsentImport>;
-    /**
-     * One import with its refused rows.
-     *
-     * @param {string} id - The import.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.ConsentImport>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsImportsGet(id: string): Promise<Models.ConsentImport>;
-    marketingConsentsImportsGet(
-        paramsOrFirst: { id: string } | string    
-    ): Promise<Models.ConsentImport> {
-        let params: { id: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { id: string };
-        } else {
-            params = {
-                id: paramsOrFirst as string            
-            };
-        }
-        
-        const id = params.id;
+    marketingConsentsImportsGet(params: { id: string }): Promise<Models.ConsentImport> {
+        Client.onlyParams(arguments, ['id']);
+        const id = params?.id;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -708,38 +444,10 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.RetentionRunResponse>}
      */
-    marketingConsentsIpRetentionRun(params: { data: object, idempotencyKey?: string }): Promise<Models.RetentionRunResponse>;
-    /**
-     * Shortens the IP address of every consent event older than `ip_retention_days` (last IPv4 octet, last 80 IPv6 bits). The event stays. Bounded per call; the nightly `ip-retention` schedule runs it.
-     *
-     * @param {object} data - Request body
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.RetentionRunResponse>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsIpRetentionRun(data: object, idempotencyKey?: string): Promise<Models.RetentionRunResponse>;
-    marketingConsentsIpRetentionRun(
-        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
-        ...rest: [(string)?]    
-    ): Promise<Models.RetentionRunResponse> {
-        let params: { data: object, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
-        } else {
-            params = {
-                data: paramsOrFirst as object,
-                idempotencyKey: rest[0] as string            
-            };
-        }
-        
-        const data = params.data;
-        const idempotencyKey = params.idempotencyKey;
+    marketingConsentsIpRetentionRun(params: { data: object, idempotencyKey?: string }): Promise<Models.RetentionRunResponse> {
+        Client.onlyParams(arguments, ['data', 'idempotencyKey']);
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -780,38 +488,10 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.LapseRunResponse>}
      */
-    marketingConsentsLapseRun(params: { data: object, idempotencyKey?: string }): Promise<Models.LapseRunResponse>;
-    /**
-     * Turns every pending subscription whose link expired into lapsed — no reminder is sent — and retries suppressions the sequencer did not receive. Bounded per call; the hourly `lapse-pending` schedule runs it.
-     *
-     * @param {object} data - Request body
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.LapseRunResponse>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsLapseRun(data: object, idempotencyKey?: string): Promise<Models.LapseRunResponse>;
-    marketingConsentsLapseRun(
-        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
-        ...rest: [(string)?]    
-    ): Promise<Models.LapseRunResponse> {
-        let params: { data: object, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
-        } else {
-            params = {
-                data: paramsOrFirst as object,
-                idempotencyKey: rest[0] as string            
-            };
-        }
-        
-        const data = params.data;
-        const idempotencyKey = params.idempotencyKey;
+    marketingConsentsLapseRun(params: { data: object, idempotencyKey?: string }): Promise<Models.LapseRunResponse> {
+        Client.onlyParams(arguments, ['data', 'idempotencyKey']);
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');
@@ -852,38 +532,10 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.SweepRunResponse>}
      */
-    marketingConsentsSweepRun(params: { data: object, idempotencyKey?: string }): Promise<Models.SweepRunResponse>;
-    /**
-     * An idempotent backstop for other apps' announcements: it reads the same facts from their owners and acts through the same handlers, so a lost announcement is caught up and one that arrived changes nothing again — the sequencer's newest unsubscribe and complaint suppressions (48 h) become withdrawals — rows this app wrote itself are skipped; orders placed in the last three hours open the existing-customer basis; subscriptions without a contact are linked to the customers contact of their address. Idempotent; the hourly `sweep-events` schedule runs it.
-     *
-     * @param {object} data - Request body
-     * @param {string} idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
-
-The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
-
-Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.SweepRunResponse>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    marketingConsentsSweepRun(data: object, idempotencyKey?: string): Promise<Models.SweepRunResponse>;
-    marketingConsentsSweepRun(
-        paramsOrFirst: { data: object, idempotencyKey?: string } | object,
-        ...rest: [(string)?]    
-    ): Promise<Models.SweepRunResponse> {
-        let params: { data: object, idempotencyKey?: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst) && ('data' in paramsOrFirst || 'idempotencyKey' in paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { data: object, idempotencyKey?: string };
-        } else {
-            params = {
-                data: paramsOrFirst as object,
-                idempotencyKey: rest[0] as string            
-            };
-        }
-        
-        const data = params.data;
-        const idempotencyKey = params.idempotencyKey;
+    marketingConsentsSweepRun(params: { data: object, idempotencyKey?: string }): Promise<Models.SweepRunResponse> {
+        Client.onlyParams(arguments, ['data', 'idempotencyKey']);
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
 
         if (typeof data === 'undefined') {
             throw new RevenexxException('Missing required parameter: "data"');

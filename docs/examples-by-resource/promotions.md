@@ -35,7 +35,7 @@ console.log(result);
 Define a bundle
 
 ```javascript
-import { Client, Promotions, Allocation } from "@revenexx/sdk";
+import { Client, Promotions, PromotionBundleWriteAllocation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -48,7 +48,7 @@ const promotions = new Promotions(client);
 const result = await promotions.promotionsBundlesCreate({
     name: '',
     promotionId: '',
-    allocation: Allocation.BestForBuyer, // optional
+    allocation: PromotionBundleWriteAllocation.BestForBuyer, // optional
     maxPerCart: 1, // optional
     selectors: null, // optional
     unitsRequired: 1, // optional
@@ -108,7 +108,7 @@ console.log(result);
 Correct a bundle
 
 ```javascript
-import { Client, Promotions, Allocation } from "@revenexx/sdk";
+import { Client, Promotions, PromotionBundlePatchAllocation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -120,7 +120,7 @@ const promotions = new Promotions(client);
 
 const result = await promotions.promotionsBundlesUpdate({
     id: '',
-    allocation: Allocation.BestForBuyer, // optional
+    allocation: PromotionBundlePatchAllocation.BestForBuyer, // optional
     maxPerCart: 1, // optional
     name: '', // optional
     promotionId: '', // optional
@@ -172,7 +172,7 @@ console.log(result);
 Add a condition
 
 ```javascript
-import { Client, Promotions, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, Promotions, PromotionConditionWriteKind, PromotionConditionWriteMatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -189,8 +189,8 @@ const result = await promotions.promotionsConditionsCreate({
     compareValueTo: null, // optional
     comparison: '', // optional
     factor: 9.99, // optional
-    kind: AudiencesRulesCreateKind.Group, // optional
-    matchMode: MatchMode.All, // optional
+    kind: PromotionConditionWriteKind.Group, // optional
+    matchMode: PromotionConditionWriteMatchMode.All, // optional
     negate: true, // optional
     parentId: '', // optional
     position: 1, // optional
@@ -207,7 +207,7 @@ console.log(result);
 Check one condition without saving it
 
 ```javascript
-import { Client, Promotions, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, Promotions, ConditionValidateRequestKind, ConditionValidateRequestMatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -222,8 +222,8 @@ const result = await promotions.promotionsConditionsValidate({
     compareValueTo: null, // optional
     comparison: '', // optional
     depth: 1, // optional
-    kind: AudiencesRulesCreateKind.Group, // optional
-    matchMode: MatchMode.All, // optional
+    kind: ConditionValidateRequestKind.Group, // optional
+    matchMode: ConditionValidateRequestMatchMode.All, // optional
     rightSubject: '', // optional
     subject: '', // optional
     idempotencyKey: '' // optional
@@ -282,7 +282,7 @@ console.log(result);
 Correct a condition
 
 ```javascript
-import { Client, Promotions, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, Promotions, PromotionConditionPatchKind, PromotionConditionPatchMatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -299,8 +299,8 @@ const result = await promotions.promotionsConditionsUpdate({
     compareValueTo: null, // optional
     comparison: '', // optional
     factor: 9.99, // optional
-    kind: AudiencesRulesCreateKind.Group, // optional
-    matchMode: MatchMode.All, // optional
+    kind: PromotionConditionPatchKind.Group, // optional
+    matchMode: PromotionConditionPatchMatchMode.All, // optional
     negate: true, // optional
     parentId: '', // optional
     position: 1, // optional
@@ -487,7 +487,7 @@ console.log(result);
 Add an effect
 
 ```javascript
-import { Client, Promotions, PromotionsEffectsCreateKind, TargetScope, UnitChoice, ValueType } from "@revenexx/sdk";
+import { Client, Promotions, PromotionEffectWriteKind, PromotionEffectWriteTargetScope, PromotionEffectWriteUnitChoice, PromotionEffectWriteValueType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -507,17 +507,17 @@ const result = await promotions.promotionsEffectsCreate({
     customTypeId: '', // optional
     freeItemQuantity: 1, // optional
     freeItems: null, // optional
-    kind: PromotionsEffectsCreateKind.Discount, // optional
+    kind: PromotionEffectWriteKind.Discount, // optional
     maxDiscount: 9.99, // optional
     message: null, // optional
     metadata: null, // optional
     position: 1, // optional
     requiresChoice: true, // optional
     spread: true, // optional
-    targetScope: TargetScope.UnitPrice, // optional
-    unitChoice: UnitChoice.Cheapest, // optional
+    targetScope: PromotionEffectWriteTargetScope.UnitPrice, // optional
+    unitChoice: PromotionEffectWriteUnitChoice.Cheapest, // optional
     unitPosition: 1, // optional
-    valueType: ValueType.Percentage, // optional
+    valueType: PromotionEffectWriteValueType.Percentage, // optional
     idempotencyKey: '' // optional
 });
 
@@ -574,7 +574,7 @@ console.log(result);
 Correct an effect
 
 ```javascript
-import { Client, Promotions, PromotionsEffectsCreateKind, TargetScope, UnitChoice, ValueType } from "@revenexx/sdk";
+import { Client, Promotions, PromotionEffectPatchKind, PromotionEffectPatchTargetScope, PromotionEffectPatchUnitChoice, PromotionEffectPatchValueType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -594,7 +594,7 @@ const result = await promotions.promotionsEffectsUpdate({
     customTypeId: '', // optional
     freeItemQuantity: 1, // optional
     freeItems: null, // optional
-    kind: PromotionsEffectsCreateKind.Discount, // optional
+    kind: PromotionEffectPatchKind.Discount, // optional
     maxDiscount: 9.99, // optional
     message: null, // optional
     metadata: null, // optional
@@ -602,10 +602,10 @@ const result = await promotions.promotionsEffectsUpdate({
     promotionId: '', // optional
     requiresChoice: true, // optional
     spread: true, // optional
-    targetScope: TargetScope.UnitPrice, // optional
-    unitChoice: UnitChoice.Cheapest, // optional
+    targetScope: PromotionEffectPatchTargetScope.UnitPrice, // optional
+    unitChoice: PromotionEffectPatchUnitChoice.Cheapest, // optional
     unitPosition: 1, // optional
-    valueType: ValueType.Percentage, // optional
+    valueType: PromotionEffectPatchValueType.Percentage, // optional
     idempotencyKey: '' // optional
 });
 
@@ -648,7 +648,7 @@ console.log(result);
 Create a stacking group
 
 ```javascript
-import { Client, Promotions, PromotionsGroupsCreateMode } from "@revenexx/sdk";
+import { Client, Promotions, StackingGroupWriteMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -664,7 +664,7 @@ const result = await promotions.promotionsGroupsCreate({
     active: true, // optional
     labels: null, // optional
     metadata: null, // optional
-    mode: PromotionsGroupsCreateMode.Stack, // optional
+    mode: StackingGroupWriteMode.Stack, // optional
     parentId: '', // optional
     position: 1, // optional
     idempotencyKey: '' // optional
@@ -723,7 +723,7 @@ console.log(result);
 Correct a stacking group
 
 ```javascript
-import { Client, Promotions, PromotionsGroupsCreateMode } from "@revenexx/sdk";
+import { Client, Promotions, StackingGroupPatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -739,7 +739,7 @@ const result = await promotions.promotionsGroupsUpdate({
     code: '', // optional
     labels: null, // optional
     metadata: null, // optional
-    mode: PromotionsGroupsCreateMode.Stack, // optional
+    mode: StackingGroupPatchMode.Stack, // optional
     name: '', // optional
     parentId: '', // optional
     position: 1, // optional
@@ -794,7 +794,7 @@ console.log(result);
 Write a promotion down
 
 ```javascript
-import { Client, Promotions, ConditionMatch, Reach, RecurrenceKind, ReturnBehaviour, PromotionsCreateStatus } from "@revenexx/sdk";
+import { Client, Promotions, PromotionWriteConditionMatch, PromotionWriteReach, PromotionWriteRecurrenceKind, PromotionWriteReturnBehaviour, PromotionWriteStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -814,7 +814,7 @@ const result = await promotions.promotionsCreate({
     campaignRef: '', // optional
     channelId: '', // optional
     code: '', // optional
-    conditionMatch: ConditionMatch.All, // optional
+    conditionMatch: PromotionWriteConditionMatch.All, // optional
     currency: '', // optional
     deletedAt: '2026-01-01T12:00:00Z', // optional
     deletedBy: '', // optional
@@ -834,16 +834,16 @@ const result = await promotions.promotionsCreate({
     productSync: null, // optional
     purgeAt: '2026-01-01T12:00:00Z', // optional
     purgeBlockedReason: '', // optional
-    reach: Reach.Automatic, // optional
+    reach: PromotionWriteReach.Automatic, // optional
     recurrenceDays: null, // optional
     recurrenceFrom: '', // optional
-    recurrenceKind: RecurrenceKind.None, // optional
+    recurrenceKind: PromotionWriteRecurrenceKind.None, // optional
     recurrenceUntil: '', // optional
     recurrenceWeekdays: null, // optional
-    returnBehaviour: ReturnBehaviour.ReverseProportionally, // optional
+    returnBehaviour: PromotionWriteReturnBehaviour.ReverseProportionally, // optional
     searchBestCombination: true, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: PromotionsCreateStatus.Draft, // optional
+    status: PromotionWriteStatus.Draft, // optional
     tags: null, // optional
     template: '', // optional
     timezone: '', // optional
@@ -969,7 +969,7 @@ console.log(result);
 Correct a promotion
 
 ```javascript
-import { Client, Promotions, ConditionMatch, Reach, RecurrenceKind, ReturnBehaviour, PromotionsCreateStatus } from "@revenexx/sdk";
+import { Client, Promotions, PromotionPatchConditionMatch, PromotionPatchReach, PromotionPatchRecurrenceKind, PromotionPatchReturnBehaviour, PromotionPatchStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -989,7 +989,7 @@ const result = await promotions.promotionsUpdate({
     campaignRef: '', // optional
     channelId: '', // optional
     code: '', // optional
-    conditionMatch: ConditionMatch.All, // optional
+    conditionMatch: PromotionPatchConditionMatch.All, // optional
     currency: '', // optional
     deletedAt: '2026-01-01T12:00:00Z', // optional
     deletedBy: '', // optional
@@ -1010,16 +1010,16 @@ const result = await promotions.promotionsUpdate({
     productSync: null, // optional
     purgeAt: '2026-01-01T12:00:00Z', // optional
     purgeBlockedReason: '', // optional
-    reach: Reach.Automatic, // optional
+    reach: PromotionPatchReach.Automatic, // optional
     recurrenceDays: null, // optional
     recurrenceFrom: '', // optional
-    recurrenceKind: RecurrenceKind.None, // optional
+    recurrenceKind: PromotionPatchRecurrenceKind.None, // optional
     recurrenceUntil: '', // optional
     recurrenceWeekdays: null, // optional
-    returnBehaviour: ReturnBehaviour.ReverseProportionally, // optional
+    returnBehaviour: PromotionPatchReturnBehaviour.ReverseProportionally, // optional
     searchBestCombination: true, // optional
     startsAt: '2026-01-01T12:00:00Z', // optional
-    status: PromotionsCreateStatus.Draft, // optional
+    status: PromotionPatchStatus.Draft, // optional
     tags: null, // optional
     template: '', // optional
     timezone: '', // optional
@@ -1081,7 +1081,7 @@ console.log(result);
 Copy a promotion as a draft under a new code
 
 ```javascript
-import { Client, Promotions, PromotionsCopyParts } from "@revenexx/sdk";
+import { Client, Promotions, PromotionCopyRequestParts } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1094,7 +1094,7 @@ const promotions = new Promotions(client);
 const result = await promotions.promotionsCopy({
     id: '',
     code: '',
-    parts: [PromotionsCopyParts.Conditions], // optional
+    parts: [PromotionCopyRequestParts.Conditions], // optional
     idempotencyKey: '' // optional
 });
 
@@ -1106,7 +1106,7 @@ console.log(result);
 End a promotion now or at a date
 
 ```javascript
-import { Client, Promotions, When } from "@revenexx/sdk";
+import { Client, Promotions, PromotionEndRequestWhen } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1120,7 +1120,7 @@ const result = await promotions.promotionsEnd({
     id: '',
     at: '2026-01-01T12:00:00Z', // optional
     honourReservations: true, // optional
-    when: When.Now, // optional
+    when: PromotionEndRequestWhen.Now, // optional
     idempotencyKey: '' // optional
 });
 

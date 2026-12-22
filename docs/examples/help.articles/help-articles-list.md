@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpArticles, HelpAnchorsListSurface, HelpArticlesListStatus, HelpArticlesListAudience } from "@revenexx/sdk";
+import { Client, HelpArticles, HelpSurface, HelpStatus, HelpAudience } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,9 +10,9 @@ const client = new Client()
 const helpArticles = new HelpArticles(client);
 
 const result = await helpArticles.helpArticlesList({
-    surface: HelpAnchorsListSurface.Shop, // optional
-    status: HelpArticlesListStatus.Draft, // optional
-    audience: HelpArticlesListAudience.Everyone, // optional
+    surface: HelpSurface.Shop, // optional
+    status: HelpStatus.Draft, // optional
+    audience: HelpAudience.Everyone, // optional
     key: '', // optional
     limit: 1, // optional
     offset: 1, // optional

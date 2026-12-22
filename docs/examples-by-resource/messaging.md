@@ -5,7 +5,7 @@
 The change log, newest first
 
 ```javascript
-import { Client, Messaging, ResourceType } from "@revenexx/sdk";
+import { Client, Messaging, AuditIndexResourceType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,7 +16,7 @@ const client = new Client()
 const messaging = new Messaging(client);
 
 const result = await messaging.auditIndex({
-    resourceType: ResourceType.Template, // optional
+    resourceType: AuditIndexResourceType.Template, // optional
     resourceId: '', // optional
     subject: '', // optional
     limit: 1 // optional
@@ -765,7 +765,7 @@ console.log(result);
 Suppress an address by hand
 
 ```javascript
-import { Client, Messaging, SuppressionIndexReason, SuppressionIndexScope } from "@revenexx/sdk";
+import { Client, Messaging, SuppressionStoreReason, SuppressionStoreScope } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -778,10 +778,10 @@ const messaging = new Messaging(client);
 const result = await messaging.suppressionStore({
     address: '',
     channel: '',
-    reason: SuppressionIndexReason.HardBounce,
+    reason: SuppressionStoreReason.HardBounce,
     expiresAt: '2026-01-01T12:00:00Z', // optional
     note: '', // optional
-    scope: SuppressionIndexScope.All // optional
+    scope: SuppressionStoreScope.All // optional
 });
 
 console.log(result);
@@ -859,7 +859,7 @@ console.log(result);
 Create a template
 
 ```javascript
-import { Client, Messaging, MessageClass, WhatsappCategory } from "@revenexx/sdk";
+import { Client, Messaging, TemplateStoreMessageClass, TemplateStoreWhatsappCategory } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -880,7 +880,7 @@ const result = await messaging.templateStore({
     layoutId: '', // optional
     locale: '', // optional
     markets: [], // optional
-    messageClass: MessageClass.Transactional, // optional
+    messageClass: TemplateStoreMessageClass.Transactional, // optional
     subject: '', // optional
     testMode: true, // optional
     title: '', // optional
@@ -888,7 +888,7 @@ const result = await messaging.templateStore({
     validUntil: '2026-01-01T12:00:00Z', // optional
     variableDefaults: [], // optional
     variables: [], // optional
-    whatsappCategory: WhatsappCategory.Marketing // optional
+    whatsappCategory: TemplateStoreWhatsappCategory.Marketing // optional
 });
 
 console.log(result);
@@ -943,7 +943,7 @@ console.log(result);
 Change a template's draft
 
 ```javascript
-import { Client, Messaging, MessageClass, WhatsappCategory } from "@revenexx/sdk";
+import { Client, Messaging, TemplateUpdatePatchMessageClass, TemplateUpdatePatchWhatsappCategory } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -962,7 +962,7 @@ const result = await messaging.templateUpdatePatch({
     enabled: true, // optional
     layoutId: '', // optional
     markets: [], // optional
-    messageClass: MessageClass.Transactional, // optional
+    messageClass: TemplateUpdatePatchMessageClass.Transactional, // optional
     subject: '', // optional
     testMode: true, // optional
     title: '', // optional
@@ -970,7 +970,7 @@ const result = await messaging.templateUpdatePatch({
     validUntil: '2026-01-01T12:00:00Z', // optional
     variableDefaults: [], // optional
     variables: [], // optional
-    whatsappCategory: WhatsappCategory.Marketing // optional
+    whatsappCategory: TemplateUpdatePatchWhatsappCategory.Marketing // optional
 });
 
 console.log(result);
@@ -981,7 +981,7 @@ console.log(result);
 Change a template's draft
 
 ```javascript
-import { Client, Messaging, MessageClass, WhatsappCategory } from "@revenexx/sdk";
+import { Client, Messaging, TemplateUpdateMessageClass, TemplateUpdateWhatsappCategory } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1000,7 +1000,7 @@ const result = await messaging.templateUpdate({
     enabled: true, // optional
     layoutId: '', // optional
     markets: [], // optional
-    messageClass: MessageClass.Transactional, // optional
+    messageClass: TemplateUpdateMessageClass.Transactional, // optional
     subject: '', // optional
     testMode: true, // optional
     title: '', // optional
@@ -1008,7 +1008,7 @@ const result = await messaging.templateUpdate({
     validUntil: '2026-01-01T12:00:00Z', // optional
     variableDefaults: [], // optional
     variables: [], // optional
-    whatsappCategory: WhatsappCategory.Marketing // optional
+    whatsappCategory: TemplateUpdateWhatsappCategory.Marketing // optional
 });
 
 console.log(result);

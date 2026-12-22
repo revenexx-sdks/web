@@ -17,30 +17,9 @@ export class VisitsMy {
      * @throws {RevenexxException}
      * @returns {Promise<Models.Agenda>}
      */
-    visitsAgendaDay(params?: { date?: string }): Promise<Models.Agenda>;
-    /**
-     * The caller's own appointments of the day in time order, tasks due by its end, open visits, and busy times.
-     *
-     * @param {string} date - The day; default today.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.Agenda>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    visitsAgendaDay(date?: string): Promise<Models.Agenda>;
-    visitsAgendaDay(
-        paramsOrFirst?: { date?: string } | string    
-    ): Promise<Models.Agenda> {
-        let params: { date?: string };
-        
-        if (!paramsOrFirst || (paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { date?: string };
-        } else {
-            params = {
-                date: paramsOrFirst as string            
-            };
-        }
-        
-        const date = params.date;
+    visitsAgendaDay(params?: { date?: string }): Promise<Models.Agenda> {
+        Client.onlyParams(arguments, ['date']);
+        const date = params?.date;
 
 
         const apiPath = '/v1/visits/agenda';

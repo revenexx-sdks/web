@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpTours, Advance, Placement } from "@revenexx/sdk";
+import { Client, HelpTours, HelpStepChangeAdvance, HelpStepChangePlacement } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,11 +11,11 @@ const helpTours = new HelpTours(client);
 
 const result = await helpTours.helpToursStepsUpdate({
     id: '',
-    advance: Advance.Next, // optional
+    advance: HelpStepChangeAdvance.Next, // optional
     anchor: '', // optional
     body: {}, // optional
     path: '', // optional
-    placement: Placement.Auto, // optional
+    placement: HelpStepChangePlacement.Auto, // optional
     position: 1, // optional
     title: {}, // optional
     tourId: '', // optional

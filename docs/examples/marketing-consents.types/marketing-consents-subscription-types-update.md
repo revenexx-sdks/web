@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsTypes, Channels } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, SubscriptionTypeUpdateRequestChannels } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const marketingConsentsTypes = new MarketingConsentsTypes(client);
 const result = await marketingConsentsTypes.marketingConsentsSubscriptionTypesUpdate({
     id: '',
     allowsExistingCustomer: true, // optional
-    channels: [Channels.Email, Channels.Sms], // optional
+    channels: [SubscriptionTypeUpdateRequestChannels.Email, SubscriptionTypeUpdateRequestChannels.Sms], // optional
     code: 'newsletter', // optional
     descriptions: {}, // optional
     labels: {

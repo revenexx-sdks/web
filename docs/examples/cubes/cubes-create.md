@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Cubes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Cubes, CubesCreateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await cubes.cubesCreate({
     providerRepositoryId: '', // optional
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: CubesCreateVcsTriggerMode.Push // optional
 });
 
 console.log(result);

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerRegistry, LegalBasis } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, ConsentManagerPurposesListLegalBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const consentManagerRegistry = new ConsentManagerRegistry(client);
 const result = await consentManagerRegistry.consentManagerPurposesList({
     id: '', // optional
     code: 'statistics', // optional
-    legalBasis: LegalBasis.Consent, // optional
+    legalBasis: ConsentManagerPurposesListLegalBasis.Consent, // optional
     position: 1, // optional
     isActive: true, // optional
     isSystem: true, // optional

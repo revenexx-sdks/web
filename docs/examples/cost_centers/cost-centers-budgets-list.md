@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CostCenters, Discarded } from "@revenexx/sdk";
+import { Client, CostCenters, CostCentersBudgetsListDiscarded } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await costCenters.costCentersBudgetsList({
     limit: 1, // optional
     offset: 1, // optional
     order: '', // optional
-    discarded: Discarded.Include // optional
+    discarded: CostCentersBudgetsListDiscarded.Include // optional
 });
 
 console.log(result);

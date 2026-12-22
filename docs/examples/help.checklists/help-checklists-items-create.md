@@ -1,5 +1,5 @@
 ```javascript
-import { Client, HelpChecklists, DoneWhen } from "@revenexx/sdk";
+import { Client, HelpChecklists, HelpItemWriteDoneWhen } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const helpChecklists = new HelpChecklists(client);
 const result = await helpChecklists.helpChecklistsItemsCreate({
     checklistId: '',
     title: {},
-    doneWhen: DoneWhen.TourCompleted, // optional
+    doneWhen: HelpItemWriteDoneWhen.TourCompleted, // optional
     path: '', // optional
     position: 1, // optional
     tourId: '', // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ShippingValueLists, Tone } from "@revenexx/sdk";
+import { Client, ShippingValueLists, ShippingServiceLevelCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await shippingValueLists.shippingServiceLevelsCreate({
         "en": "Night courier"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ShippingServiceLevelCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

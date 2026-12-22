@@ -332,7 +332,7 @@ console.log(result);
 Count how many people a set of audiences reaches by email
 
 ```javascript
-import { Client, AudiencesMembers, ChannelEnum } from "@revenexx/sdk";
+import { Client, AudiencesMembers, AudienceReachRequestChannel } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -344,7 +344,7 @@ const audiencesMembers = new AudiencesMembers(client);
 
 const result = await audiencesMembers.audiencesMembersReach({
     audienceIds: [],
-    channel: ChannelEnum.Email, // optional
+    channel: AudienceReachRequestChannel.Email, // optional
     idempotencyKey: '' // optional
 });
 

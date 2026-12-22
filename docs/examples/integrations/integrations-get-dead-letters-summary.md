@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, IntegrationsListDeadLettersStatus } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsGetDeadLettersSummaryStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsGetDeadLettersSummary({
-    status: [IntegrationsListDeadLettersStatus.Pending], // optional
+    status: [IntegrationsGetDeadLettersSummaryStatus.Pending], // optional
     workflowId: 1, // optional
     since: '', // optional
     until: '', // optional

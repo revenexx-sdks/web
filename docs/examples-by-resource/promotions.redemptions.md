@@ -118,7 +118,7 @@ console.log(result);
 Give a cart or an order redemptions back
 
 ```javascript
-import { Client, PromotionsRedemptions, PromotionsRedemptionsReleaseReason } from "@revenexx/sdk";
+import { Client, PromotionsRedemptions, PromotionReleaseRequestReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -131,7 +131,7 @@ const promotionsRedemptions = new PromotionsRedemptions(client);
 const result = await promotionsRedemptions.promotionsRedemptionsRelease({
     cartId: '', // optional
     orderId: '', // optional
-    reason: PromotionsRedemptionsReleaseReason.CartReleased, // optional
+    reason: PromotionReleaseRequestReason.CartReleased, // optional
     idempotencyKey: '' // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Apps, Type } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateTemplateDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await apps.appsCreateTemplateDeployment({
     reference: '',
     repository: '',
     rootDirectory: '',
-    type: Type.Commit,
+    type: AppsCreateTemplateDeploymentType.Commit,
     activate: true // optional
 });
 

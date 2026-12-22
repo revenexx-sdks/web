@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerRecords, Action, Surface } from "@revenexx/sdk";
+import { Client, ConsentManagerRecords, ConsentRecordCreateRequestAction, ConsentRecordCreateRequestSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,11 +10,11 @@ const client = new Client()
 const consentManagerRecords = new ConsentManagerRecords(client);
 
 const result = await consentManagerRecords.consentManagerRecordsCreate({
-    action: Action.AcceptAll,
+    action: ConsentRecordCreateRequestAction.AcceptAll,
     consentId: '',
     locale: 'de',
     policyVersionId: '',
-    surface: Surface.FirstLayer,
+    surface: ConsentRecordCreateRequestSurface.FirstLayer,
     clientTs: '2026-01-01T12:00:00Z', // optional
     decisions: {}, // optional
     pagePath: '/produkte/schrauben', // optional

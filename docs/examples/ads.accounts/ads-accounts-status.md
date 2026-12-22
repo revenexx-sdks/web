@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AdsAccounts, Status } from "@revenexx/sdk";
+import { Client, AdsAccounts, AccountStatusStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const adsAccounts = new AdsAccounts(client);
 
 const result = await adsAccounts.adsAccountsStatus({
     id: '',
-    status: Status.Connected,
+    status: AccountStatusStatus.Connected,
     error: '', // optional
     idempotencyKey: '' // optional
 });

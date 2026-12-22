@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Promotions, Allocation } from "@revenexx/sdk";
+import { Client, Promotions, PromotionBundleWriteAllocation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const promotions = new Promotions(client);
 const result = await promotions.promotionsBundlesCreate({
     name: '',
     promotionId: '',
-    allocation: Allocation.BestForBuyer, // optional
+    allocation: PromotionBundleWriteAllocation.BestForBuyer, // optional
     maxPerCart: 1, // optional
     selectors: null, // optional
     unitsRequired: 1, // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Forms, FormsSubmissionsPruneStatus } from "@revenexx/sdk";
+import { Client, Forms, FormSubmissionPruneRequestStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await forms.formsSubmissionsPrune({
     formSlug: 'contact', // optional
     isPreview: true, // optional
     olderThanDays: 1, // optional
-    status: FormsSubmissionsPruneStatus.New, // optional
+    status: FormSubmissionPruneRequestStatus.New, // optional
     idempotencyKey: '' // optional
 });
 

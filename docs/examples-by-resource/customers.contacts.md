@@ -63,7 +63,7 @@ console.log(result);
 Browse the people at the buying companies
 
 ```javascript
-import { Client, CustomersContacts, CustomersContactsListStatus, ShopAccess, OrderApprovalMode, RegistrationStatus, LeadSource, Trashed } from "@revenexx/sdk";
+import { Client, CustomersContacts, CustomersContactsListStatus, CustomersContactsListShopAccess, OrderApprovalMode, RegistrationStatus, LeadSource, Trashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -85,7 +85,7 @@ const result = await customersContacts.customersContactsList({
     salutation: 'Frau', // optional
     role: 'buyer', // optional
     status: CustomersContactsListStatus.Invited, // optional
-    shopAccess: ShopAccess.CanOrder, // optional
+    shopAccess: CustomersContactsListShopAccess.CanOrder, // optional
     invitedAt: '2026-01-01T12:00:00Z', // optional
     accessBlockedReason: '', // optional
     orderApprovalMode: OrderApprovalMode.None, // optional
@@ -129,7 +129,7 @@ console.log(result);
 Create a contact
 
 ```javascript
-import { Client, CustomersContacts, OrderApprovalMode, CustomersContactsCreateRegistrationStatus, ContactStatus } from "@revenexx/sdk";
+import { Client, CustomersContacts, OrderApprovalMode, ContactCreateRequestRegistrationStatus, ContactStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -152,7 +152,7 @@ const result = await customersContacts.customersContactsCreate({
     orderApprovalMode: OrderApprovalMode.Limited, // optional
     organizationId: '', // optional
     phone: '+49 30 5550123', // optional
-    registrationStatus: CustomersContactsCreateRegistrationStatus.Pending, // optional
+    registrationStatus: ContactCreateRequestRegistrationStatus.Pending, // optional
     role: 'buyer', // optional
     salutation: 'Frau', // optional
     status: ContactStatus.Invited, // optional
@@ -387,7 +387,7 @@ console.log(result);
 Revoke a person's shop access
 
 ```javascript
-import { Client, CustomersContacts, Reason } from "@revenexx/sdk";
+import { Client, CustomersContacts, ContactRevokeAccessRequestReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -399,7 +399,7 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsRevokeAccess({
     contactId: '',
-    reason: Reason.LeftCompany,
+    reason: ContactRevokeAccessRequestReason.LeftCompany,
     actor: '', // optional
     note: '', // optional
     idempotencyKey: '' // optional

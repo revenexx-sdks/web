@@ -62,7 +62,7 @@ console.log(result);
 Create a marketing tag
 
 ```javascript
-import { Client, TagManagerTags, TagManagerTagsCreateKind, Load } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerMarketingTagInputKind, TagManagerMarketingTagInputLoad } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -79,8 +79,8 @@ const result = await tagManagerTags.tagManagerTagsCreate({
     description: '', // optional
     eventMap: {}, // optional
     isActive: true, // optional
-    kind: TagManagerTagsCreateKind.Registry, // optional
-    load: Load.Immediate, // optional
+    kind: TagManagerMarketingTagInputKind.Registry, // optional
+    load: TagManagerMarketingTagInputLoad.Immediate, // optional
     name: '', // optional
     purposeCode: '', // optional
     registryKey: '', // optional
@@ -142,7 +142,7 @@ console.log(result);
 Edit a marketing tag
 
 ```javascript
-import { Client, TagManagerTags, TagManagerTagsCreateKind, Load } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerMarketingTagInputKind, TagManagerMarketingTagInputLoad } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -160,8 +160,8 @@ const result = await tagManagerTags.tagManagerTagsUpdate({
     description: '', // optional
     eventMap: {}, // optional
     isActive: true, // optional
-    kind: TagManagerTagsCreateKind.Registry, // optional
-    load: Load.Immediate, // optional
+    kind: TagManagerMarketingTagInputKind.Registry, // optional
+    load: TagManagerMarketingTagInputLoad.Immediate, // optional
     name: '', // optional
     purposeCode: '', // optional
     registryKey: '', // optional
@@ -299,7 +299,7 @@ console.log(result);
 Create a trigger
 
 ```javascript
-import { Client, TagManagerTags, TagManagerTriggersCreateKind } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerTriggerInputKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -313,7 +313,7 @@ const result = await tagManagerTags.tagManagerTriggersCreate({
     code: '', // optional
     conditions: {}, // optional
     eventName: '', // optional
-    kind: TagManagerTriggersCreateKind.PageView, // optional
+    kind: TagManagerTriggerInputKind.PageView, // optional
     name: '', // optional
     idempotencyKey: '' // optional
 });
@@ -371,7 +371,7 @@ console.log(result);
 Edit a trigger
 
 ```javascript
-import { Client, TagManagerTags, TagManagerTriggersCreateKind } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerTriggerInputKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -386,7 +386,7 @@ const result = await tagManagerTags.tagManagerTriggersUpdate({
     code: '', // optional
     conditions: {}, // optional
     eventName: '', // optional
-    kind: TagManagerTriggersCreateKind.PageView, // optional
+    kind: TagManagerTriggerInputKind.PageView, // optional
     name: '', // optional
     idempotencyKey: '' // optional
 });
@@ -430,7 +430,7 @@ console.log(result);
 Create a variable
 
 ```javascript
-import { Client, TagManagerTags, TagManagerVariablesCreateKind } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerVariableInputKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -443,7 +443,7 @@ const tagManagerTags = new TagManagerTags(client);
 const result = await tagManagerTags.tagManagerVariablesCreate({
     code: '', // optional
     constantValue: null, // optional
-    kind: TagManagerVariablesCreateKind.EventField, // optional
+    kind: TagManagerVariableInputKind.EventField, // optional
     name: '', // optional
     path: '', // optional
     idempotencyKey: '' // optional
@@ -502,7 +502,7 @@ console.log(result);
 Edit a variable
 
 ```javascript
-import { Client, TagManagerTags, TagManagerVariablesCreateKind } from "@revenexx/sdk";
+import { Client, TagManagerTags, TagManagerVariableInputKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -516,7 +516,7 @@ const result = await tagManagerTags.tagManagerVariablesUpdate({
     id: '',
     code: '', // optional
     constantValue: null, // optional
-    kind: TagManagerVariablesCreateKind.EventField, // optional
+    kind: TagManagerVariableInputKind.EventField, // optional
     name: '', // optional
     path: '', // optional
     idempotencyKey: '' // optional

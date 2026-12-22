@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CostCenters, Conditions } from "@revenexx/sdk";
+import { Client, CostCenters, EvaluateRequestConditions } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const costCenters = new CostCenters(client);
 
 const result = await costCenters.costCentersEvaluate({
     amount: 9.99,
-    conditions: [Conditions.AvailableBudget], // optional
+    conditions: [EvaluateRequestConditions.AvailableBudget], // optional
     contactId: '', // optional
     costCenterId: '', // optional
     currency: '', // optional

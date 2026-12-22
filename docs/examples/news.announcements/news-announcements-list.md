@@ -1,5 +1,5 @@
 ```javascript
-import { Client, NewsAnnouncements, NewsAnnouncementsListState, NewsAnnouncementsListKind, Purpose } from "@revenexx/sdk";
+import { Client, NewsAnnouncements, NewsAnnouncementsListState, NewsAnnouncementsListKind, NewsAnnouncementsListPurpose } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await newsAnnouncements.newsAnnouncementsList({
     offset: 1, // optional
     state: NewsAnnouncementsListState.Draft, // optional
     kind: NewsAnnouncementsListKind.Announcement, // optional
-    purpose: Purpose.Service, // optional
+    purpose: NewsAnnouncementsListPurpose.Service, // optional
     author: '' // optional
 });
 

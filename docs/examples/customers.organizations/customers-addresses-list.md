@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersOrganizations, DeliveryPointType, ValidationStatus } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, CustomersAddressesListDeliveryPointType, CustomersAddressesListValidationStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -32,11 +32,11 @@ const result = await customersOrganizations.customersAddressesList({
     streetName: 'Musterstraße', // optional
     houseNumber: '12', // optional
     houseNumberAddition: 'a', // optional
-    deliveryPointType: DeliveryPointType.Street, // optional
+    deliveryPointType: CustomersAddressesListDeliveryPointType.Street, // optional
     deliveryPointId: '123', // optional
     languageCode: 'ja', // optional
     script: 'Jpan', // optional
-    validationStatus: ValidationStatus.Unchecked, // optional
+    validationStatus: CustomersAddressesListValidationStatus.Unchecked, // optional
     validatedAt: '2026-01-01T12:00:00Z', // optional
     validationSource: 'endereco', // optional
     isDefault: true, // optional

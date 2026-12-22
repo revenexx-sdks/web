@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersOrganizations, Country } from "@revenexx/sdk";
+import { Client, CustomersOrganizations, CustomersAddressFormatGetCountry } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const customersOrganizations = new CustomersOrganizations(client);
 
 const result = await customersOrganizations.customersAddressFormatGet({
-    country: Country.AC
+    country: CustomersAddressFormatGetCountry.AC
 });
 
 console.log(result);

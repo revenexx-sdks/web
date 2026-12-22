@@ -36,7 +36,7 @@ console.log(result);
 Name the seo feed of a market for a destination
 
 ```javascript
-import { Client, AdsFeeds, Destination } from "@revenexx/sdk";
+import { Client, AdsFeeds, FeedRefWriteDestination } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -47,7 +47,7 @@ const client = new Client()
 const adsFeeds = new AdsFeeds(client);
 
 const result = await adsFeeds.adsFeedsCreate({
-    destination: Destination.GoogleMerchantCenter,
+    destination: FeedRefWriteDestination.GoogleMerchantCenter,
     market: '',
     active: true, // optional
     feedId: '', // optional
@@ -110,7 +110,7 @@ console.log(result);
 Change a feed reference
 
 ```javascript
-import { Client, AdsFeeds, Destination } from "@revenexx/sdk";
+import { Client, AdsFeeds, FeedRefPatchDestination } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -123,7 +123,7 @@ const adsFeeds = new AdsFeeds(client);
 const result = await adsFeeds.adsFeedsUpdate({
     id: '',
     active: true, // optional
-    destination: Destination.GoogleMerchantCenter, // optional
+    destination: FeedRefPatchDestination.GoogleMerchantCenter, // optional
     feedId: '', // optional
     feedUrl: '', // optional
     label: '', // optional

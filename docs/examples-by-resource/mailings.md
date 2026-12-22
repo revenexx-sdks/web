@@ -45,7 +45,7 @@ console.log(result);
 Write a mailing down as a draft
 
 ```javascript
-import { Client, Mailings, AbWinnerRule, Starter, TimezoneMode } from "@revenexx/sdk";
+import { Client, Mailings, MailingWriteAbWinnerRule, MailingWriteStarter, MailingWriteTimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -59,7 +59,7 @@ const result = await mailings.mailingsCreate({
     name: '',
     abTestShare: 1, // optional
     abWaitHours: 1, // optional
-    abWinnerRule: AbWinnerRule.OpenRate, // optional
+    abWinnerRule: MailingWriteAbWinnerRule.OpenRate, // optional
     audienceId: '', // optional
     campaignRef: '', // optional
     currency: '', // optional
@@ -72,11 +72,11 @@ const result = await mailings.mailingsCreate({
     sendAt: '2026-01-01T12:00:00Z', // optional
     sender: '', // optional
     senderName: '', // optional
-    starter: Starter.Blank, // optional
+    starter: MailingWriteStarter.Blank, // optional
     subject: '', // optional
     subscriptionType: '', // optional
     templateKey: '', // optional
-    timezoneMode: TimezoneMode.Tenant, // optional
+    timezoneMode: MailingWriteTimezoneMode.Tenant, // optional
     voucherBatchId: '', // optional
     idempotencyKey: '' // optional
 });
@@ -178,7 +178,7 @@ console.log(result);
 Change a mailing
 
 ```javascript
-import { Client, Mailings, AbWinnerRule, Starter, TimezoneMode } from "@revenexx/sdk";
+import { Client, Mailings, MailingPatchAbWinnerRule, MailingPatchStarter, MailingPatchTimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -192,7 +192,7 @@ const result = await mailings.mailingsUpdate({
     id: '',
     abTestShare: 1, // optional
     abWaitHours: 1, // optional
-    abWinnerRule: AbWinnerRule.OpenRate, // optional
+    abWinnerRule: MailingPatchAbWinnerRule.OpenRate, // optional
     audienceId: '', // optional
     campaignRef: '', // optional
     currency: '', // optional
@@ -206,11 +206,11 @@ const result = await mailings.mailingsUpdate({
     sendAt: '2026-01-01T12:00:00Z', // optional
     sender: '', // optional
     senderName: '', // optional
-    starter: Starter.Blank, // optional
+    starter: MailingPatchStarter.Blank, // optional
     subject: '', // optional
     subscriptionType: '', // optional
     templateKey: '', // optional
-    timezoneMode: TimezoneMode.Tenant, // optional
+    timezoneMode: MailingPatchTimezoneMode.Tenant, // optional
     voucherBatchId: '', // optional
     idempotencyKey: '' // optional
 });
@@ -384,7 +384,7 @@ console.log(result);
 Render a mailing as one recipient sees it
 
 ```javascript
-import { Client, Mailings, Device } from "@revenexx/sdk";
+import { Client, Mailings, MailingPreviewRequestDevice } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -397,7 +397,7 @@ const mailings = new Mailings(client);
 const result = await mailings.mailingsPreview({
     id: '',
     contactId: '', // optional
-    device: Device.Desktop, // optional
+    device: MailingPreviewRequestDevice.Desktop, // optional
     email: '', // optional
     firstName: '', // optional
     lastName: '', // optional
@@ -460,7 +460,7 @@ console.log(result);
 Schedule a mailing, now or at a time
 
 ```javascript
-import { Client, Mailings, TimezoneMode } from "@revenexx/sdk";
+import { Client, Mailings, MailingScheduleRequestTimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -474,7 +474,7 @@ const result = await mailings.mailingsSchedule({
     id: '',
     sendAt: '', // optional
     start: true, // optional
-    timezoneMode: TimezoneMode.Tenant, // optional
+    timezoneMode: MailingScheduleRequestTimezoneMode.Tenant, // optional
     idempotencyKey: '' // optional
 });
 

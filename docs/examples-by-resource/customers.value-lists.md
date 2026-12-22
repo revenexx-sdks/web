@@ -27,7 +27,7 @@ console.log(result);
 Add an address type
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, AddressTypeRowCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -52,7 +52,7 @@ const result = await customersValueLists.customersAddressTypesCreate({
         "en": "Shipping address"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: AddressTypeRowCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -109,7 +109,7 @@ console.log(result);
 Rename an address type or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, AddressTypeRowUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -134,7 +134,7 @@ const result = await customersValueLists.customersAddressTypesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Shipping address', // optional
-    tone: Tone.Neutral, // optional
+    tone: AddressTypeRowUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -168,7 +168,7 @@ console.log(result);
 Add an activity type
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactEventKindCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -193,7 +193,7 @@ const result = await customersValueLists.customersContactEventKindsCreate({
         "en": "Phone call"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactEventKindCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -250,7 +250,7 @@ console.log(result);
 Rename an activity type or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactEventKindUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -275,7 +275,7 @@ const result = await customersValueLists.customersContactEventKindsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Phone call', // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactEventKindUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -309,7 +309,7 @@ console.log(result);
 Add a contact stage
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactLifecycleStageCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -334,7 +334,7 @@ const result = await customersValueLists.customersContactLifecycleStagesCreate({
         "en": "Lead"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactLifecycleStageCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -391,7 +391,7 @@ console.log(result);
 Rename a contact stage or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactLifecycleStageUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -416,7 +416,7 @@ const result = await customersValueLists.customersContactLifecycleStagesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Lead', // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactLifecycleStageUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -450,7 +450,7 @@ console.log(result);
 Add a recipient type
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactPointKindCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -475,7 +475,7 @@ const result = await customersValueLists.customersContactPointKindsCreate({
         "en": "Invoice"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactPointKindCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -532,7 +532,7 @@ console.log(result);
 Rename a recipient type or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, ContactPointKindUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -557,7 +557,7 @@ const result = await customersValueLists.customersContactPointKindsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Invoice', // optional
-    tone: Tone.Neutral, // optional
+    tone: ContactPointKindUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -591,7 +591,7 @@ console.log(result);
 Add a customer group
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, CustomerGroupCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -616,7 +616,7 @@ const result = await customersValueLists.customersCustomerGroupsCreate({
         "en": "Electrical installer"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: CustomerGroupCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -673,7 +673,7 @@ console.log(result);
 Rename a customer group or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, CustomerGroupUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -698,7 +698,7 @@ const result = await customersValueLists.customersCustomerGroupsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Electrical installer', // optional
-    tone: Tone.Neutral, // optional
+    tone: CustomerGroupUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -755,7 +755,7 @@ console.log(result);
 Add a legal form
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, LegalFormCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -780,7 +780,7 @@ const result = await customersValueLists.customersLegalFormsCreate({
         "en": "GmbH"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: LegalFormCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -837,7 +837,7 @@ console.log(result);
 Rename a legal form or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, LegalFormUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -862,7 +862,7 @@ const result = await customersValueLists.customersLegalFormsUpdate({
     }, // optional
     position: 1, // optional
     title: 'GmbH', // optional
-    tone: Tone.Neutral, // optional
+    tone: LegalFormUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -896,7 +896,7 @@ console.log(result);
 Add a lifecycle stage
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, LifecycleStageCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -921,7 +921,7 @@ const result = await customersValueLists.customersLifecycleStagesCreate({
         "en": "Customer"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: LifecycleStageCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -978,7 +978,7 @@ console.log(result);
 Rename a lifecycle stage or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, LifecycleStageUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1003,7 +1003,7 @@ const result = await customersValueLists.customersLifecycleStagesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Customer', // optional
-    tone: Tone.Neutral, // optional
+    tone: LifecycleStageUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -1037,7 +1037,7 @@ console.log(result);
 Add a payment term
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, PaymentTermCreateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1062,7 +1062,7 @@ const result = await customersValueLists.customersPaymentTermsCreate({
         "en": "Net 30 days"
     }, // optional
     position: 1, // optional
-    tone: Tone.Neutral, // optional
+    tone: PaymentTermCreateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 
@@ -1119,7 +1119,7 @@ console.log(result);
 Rename a payment term or move it in the order
 
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, PaymentTermUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -1144,7 +1144,7 @@ const result = await customersValueLists.customersPaymentTermsUpdate({
     }, // optional
     position: 1, // optional
     title: 'Net 30 days', // optional
-    tone: Tone.Neutral, // optional
+    tone: PaymentTermUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

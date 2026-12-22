@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsTypes, Locale } from "@revenexx/sdk";
+import { Client, MarketingConsentsTypes, MarketingConsentsConsentTextsSuggestionLocale } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,7 +10,7 @@ const client = new Client()
 const marketingConsentsTypes = new MarketingConsentsTypes(client);
 
 const result = await marketingConsentsTypes.marketingConsentsConsentTextsSuggestion({
-    locale: Locale.De // optional
+    locale: MarketingConsentsConsentTextsSuggestionLocale.De // optional
 });
 
 console.log(result);

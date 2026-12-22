@@ -18,34 +18,10 @@ export class Connect {
      * @throws {RevenexxException}
      * @returns {Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>}
      */
-    connectCreateToken(params: { key: string, scopes?: string[] }): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>;
-    /**
-     * Called by an app, with the platform's app context, for a connection its own manifest declares under `connections`. The tenant is the credential's; provider and scopes come from the declaration, and `scopes` can only narrow them. The answer is never cached by the gateway and carries `Cache-Control: no-store`.
-     *
-     * @param {string} key - The connection's `key` in the app's manifest.
-     * @param {string[]} scopes - Only these of the declared scopes. Omit for all of them.
-     * @throws {RevenexxException}
-     * @returns {Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    connectCreateToken(key: string, scopes?: string[]): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }>;
-    connectCreateToken(
-        paramsOrFirst: { key: string, scopes?: string[] } | string,
-        ...rest: [(string[])?]    
-    ): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }> {
-        let params: { key: string, scopes?: string[] };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { key: string, scopes?: string[] };
-        } else {
-            params = {
-                key: paramsOrFirst as string,
-                scopes: rest[0] as string[]            
-            };
-        }
-        
-        const key = params.key;
-        const scopes = params.scopes;
+    connectCreateToken(params: { key: string, scopes?: string[] }): Promise<{ data: { access_token: string; account_id: string | null; expires_at: string | null; scopes: string[]; token_type: string } }> {
+        Client.onlyParams(arguments, ['key', 'scopes']);
+        const key = params?.key;
+        const scopes = params?.scopes;
 
         if (typeof key === 'undefined') {
             throw new RevenexxException('Missing required parameter: "key"');

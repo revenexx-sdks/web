@@ -41,7 +41,7 @@ console.log(result);
 Add a rule or a group to an audience
 
 ```javascript
-import { Client, AudiencesRules, AudiencesRulesCreateChannel, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, AudiencesRules, AudienceRuleWriteChannel, AudienceRuleWriteKind, AudienceRuleWriteMatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -53,10 +53,10 @@ const audiencesRules = new AudiencesRules(client);
 
 const result = await audiencesRules.audiencesRulesCreate({
     audienceId: '',
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: AudienceRuleWriteChannel.Email, // optional
     field: '', // optional
-    kind: AudiencesRulesCreateKind.Group, // optional
-    matchMode: MatchMode.All, // optional
+    kind: AudienceRuleWriteKind.Group, // optional
+    matchMode: AudienceRuleWriteMatchMode.All, // optional
     negate: true, // optional
     operator: '', // optional
     parentId: '', // optional
@@ -121,7 +121,7 @@ console.log(result);
 Correct a rule
 
 ```javascript
-import { Client, AudiencesRules, AudiencesRulesCreateChannel, AudiencesRulesCreateKind, MatchMode } from "@revenexx/sdk";
+import { Client, AudiencesRules, AudienceRulePatchChannel, AudienceRulePatchKind, AudienceRulePatchMatchMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -134,10 +134,10 @@ const audiencesRules = new AudiencesRules(client);
 const result = await audiencesRules.audiencesRulesUpdate({
     id: '',
     audienceId: '', // optional
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: AudienceRulePatchChannel.Email, // optional
     field: '', // optional
-    kind: AudiencesRulesCreateKind.Group, // optional
-    matchMode: MatchMode.All, // optional
+    kind: AudienceRulePatchKind.Group, // optional
+    matchMode: AudienceRulePatchMatchMode.All, // optional
     negate: true, // optional
     operator: '', // optional
     parentId: '', // optional

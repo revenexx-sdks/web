@@ -1,5 +1,5 @@
 ```javascript
-import { Client, QuotesTrail, Visibility } from "@revenexx/sdk";
+import { Client, QuotesTrail, NoteRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await quotesTrail.quotesTrailNote({
     id: '',
     body: '',
     actor: '', // optional
-    visibility: Visibility.Internal, // optional
+    visibility: NoteRequestVisibility.Internal, // optional
     idempotencyKey: '' // optional
 });
 

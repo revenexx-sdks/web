@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, CubesCreateVcsDeploymentType } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreatePackageVcsDeploymentType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const integrations = new Integrations(client);
 const result = await integrations.integrationsCreatePackageVcsDeployment({
     packageId: '',
     reference: '',
-    type: CubesCreateVcsDeploymentType.Branch,
+    type: IntegrationsCreatePackageVcsDeploymentType.Branch,
     activate: true // optional
 });
 

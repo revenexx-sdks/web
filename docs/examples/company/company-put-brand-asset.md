@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Company, Slot } from "@revenexx/sdk";
+import { Client, Company, CompanySlot } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const company = new Company(client);
 
 const result = await company.companyPutBrandAsset({
     key: '',
-    slot: Slot.LogoLight,
+    slot: CompanySlot.LogoLight,
     data: '',
     ifMatch: ''
 });

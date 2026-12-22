@@ -144,7 +144,7 @@ console.log(result);
 Take a picture out of the profile
 
 ```javascript
-import { Client, Company, Slot } from "@revenexx/sdk";
+import { Client, Company, CompanySlot } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -156,7 +156,7 @@ const company = new Company(client);
 
 const result = await company.companyDeleteBrandAsset({
     key: '',
-    slot: Slot.LogoLight,
+    slot: CompanySlot.LogoLight,
     ifMatch: ''
 });
 
@@ -168,7 +168,7 @@ console.log(result);
 Upload a logo, a symbol or a favicon
 
 ```javascript
-import { Client, Company, Slot } from "@revenexx/sdk";
+import { Client, Company, CompanySlot } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -180,7 +180,7 @@ const company = new Company(client);
 
 const result = await company.companyPutBrandAsset({
     key: '',
-    slot: Slot.LogoLight,
+    slot: CompanySlot.LogoLight,
     data: '',
     ifMatch: ''
 });
@@ -739,7 +739,7 @@ console.log(result);
 Who changed what, newest first, 50 a page
 
 ```javascript
-import { Client, Company, Entity } from "@revenexx/sdk";
+import { Client, Company, CompanyListRevisionsEntity } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -750,7 +750,7 @@ const client = new Client()
 const company = new Company(client);
 
 const result = await company.companyListRevisions({
-    entity: Entity.LegalEntity, // optional
+    entity: CompanyListRevisionsEntity.LegalEntity, // optional
     key: '', // optional
     before: 1 // optional
 });

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PipelineStages, ReachedBy } from "@revenexx/sdk";
+import { Client, PipelineStages, StageUpdateReachedBy } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,7 +16,7 @@ const result = await pipelineStages.pipelineStagesUpdate({
     labels: {}, // optional
     name: '', // optional
     probability: 1, // optional
-    reachedBy: ReachedBy.QuoteSent, // optional
+    reachedBy: StageUpdateReachedBy.QuoteSent, // optional
     staleAfterDays: 1, // optional
     idempotencyKey: '' // optional
 });

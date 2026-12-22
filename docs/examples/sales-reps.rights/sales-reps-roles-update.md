@@ -1,5 +1,5 @@
 ```javascript
-import { Client, SalesRepsRights, SalesRepsRolesListScope } from "@revenexx/sdk";
+import { Client, SalesRepsRights, SalesRoleUpdateRequestScope } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -27,7 +27,7 @@ const result = await salesRepsRights.salesRepsRolesUpdate({
     }, // optional
     permissions: [], // optional
     position: 1, // optional
-    scope: SalesRepsRolesListScope.Own, // optional
+    scope: SalesRoleUpdateRequestScope.Own, // optional
     title: 'Field sales', // optional
     idempotencyKey: '' // optional
 });

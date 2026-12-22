@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CostCenters, BudgetType } from "@revenexx/sdk";
+import { Client, CostCenters, CostCenterCreateRequestBudgetType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await costCenters.costCentersCreate({
     organizationId: '',
     accountableContactId: '', // optional
     active: true, // optional
-    budgetType: BudgetType.Monetary, // optional
+    budgetType: CostCenterCreateRequestBudgetType.Monetary, // optional
     currency: '', // optional
     externalId: 'KOSTENSTELLE-4711', // optional
     externalRefs: {

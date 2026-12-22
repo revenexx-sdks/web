@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsUsedValues, ClassificationsSystemsOptionsKind, ClassificationsUsedValuesListOrigin } from "@revenexx/sdk";
+import { Client, ClassificationsUsedValues, ClassificationsUsedValuesListKind, ClassificationsUsedValuesListOrigin } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const classificationsUsedValues = new ClassificationsUsedValues(client);
 const result = await classificationsUsedValues.classificationsUsedValuesList({
     id: '', // optional
     system: '', // optional
-    kind: ClassificationsSystemsOptionsKind.Class, // optional
+    kind: ClassificationsUsedValuesListKind.Class, // optional
     code: '', // optional
     origin: ClassificationsUsedValuesListOrigin.Standard, // optional
     dataType: '', // optional

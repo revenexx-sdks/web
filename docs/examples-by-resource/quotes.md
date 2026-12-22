@@ -30,7 +30,7 @@ console.log(result);
 List quotes
 
 ```javascript
-import { Client, Quotes, Origin } from "@revenexx/sdk";
+import { Client, Quotes, QuotesListOrigin } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -45,7 +45,7 @@ const result = await quotes.quotesList({
     offset: 0, // optional
     order: 'created_at.desc', // optional
     status: '', // optional
-    origin: Origin.Buyer, // optional
+    origin: QuotesListOrigin.Buyer, // optional
     organizationId: '', // optional
     contactId: '', // optional
     ownerId: '', // optional
@@ -130,7 +130,7 @@ console.log(result);
 Copy a quote as a new one
 
 ```javascript
-import { Client, Quotes, QuotesCopyParts } from "@revenexx/sdk";
+import { Client, Quotes, CopyQuoteRequestParts } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -142,7 +142,7 @@ const quotes = new Quotes(client);
 
 const result = await quotes.quotesCopy({
     id: '',
-    parts: [QuotesCopyParts.Items], // optional
+    parts: [CopyQuoteRequestParts.Items], // optional
     idempotencyKey: '' // optional
 });
 

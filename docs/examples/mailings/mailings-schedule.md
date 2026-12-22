@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Mailings, TimezoneMode } from "@revenexx/sdk";
+import { Client, Mailings, MailingScheduleRequestTimezoneMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await mailings.mailingsSchedule({
     id: '',
     sendAt: '', // optional
     start: true, // optional
-    timezoneMode: TimezoneMode.Tenant, // optional
+    timezoneMode: MailingScheduleRequestTimezoneMode.Tenant, // optional
     idempotencyKey: '' // optional
 });
 

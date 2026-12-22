@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersValueLists, Tone } from "@revenexx/sdk";
+import { Client, CustomersValueLists, LifecycleStageUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await customersValueLists.customersLifecycleStagesUpdate({
     }, // optional
     position: 1, // optional
     title: 'Customer', // optional
-    tone: Tone.Neutral, // optional
+    tone: LifecycleStageUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, VisitsTemplates, VisitsVocabularyValuesListVocabulary } from "@revenexx/sdk";
+import { Client, VisitsTemplates, VocabularyValueUpdateVocabulary } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -15,7 +15,7 @@ const result = await visitsTemplates.visitsVocabularyValuesUpdate({
     code: '', // optional
     labels: {}, // optional
     position: 1, // optional
-    vocabulary: VisitsVocabularyValuesListVocabulary.Purpose, // optional
+    vocabulary: VocabularyValueUpdateVocabulary.Purpose, // optional
     idempotencyKey: '' // optional
 });
 

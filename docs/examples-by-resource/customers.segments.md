@@ -5,7 +5,7 @@
 Browse segment memberships
 
 ```javascript
-import { Client, CustomersSegments, Source } from "@revenexx/sdk";
+import { Client, CustomersSegments, CustomersSegmentMembersListSource } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -20,7 +20,7 @@ const result = await customersSegments.customersSegmentMembersList({
     segmentId: '', // optional
     organizationId: '', // optional
     contactId: '', // optional
-    source: Source.Manual, // optional
+    source: CustomersSegmentMembersListSource.Manual, // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     limit: 1, // optional
     offset: 1, // optional
@@ -132,7 +132,7 @@ console.log(result);
 Browse the customer segments
 
 ```javascript
-import { Client, CustomersSegments, RuleMatch, MemberType, Trashed } from "@revenexx/sdk";
+import { Client, CustomersSegments, RuleMatch, CustomersSegmentsListMemberType, Trashed } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -148,7 +148,7 @@ const result = await customersSegments.customersSegmentsList({
     position: 1, // optional
     active: true, // optional
     ruleMatch: RuleMatch.All, // optional
-    memberType: MemberType.Organization, // optional
+    memberType: CustomersSegmentsListMemberType.Organization, // optional
     rulesComputedAt: '2026-01-01T12:00:00Z', // optional
     externalId: 'PREISGRUPPE-03', // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
@@ -351,7 +351,7 @@ console.log(result);
 Preview a segment rule
 
 ```javascript
-import { Client, CustomersSegments, RuleMatch, Target } from "@revenexx/sdk";
+import { Client, CustomersSegments, SegmentRulePreviewRequestRuleMatch, SegmentRulePreviewRequestTarget } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -364,8 +364,8 @@ const customersSegments = new CustomersSegments(client);
 const result = await customersSegments.customersSegmentsRulesPreview({
     segmentId: '',
     conditions: [],
-    ruleMatch: RuleMatch.All, // optional
-    target: Target.Organizations, // optional
+    ruleMatch: SegmentRulePreviewRequestRuleMatch.All, // optional
+    target: SegmentRulePreviewRequestTarget.Organizations, // optional
     idempotencyKey: '' // optional
 });
 

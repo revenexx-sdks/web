@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Audiences, Kind, RuleMatch } from "@revenexx/sdk";
+import { Client, Audiences, AudiencePatchKind, AudiencePatchRuleMatch } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,10 +16,10 @@ const result = await audiences.audiencesUpdate({
     description: '', // optional
     externalId: '', // optional
     externalRefs: null, // optional
-    kind: Kind.Active, // optional
+    kind: AudiencePatchKind.Active, // optional
     labels: null, // optional
     metadata: null, // optional
-    ruleMatch: RuleMatch.All, // optional
+    ruleMatch: AudiencePatchRuleMatch.All, // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     idempotencyKey: '' // optional

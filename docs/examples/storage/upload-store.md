@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Storage, UploadStoreVisibility } from "@revenexx/sdk";
+import { Client, Storage, CreateUploadRequestVisibility } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,7 +17,7 @@ const result = await storage.uploadStore({
     displayName: '', // optional
     folderId: '', // optional
     tags: [], // optional
-    visibility: UploadStoreVisibility.Public // optional
+    visibility: CreateUploadRequestVisibility.Public // optional
 });
 
 console.log(result);

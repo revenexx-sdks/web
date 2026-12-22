@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Mailings, Device } from "@revenexx/sdk";
+import { Client, Mailings, MailingPreviewRequestDevice } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const mailings = new Mailings(client);
 const result = await mailings.mailingsPreview({
     id: '',
     contactId: '', // optional
-    device: Device.Desktop, // optional
+    device: MailingPreviewRequestDevice.Desktop, // optional
     email: '', // optional
     firstName: '', // optional
     lastName: '', // optional

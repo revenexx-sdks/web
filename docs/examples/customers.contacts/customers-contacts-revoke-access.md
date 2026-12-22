@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersContacts, Reason } from "@revenexx/sdk";
+import { Client, CustomersContacts, ContactRevokeAccessRequestReason } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsRevokeAccess({
     contactId: '',
-    reason: Reason.LeftCompany,
+    reason: ContactRevokeAccessRequestReason.LeftCompany,
     actor: '', // optional
     note: '', // optional
     idempotencyKey: '' // optional

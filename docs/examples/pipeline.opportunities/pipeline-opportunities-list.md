@@ -1,5 +1,5 @@
 ```javascript
-import { Client, PipelineOpportunities, PipelineOpportunitiesListOrder, PipelineOpportunitiesListStatus, Queue } from "@revenexx/sdk";
+import { Client, PipelineOpportunities, PipelineOpportunitiesListOrder, PipelineOpportunitiesListStatus, PipelineOpportunitiesListQueue } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -19,7 +19,7 @@ const result = await pipelineOpportunities.pipelineOpportunitiesList({
     owner: '', // optional
     organizationId: '', // optional
     contactId: '', // optional
-    queue: Queue.Open, // optional
+    queue: PipelineOpportunitiesListQueue.Open, // optional
     closeFrom: '2026-01-01', // optional
     closeTo: '2026-01-01' // optional
 });

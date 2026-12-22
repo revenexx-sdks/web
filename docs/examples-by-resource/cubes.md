@@ -29,7 +29,7 @@ console.log(result);
 Create Cube
 
 ```javascript
-import { Client, Cubes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Cubes, CubesCreateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -49,7 +49,7 @@ const result = await cubes.cubesCreate({
     providerRepositoryId: '', // optional
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: CubesCreateVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -104,7 +104,7 @@ console.log(result);
 Update Cube
 
 ```javascript
-import { Client, Cubes, VcsTriggerMode } from "@revenexx/sdk";
+import { Client, Cubes, CubesUpdateVcsTriggerMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -124,7 +124,7 @@ const result = await cubes.cubesUpdate({
     providerRepositoryId: '', // optional
     providerRootDirectory: '', // optional
     providerSilentMode: true, // optional
-    vcsTriggerMode: VcsTriggerMode.Push // optional
+    vcsTriggerMode: CubesUpdateVcsTriggerMode.Push // optional
 });
 
 console.log(result);
@@ -160,7 +160,7 @@ console.log(result);
 Create deployment
 
 ```javascript
-import { Client, Cubes, ReleaseMode } from "@revenexx/sdk";
+import { Client, Cubes, CubesCreateDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -174,7 +174,7 @@ const result = await cubes.cubesCreateDeployment({
     cubeId: '',
     code: document.getElementById('uploader').files[0],
     activate: true, // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: CubesCreateDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);

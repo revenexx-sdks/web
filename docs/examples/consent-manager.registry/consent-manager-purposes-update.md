@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ConsentManagerRegistry, GoogleSignals, LegalBasis } from "@revenexx/sdk";
+import { Client, ConsentManagerRegistry, PurposeUpdateRequestGoogleSignals, PurposeUpdateRequestLegalBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,10 +14,10 @@ const result = await consentManagerRegistry.consentManagerPurposesUpdate({
     code: 'statistics', // optional
     createdAt: '', // optional
     description: null, // optional
-    googleSignals: [GoogleSignals.AnalyticsStorage], // optional
+    googleSignals: [PurposeUpdateRequestGoogleSignals.AnalyticsStorage], // optional
     idBody: '', // optional
     isActive: true, // optional
-    legalBasis: LegalBasis.Consent, // optional
+    legalBasis: PurposeUpdateRequestLegalBasis.Consent, // optional
     name: {
         "de": "Statistik",
         "en": "Statistics"

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersSegments, RuleMatch, Target } from "@revenexx/sdk";
+import { Client, CustomersSegments, SegmentRulePreviewRequestRuleMatch, SegmentRulePreviewRequestTarget } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,8 +12,8 @@ const customersSegments = new CustomersSegments(client);
 const result = await customersSegments.customersSegmentsRulesPreview({
     segmentId: '',
     conditions: [],
-    ruleMatch: RuleMatch.All, // optional
-    target: Target.Organizations, // optional
+    ruleMatch: SegmentRulePreviewRequestRuleMatch.All, // optional
+    target: SegmentRulePreviewRequestTarget.Organizations, // optional
     idempotencyKey: '' // optional
 });
 

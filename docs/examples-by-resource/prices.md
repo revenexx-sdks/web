@@ -5,7 +5,7 @@
 Explain the price an item gets
 
 ```javascript
-import { Client, Prices, Lang } from "@revenexx/sdk";
+import { Client, Prices, PriceCheckRequestLang } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -20,7 +20,7 @@ const result = await prices.pricesCheck({
     channelId: '', // optional
     contactId: '', // optional
     currency: 'EUR', // optional
-    lang: Lang.De, // optional
+    lang: PriceCheckRequestLang.De, // optional
     market: 'de', // optional
     organizationId: '', // optional
     productId: '', // optional
@@ -398,7 +398,7 @@ console.log(result);
 Copy a price list under a new code
 
 ```javascript
-import { Client, Prices, Parts } from "@revenexx/sdk";
+import { Client, Prices, PriceListCopyRequestParts } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -411,7 +411,7 @@ const prices = new Prices(client);
 const result = await prices.pricesListsCopy({
     id: '',
     code: 'dealer-de-2027',
-    parts: [Parts.Prices], // optional
+    parts: [PriceListCopyRequestParts.Prices], // optional
     idempotencyKey: '' // optional
 });
 

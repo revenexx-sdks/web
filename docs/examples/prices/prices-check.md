@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Prices, Lang } from "@revenexx/sdk";
+import { Client, Prices, PriceCheckRequestLang } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await prices.pricesCheck({
     channelId: '', // optional
     contactId: '', // optional
     currency: 'EUR', // optional
-    lang: Lang.De, // optional
+    lang: PriceCheckRequestLang.De, // optional
     market: 'de', // optional
     organizationId: '', // optional
     productId: '', // optional

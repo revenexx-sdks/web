@@ -5,7 +5,7 @@
 List own mappings
 
 ```javascript
-import { Client, ClassificationsMappings, ClassificationsHiddenListKind, Relation } from "@revenexx/sdk";
+import { Client, ClassificationsMappings, ClassificationsMappingsListKind, ClassificationsMappingsListRelation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,12 +17,12 @@ const classificationsMappings = new ClassificationsMappings(client);
 
 const result = await classificationsMappings.classificationsMappingsList({
     id: '', // optional
-    kind: ClassificationsHiddenListKind.Class, // optional
+    kind: ClassificationsMappingsListKind.Class, // optional
     fromSystem: '', // optional
     fromCode: '', // optional
     toSystem: '', // optional
     toCode: '', // optional
-    relation: Relation.Exact, // optional
+    relation: ClassificationsMappingsListRelation.Exact, // optional
     note: '', // optional
     createdAt: '2026-01-01T12:00:00Z', // optional
     updatedAt: '2026-01-01T12:00:00Z', // optional
@@ -39,7 +39,7 @@ console.log(result);
 Map a code of one system to a code of another
 
 ```javascript
-import { Client, ClassificationsMappings, ClassificationsHiddenListKind, Relation } from "@revenexx/sdk";
+import { Client, ClassificationsMappings, ClassificationsMappingsCreateKind, ClassificationsMappingsCreateRelation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -54,9 +54,9 @@ const result = await classificationsMappings.classificationsMappingsCreate({
     fromSystem: 'ETIM',
     toCode: '39111800',
     toSystem: 'UNSPSC',
-    kind: ClassificationsHiddenListKind.Class, // optional
+    kind: ClassificationsMappingsCreateKind.Class, // optional
     note: '', // optional
-    relation: Relation.Exact, // optional
+    relation: ClassificationsMappingsCreateRelation.Exact, // optional
     idempotencyKey: '' // optional
 });
 
@@ -113,7 +113,7 @@ console.log(result);
 Change how a mapping relates
 
 ```javascript
-import { Client, ClassificationsMappings, Relation } from "@revenexx/sdk";
+import { Client, ClassificationsMappings, ClassificationsMappingsUpdateRelation } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -126,7 +126,7 @@ const classificationsMappings = new ClassificationsMappings(client);
 const result = await classificationsMappings.classificationsMappingsUpdate({
     id: '',
     note: '', // optional
-    relation: Relation.Exact, // optional
+    relation: ClassificationsMappingsUpdateRelation.Exact, // optional
     idempotencyKey: '' // optional
 });
 

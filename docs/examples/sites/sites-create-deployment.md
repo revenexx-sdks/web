@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Sites, ReleaseMode } from "@revenexx/sdk";
+import { Client, Sites, SitesCreateDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -16,7 +16,7 @@ const result = await sites.sitesCreateDeployment({
     buildCommand: '', // optional
     installCommand: '', // optional
     outputDirectory: '', // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: SitesCreateDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);

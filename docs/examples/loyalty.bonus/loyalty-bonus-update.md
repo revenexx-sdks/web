@@ -1,5 +1,5 @@
 ```javascript
-import { Client, LoyaltyBonus, TurnoverSource } from "@revenexx/sdk";
+import { Client, LoyaltyBonus, BonusAgreementPatchTurnoverSource } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await loyaltyBonus.loyaltyBonusUpdate({
     baseTurnover: 9.99, // optional
     documentRef: '', // optional
     metadata: null, // optional
-    turnoverSource: TurnoverSource.Orders, // optional
+    turnoverSource: BonusAgreementPatchTurnoverSource.Orders, // optional
     idempotencyKey: '' // optional
 });
 

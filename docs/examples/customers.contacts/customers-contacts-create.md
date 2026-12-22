@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CustomersContacts, OrderApprovalMode, CustomersContactsCreateRegistrationStatus, ContactStatus } from "@revenexx/sdk";
+import { Client, CustomersContacts, OrderApprovalMode, ContactCreateRequestRegistrationStatus, ContactStatus } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -22,7 +22,7 @@ const result = await customersContacts.customersContactsCreate({
     orderApprovalMode: OrderApprovalMode.Limited, // optional
     organizationId: '', // optional
     phone: '+49 30 5550123', // optional
-    registrationStatus: CustomersContactsCreateRegistrationStatus.Pending, // optional
+    registrationStatus: ContactCreateRequestRegistrationStatus.Pending, // optional
     role: 'buyer', // optional
     salutation: 'Frau', // optional
     status: ContactStatus.Invited, // optional

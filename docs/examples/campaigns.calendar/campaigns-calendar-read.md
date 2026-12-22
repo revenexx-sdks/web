@@ -1,5 +1,5 @@
 ```javascript
-import { Client, CampaignsCalendar, Scope } from "@revenexx/sdk";
+import { Client, CampaignsCalendar, CampaignsCalendarReadScope } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -17,7 +17,7 @@ const result = await campaignsCalendar.campaignsCalendarRead({
     status: '', // optional
     ownerId: '', // optional
     campaignId: '', // optional
-    scope: Scope.All // optional
+    scope: CampaignsCalendarReadScope.All // optional
 });
 
 console.log(result);

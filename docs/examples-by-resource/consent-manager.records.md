@@ -5,7 +5,7 @@
 List the evidence
 
 ```javascript
-import { Client, ConsentManagerRecords, Action, Surface } from "@revenexx/sdk";
+import { Client, ConsentManagerRecords, ConsentManagerRecordsListAction, ConsentManagerRecordsListSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -18,8 +18,8 @@ const consentManagerRecords = new ConsentManagerRecords(client);
 const result = await consentManagerRecords.consentManagerRecordsList({
     id: '', // optional
     consentId: '', // optional
-    action: Action.AcceptAll, // optional
-    surface: Surface.FirstLayer, // optional
+    action: ConsentManagerRecordsListAction.AcceptAll, // optional
+    surface: ConsentManagerRecordsListSurface.FirstLayer, // optional
     policyVersionId: '', // optional
     policyNumber: 7, // optional
     policySha256: 'e903c6b98c176311018c0f737505ecd7cd992728f71b48ec65a2074c79572472', // optional
@@ -45,7 +45,7 @@ console.log(result);
 Record one visitor decision
 
 ```javascript
-import { Client, ConsentManagerRecords, Action, Surface } from "@revenexx/sdk";
+import { Client, ConsentManagerRecords, ConsentRecordCreateRequestAction, ConsentRecordCreateRequestSurface } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -56,11 +56,11 @@ const client = new Client()
 const consentManagerRecords = new ConsentManagerRecords(client);
 
 const result = await consentManagerRecords.consentManagerRecordsCreate({
-    action: Action.AcceptAll,
+    action: ConsentRecordCreateRequestAction.AcceptAll,
     consentId: '',
     locale: 'de',
     policyVersionId: '',
-    surface: Surface.FirstLayer,
+    surface: ConsentRecordCreateRequestSurface.FirstLayer,
     clientTs: '2026-01-01T12:00:00Z', // optional
     decisions: {}, // optional
     pagePath: '/produkte/schrauben', // optional

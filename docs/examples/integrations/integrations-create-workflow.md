@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, BlobDefinitionVersion, ExecutionMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreateWorkflowBlobDefinitionVersion, IntegrationsCreateWorkflowExecutionMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -10,12 +10,12 @@ const client = new Client()
 const integrations = new Integrations(client);
 
 const result = await integrations.integrationsCreateWorkflow({
-    blobDefinitionVersion: BlobDefinitionVersion.V0draft,
+    blobDefinitionVersion: IntegrationsCreateWorkflowBlobDefinitionVersion.V0draft,
     name: '',
     active: true, // optional
     blob: {}, // optional
     description: '', // optional
-    executionMode: ExecutionMode.AsyncOnly, // optional
+    executionMode: IntegrationsCreateWorkflowExecutionMode.AsyncOnly, // optional
     triggers: [] // optional
 });
 

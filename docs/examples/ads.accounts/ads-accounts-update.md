@@ -1,5 +1,5 @@
 ```javascript
-import { Client, AdsAccounts, Platform } from "@revenexx/sdk";
+import { Client, AdsAccounts, AdAccountPatchPlatform } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -21,7 +21,7 @@ const result = await adsAccounts.adsAccountsUpdate({
     figuresAt: '2026-01-01T12:00:00Z', // optional
     metadata: null, // optional
     name: '', // optional
-    platform: Platform.Meta, // optional
+    platform: AdAccountPatchPlatform.Meta, // optional
     roas: 9.99, // optional
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional

@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Audiences, RuleMatch } from "@revenexx/sdk";
+import { Client, Audiences, AudiencePreviewRequestRuleMatch } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const audiences = new Audiences(client);
 
 const result = await audiences.audiencesPreview({
     id: '',
-    ruleMatch: RuleMatch.All, // optional
+    ruleMatch: AudiencePreviewRequestRuleMatch.All, // optional
     rules: [], // optional
     idempotencyKey: '' // optional
 });

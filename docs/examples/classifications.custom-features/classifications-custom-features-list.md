@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsCustomFeatures, DataType, ClassificationsCustomFeaturesListOrigin } from "@revenexx/sdk";
+import { Client, ClassificationsCustomFeatures, ClassificationsCustomFeaturesListDataType, ClassificationsCustomFeaturesListOrigin } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await classificationsCustomFeatures.classificationsCustomFeatures
     system: '', // optional
     classCode: '', // optional
     code: '', // optional
-    dataType: DataType.Select, // optional
+    dataType: ClassificationsCustomFeaturesListDataType.Select, // optional
     unit: '', // optional
     unitSymbol: '', // optional
     origin: ClassificationsCustomFeaturesListOrigin.Own, // optional

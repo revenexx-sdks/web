@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Apps, Method } from "@revenexx/sdk";
+import { Client, Apps, AppsCreateExecutionMethod } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -14,7 +14,7 @@ const result = await apps.appsCreateExecution({
     async: true, // optional
     body: '', // optional
     headers: {}, // optional
-    method: Method.GET, // optional
+    method: AppsCreateExecutionMethod.GET, // optional
     path: '/', // optional
     scheduledAt: '' // optional
 });

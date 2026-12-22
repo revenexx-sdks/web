@@ -39,29 +39,9 @@ export class LoyaltyVocabularies {
      * @throws {RevenexxException}
      * @returns {Promise<Models.LoyaltyVocabulary>}
      */
-    loyaltyVocabulariesGet(params: { name: string }): Promise<Models.LoyaltyVocabulary>;
-    /**
-     *
-     * @param {string} name - e.g. agreement-states
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.LoyaltyVocabulary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    loyaltyVocabulariesGet(name: string): Promise<Models.LoyaltyVocabulary>;
-    loyaltyVocabulariesGet(
-        paramsOrFirst: { name: string } | string    
-    ): Promise<Models.LoyaltyVocabulary> {
-        let params: { name: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string };
-        } else {
-            params = {
-                name: paramsOrFirst as string            
-            };
-        }
-        
-        const name = params.name;
+    loyaltyVocabulariesGet(params: { name: string }): Promise<Models.LoyaltyVocabulary> {
+        Client.onlyParams(arguments, ['name']);
+        const name = params?.name;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');

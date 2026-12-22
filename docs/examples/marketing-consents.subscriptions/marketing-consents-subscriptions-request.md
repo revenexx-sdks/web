@@ -1,5 +1,5 @@
 ```javascript
-import { Client, MarketingConsentsSubscriptions, AudiencesRulesCreateChannel, MarketingConsentsSubscriptionsRequestSource } from "@revenexx/sdk";
+import { Client, MarketingConsentsSubscriptions, SubscriptionRequestChannel, SubscriptionRequestSource } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -24,7 +24,7 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
         "utm_source": "google"
     }, // optional
     campaignRef: '7a8b9c0d-0000-4000-8000-000000000000', // optional
-    channel: AudiencesRulesCreateChannel.Email, // optional
+    channel: SubscriptionRequestChannel.Email, // optional
     consentTextId: '', // optional
     contactId: '', // optional
     email: 'anna.berger@example.com', // optional
@@ -34,7 +34,7 @@ const result = await marketingConsentsSubscriptions.marketingConsentsSubscriptio
     locale: 'de', // optional
     pageUrl: 'https://shop.example.com/newsletter', // optional
     phone: '+4915112345678', // optional
-    source: MarketingConsentsSubscriptionsRequestSource.Form, // optional
+    source: SubscriptionRequestSource.Form, // optional
     sourceRef: 'form:5e6f7a8b-0000-4000-8000-000000000000', // optional
     userAgent: '', // optional
     idempotencyKey: '' // optional

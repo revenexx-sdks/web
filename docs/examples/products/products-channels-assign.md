@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Products, ProductsChannelsAssignMode } from "@revenexx/sdk";
+import { Client, Products, ProductChannelsAssignRequestMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -12,7 +12,7 @@ const products = new Products(client);
 const result = await products.productsChannelsAssign({
     id: '',
     channels: ["webshop-de","punchout"],
-    mode: ProductsChannelsAssignMode.Add, // optional
+    mode: ProductChannelsAssignRequestMode.Add, // optional
     idempotencyKey: '' // optional
 });
 

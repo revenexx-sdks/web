@@ -1,5 +1,5 @@
 ```javascript
-import { Client, ClassificationsHidden, ClassificationsHiddenListKind } from "@revenexx/sdk";
+import { Client, ClassificationsHidden, ClassificationsHiddenCreateKind } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -11,7 +11,7 @@ const classificationsHidden = new ClassificationsHidden(client);
 
 const result = await classificationsHidden.classificationsHiddenCreate({
     code: 'EV000081',
-    kind: ClassificationsHiddenListKind.Class,
+    kind: ClassificationsHiddenCreateKind.Class,
     system: 'ETIM',
     classCode: '', // optional
     featureCode: '', // optional

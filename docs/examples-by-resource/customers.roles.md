@@ -99,7 +99,7 @@ console.log(result);
 Edit a customer role
 
 ```javascript
-import { Client, CustomersRoles, Tone } from "@revenexx/sdk";
+import { Client, CustomersRoles, RoleUpdateRequestTone } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -118,7 +118,7 @@ const result = await customersRoles.customersRolesUpdate({
     labels: {}, // optional
     position: 1, // optional
     title: 'Einkauf Zentrale', // optional
-    tone: Tone.Neutral, // optional
+    tone: RoleUpdateRequestTone.Neutral, // optional
     idempotencyKey: '' // optional
 });
 

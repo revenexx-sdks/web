@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Integrations, ReleaseMode } from "@revenexx/sdk";
+import { Client, Integrations, IntegrationsCreatePackageDeploymentReleaseMode } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -13,7 +13,7 @@ const result = await integrations.integrationsCreatePackageDeployment({
     packageId: '',
     code: document.getElementById('uploader').files[0],
     activate: true, // optional
-    releaseMode: ReleaseMode.Deploy // optional
+    releaseMode: IntegrationsCreatePackageDeploymentReleaseMode.Deploy // optional
 });
 
 console.log(result);

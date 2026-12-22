@@ -39,29 +39,9 @@ export class ReviewsVocabularies {
      * @throws {RevenexxException}
      * @returns {Promise<Models.ReviewsVocabulary>}
      */
-    reviewsVocabulariesGet(params: { name: string }): Promise<Models.ReviewsVocabulary>;
-    /**
-     *
-     * @param {string} name - e.g. review-states
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.ReviewsVocabulary>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    reviewsVocabulariesGet(name: string): Promise<Models.ReviewsVocabulary>;
-    reviewsVocabulariesGet(
-        paramsOrFirst: { name: string } | string    
-    ): Promise<Models.ReviewsVocabulary> {
-        let params: { name: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { name: string };
-        } else {
-            params = {
-                name: paramsOrFirst as string            
-            };
-        }
-        
-        const name = params.name;
+    reviewsVocabulariesGet(params: { name: string }): Promise<Models.ReviewsVocabulary> {
+        Client.onlyParams(arguments, ['name']);
+        const name = params?.name;
 
         if (typeof name === 'undefined') {
             throw new RevenexxException('Missing required parameter: "name"');

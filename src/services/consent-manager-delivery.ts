@@ -41,30 +41,9 @@ export class ConsentManagerDelivery {
      * @throws {RevenexxException}
      * @returns {Promise<Models.DeliveredPolicy>}
      */
-    consentManagerDeliveryPreview(params: { token: string }): Promise<Models.DeliveredPolicy>;
-    /**
-     * A rendered draft, shaped like the delivered policy, with `version.preview: true` and no version id. Not cached.
-     *
-     * @param {string} token - The preview token.
-     * @throws {RevenexxException}
-     * @returns {Promise<Models.DeliveredPolicy>}
-     * @deprecated Use the object parameter style method for a better developer experience.
-     */
-    consentManagerDeliveryPreview(token: string): Promise<Models.DeliveredPolicy>;
-    consentManagerDeliveryPreview(
-        paramsOrFirst: { token: string } | string    
-    ): Promise<Models.DeliveredPolicy> {
-        let params: { token: string };
-        
-        if ((paramsOrFirst && typeof paramsOrFirst === 'object' && !Array.isArray(paramsOrFirst))) {
-            params = (paramsOrFirst || {}) as { token: string };
-        } else {
-            params = {
-                token: paramsOrFirst as string            
-            };
-        }
-        
-        const token = params.token;
+    consentManagerDeliveryPreview(params: { token: string }): Promise<Models.DeliveredPolicy> {
+        Client.onlyParams(arguments, ['token']);
+        const token = params?.token;
 
         if (typeof token === 'undefined') {
             throw new RevenexxException('Missing required parameter: "token"');

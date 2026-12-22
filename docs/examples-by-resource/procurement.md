@@ -29,7 +29,7 @@ console.log(result);
 Create a approval rule
 
 ```javascript
-import { Client, Procurement, ConditionEnum, Effect, ApproverType } from "@revenexx/sdk";
+import { Client, Procurement, ApprovalRuleCreateRequestCondition, ApprovalRuleCreateRequestEffect, ApprovalRuleCreateRequestApproverType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -40,13 +40,13 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementApprovalRulesCreate({
-    condition: ConditionEnum.Always,
-    effect: Effect.PendingOrder,
+    condition: ApprovalRuleCreateRequestCondition.Always,
+    effect: ApprovalRuleCreateRequestEffect.PendingOrder,
     name: '',
     active: true, // optional
     approverContactId: '', // optional
     approverRole: '', // optional
-    approverType: ApproverType.Contact, // optional
+    approverType: ApprovalRuleCreateRequestApproverType.Contact, // optional
     conditionParameters: {}, // optional
     costCenterId: '', // optional
     effectParameters: {}, // optional
@@ -109,7 +109,7 @@ console.log(result);
 Update a approval rule
 
 ```javascript
-import { Client, Procurement, ApproverType, ConditionEnum, Effect } from "@revenexx/sdk";
+import { Client, Procurement, ApprovalRuleUpdateRequestApproverType, ApprovalRuleUpdateRequestCondition, ApprovalRuleUpdateRequestEffect } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -124,11 +124,11 @@ const result = await procurement.procurementApprovalRulesUpdate({
     active: true, // optional
     approverContactId: '', // optional
     approverRole: '', // optional
-    approverType: ApproverType.Contact, // optional
-    condition: ConditionEnum.Always, // optional
+    approverType: ApprovalRuleUpdateRequestApproverType.Contact, // optional
+    condition: ApprovalRuleUpdateRequestCondition.Always, // optional
     conditionParameters: {}, // optional
     costCenterId: '', // optional
-    effect: Effect.PendingOrder, // optional
+    effect: ApprovalRuleUpdateRequestEffect.PendingOrder, // optional
     effectParameters: {}, // optional
     metadata: {}, // optional
     name: '', // optional
@@ -521,7 +521,7 @@ console.log(result);
 Create a purchase request item
 
 ```javascript
-import { Client, Procurement, ProcurementPurchaseRequestItemsCreateType } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestItemCreateRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -559,7 +559,7 @@ const result = await procurement.procurementPurchaseRequestItemsCreate({
     sourceSyncedAt: '2026-11-20T06:00:00Z', // optional
     taxAmount: 9.99, // optional
     taxRate: 9.99, // optional
-    type: ProcurementPurchaseRequestItemsCreateType.Product, // optional
+    type: PurchaseRequestItemCreateRequestType.Product, // optional
     unit: '', // optional
     unitPrice: 9.99, // optional
     userData: {}, // optional
@@ -619,7 +619,7 @@ console.log(result);
 Update a purchase request item
 
 ```javascript
-import { Client, Procurement, ProcurementPurchaseRequestItemsCreateType } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestItemUpdateRequestType } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -658,7 +658,7 @@ const result = await procurement.procurementPurchaseRequestItemsUpdate({
     sourceSyncedAt: '2026-11-20T06:00:00Z', // optional
     taxAmount: 9.99, // optional
     taxRate: 9.99, // optional
-    type: ProcurementPurchaseRequestItemsCreateType.Product, // optional
+    type: PurchaseRequestItemUpdateRequestType.Product, // optional
     unit: '', // optional
     unitPrice: 9.99, // optional
     userData: {}, // optional
@@ -698,7 +698,7 @@ console.log(result);
 Import purchase-request corrections from a file — each row judged as PUT /procurement/purchase-requests/{id} judges it, with a dry run
 
 ```javascript
-import { Client, Procurement, Unmatched } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestImportRequestUnmatched } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -711,7 +711,7 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsImport({
     rows: [],
     dryRun: true, // optional
-    unmatched: Unmatched.Reject, // optional
+    unmatched: PurchaseRequestImportRequestUnmatched.Reject, // optional
     idempotencyKey: '' // optional
 });
 
@@ -768,7 +768,7 @@ console.log(result);
 Update a purchase request
 
 ```javascript
-import { Client, Procurement, BudgetBasis } from "@revenexx/sdk";
+import { Client, Procurement, PurchaseRequestUpdateRequestBudgetBasis } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -781,7 +781,7 @@ const procurement = new Procurement(client);
 const result = await procurement.procurementPurchaseRequestsUpdate({
     id: '',
     billingAddress: {}, // optional
-    budgetBasis: BudgetBasis.Discounted, // optional
+    budgetBasis: PurchaseRequestUpdateRequestBudgetBasis.Discounted, // optional
     buyer: {}, // optional
     cartId: '', // optional
     channelId: '', // optional
