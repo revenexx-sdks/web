@@ -624,6 +624,8 @@
     "docs/examples/customers.contacts/customers-contacts-restore-access.md",
     "docs/examples/customers.contacts/customers-contacts-restore.md",
     "docs/examples/customers.contacts/customers-contacts-revoke-access.md",
+    "docs/examples/customers.contacts/customers-contacts-set-password.md",
+    "docs/examples/customers.contacts/customers-contacts-set-passwords.md",
     "docs/examples/customers.contacts/customers-contacts-trash-empty.md",
     "docs/examples/customers.contacts/customers-contacts-update.md",
     "docs/examples/customers.contacts/customers-my-preferences-get.md",

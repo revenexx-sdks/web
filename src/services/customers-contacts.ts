@@ -403,6 +403,55 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * What `POST /customers/contacts/{contact_id}/password` does, for up to 50 people in one call: a move from another shop, or a list of test logins. Each entry names one person by `contact_id`, `external_id`, `email` or `username` and carries `password` or `password_hash`. Each entry succeeds or fails on its own and the answer says which, in the order sent. Nobody is mailed. Merchant only.
+     *
+     * @param {{ contact_id?: string; email?: string; external_id?: string; password?: string; password_hash?: string; username?: string }[]} params.items - One entry per person.
+     * @param {string} params.actor - Who set them, for the timeline.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ContactSetPasswordsResponse>}
+     */
+    customersContactsSetPasswords(params: { items: { contact_id?: string; email?: string; external_id?: string; password?: string; password_hash?: string; username?: string }[], actor?: string, idempotencyKey?: string }): Promise<Models.ContactSetPasswordsResponse> {
+        Client.onlyParams(arguments, ['items', 'actor', 'idempotencyKey']);
+        const items = params?.items;
+        const actor = params?.actor;
+        const idempotencyKey = params?.idempotencyKey;
+
+        if (typeof items === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "items"');
+        }
+
+        const apiPath = '/v1/customers/contacts/passwords';
+        const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['actor'] = actor;
+        }
+        if (typeof items !== 'undefined') {
+            apiPayload['items'] = Client.toWireKeys(items, {"contactId":{"wire":"contact_id","children":null},"externalId":{"wire":"external_id","children":null},"passwordHash":{"wire":"password_hash","children":null}});
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Deletes every contact in the trash for good, oldest first and at most fifty per call, each checked on its own exactly like a second DELETE. A contact something still blocks stays in the trash and is listed with the reason; the rest go. POST again while `more` is true. An administrator's right, never a buyer's.
      *
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -594,6 +643,67 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
         if (typeof url !== 'undefined') {
             apiPayload['url'] = url;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * For a person a mailed reset does not reach: a login by customer number without an address, a shop whose mail is not switched on yet, a move from another shop. A person without a login gets one first. `password` sets or replaces the password and ends every session of the login. `password_hash` takes over a bcrypt hash: only for a login that has no password, so an import run twice never brings back a password its owner changed since. The state is mirrored: a blocked person can sign in with it once they are let in again. The password is never answered or written on the timeline; the timeline says who set it and when. Nobody is mailed unless `notify` is true, and that mail does not carry the password. Merchant only.
+     *
+     * @param {string} params.contactId - The person whose password is set.
+     * @param {string} params.actor - Who set it, for the timeline. A signed-in operator is named by the platform instead.
+     * @param {boolean} params.notify - Mail the person that their password was changed. Only a person with an email address.
+     * @param {string} params.password - The new password, 8 to 256 characters. Exactly one of `password` and `password_hash`.
+     * @param {string} params.passwordHash - A bcrypt hash from the shop the person comes from (`$2y$`, `$2a$` or `$2b$`). Taken only for a login that has no password yet.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.ContactSetPasswordResponse>}
+     */
+    customersContactsSetPassword(params: { contactId: string, actor?: string, notify?: boolean, password?: string, passwordHash?: string, idempotencyKey?: string }): Promise<Models.ContactSetPasswordResponse> {
+        Client.onlyParams(arguments, ['contactId', 'actor', 'notify', 'password', 'passwordHash', 'idempotencyKey']);
+        const contactId = params?.contactId;
+        const actor = params?.actor;
+        const notify = params?.notify;
+        const password = params?.password;
+        const passwordHash = params?.passwordHash;
+        const idempotencyKey = params?.idempotencyKey;
+
+        if (typeof contactId === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "contactId"');
+        }
+
+        const apiPath = '/v1/customers/contacts/{contact_id}/password'.replace('{contact_id}', encodeURIComponent(Client.simpleValue(contactId)));
+        const apiPayload: Payload = {};
+        if (typeof actor !== 'undefined') {
+            apiPayload['actor'] = actor;
+        }
+        if (typeof notify !== 'undefined') {
+            apiPayload['notify'] = notify;
+        }
+        if (typeof password !== 'undefined') {
+            apiPayload['password'] = password;
+        }
+        if (typeof passwordHash !== 'undefined') {
+            apiPayload['password_hash'] = passwordHash;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 

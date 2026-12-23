@@ -1,3 +1,7 @@
+## v0.19.1
+
+No breaking changes. 2 new methods, 4 new types.
+
 ## v0.19.0
 
 Breaking release: 4 breaking changes (All services, Procurement).

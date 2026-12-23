@@ -162,6 +162,30 @@ const result = await customersContacts.customersContactsCreate({
 console.log(result);
 ```
 
+## customers-contacts-set-passwords
+
+Set the passwords of many people
+
+```javascript
+import { Client, CustomersContacts } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersContacts = new CustomersContacts(client);
+
+const result = await customersContacts.customersContactsSetPasswords({
+    items: [],
+    actor: '', // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
 ## customers-contacts-trash-empty
 
 Empty the contact trash
@@ -257,6 +281,33 @@ const result = await customersContacts.customersContactsInvite({
     contactId: '',
     invitedBy: '', // optional
     url: 'https://shop.example.com/anmelden', // optional
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-contacts-set-password
+
+Set a person's password
+
+```javascript
+import { Client, CustomersContacts } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersContacts = new CustomersContacts(client);
+
+const result = await customersContacts.customersContactsSetPassword({
+    contactId: '',
+    actor: '', // optional
+    notify: true, // optional
+    password: '', // optional
+    passwordHash: '', // optional
     idempotencyKey: '' // optional
 });
 

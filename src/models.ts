@@ -19322,6 +19322,78 @@ response carries no `tenant_id` (the listing envelope does) and no
     /**
      * 
      */
+    export type ContactSetPasswordRequest = {
+        /**
+         * Who set it, for the timeline. A signed-in operator is named by the platform instead.
+         */
+        actor?: string | null;
+        /**
+         * Mail the person that their password was changed. Only a person with an email address.
+         */
+        notify?: boolean;
+        /**
+         * The new password, 8 to 256 characters. Exactly one of `password` and `password_hash`.
+         */
+        password?: string;
+        /**
+         * A bcrypt hash from the shop the person comes from (`$2y$`, `$2a$` or `$2b$`). Taken only for a login that has no password yet.
+         */
+        password_hash?: string;
+    }
+
+    /**
+     * 
+     */
+    export type ContactSetPasswordResponse = {
+        /**
+         * The person.
+         */
+        contact_id?: string;
+        /**
+         * Whether the notice was handed to the messaging service.
+         */
+        notified?: boolean;
+        /**
+         * The login the password belongs to. A new one after a hash was taken over.
+         */
+        user_id?: string;
+    }
+
+    /**
+     * 
+     */
+    export type ContactSetPasswordsRequest = {
+        /**
+         * Who set them, for the timeline.
+         */
+        actor?: string | null;
+        /**
+         * One entry per person.
+         */
+        items: { contact_id?: string; email?: string; external_id?: string; password?: string; password_hash?: string; username?: string }[];
+    }
+
+    /**
+     * 
+     */
+    export type ContactSetPasswordsResponse = {
+        /**
+         * Entries that were refused.
+         */
+        failed?: number;
+        /**
+         * One entry per person, in the order sent.
+         */
+        results?: ({ code?: string | null; contact_id?: string | null; index?: number; message?: string | null; ok?: boolean; status?: number })[];
+        /**
+         * Entries that were set.
+         */
+        set?: number;
+    }
+
+    /**
+     * 
+     */
     export type ContactTrashEmptyResult = {
         /**
          * The records something still blocks, which stay in the trash.
