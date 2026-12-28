@@ -30,10 +30,10 @@ export class Messaging {
      * There is no write route and no delete route: an append-only log with an
      * editor is a log that says whatever the last editor wanted.
      *
-     * @param {AuditIndexResourceType} params.resourceType - 
-     * @param {string} params.resourceId - 
-     * @param {string} params.subject - 
-     * @param {number} params.limit - 
+     * @param {AuditIndexResourceType} params.resourceType - Only entries about this kind of resource.
+     * @param {string} params.resourceId - Only entries about the resource with this id.
+     * @param {string} params.subject - Only entries recorded under this name, for example a template key or a layout name. The match is exact.
+     * @param {number} params.limit - How many entries to return, newest first. Default 50, at most 200.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.AuditEntry[] }>}
      */
@@ -69,7 +69,7 @@ export class Messaging {
      * `?event_topic=` narrows to one topic, which is the question worth asking
      * of this list: "what does this event actually do".
      *
-     * @param {string} params.eventTopic - 
+     * @param {string} params.eventTopic - Only bindings for this event topic. The match is exact.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.Binding[] }>}
      */
@@ -183,7 +183,7 @@ nobody made a language decision about silently makes one.
      * The event it answered goes back to doing nothing. Prefer `enabled: false`
      * when the intent is to pause rather than to forget.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the binding.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -214,7 +214,7 @@ nobody made a language decision about silently makes one.
      * 404 for a binding belonging to another tenant, not 403 — an id that
      * answered differently would say whether it exists.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the binding.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -250,7 +250,7 @@ nobody made a language decision about silently makes one.
      * 
      * This path answers on `PUT` and `PATCH`, both routed to the same action.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the binding.
      * @param {string} params.channel - 
      * @param {boolean} params.enabled - 
      * @param {string} params.eventTopic - 
@@ -325,7 +325,7 @@ nobody made a language decision about silently makes one.
      * 
      * This path answers on `PUT` and `PATCH`, both routed to the same action.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the binding.
      * @param {string} params.channel - 
      * @param {boolean} params.enabled - 
      * @param {string} params.eventTopic - 
@@ -464,7 +464,7 @@ twenty-six providers' field specifications per market would be most of the respo
      * 204 whether or not anything was there. The caller wants this channel to
      * hold no credentials, and it does.
      *
-     * @param {string} params.channel - 
+     * @param {string} params.channel - Channel whose credentials are removed, for example `email` or `sms`. A channel with nothing to configure is refused with 422 `channel_not_configurable`.
      * @param {string} params.market - Which market's credentials this call is about. Absent means the GLOBAL bag — what every
 send used before markets reached this path, and what a market with no override of its own
 still uses.
@@ -525,7 +525,7 @@ they had not.
      * 
      * This path answers on `PUT` and `PATCH`, both routed to the same action.
      *
-     * @param {string} params.channel - 
+     * @param {string} params.channel - Channel whose credentials are written, for example `email` or `sms`. A channel with nothing to configure is refused with 422 `channel_not_configurable`.
      * @param {string} params.market - Which market's credentials this call is about. Absent means the GLOBAL bag — what every
 send used before markets reached this path, and what a market with no override of its own
 still uses.
@@ -593,7 +593,7 @@ they had not.
      * 
      * This path answers on `PUT` and `PATCH`, both routed to the same action.
      *
-     * @param {string} params.channel - 
+     * @param {string} params.channel - Channel whose credentials are written, for example `email` or `sms`. A channel with nothing to configure is refused with 422 `channel_not_configurable`.
      * @param {string} params.market - Which market's credentials this call is about. Absent means the GLOBAL bag — what every
 send used before markets reached this path, and what a market with no override of its own
 still uses.
@@ -652,7 +652,7 @@ they had not.
      * check, not a failed one, and reporting it as an error painted a channel
      * that has worked since provisioning in the same red as a wrong token.
      *
-     * @param {string} params.channel - 
+     * @param {string} params.channel - Channel whose stored credentials are checked, for example `email` or `sms`. A channel that takes no credentials answers `ok: true`.
      * @param {string} params.market - Which market's credentials this call is about. Absent means the GLOBAL bag — what every
 send used before markets reached this path, and what a market with no override of its own
 still uses.
@@ -982,7 +982,7 @@ other key in the bag along with it.
      * deletion that silently moved eleven templates onto another letterhead is
      * one they would only discover from the next mail that went out.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the layout.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: { deleted: boolean; id: string; templates_reassigned: number } }>}
      */
@@ -1015,7 +1015,7 @@ other key in the bag along with it.
      * and somebody holding an id may read the row. A template pinned to a
      * layout keeps mailing on it whatever market the reader is looking at.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the layout.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -1062,7 +1062,7 @@ other key in the bag along with it.
      * each template's compiled body, so templates already on it keep the old
      * one until they are recompiled.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the layout.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -1095,8 +1095,8 @@ other key in the bag along with it.
      * are not the tenant's rows and cannot be edited here: provisioning clones
      * them into `/v1/templates`, and it is the clone that a tenant owns.
      *
-     * @param {string} params.channel - 
-     * @param {string} params.locale - 
+     * @param {string} params.channel - Only templates for this channel, for example `email`.
+     * @param {string} params.locale - Only templates in this locale. The match is exact, for example `de`.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LibraryTemplate[] }>}
      */
@@ -1132,8 +1132,8 @@ other key in the bag along with it.
      * Rows are subject to the deployment's retention window and to erasure
      * requests, so this is not an archive.
      *
-     * @param {string} params.channel - 
-     * @param {string} params.status - 
+     * @param {string} params.channel - Only messages sent on this channel. `inapp` is the in-app inbox.
+     * @param {string} params.status - Only messages in this status: `queued`, `scheduled`, `retrying`, `sent`, `failed`, `suppressed` or `test`.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.Message[] }>}
      */
@@ -1166,7 +1166,7 @@ other key in the bag along with it.
      *      * that" is answerable after the fact. That is also why the row is personal
      * data and why it can be erased — see POST /v1/privacy/erasures.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the message.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -1323,7 +1323,7 @@ up with are keyed that way.
      * never seen our id — this is called from a service worker reacting to
      * `pushsubscriptionchange`, or from a "turn off notifications" button.
      *
-     * @param {string} params.endpoint - 
+     * @param {string} params.endpoint - The push endpoint of the browser to unregister, as the browser reported it.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -1360,7 +1360,7 @@ up with are keyed that way.
      * model. A registration that can be read back is a registration somebody
      * else can push with.
      *
-     * @param {string} params.subscriberId - 
+     * @param {string} params.subscriberId - Your id for the person whose browsers are listed.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.PushSubscription[] }>}
      */
@@ -1667,11 +1667,11 @@ claiming a month nobody has lived through.
      * answerable for somebody who has since been erased: the row has no
      * address left to match on, and the question is still the same question.
      *
-     * @param {string} params.channel - 
-     * @param {SuppressionIndexScope} params.scope - 
-     * @param {SuppressionIndexReason} params.reason - 
-     * @param {string} params.address - 
-     * @param {number} params.limit - 
+     * @param {string} params.channel - Only suppressions on this channel.
+     * @param {SuppressionIndexScope} params.scope - Only suppressions with this scope: `all` blocks every message, `marketing` blocks marketing only.
+     * @param {SuppressionIndexReason} params.reason - Only suppressions with this reason.
+     * @param {string} params.address - Only suppressions for this address, also when the person has since been erased. Without `channel` it is looked up as an email address.
+     * @param {number} params.limit - How many suppressions to return, newest first. Default 50, at most 200.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.Suppression[] }>}
      */
@@ -1785,7 +1785,7 @@ claiming a month nobody has lived through.
      * not to mail — if a complaint turns into a spam report later, "who took
      *      * this off the list, and when" is the whole investigation.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the suppression.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -1817,7 +1817,7 @@ claiming a month nobody has lived through.
      * (POST /v1/privacy/erasures). The row survives as a hash, which is the
      * point — the clear text is gone and the address is still blocked.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the suppression.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -1852,7 +1852,7 @@ claiming a month nobody has lived through.
      * Never a boundary — the tenant is fixed by the credential and by row-level
      * security, and no value of either parameter reaches another tenant's rows.
      *
-     * @param {string} params.channel - 
+     * @param {string} params.channel - Only templates for this channel, for example `email`.
      * @param {string} params.markets - Set to `all` for the unscoped read: every row whatever its markets, ignoring the `X-Revenexx-Market` header. The deliberate admin case, spelled in the query string so it is asked for rather than fallen into. No other value has any effect.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.Template[] }>}
@@ -2057,7 +2057,7 @@ unset one means is decided on read (Template::whatsappCategory).
      * delete the id resolves to nothing, and "deleted tmpl_01J…" is not
      * something an operator can act on six weeks later.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the template.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -2092,7 +2092,7 @@ unset one means is decided on read (Template::whatsappCategory).
      * Not market-filtered, deliberately: market scoping is a browsing concern
      * and somebody holding an id may read the row.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the template.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -2136,7 +2136,7 @@ unset one means is decided on read (Template::whatsappCategory).
      * 
      * This path answers on `PUT` and `PATCH`, both routed to the same action.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the template.
      * @param {string} params.bodyHtml - 
      * @param {string} params.bodyText - 
      * @param {string} params.contentSid - 
@@ -2271,7 +2271,7 @@ stopped being true.
      * 
      * This path answers on `PUT` and `PATCH`, both routed to the same action.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the template.
      * @param {string} params.bodyHtml - 
      * @param {string} params.bodyText - 
      * @param {string} params.contentSid - 
@@ -2395,7 +2395,7 @@ stopped being true.
      * publish, and 201 when a new one was written — so a client can tell
      * whether its press did anything without diffing the payload.
      *
-     * @param {string} params.templateId - 
+     * @param {string} params.templateId - Id of the template.
      * @param {string} params.note - 
      * @throws {RevenexxException}
      * @returns {Promise<string>}
@@ -2442,7 +2442,7 @@ stopped being true.
      * two rows could then claim. `meta.has_unpublished_changes` says whether
      * the draft has moved on since.
      *
-     * @param {string} params.templateId - 
+     * @param {string} params.templateId - Id of the template.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string; meta: { has_unpublished_changes: string; published_version_id: string } }>}
      */
@@ -2479,8 +2479,8 @@ stopped being true.
      * is the thing to read when the question is "what did the mail we sent in
      *      * March say".
      *
-     * @param {string} params.templateId - 
-     * @param {string} params.version - 
+     * @param {string} params.templateId - Id of the template.
+     * @param {string} params.version - Version number as shown in the history, not the id of the snapshot.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: string }>}
      */
@@ -2517,8 +2517,8 @@ stopped being true.
      * TemplatePublisher::restore for why that flag exists rather than asking
      * the caller for a second round trip.
      *
-     * @param {string} params.templateId - 
-     * @param {string} params.version - 
+     * @param {string} params.templateId - Id of the template.
+     * @param {string} params.version - Version number as shown in the history, not the id of the snapshot.
      * @param {boolean} params.publish - 
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.Template | null }>}

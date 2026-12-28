@@ -265,6 +265,29 @@ const result = await marketingConsentsEvidence.marketingConsentsLapseRun({
 console.log(result);
 ```
 
+## marketing-consents-push-register-run
+
+Report every buyer's push state to the sequencer
+
+```javascript
+import { Client, MarketingConsentsEvidence } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const marketingConsentsEvidence = new MarketingConsentsEvidence(client);
+
+const result = await marketingConsentsEvidence.marketingConsentsPushRegisterRun({
+    data: {},
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
 ## marketing-consents-sweep-run
 
 Catch up on announcements that did not arrive

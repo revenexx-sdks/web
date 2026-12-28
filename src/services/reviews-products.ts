@@ -12,6 +12,7 @@ export class ReviewsProducts {
     }
 
     /**
+     * Returns the published reviews of a product with its count, average and star distribution, for one `market` or for all markets together. The author is named as the tenant setting `show_reviewer_name` says, and no contact or order id is returned. A product without reviews answers an empty list and zero figures.
      *
      * @param {string} params.productId - The product.
      * @param {string} params.market - Only reviews written in this market, with its figures. Without it: all markets.

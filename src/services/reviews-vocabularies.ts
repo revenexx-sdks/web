@@ -11,6 +11,7 @@ export class ReviewsVocabularies {
     }
 
     /**
+     * Lists the closed value sets of this app, such as review states and sources, with their names and titles. Read one by name for its values.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.ReviewsVocabularyIndex>}
@@ -34,6 +35,7 @@ export class ReviewsVocabularies {
     }
 
     /**
+     * Returns one value set: every value with its title, description, tone and whether it is final. An unknown name answers 404.
      *
      * @param {string} params.name - e.g. review-states
      * @throws {RevenexxException}

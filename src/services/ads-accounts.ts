@@ -35,11 +35,16 @@ export class AdsAccounts {
      * @param {string} params.deletedById - Keep only rows whose `deleted_by_id` equals this.
      * @param {string} params.trashBatch - Keep only rows whose `trash_batch` equals this.
      * @param {string} params.purgeBlockedReason - Keep only rows whose `purge_blocked_reason` equals this.
+     * @param {string} params.connectionSource - Keep only rows whose `connection_source` equals this.
+     * @param {string} params.managerAccountId - Keep only rows whose `manager_account_id` equals this.
+     * @param {string} params.customerTermsAccepted - Keep only rows whose `customer_terms_accepted` equals this.
+     * @param {string} params.problem - Keep only rows whose `problem` equals this.
+     * @param {string} params.spendThrough - Keep only rows whose `spend_through` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsAccountsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string }): Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        Client.onlyParams(arguments, ['limit', 'offset', 'order', 'trashed', 'id', 'platform', 'externalAccountId', 'name', 'connectionRef', 'status', 'currency', 'lastError', 'clicksTotal', 'conversionsTotal', 'deletedBy', 'deletedById', 'trashBatch', 'purgeBlockedReason']);
+    adsAccountsList(params?: { limit?: number, offset?: number, order?: string, trashed?: Trashed, id?: string, platform?: string, externalAccountId?: string, name?: string, connectionRef?: string, status?: string, currency?: string, lastError?: string, clicksTotal?: string, conversionsTotal?: string, deletedBy?: string, deletedById?: string, trashBatch?: string, purgeBlockedReason?: string, connectionSource?: string, managerAccountId?: string, customerTermsAccepted?: string, problem?: string, spendThrough?: string }): Promise<{ items?: Models.AdAccount[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        Client.onlyParams(arguments, ['limit', 'offset', 'order', 'trashed', 'id', 'platform', 'externalAccountId', 'name', 'connectionRef', 'status', 'currency', 'lastError', 'clicksTotal', 'conversionsTotal', 'deletedBy', 'deletedById', 'trashBatch', 'purgeBlockedReason', 'connectionSource', 'managerAccountId', 'customerTermsAccepted', 'problem', 'spendThrough']);
         const limit = params?.limit;
         const offset = params?.offset;
         const order = params?.order;
@@ -58,6 +63,11 @@ export class AdsAccounts {
         const deletedById = params?.deletedById;
         const trashBatch = params?.trashBatch;
         const purgeBlockedReason = params?.purgeBlockedReason;
+        const connectionSource = params?.connectionSource;
+        const managerAccountId = params?.managerAccountId;
+        const customerTermsAccepted = params?.customerTermsAccepted;
+        const problem = params?.problem;
+        const spendThrough = params?.spendThrough;
 
 
         const apiPath = '/v1/ads/accounts';
@@ -72,9 +82,14 @@ export class AdsAccounts {
         Client.appendQuery(uri, "external_account_id", externalAccountId);
         Client.appendQuery(uri, "name", name);
         Client.appendQuery(uri, "connection_ref", connectionRef);
+        Client.appendQuery(uri, "connection_source", connectionSource);
+        Client.appendQuery(uri, "manager_account_id", managerAccountId);
+        Client.appendQuery(uri, "customer_terms_accepted", customerTermsAccepted);
         Client.appendQuery(uri, "status", status);
         Client.appendQuery(uri, "currency", currency);
         Client.appendQuery(uri, "last_error", lastError);
+        Client.appendQuery(uri, "problem", problem);
+        Client.appendQuery(uri, "spend_through", spendThrough);
         Client.appendQuery(uri, "clicks_total", clicksTotal);
         Client.appendQuery(uri, "conversions_total", conversionsTotal);
         Client.appendQuery(uri, "deleted_by", deletedBy);
@@ -95,12 +110,13 @@ export class AdsAccounts {
     }
 
     /**
+     * Adds an ad account. `platform`, `external_account_id` and `name` are required, and `currency` defaults to EUR. With a `connection_ref` the account starts as `connected`, without one as `disconnected`; status and totals sent in the body are ignored. An account that already exists is refused with 409 `account_exists`, or 409 `in_trash` when it is in the trash.
      *
      * @param {string} params.externalAccountId - The account id on the platform (ad account, customer id, LinkedIn account).
      * @param {string} params.name - What the merchant calls the account.
      * @param {AdAccountWritePlatform} params.platform - `meta`, `google_ads` or `linkedin`.
      * @param {number} params.clicksTotal - All clicks the spend imports reported. Recounted with spend_total.
-     * @param {string} params.connectionRef - The Integration Studio connection that holds the platform login. Without one the account is not connected.
+     * @param {string} params.connectionRef - The connection a partner's workflow uses. Empty for an account used with the merchant's own login.
      * @param {number} params.conversionValueTotal - The value of those conversions in the account's currency. Recounted with spend_total.
      * @param {number} params.conversionsTotal - Conversions recorded with consent — skipped ones not counted. Recounted with spend_total.
      * @param {string} params.currency - Three-letter currency code, e.g. EUR.
@@ -116,11 +132,12 @@ export class AdsAccounts {
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @param {boolean} params.customerTermsAccepted - Google Ads: the merchant confirmed Google's customer data terms. Without it no audience is uploaded with the own login.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      */
-    adsAccountsCreate(params: { externalAccountId: string, name: string, platform: AdAccountWritePlatform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string }): Promise<Models.AdAccount> {
-        Client.onlyParams(arguments, ['externalAccountId', 'name', 'platform', 'clicksTotal', 'connectionRef', 'conversionValueTotal', 'conversionsTotal', 'currency', 'externalRefs', 'figuresAt', 'metadata', 'roas', 'sourceData', 'sourceSyncedAt', 'spendTotal', 'idempotencyKey']);
+    adsAccountsCreate(params: { externalAccountId: string, name: string, platform: AdAccountWritePlatform, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalRefs?: any, figuresAt?: string, metadata?: any, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string, customerTermsAccepted?: boolean }): Promise<Models.AdAccount> {
+        Client.onlyParams(arguments, ['externalAccountId', 'name', 'platform', 'clicksTotal', 'connectionRef', 'conversionValueTotal', 'conversionsTotal', 'currency', 'externalRefs', 'figuresAt', 'metadata', 'roas', 'sourceData', 'sourceSyncedAt', 'spendTotal', 'idempotencyKey', 'customerTermsAccepted']);
         const externalAccountId = params?.externalAccountId;
         const name = params?.name;
         const platform = params?.platform;
@@ -137,6 +154,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const sourceSyncedAt = params?.sourceSyncedAt;
         const spendTotal = params?.spendTotal;
         const idempotencyKey = params?.idempotencyKey;
+        const customerTermsAccepted = params?.customerTermsAccepted;
 
         if (typeof externalAccountId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "externalAccountId"');
@@ -164,6 +182,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
         if (typeof currency !== 'undefined') {
             apiPayload['currency'] = currency;
+        }
+        if (typeof customerTermsAccepted !== 'undefined') {
+            apiPayload['customer_terms_accepted'] = customerTermsAccepted;
         }
         if (typeof externalAccountId !== 'undefined') {
             apiPayload['external_account_id'] = externalAccountId;
@@ -324,6 +345,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one ad account with its connection state and its spend, click and conversion totals. The totals are recounted by the hourly run and after a spend import. An account in the trash is still returned, with `deleted_at` set. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -354,10 +376,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names; status and totals are ignored. Another `platform` or `external_account_id` is refused with 400 `account_fixed`. A new `connection_ref` sets the status to `connected`, or `disconnected` when it is empty, and clears `last_error`; the same value leaves both as they are. An account in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {number} params.clicksTotal - All clicks the spend imports reported. Recounted with spend_total.
-     * @param {string} params.connectionRef - The Integration Studio connection that holds the platform login. Without one the account is not connected.
+     * @param {string} params.connectionRef - The connection a partner's workflow uses. Empty for an account used with the merchant's own login.
      * @param {number} params.conversionValueTotal - The value of those conversions in the account's currency. Recounted with spend_total.
      * @param {number} params.conversionsTotal - Conversions recorded with consent — skipped ones not counted. Recounted with spend_total.
      * @param {string} params.currency - Three-letter currency code, e.g. EUR.
@@ -376,11 +399,12 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @param {boolean} params.customerTermsAccepted - Google Ads: the merchant confirmed Google's customer data terms. Without it no audience is uploaded with the own login.
      * @throws {RevenexxException}
      * @returns {Promise<Models.AdAccount>}
      */
-    adsAccountsUpdate(params: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: AdAccountPatchPlatform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string }): Promise<Models.AdAccount> {
-        Client.onlyParams(arguments, ['id', 'clicksTotal', 'connectionRef', 'conversionValueTotal', 'conversionsTotal', 'currency', 'externalAccountId', 'externalRefs', 'figuresAt', 'metadata', 'name', 'platform', 'roas', 'sourceData', 'sourceSyncedAt', 'spendTotal', 'idempotencyKey']);
+    adsAccountsUpdate(params: { id: string, clicksTotal?: number, connectionRef?: string, conversionValueTotal?: number, conversionsTotal?: number, currency?: string, externalAccountId?: string, externalRefs?: any, figuresAt?: string, metadata?: any, name?: string, platform?: AdAccountPatchPlatform, roas?: number, sourceData?: any, sourceSyncedAt?: string, spendTotal?: number, idempotencyKey?: string, customerTermsAccepted?: boolean }): Promise<Models.AdAccount> {
+        Client.onlyParams(arguments, ['id', 'clicksTotal', 'connectionRef', 'conversionValueTotal', 'conversionsTotal', 'currency', 'externalAccountId', 'externalRefs', 'figuresAt', 'metadata', 'name', 'platform', 'roas', 'sourceData', 'sourceSyncedAt', 'spendTotal', 'idempotencyKey', 'customerTermsAccepted']);
         const id = params?.id;
         const clicksTotal = params?.clicksTotal;
         const connectionRef = params?.connectionRef;
@@ -398,6 +422,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const sourceSyncedAt = params?.sourceSyncedAt;
         const spendTotal = params?.spendTotal;
         const idempotencyKey = params?.idempotencyKey;
+        const customerTermsAccepted = params?.customerTermsAccepted;
 
         if (typeof id === 'undefined') {
             throw new RevenexxException('Missing required parameter: "id"');
@@ -419,6 +444,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
         if (typeof currency !== 'undefined') {
             apiPayload['currency'] = currency;
+        }
+        if (typeof customerTermsAccepted !== 'undefined') {
+            apiPayload['customer_terms_accepted'] = customerTermsAccepted;
         }
         if (typeof externalAccountId !== 'undefined') {
             apiPayload['external_account_id'] = externalAccountId;
@@ -469,6 +497,55 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Checks that the login reaches the account and clears its problem. An account a partner served is served by this app from then on, and nothing is announced for it any more.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.AdAccount>}
+     */
+    adsAccountsConnect(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.AdAccount> {
+        Client.onlyParams(arguments, ['id', 'data', 'idempotencyKey']);
+        const id = params?.id;
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/ads/accounts/{id}/connect'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Clears the trash marks on the ad account. Its parts were never touched, so they come back with it, in the state it was in. The same right as deleting.
      *
      * @param {string} params.id - The row id, as it came back from the list.
@@ -494,6 +571,55 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const uri = new URL(this.client.config.endpoint + apiPath);
 
         const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The first import reads 30 days, a later one the last week again. `finished` is false when it needs longer than one call: the next run continues.
+     *
+     * @param {string} params.id - The row id, as it came back from the list.
+     * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.SpendImportReport>}
+     */
+    adsAccountsImportSpend(params: { id: string, data: object, idempotencyKey?: string }): Promise<Models.SpendImportReport> {
+        Client.onlyParams(arguments, ['id', 'data', 'idempotencyKey']);
+        const id = params?.id;
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/ads/accounts/{id}/spend/import'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
             "accept": "application/json",
         }
         if (typeof idempotencyKey !== 'undefined') {

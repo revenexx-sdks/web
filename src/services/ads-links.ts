@@ -61,6 +61,7 @@ export class AdsLinks {
     }
 
     /**
+     * Lists an ad campaign of an ad account, mapped to a campaign when `campaign_id` is given. `ad_account_id` and `external_campaign_id` are required. An ad campaign already listed for the account is refused with 409 `link_exists`, and an account in the trash with 409 `in_trash`. A spend import also lists ad campaigns it has not seen before.
      *
      * @param {string} params.adAccountId - The ad account this row belongs to.
      * @param {string} params.externalCampaignId - The ad campaign id on the platform.
@@ -142,6 +143,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the link for good. A link with imported spend is refused with 409 `link_in_use`. A later spend import of the same ad campaign lists it again.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -181,6 +183,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one ad campaign link with the campaign it is mapped to, if any. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -211,6 +214,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes `campaign_id`, `external_name` or `metadata`; other fields are ignored. A new campaign moves the imported spend of the ad campaign to it, books it there and books the previous campaign again without it; the answer then carries `rebooked`. An empty or null `campaign_id` removes the mapping. A link of an account in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.adAccountId - The ad account this row belongs to.

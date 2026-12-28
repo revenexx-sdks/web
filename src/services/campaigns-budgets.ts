@@ -67,6 +67,7 @@ export class CampaignsBudgets {
     }
 
     /**
+     * Adds a budget line, entered by hand, to a campaign, and updates the budget totals of the campaign. `campaign_id` and `line` are required, and `currency` defaults to the currency of the campaign. A line name the campaign already uses is refused with 409 `line_taken`. A body that names a `platform` or the source `ads` is refused with 409 `budget_line_from_ads`.
      *
      * @param {string} params.campaignId - The campaign this row belongs to.
      * @param {string} params.line - The name of the line, unique within the campaign, e.g. Print or ads:meta.
@@ -138,6 +139,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes a budget line for good and updates the budget totals of the campaign. A line fed by ad spend is refused with 409 `budget_line_from_ads`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -177,6 +179,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one budget line with its planned and spent amounts. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -207,6 +210,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names and updates the budget totals of the campaign. A line fed by ad spend is refused with 409 `budget_line_from_ads`. A budget line cannot move to another campaign (400), and `planned` and `spent` cannot be negative (400).
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.campaignId - The campaign this row belongs to.

@@ -123,6 +123,7 @@ export class Campaigns {
     }
 
     /**
+     * Creates a campaign, as a `draft` unless the body sets another `status`. `name` is required, and a missing `code` is made from the name. A code or UTM value another campaign holds is refused with 409 `code_taken` or `utm_taken`, or `in_trash` when that campaign is in the trash. A `compare_campaign_id` that names no campaign is refused with 400 `unknown_campaign`.
      *
      * @param {string} params.name - What the campaign is called, e.g. Black Week 2026.
      * @param {CampaignWriteAttributionModel} params.attributionModel - The attribution model this campaign is judged by: first_touch, last_touch, linear or time_decay. Empty means the tenant default. The mirrored figures and a performance read without `?model=` follow it.
@@ -371,6 +372,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one campaign with its effective state, budget totals and result figures. A campaign in the trash is still returned, with `deleted_at` set. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -401,6 +403,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names; fields the app keeps itself are ignored. The effective state is read again against the window, and a new goal or attribution model recalculates the result figures. An emptied `code` is made again from the name, and a code or UTM value held by another campaign is refused with 409. A campaign in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {CampaignPatchAttributionModel} params.attributionModel - The attribution model this campaign is judged by: first_touch, last_touch, linear or time_decay. Empty means the tenant default. The mirrored figures and a performance read without `?model=` follow it.

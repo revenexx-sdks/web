@@ -11,6 +11,7 @@ export class CampaignsVocabularies {
     }
 
     /**
+     * Lists the closed value sets this app uses, such as campaign statuses and goal metrics, with their titles in English and German. Read one by name for its values.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.CampaignsVocabularyIndex>}
@@ -34,6 +35,7 @@ export class CampaignsVocabularies {
     }
 
     /**
+     * Returns every value of one set with its title in English and German, a tone and whether the value is final. An unknown name answers 404.
      *
      * @param {string} params.name - e.g. effective-states
      * @throws {RevenexxException}

@@ -322,6 +322,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one journey with its status, trigger, goal, version numbers and counters. A journey in the trash is returned too, with `deleted_at` set. The steps are not included; read them from the graph of the journey. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -823,6 +824,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Sets a paused journey live again. Everyone stays at the step they were at, and whatever fell due during the pause is worked by the next runs of the step job. A journey that is not paused is refused with 409 `not_paused`, and one in the trash with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body

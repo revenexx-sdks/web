@@ -120,6 +120,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one recorded touch: the campaign, the kind of reaction, such as an on-site impression or a click, and when it happened. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

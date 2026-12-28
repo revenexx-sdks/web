@@ -136,6 +136,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Deletes a back-in-stock request for good, so it no longer enrols the person when the product returns. An enrollment it already started is not affected. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -175,6 +176,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one back-in-stock request with the person, the product and its `state`. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

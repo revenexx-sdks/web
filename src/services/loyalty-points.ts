@@ -76,6 +76,7 @@ export class LoyaltyPoints {
     }
 
     /**
+     * Returns one entry of the point ledger: the signed points, why and when they moved, and for a credit what is left of it and when that expires. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

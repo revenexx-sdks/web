@@ -43,7 +43,7 @@ export class Links {
     /**
      * Change a host's link settings. Administrator role.
      *
-     * @param {string} params.host - 
+     * @param {string} params.host - The link domain to change, as its hostname or its id. A host that is not one of your link domains is refused with 404 `host_not_found`.
      * @param {LinksHostSettingsCodeAlphabet} params.codeAlphabet - 
      * @param {boolean} params.codeCaseSensitive - 
      * @param {number} params.codeLength - 
@@ -100,10 +100,10 @@ export class Links {
     /**
      * The tenant's links, newest first.
      *
-     * @param {string} params.host - 
-     * @param {string} params.kind - 
-     * @param {string} params.q - 
-     * @param {string} params.page - 
+     * @param {string} params.host - Only links on this link domain, given as its hostname, for example go.example.com. Case does not matter.
+     * @param {string} params.kind - Only links of this kind: `short`, `fixed`, `redirect_rule`, `product` or `app`. Any other value is ignored.
+     * @param {string} params.q - Text to search for in the path, the title and the target URLs. Case does not matter.
+     * @param {string} params.page - Page of the list, starting at 1. A page holds 50 links.
      * @throws {RevenexxException}
      * @returns {Promise<Models.LinkPage>}
      */
@@ -225,7 +225,7 @@ export class Links {
     /**
      * Delete a link. Administrator role.
      *
-     * @param {string} params.link - 
+     * @param {string} params.link - The id of the link. An unknown id is refused with 404 `link_not_found`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -255,7 +255,7 @@ export class Links {
     /**
      * One link.
      *
-     * @param {string} params.link - 
+     * @param {string} params.link - The id of the link. An unknown id is refused with 404 `link_not_found`.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.Link }>}
      */
@@ -286,7 +286,7 @@ export class Links {
     /**
      * Change a link. Administrator role.
      *
-     * @param {string} params.link - 
+     * @param {string} params.link - The id of the link. An unknown id is refused with 404 `link_not_found`.
      * @param {string} params.campaignId - 
      * @param {string} params.expiresAt - 
      * @param {string} params.host - Tenant surface only: one of the tenant's link hosts.
@@ -378,10 +378,10 @@ export class Links {
     /**
      * The link's QR code as SVG or PNG; it encodes the link, never the target.
      *
-     * @param {string} params.link - 
-     * @param {string} params.format - 
-     * @param {string} params.design - 
-     * @param {string} params.size - 
+     * @param {string} params.link - The id of the link. An unknown id is refused with 404 `link_not_found`.
+     * @param {string} params.format - `png` gives a PNG image. Any other value, or none, gives SVG.
+     * @param {string} params.design - The id of the QR design to draw with. Without it the default design is used, or plain black on white when there is none. An unknown id is refused with 404 `design_not_found`.
+     * @param {string} params.size - Width of the PNG in pixels, from 128 to 4096, 1024 by default. A value outside the range is moved to the nearest bound. Each module is drawn in whole pixels, so the image can differ a little from this size. SVG ignores it.
      * @throws {RevenexxException}
      * @returns {Promise<string>}
      */
@@ -419,9 +419,9 @@ export class Links {
     /**
      * Whether the QR code will scan, and its minimum print width.
      *
-     * @param {string} params.link - 
-     * @param {string} params.design - 
-     * @param {string} params.distanceCm - 
+     * @param {string} params.link - The id of the link. An unknown id is refused with 404 `link_not_found`.
+     * @param {string} params.design - The id of the QR design to check. Without it the default design is used, or plain black on white when there is none. An unknown id is refused with 404 `design_not_found`.
+     * @param {string} params.distanceCm - The distance in centimetres the code is scanned from, 30 by default. A value outside 5 to 500 is moved to the nearest bound. The minimum print width in the answer follows from it.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LinksScanCheck }>}
      */
@@ -456,9 +456,9 @@ export class Links {
     /**
      * The clicks of a link, per day, by source, country, device and referrer, from beats.
      *
-     * @param {string} params.link - 
-     * @param {string} params.from - 
-     * @param {string} params.to - 
+     * @param {string} params.link - The id of the link. An unknown id is refused with 404 `link_not_found`.
+     * @param {string} params.from - First day of the period, as YYYY-MM-DD. Without it the period covers the seven days up to its end. A value in another form is ignored.
+     * @param {string} params.to - Last day of the period, as YYYY-MM-DD. That day is counted. Without it the period ends today. A value in another form is ignored.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LinkStats }>}
      */
@@ -573,7 +573,7 @@ export class Links {
     /**
      * Remove a palette colour.
      *
-     * @param {string} params.color - 
+     * @param {string} params.color - The id of the palette colour. An unknown id is refused with 404 `colour_not_found`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -603,7 +603,7 @@ export class Links {
     /**
      * Change a palette colour.
      *
-     * @param {string} params.color - 
+     * @param {string} params.color - The id of the palette colour. An unknown id is refused with 404 `colour_not_found`.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LinksQrColor }>}
@@ -696,7 +696,7 @@ export class Links {
     /**
      * Delete a QR design and its logo.
      *
-     * @param {string} params.design - 
+     * @param {string} params.design - The id of the QR design. An unknown id is refused with 404 `design_not_found`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -726,7 +726,7 @@ export class Links {
     /**
      * Change a QR design.
      *
-     * @param {string} params.design - 
+     * @param {string} params.design - The id of the QR design. An unknown id is refused with 404 `design_not_found`.
      * @param {object} params.data - Request body
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LinksQrDesign }>}
@@ -763,7 +763,7 @@ export class Links {
     /**
      * Remove the design's logo.
      *
-     * @param {string} params.design - 
+     * @param {string} params.design - The id of the QR design. An unknown id is refused with 404 `design_not_found`.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LinksQrDesign }>}
      */
@@ -794,7 +794,7 @@ export class Links {
     /**
      * Upload the design's logo (PNG, JPEG, WebP or SVG, at most 512 KB).
      *
-     * @param {string} params.design - 
+     * @param {string} params.design - The id of the QR design. An unknown id is refused with 404 `design_not_found`.
      * @param {File} params.logo - 
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.LinksQrDesign }>}

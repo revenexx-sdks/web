@@ -1,5 +1,5 @@
 ```javascript
-import { Client, Orders, OrderStatus, OrderPaymentStatus, OrderFulfillmentStatus, OrderCancellationKind } from "@revenexx/sdk";
+import { Client, Orders, OrderStatus, OrderPaymentStatus, OrderFulfillmentStatus, OrderCancellationKind, OrderCheckoutStep } from "@revenexx/sdk";
 
 const client = new Client()
     .setEndpoint('https://api.revenexx.com') // Your API Endpoint
@@ -62,7 +62,10 @@ const result = await orders.ordersList({
     surchargeTaxAmount: 0.285, // optional
     chargeTotal: 0.04, // optional
     chargeTaxAmount: 0.0076, // optional
-    chargeShownTotal: 0 // optional
+    chargeShownTotal: 0, // optional
+    checkoutKey: 'cart:4d7e0f0a-0000-4000-8000-000000000001:9f2c1b7e', // optional
+    checkoutStep: OrderCheckoutStep.Writing, // optional
+    checkoutStepAt: '2026-01-01T12:00:00Z' // optional
 });
 
 console.log(result);

@@ -2,9 +2,11 @@ import { AcceptLineDecision } from "./enums/accept-line-decision"
 import { AcceptResultOrigin } from "./enums/accept-result-origin"
 import { AcceptResultReleaseStatus } from "./enums/accept-result-release-status"
 import { AcceptResultStatus } from "./enums/accept-result-status"
+import { AccountCloseResultStatus } from "./enums/account-close-result-status"
 import { AccountStatusStatus } from "./enums/account-status-status"
 import { ActivityKind } from "./enums/activity-kind"
 import { ActivityCreateKind } from "./enums/activity-create-kind"
+import { AdAccountConnectionSource } from "./enums/ad-account-connection-source"
 import { AdAccountPlatform } from "./enums/ad-account-platform"
 import { AdAccountStatus } from "./enums/ad-account-status"
 import { AdAccountPatchPlatform } from "./enums/ad-account-patch-platform"
@@ -142,6 +144,7 @@ import { CartExportPageEncoding } from "./enums/cart-export-page-encoding"
 import { CartIoFieldsEntity } from "./enums/cart-io-fields-entity"
 import { CartIoFieldsRole } from "./enums/cart-io-fields-role"
 import { CartItemType } from "./enums/cart-item-type"
+import { CartPriceSource } from "./enums/cart-price-source"
 import { CartOrderingChannel } from "./enums/cart-ordering-channel"
 import { CartVocabularyTone } from "./enums/cart-vocabulary-tone"
 import { CartVocabularyName } from "./enums/cart-vocabulary-name"
@@ -286,6 +289,7 @@ import { EnrollmentExitReason } from "./enums/enrollment-exit-reason"
 import { EnrollmentState } from "./enums/enrollment-state"
 import { EnrollmentWaitKind } from "./enums/enrollment-wait-kind"
 import { EnrollmentEventKind } from "./enums/enrollment-event-kind"
+import { EraseResponsePushRegister } from "./enums/erase-response-push-register"
 import { EvaluateRequestConditions } from "./enums/evaluate-request-conditions"
 import { EventRequestType } from "./enums/event-request-type"
 import { FeedRefDestination } from "./enums/feed-ref-destination"
@@ -490,6 +494,7 @@ import { OpportunityDetailStageType } from "./enums/opportunity-detail-stage-typ
 import { OpportunityDetailStatus } from "./enums/opportunity-detail-status"
 import { OpportunityDetailValueSource } from "./enums/opportunity-detail-value-source"
 import { OrderCancellationKind } from "./enums/order-cancellation-kind"
+import { OrderCheckoutStep } from "./enums/order-checkout-step"
 import { OrderFulfillmentStatus } from "./enums/order-fulfillment-status"
 import { OrderPaymentStatus } from "./enums/order-payment-status"
 import { OrderStatus } from "./enums/order-status"
@@ -497,14 +502,23 @@ import { OrderCancellationScope } from "./enums/order-cancellation-scope"
 import { OrderChargeInputBooking } from "./enums/order-charge-input-booking"
 import { OrderChargeInputDisplay } from "./enums/order-charge-input-display"
 import { OrderChargeInputScope } from "./enums/order-charge-input-scope"
-import { OrderCommentVisibility } from "./enums/order-comment-visibility"
+import { OrderCheckoutBlockCode } from "./enums/order-checkout-block-code"
+import { OrderCheckoutOpenChoice } from "./enums/order-checkout-open-choice"
+import { OrderCheckoutPlaceWith } from "./enums/order-checkout-place-with"
+import { OrderCheckoutChargeBooking } from "./enums/order-checkout-charge-booking"
+import { OrderCheckoutChargeDisplay } from "./enums/order-checkout-charge-display"
+import { OrderCheckoutChargeScope } from "./enums/order-checkout-charge-scope"
 import { OrderDiscountTarget } from "./enums/order-discount-target"
 import { OrderDiscountEffectKind } from "./enums/order-discount-effect-kind"
 import { OrderDiscountPlacement } from "./enums/order-discount-placement"
-import { OrderDiscountSource } from "./enums/order-discount-source"
 import { OrderDiscountValueType } from "./enums/order-discount-value-type"
 import { OrderItemCompareReason } from "./enums/order-item-compare-reason"
+import { OrderCheckoutPriceSource } from "./enums/order-checkout-price-source"
 import { OrderItemType } from "./enums/order-item-type"
+import { OrderCheckoutNoteCode } from "./enums/order-checkout-note-code"
+import { OrderCheckoutUnfinished } from "./enums/order-checkout-unfinished"
+import { OrderCommentVisibility } from "./enums/order-comment-visibility"
+import { OrderDiscountSource } from "./enums/order-discount-source"
 import { OrderListKindTone } from "./enums/order-list-kind-tone"
 import { OrderListKindRowTone } from "./enums/order-list-kind-row-tone"
 import { OrderListPromotionDigestRunSkipped } from "./enums/order-list-promotion-digest-run-skipped"
@@ -568,6 +582,9 @@ import { PipelineCreateValueBasis } from "./enums/pipeline-create-value-basis"
 import { PipelineCreateWonRule } from "./enums/pipeline-create-won-rule"
 import { PipelineUpdateValueBasis } from "./enums/pipeline-update-value-basis"
 import { PipelineUpdateWonRule } from "./enums/pipeline-update-won-rule"
+import { PlatformPlatform } from "./enums/platform-platform"
+import { PlatformState } from "./enums/platform-state"
+import { PlatformAccountAddPlatform } from "./enums/platform-account-add-platform"
 import { PointLedgerEntryKind } from "./enums/point-ledger-entry-kind"
 import { PreferenceCentreChannel } from "./enums/preference-centre-channel"
 import { PreferenceLinksRequestChannel } from "./enums/preference-links-request-channel"
@@ -691,6 +708,8 @@ import { PurposeCreateRequestGoogleSignals } from "./enums/purpose-create-reques
 import { PurposeCreateRequestLegalBasis } from "./enums/purpose-create-request-legal-basis"
 import { PurposeUpdateRequestGoogleSignals } from "./enums/purpose-update-request-google-signals"
 import { PurposeUpdateRequestLegalBasis } from "./enums/purpose-update-request-legal-basis"
+import { PushConsentChannel } from "./enums/push-consent-channel"
+import { PushConsentUpdateResponseChannel } from "./enums/push-consent-update-response-channel"
 import { QueryActionTargetType } from "./enums/query-action-target-type"
 import { QueryActionType } from "./enums/query-action-type"
 import { QuoteOrigin } from "./enums/quote-origin"
@@ -1123,6 +1142,40 @@ export namespace Models {
     /**
      * 
      */
+    export type AccountCloseRequest = {
+        /**
+         * Must be `true`: the buyer was told what happens and agreed.
+         */
+        confirm: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type AccountCloseResult = {
+        /**
+         * When the account was closed.
+         */
+        closed_at?: string;
+        /**
+         * When the person is deleted for good. An order that is still open then holds them until it is done.
+         */
+        delete_at?: string;
+        /**
+         * Always `closed` — anything else is an error status.
+         */
+        status?: AccountCloseResultStatus;
+    }
+
+    /**
+     * 
+     */
+    export type AccountConnect = {
+    }
+
+    /**
+     * 
+     */
     export type AccountFigures = {
         /**
          * 
@@ -1303,9 +1356,13 @@ export namespace Models {
          */
         clicks_total?: number;
         /**
-         * The Integration Studio connection that holds the platform login. Without one the account is not connected.
+         * The connection a partner's workflow uses. Empty for an account used with the merchant's own login.
          */
         connection_ref?: string | null;
+        /**
+         * `connect`: this app works the account with the merchant's own login. `partner`: a workflow does, told by the announcements.
+         */
+        connection_source?: AdAccountConnectionSource;
         /**
          * The value of those conversions in the account's currency. Recounted with spend_total.
          */
@@ -1322,6 +1379,10 @@ export namespace Models {
          * Three-letter currency code, e.g. EUR.
          */
         currency?: string;
+        /**
+         * Google Ads: the merchant confirmed Google's customer data terms. Without it no audience is uploaded with the own login.
+         */
+        customer_terms_accepted?: boolean;
         /**
          * When the record was moved to the trash, or null while it is live. A record in the trash is left out of the list unless `trashed` asks for it, counts nowhere, and is deleted for good by a second DELETE or by the nightly purge.
          */
@@ -1359,6 +1420,10 @@ export namespace Models {
          */
         last_sync_at?: string | null;
         /**
+         * Google Ads: the manager account the login reaches this account through.
+         */
+        manager_account_id?: string | null;
+        /**
          * Free-form JSON a caller may keep on the row. Nothing here reads it.
          */
         metadata?: any;
@@ -1370,6 +1435,14 @@ export namespace Models {
          * `meta`, `google_ads` or `linkedin`.
          */
         platform?: AdAccountPlatform;
+        /**
+         * Where the last run stopped. Written by this app only.
+         */
+        platform_state?: any;
+        /**
+         * What the merchant has to do before the account works again; empty while it works. See the vocabulary `account-problems`.
+         */
+        problem?: string | null;
         /**
          * When the nightly purge deletes it for good unless it is restored first: `deleted_at` plus the tenant's trash retention (90 days unless the tenant says otherwise). Null while it is live.
          */
@@ -1390,6 +1463,10 @@ export namespace Models {
          * When a sync last wrote this record from its source system. Null for a record only ever kept here.
          */
         source_synced_at?: string | null;
+        /**
+         * The last day whose spend was imported with the own login.
+         */
+        spend_through?: string | null;
         /**
          * All spend imported for the account, in its currency. Recounted by the hourly run and after each spend import; never written by a caller.
          */
@@ -1417,7 +1494,7 @@ export namespace Models {
          */
         clicks_total?: number;
         /**
-         * The Integration Studio connection that holds the platform login. Without one the account is not connected.
+         * The connection a partner's workflow uses. Empty for an account used with the merchant's own login.
          */
         connection_ref?: string | null;
         /**
@@ -1432,6 +1509,10 @@ export namespace Models {
          * Three-letter currency code, e.g. EUR.
          */
         currency?: string;
+        /**
+         * Google Ads: the merchant confirmed Google's customer data terms. Without it no audience is uploaded with the own login.
+         */
+        customer_terms_accepted?: boolean;
         /**
          * The account id on the platform (ad account, customer id, LinkedIn account).
          */
@@ -1483,7 +1564,7 @@ export namespace Models {
          */
         clicks_total?: number;
         /**
-         * The Integration Studio connection that holds the platform login. Without one the account is not connected.
+         * The connection a partner's workflow uses. Empty for an account used with the merchant's own login.
          */
         connection_ref?: string | null;
         /**
@@ -1498,6 +1579,10 @@ export namespace Models {
          * Three-letter currency code, e.g. EUR.
          */
         currency?: string;
+        /**
+         * Google Ads: the merchant confirmed Google's customer data terms. Without it no audience is uploaded with the own login.
+         */
+        customer_terms_accepted?: boolean;
         /**
          * The account id on the platform (ad account, customer id, LinkedIn account).
          */
@@ -7323,6 +7408,10 @@ Which attributes an asset of this family has comes from `attributes` rows with `
          */
         metadata?: any;
         /**
+         * How far a running upload is. Written by this app only.
+         */
+        progress?: any;
+        /**
          * Members left out for lack of consent last time.
          */
         skipped_count?: number;
@@ -12144,7 +12233,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         ordered_at?: string | null;
         /**
-         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; this app never looks it up, so a cart whose caller did not know it carries null.
+         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; a call acting for a contact that names none on create, claim or import gets the company the platform resolved for that contact. This app never looks it up, so any other cart whose caller did not know it carries null.
          */
         organization_id?: string | null;
         /**
@@ -12294,7 +12383,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         contact_id: string;
         /**
-         * The contact's company, written onto every cart that is adopted as it stands. Omit it and an adopted cart keeps what it had.
+         * The contact's company, written onto every cart that is adopted as it stands. Omit it on a call acting for a contact and that contact's own company is written, if it has one; otherwise an adopted cart keeps what it had. From a buyer's app, naming another is a 400.
          */
         organization_id?: string | null;
         /**
@@ -12404,7 +12493,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         ordered_at?: string | null;
         /**
-         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; this app never looks it up, so a cart whose caller did not know it carries null.
+         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; a call acting for a contact that names none on create, claim or import gets the company the platform resolved for that contact. This app never looks it up, so any other cart whose caller did not know it carries null.
          */
         organization_id?: string | null;
         /**
@@ -12526,7 +12615,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         attribution?: CartAttribution;
         /**
-         * The sales channel this cart is being opened in, as a channel of the channels app. Stored for attribution; nothing in this app reads it.
+         * The sales channel this cart is being opened in, as a channel of the channels app. Stored for attribution, and handed to the prices app with every price this app asks for. Not a buyer's app's to set (400).
          */
         channel_id?: string | null;
         /**
@@ -12550,7 +12639,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         name?: string | null;
         /**
-         * The buyer's company, as an organization of the customers app. Stored as sent; this app never looks it up.
+         * The buyer's company, as an organization of the customers app. Optional. Stored as sent; this app never looks it up. A call acting for a contact that names none is filled in with that contact's own company, if it has one. From a buyer's app, naming another is a 400.
          */
         organization_id?: string | null;
         /**
@@ -12750,7 +12839,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         name?: string;
         /**
-         * The owner's company, stored on the cart this import creates. Ignored when target_cart_id is sent.
+         * The owner's company, stored on the cart this import creates. Optional. Ignored when target_cart_id is sent. A call acting for a contact that names none is filled in with that contact's own, if it has one. From a buyer's app, naming another is a 400.
          */
         organization_id?: string | null;
         /**
@@ -12868,7 +12957,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         id?: string;
         /**
-         * quantity × unit_price, net, always derived. A line_total in a payload is ignored: the cart may not disagree with its own arithmetic.
+         * What the line comes to, net. quantity × unit_price on a line the shop's own software wrote. On a line a buyer's app wrote, and after carts.reprice, the total the prices app answered, which can differ from that product by cents where a price is kept per hundred or an ERP rounds by its own rule. A line_total in a payload is ignored.
          */
         line_total?: number;
         /**
@@ -12892,11 +12981,11 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         quantity?: number;
         /**
-         * The article number the merchant sorts by in the ERP — the value every integration joins on. Free text here: this app does not resolve it against the catalogue, so it is exactly what the storefront wrote into the line. Together with product_id and unit_price it decides whether adding the same article again lands on this line or opens a new one.
+         * The article number the merchant sorts by in the ERP — the value every integration joins on. Free text from the shop's own software, stored exactly as sent. On a line a buyer's app wrote, and after carts.reprice, it is the catalogue's. Together with product_id and unit_price it decides whether adding the same article again lands on this line or opens a new one.
          */
         sku?: string | null;
         /**
-         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
+         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price and the note of an agreed one: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
          */
         snapshot?: CartItemSnapshot;
         /**
@@ -12912,7 +13001,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         unit?: string | null;
         /**
-         * Net price of ONE unit, in the CART's currency. This is the working price — a resync, a PUT on the line or a repricing job may have moved it since the buyer saw it. The price the buyer WAS shown lives in snapshot, and carts.order decides which of the two the order is booked on.
+         * Net price of ONE unit, in the CART's currency. This is the working price — a resync, a PUT on the line or carts.reprice may have moved it since the buyer saw it. The price the buyer WAS shown lives in snapshot, and carts.order decides which of the two the order is booked on.
          */
         unit_price?: number;
         /**
@@ -12922,7 +13011,7 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
-     * An item needs an identity: 'name' or 'sku'.
+     * An item needs an identity: 'name' or 'sku'. A buyer's app may send 'product_id' alone: number, name and price are the shop's answer.
      */
     export type CartItemCreateRequest<CartItemSnapshot extends Models.CartItemSnapshot = Models.DefaultCartItemSnapshot> = {
         /**
@@ -12938,15 +13027,15 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         metadata?: object | null;
         /**
-         * What the line reads as on the cart page. Falls back to 'sku' when omitted, so a line always has something to show.
+         * What the line reads as on the cart page. Falls back to 'sku' when omitted, so a line always has something to show. From a buyer's app it is ignored: the line gets the catalogue's name.
          */
         name?: string | null;
         /**
-         * Sort order within the cart, ascending. Default 0 when adding a line; in a bulk replace the payload order fills it in.
+         * Sort order within the cart, ascending. Default 0 when adding a line; in a bulk replace the payload order fills it in. From a buyer's app a new line always stands at a place of its own: at the one it names while that is free, else behind the others.
          */
         position?: number | null;
         /**
-         * The catalogue product, when the line comes from one. Part of the merge identity: same product, same price, one line.
+         * The catalogue product, when the line comes from one. Part of the merge identity: same product, same price, one line. From a buyer's app it names the article, and a `sku` beside it is not read.
          */
         product_id?: string | null;
         /**
@@ -12954,19 +13043,19 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         quantity?: number | null;
         /**
-         * The article number, exactly as the merchant knows it. Free text — this app does not resolve it against the catalogue — and part of the merge identity together with product_id and unit_price. The example only shows the shape of a real article number; nothing here enforces one.
+         * The article number, exactly as the merchant knows it. Free text from the shop's own software, and part of the merge identity together with product_id and unit_price. From a buyer's app it is looked up in the catalogue when no product_id is sent. The example only shows the shape of a real article number; nothing here enforces one.
          */
         sku?: string | null;
         /**
-         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
+         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price and the note of an agreed one: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
          */
         snapshot?: CartItemSnapshot;
         /**
-         * VAT percent for this line, as a number (19 means 19 %). Stored for the order to use — no total in this app includes tax.
+         * VAT percent for this line, as a number (19 means 19 %). Stored for the order to use — no total in this app includes tax. From a buyer's app it is ignored, like `unit_price`.
          */
         tax_rate?: number | null;
         /**
-         * Line type (default 'product'). Plain product lines merge by product+price; configurations always stand alone.
+         * Line type (default 'product'). Plain product lines merge by product+price; configurations always stand alone. A buyer's app can only send 'product' (422 `article_required`).
          */
         type?: CartItemType;
         /**
@@ -12974,7 +13063,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         unit?: string | null;
         /**
-         * Net price of one unit — line_total is always derived from it, never sent. Part of the merge identity: the same article at a different price opens a new line rather than averaging into the old one.
+         * Net price of one unit — line_total is always derived from it, never sent. Part of the merge identity: the same article at a different price opens a new line rather than averaging into the old one. From a buyer's app it is ignored: the line gets the price the prices app answers for the buyer.
          */
         unit_price?: number | null;
     }
@@ -13006,9 +13095,21 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
-     * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
+     * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price and the note of an agreed one: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
      */
     export type CartItemSnapshot = {
+        /**
+         * An operator agreed this line's price with the customer. Written by carts.items.priced alone and dropped from every payload, because it makes a price hold that is not looked up again.
+         */
+        agreed_by_operator?: boolean | null;
+        /**
+         * The net unit price that was agreed. It holds in a buyer's app and at carts.reprice from `agreed_quantity` on. Dropped from every payload, like `agreed_by_operator`.
+         */
+        agreed_price?: number | null;
+        /**
+         * From how many pieces the agreed price holds. Dropped from every payload, like `agreed_by_operator`.
+         */
+        agreed_quantity?: number | null;
         /**
          * The older spelling of the same thing, read only when `unit_price` is absent.
          */
@@ -13041,15 +13142,15 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         metadata?: object | null;
         /**
-         * What the line reads as on the cart page. Falls back to 'sku' when omitted, so a line always has something to show.
+         * What the line reads as on the cart page. Falls back to 'sku' when omitted, so a line always has something to show. From a buyer's app it is ignored: the line gets the catalogue's name.
          */
         name?: string | null;
         /**
-         * Sort order within the cart, ascending. Default 0 when adding a line; in a bulk replace the payload order fills it in.
+         * Sort order within the cart, ascending. Default 0 when adding a line; in a bulk replace the payload order fills it in. From a buyer's app a new line always stands at a place of its own: at the one it names while that is free, else behind the others.
          */
         position?: number | null;
         /**
-         * The catalogue product, when the line comes from one. Part of the merge identity: same product, same price, one line.
+         * The catalogue product, when the line comes from one. Part of the merge identity: same product, same price, one line. From a buyer's app it names the article, and a `sku` beside it is not read.
          */
         product_id?: string | null;
         /**
@@ -13057,19 +13158,19 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         quantity?: number | null;
         /**
-         * The article number, exactly as the merchant knows it. Free text — this app does not resolve it against the catalogue — and part of the merge identity together with product_id and unit_price. The example only shows the shape of a real article number; nothing here enforces one.
+         * The article number, exactly as the merchant knows it. Free text from the shop's own software, and part of the merge identity together with product_id and unit_price. From a buyer's app it is looked up in the catalogue when no product_id is sent. The example only shows the shape of a real article number; nothing here enforces one.
          */
         sku?: string | null;
         /**
-         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
+         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price and the note of an agreed one: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
          */
         snapshot?: CartItemSnapshot;
         /**
-         * VAT percent for this line, as a number (19 means 19 %). Stored for the order to use — no total in this app includes tax.
+         * VAT percent for this line, as a number (19 means 19 %). Stored for the order to use — no total in this app includes tax. From a buyer's app it is ignored, like `unit_price`.
          */
         tax_rate?: number | null;
         /**
-         * Line type (default 'product'). Plain product lines merge by product+price; configurations always stand alone.
+         * Line type (default 'product'). Plain product lines merge by product+price; configurations always stand alone. A buyer's app can only send 'product' (422 `article_required`).
          */
         type?: CartItemType;
         /**
@@ -13077,7 +13178,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         unit?: string | null;
         /**
-         * Net price of one unit — line_total is always derived from it, never sent. Part of the merge identity: the same article at a different price opens a new line rather than averaging into the old one.
+         * Net price of one unit — line_total is always derived from it, never sent. Part of the merge identity: the same article at a different price opens a new line rather than averaging into the old one. From a buyer's app it is ignored: the line gets the price the prices app answers for the buyer.
          */
         unit_price?: number | null;
     }
@@ -13090,6 +13191,40 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The complete new item set (set semantics).
          */
         items: CartItemCreateRequest[];
+    }
+
+    /**
+     * Where the price of this line comes from.
+     */
+    export type CartLinePricing = {
+        /**
+         * This call changed the line's price, tax rate or total.
+         */
+        changed?: boolean;
+        /**
+         * What the compared price is: `promotion`, `customer_price` or `rrp`.
+         */
+        compare_reason?: string | null;
+        /**
+         * The net unit price to show struck through beside this one, when the prices app names one.
+         */
+        compare_unit_price?: number | null;
+        /**
+         * The price list the price was taken from, as the prices app names it. Null for an agreed price and for none.
+         */
+        price_list?: ({ code?: string | null; id?: string }) | null;
+        /**
+         * The price may still change: it was answered in place of the system that decides it, because that one is out.
+         */
+        provisional?: boolean;
+        /**
+         * Why there is no price, when `source` is 'none'; null otherwise. `custom_line`, `configured_line` or `no_article`: not an article of the catalogue. `unknown_article`: the catalogue knows it no longer. `no_tax_rate`: a price nobody can tax. `below_zero`: a price or a total under nought. Anything else is the prices app's own `on_request_reason`, as `not_priced` or `on_request_entry`.
+         */
+        reason?: string | null;
+        /**
+         * 'prices': the prices app, or the ERP behind it, answered it just now. 'agreed': an operator agreed it with the customer. 'none': nobody can price the line, and it holds what it held.
+         */
+        source?: CartPriceSource;
     }
 
     /**
@@ -13261,6 +13396,298 @@ response carries no `tenant_id` (the listing envelope does) and no
     }
 
     /**
+     * The cart with its totals recomputed, its lines in the order the buyer sees them, and `pricing`, which says how the repricing went.
+     */
+    export type CartRepriced<CartItemSnapshot extends Models.CartItemSnapshot = Models.DefaultCartItemSnapshot> = {
+        /**
+         * When the cart was abandoned — by hand, or by the cart-maintenance sweep. This is the only instant the abandonment funnel has, and nothing else in the platform writes it. carts.reopen clears it.
+         */
+        abandoned_at?: string | null;
+        /**
+         * Where the cart came from (RAD-287): the UTM values of the visit, the campaign, the ad click id, the landing page and referrer, first and last touch, the consent state of the consent manager and whether the objection notice for existing-customer mail was shown. The storefront writes it whole on every touch while the cart is open; it is frozen once the cart is ordered, and the order copies it at placement. A merge keeps the survivor's, or adopts the merged cart's when the survivor has none. Null until written.
+         */
+        attribution?: CartAttribution;
+        /**
+         * The sales channel the cart was opened in (web shop, app, agent desk), as a channel of the channels app. Carried to the order for attribution; nothing in this app reads it.
+         */
+        channel_id?: string | null;
+        /**
+         * The charges apps add to this cart (RAD-717), as the providers the merchant switched on answered them on the last line write or carts.charges: one entry per charge and tax rate, `{ code, provider, label, scope ('line' | 'order'), line_id, amount (net), tax_rate, display ('included' | 'own_line' | 'note'), booking ('booked' | 'shown'), erp_calculates, booked, unit_amount?, basis?, tax_split? }`. `booked` is what the total follows: booking 'booked' and not erp_calculates. A line charge leaves with its line. Null when there is none.
+         */
+        charge_lines?: (({ amount: number; basis?: object; booked: boolean; booking: 'booked' | 'shown'; code: string; display: 'included' | 'own_line' | 'note'; erp_calculates: boolean; label: Record<string, string>; line_id?: string | null; provider: string; scope: 'line' | 'order'; tax_rate: number; tax_split?: boolean; unit_amount?: number })[]) | null;
+        /**
+         * Charges shown and NOT booked, net: those the merchant set to booking 'shown' and those the ERP calculates (`erp_calculates`). Stated so a reader can show them, and never part of tax_total or grand_total.
+         */
+        charge_shown_total?: number;
+        /**
+         * What booked charges add to the cart, net, in the cart's currency: the sum of the `charge_lines` marked `booked`. Part of grand_total, each taxed at its own rate in tax_total. Computed by this app from what the charge providers answered (RAD-717); never taken from a caller. 0 when the market has no charge type switched on.
+         */
+        charge_total?: number;
+        /**
+         * How asking the charge providers went last time: `{ complete, computed_at, providers: [{ provider, ok, charges, reason?, rejected? }], invalid_types? }`. `complete: false` means at least one provider could not answer and its charges are missing from charge_lines, not zero. Null on a cart no charge type ever applied to.
+         */
+        charges_status?: { complete?: boolean; computed_at?: string; invalid_types?: object[]; providers?: { charges?: number; ok?: boolean; provider?: string; reason?: string; rejected?: object[] }[] } | null;
+        /**
+         * The customer who owns this cart, as a contact of the customers app. Null on a guest cart: the database requires one of contact_id and session_key, never neither.
+         */
+        contact_id?: string | null;
+        /**
+         * When the cart was opened.
+         */
+        created_at?: string;
+        /**
+         * ISO 4217 code EVERY amount in this cart is read in — the cart's own subtotal and every line's unit_price and line_total. The cart is where currency lives (ADR-0106): a line carries none of its own, so the two can never disagree. Set from the caller's `currency` when a cart is opened, else from the market's `default_currency` setting, and then fixed: a cart holding a non-zero amount refuses to be re-denominated, and nothing anywhere in this app converts.
+         */
+        currency?: string;
+        /**
+         * What the discount is made of, as the storefront evaluated it with the promotions app: one entry per promotion or voucher, `{ label, detail, amount, voucher_code, voucher_id, promotion_id }`, amount positive. Stored as handed in through carts.update. A line naming a voucher the cart no longer holds is dropped when the codes change, so a removed code takes its discount with it. Null until a storefront prices the cart.
+         */
+        discount_lines?: { amount: number; detail?: string; label: string; promotion_id?: string; voucher_code?: string; voucher_id?: string }[] | null;
+        /**
+         * What the discounts take off the subtotal, net, in the cart's currency: the sum of `discount_lines`, capped at the subtotal so a cart never owes the buyer money. Computed by this app on every write to the cart, never taken from a caller. What a voucher or promotion is worth is the storefront's answer from the promotions app, handed in as `discount_lines`.
+         */
+        discount_total?: number;
+        /**
+         * What the shop would charge for this cart right now: subtotal − discount_total + shipping_total + tax_total. Computed by this app on every write to the cart and stamped by totals_computed_at. Today's figure, not a promise: placing the order prices it again.
+         */
+        grand_total?: number;
+        /**
+         * The cart, as every other route addresses it. Stable for the cart's whole life: a merge closes a cart, it never renumbers one.
+         */
+        id?: string;
+        /**
+         * THE current cart of this owner — the flag carts.activate writes, and reading it back is what `?is_current=true` is for. At most one cart per owner carries it: activating one clears it on every sibling, and abandoning, ordering or merging a cart clears it. A storefront resuming a session asks for it together with contact_id or session_key.
+         */
+        is_current?: boolean;
+        /**
+         * True while the cart belongs to a guest session — no contact, a session key. Computed by the database from those two columns and never written; it is the one fact about the secret session key a reader needs.
+         */
+        is_guest?: boolean | null;
+        /**
+         * Total QUANTITY in the cart, not the number of lines: the sum of every line's quantity, rounded. Two lines of five pieces each answer 10, not 2. Recomputed by this app after every line write — a value a client sends is ignored.
+         */
+        item_count?: number;
+        /**
+         * Every line of the cart, as it was priced.
+         */
+        items?: CartRepricedLine[];
+        /**
+         * The cart this one was merged into, written together with status 'merged'. The lines are in the target now and this is the trail back — the answer to 'where did my cart go'. A foreign key to carts.id with ON DELETE SET NULL: when the target is deleted, by carts.delete or the retention sweep, the pointer is cleared and the cart stays 'merged'. Null on every cart that was never merged, and on a merged cart whose target is gone.
+         */
+        merged_into_cart_id?: string | null;
+        /**
+         * Free-form data the storefront hangs on the cart. Stored and returned verbatim; no key in here is read by this app, and none is indexed.
+         */
+        metadata?: object | null;
+        /**
+         * What the buyer calls this cart. B2B customers keep several named carts side by side — 'Weekly order', 'Site B', 'Q3 budget' — which is what multi_cart_enabled turns on; a storefront with one cart per buyer leaves it at the default 'Cart'.
+         */
+        name?: string;
+        /**
+         * The order this cart became, in whatever numbering order management uses. Free text: this app stores what it is handed and never resolves it. Filtering on it is how a support agent gets from an order number back to the cart behind it.
+         */
+        order_ref?: string | null;
+        /**
+         * When the cart was handed to order management. Written once, with the status, and never cleared.
+         */
+        ordered_at?: string | null;
+        /**
+         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; a call acting for a contact that names none on create, claim or import gets the company the platform resolved for that contact. This app never looks it up, so any other cart whose caller did not know it carries null.
+         */
+        organization_id?: string | null;
+        /**
+         * How the repricing went, for the cart as a whole.
+         */
+        pricing?: CartRepricing;
+        /**
+         * How a cart is identified BEFORE anyone logs in — the opaque key the storefront already keeps in its own session or cookie and sends back on every anonymous call. This app neither issues nor parses it; any non-empty string is a valid key, so its format is the storefront's own. On login carts.claim hands every active cart of one session_key to a contact, and this becomes null.
+         */
+        session_key?: string | null;
+        /**
+         * The shipping method shipping_total was quoted for, as the storefront names it (`Standard`, `Express`). Free text for the reader; nothing here interprets it.
+         */
+        shipping_method?: string | null;
+        /**
+         * Shipping for this cart, net, in the cart's currency — the amount the storefront got from the shipping app and handed in through carts.update. 0 until one is set. A shipping reduction is a discount line, not a lower amount here.
+         */
+        shipping_total?: number;
+        /**
+         * Where the cart stands in its lifecycle. 'active' is the only status that accepts a write of any kind. 'abandoned' is set by hand or by the cart-maintenance sweep and is the one reversible ending (carts.reopen). 'ordered' and 'merged' are final — the cart is a record now, not a workspace.
+         */
+        status?: CartStatus;
+        /**
+         * Sum of every line's line_total, in the cart's currency, net — before shipping, before tax. Recomputed after every line write, and written once more by carts.order when price_snapshot_mode settles which of a line's two prices is charged.
+         */
+        subtotal?: number;
+        /**
+         * Tax on what the cart owes: each line's tax rate on its line total after its share of the discount (the discount is spread over the lines in proportion to their totals, exactly as an order spreads it), plus tax on shipping split over the cart's rates in proportion to the discounted goods. Computed by this app on every write.
+         */
+        tax_total?: number;
+        /**
+         * When discount_total, shipping_total, tax_total and grand_total were last computed — the last write to the cart, its lines or its pricing. Null on a cart nobody has written to since the figures were introduced.
+         */
+        totals_computed_at?: string | null;
+        /**
+         * The last time anything about this cart or its lines changed — every write path in this app stamps it. It is also what the maintenance sweep measures idleness with, which is why the abandonment sweep is the one write that deliberately does not touch it: noticing that a cart is idle must not reset the clock that decides how long it is kept.
+         */
+        updated_at?: string;
+        /**
+         * The promotion codes the buyer ENTERED on this cart, in the order they entered them. Buyer intent, not a result: what a code is currently worth depends on the time, the buyer and what budget the promotion has left, so it is evaluated fresh every time the cart is shown and never stored here. Keeping the codes means a buyer who comes back tomorrow does not re-type them, and that an evaluation can be reproduced from the cart alone. A code that has since expired stays in the list and simply stops being worth anything — removing it silently would leave the buyer wondering where their discount went.
+         */
+        voucher_codes?: string[] | null;
+    }
+
+    /**
+     * A cart line, and where its price comes from.
+     */
+    export type CartRepricedLine<CartItemSnapshot extends Models.CartItemSnapshot = Models.DefaultCartItemSnapshot> = {
+        /**
+         * The cart this line belongs to. A line never moves between carts — a merge copies it into the target and closes the source cart.
+         */
+        cart_id?: string;
+        /**
+         * What was configured on this line, in the configurator's own vocabulary — this app stores it and reads nothing out of it. Its mere PRESENCE is behaviour: a line that carries a configuration never merges with another, because two differently configured units of the same article are not one line. Keys are the configurator's; the example is one shape, not the shape.
+         */
+        configuration?: object | null;
+        /**
+         * When the line was added. A merge into an existing line keeps the original — the quantity moved, the line did not.
+         */
+        created_at?: string;
+        /**
+         * The ISO 4217 code this line's amounts are read in, which is always its CART's — stamped onto the answer, stored nowhere (ADR-0106 D1). A line had a currency column of its own until RAD-15 and nothing kept it equal to the cart's; it is published here because an amount without the currency it is expressed in is not a figure a caller can act on, and reading it off the line saves fetching the cart for it. Not writable and not filterable: a payload may repeat it and is refused with 409 `currency_mismatch` if it names another, and a filter on it would be a filter on something the row does not hold.
+         */
+        currency?: string;
+        /**
+         * The line, as carts.items.get/update/delete address it.
+         */
+        id?: string;
+        /**
+         * What the line comes to, net. quantity × unit_price on a line the shop's own software wrote. On a line a buyer's app wrote, and after carts.reprice, the total the prices app answered, which can differ from that product by cents where a price is kept per hundred or an ERP rounds by its own rule. A line_total in a payload is ignored.
+         */
+        line_total?: number;
+        /**
+         * Free-form data the storefront hangs on the line. Stored and returned verbatim; no key in here is read by this app.
+         */
+        metadata?: object | null;
+        /**
+         * What the line reads as on the cart page. Falls back to the SKU when a caller sends none, so a line always has something to show.
+         */
+        name?: string;
+        /**
+         * Sort order within the cart, ascending. Lines come back in this order unless `order` says otherwise, and a bulk replace numbers them by their place in the payload.
+         */
+        position?: number;
+        /**
+         * Where the price of this line comes from.
+         */
+        pricing?: CartLinePricing;
+        /**
+         * The catalogue product this line came from, when it came from one. Null on a custom line, and null on a product line the storefront identified by SKU alone.
+         */
+        product_id?: string | null;
+        /**
+         * How much of it. Fractional on purpose — 2.5 metres of cable is a line, not a rounding error — and always greater than zero: removing a line is a DELETE, not a quantity of 0.
+         */
+        quantity?: number;
+        /**
+         * The article number the merchant sorts by in the ERP — the value every integration joins on. Free text from the shop's own software, stored exactly as sent. On a line a buyer's app wrote, and after carts.reprice, it is the catalogue's. Together with product_id and unit_price it decides whether adding the same article again lands on this line or opens a new one.
+         */
+        sku?: string | null;
+        /**
+         * The product as the buyer was shown it when this line was added — the cart's own copy, so it stays honest when the catalogue moves underneath it. Free-form apart from the price and the note of an agreed one: conversion reads `unit_price` (or `price` as a fallback) and nothing else. A snapshot without a readable price leaves the line alone in both price modes, which is deliberate — a missing snapshot must never be read as "free".
+         */
+        snapshot?: CartItemSnapshot;
+        /**
+         * VAT percent for this line, as a number (19 means 19 %). Stored with the line for the order to use — no total in this app includes tax.
+         */
+        tax_rate?: number;
+        /**
+         * What kind of line this is. 'product' is a catalogue line and the only type that ever merges with another. 'configuration' is a configured product — it carries its configuration and always stands alone, because two differently configured units of the same article are not the same line. 'custom' is a free line nobody has to find in a catalogue: a service, a surcharge, a hand-typed position.
+         */
+        type?: CartItemType;
+        /**
+         * The unit the quantity is counted in ('pcs', 'm', 'kg', 'h'). Display and ERP hand-over only; this app converts nothing.
+         */
+        unit?: string | null;
+        /**
+         * Net price of ONE unit, in the CART's currency. This is the working price — a resync, a PUT on the line or carts.reprice may have moved it since the buyer saw it. The price the buyer WAS shown lives in snapshot, and carts.order decides which of the two the order is booked on.
+         */
+        unit_price?: number;
+        /**
+         * When the line last changed — including a quantity another add merged into it.
+         */
+        updated_at?: string;
+    }
+
+    /**
+     * How the repricing went, for the cart as a whole.
+     */
+    export type CartRepricing = {
+        /**
+         * The app the prices came from: 'prices', or the name of the one this shop put in its place. Null when no line was asked about.
+         */
+        answered_by?: string | null;
+        /**
+         * Every line has a price somebody vouches for. False when `unpriced` names one.
+         */
+        complete?: boolean;
+        /**
+         * How many lines the cart holds.
+         */
+        lines?: number;
+        /**
+         * Lines whose price, tax rate or total this call changed.
+         */
+        lines_changed?: number;
+        /**
+         * When the prices were answered.
+         */
+        priced_at?: string;
+        /**
+         * At least one price may still change; the lines say which.
+         */
+        provisional?: boolean;
+        /**
+         * The sum of the line totals now, and the `subtotal` of the cart.
+         */
+        subtotal_after?: number;
+        /**
+         * The sum of the line totals as they stood before.
+         */
+        subtotal_before?: number;
+        /**
+         * The lines nobody can price. Empty when `complete`.
+         */
+        unpriced?: CartUnpricedLine[];
+    }
+
+    /**
+     * 
+     */
+    export type CartUnpricedLine = {
+        /**
+         * The line, as carts.items.get addresses it.
+         */
+        id?: string;
+        /**
+         * What the line reads as.
+         */
+        name?: string;
+        /**
+         * The catalogue product the line names, if it names one.
+         */
+        product_id?: string | null;
+        /**
+         * `custom_line`, `configured_line` or `no_article`: not an article of the catalogue. `unknown_article`: the catalogue knows it no longer. `no_tax_rate`: a price nobody can tax. `below_zero`: a price or a total under nought. Anything else is the prices app's own `on_request_reason`, as `not_priced` or `on_request_entry`.
+         */
+        reason?: string;
+        /**
+         * The article number on the line.
+         */
+        sku?: string | null;
+    }
+
+    /**
      * Only safe columns are updatable — status moves through the lifecycle routes.
      */
     export type CartUpdateRequest = {
@@ -13269,7 +13696,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         attribution?: CartAttribution;
         /**
-         * Move the cart to another sales channel.
+         * Move the cart to another sales channel. Not a buyer's app's to change (400).
          */
         channel_id?: string | null;
         /**
@@ -13277,7 +13704,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         currency?: string;
         /**
-         * The discounts the storefront evaluated for this cart with the promotions app, replacing the stored ones. An entry naming a voucher must name one the cart holds (400 `voucher_not_held`). The cart recomputes discount_total, tax_total and grand_total from them. Only on an active cart. `null` clears them.
+         * The discounts the storefront evaluated for this cart with the promotions app, replacing the stored ones. An entry naming a voucher must name one the cart holds (400 `voucher_not_held`). The cart recomputes discount_total, tax_total and grand_total from them. Only on an active cart. `null` clears them. Not a buyer's app's to send (400).
          */
         discount_lines?: { amount: number; detail?: string; label: string; promotion_id?: string; voucher_code?: string; voucher_id?: string }[] | null;
         /**
@@ -13289,15 +13716,15 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         name?: string;
         /**
-         * Set or correct the buyer's company. `null` clears it.
+         * Set or correct the buyer's company. `null` clears it. A buyer's app can only name the buyer's own, and `null` from one sets that.
          */
         organization_id?: string | null;
         /**
-         * The method shipping_total was quoted for.
+         * The method shipping_total was quoted for. Not a buyer's app's to send (400).
          */
         shipping_method?: string | null;
         /**
-         * Shipping for this cart as the shipping app quoted it, net. The cart recomputes its tax and total. Only on an active cart.
+         * Shipping for this cart as the shipping app quoted it, net. The cart recomputes its tax and total. Only on an active cart. Not a buyer's app's to send (400).
          */
         shipping_total?: number;
         /**
@@ -17829,6 +18256,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         deleted_by_id?: string | null;
         /**
+         * When the person closed their own account (POST /customers/my/account/close). They are deleted for good thirty days later at the latest, whatever the trash retention says. Null when the merchant deleted them, and cleared by a restore. Server-owned.
+         */
+        deletion_requested_at?: string | null;
+        /**
          * One of the things this person can sign in with, unique within the tenant where it is set. Changing it changes the platform login with it. It is OPTIONAL: B2B buyers without an address of their own are a routine case, and they sign in by username instead. Two people sharing one address is still not possible — a shared purchasing mailbox is one contact, not several.
          */
         email?: string | null;
@@ -18575,6 +19006,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The platform subject of whoever moved it to the trash. Kept beside the name so the person can be pseudonymised later without losing who acted. Null while it is live, and for the system.
          */
         deleted_by_id?: string | null;
+        /**
+         * When the person closed their own account (POST /customers/my/account/close). They are deleted for good thirty days later at the latest, whatever the trash retention says. Null when the merchant deleted them, and cleared by a restore. Server-owned.
+         */
+        deletion_requested_at?: string | null;
         /**
          * One of the things this person can sign in with, unique within the tenant where it is set. Changing it changes the platform login with it. It is OPTIONAL: B2B buyers without an address of their own are a routine case, and they sign in by username instead. Two people sharing one address is still not possible — a shared purchasing mailbox is one contact, not several.
          */
@@ -19492,6 +19927,18 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         click_id_kind?: string | null;
         /**
+         * When the visitor came from the ad. Kept only with consent.
+         */
+        clicked_at?: string | null;
+        /**
+         * The browser, where the shop passes it on. Kept only with consent.
+         */
+        client_user_agent?: string | null;
+        /**
+         * When the platform confirmed it had taken the conversion (Google Ads).
+         */
+        confirmed_at?: string | null;
+        /**
          * When the row was created. Written by the database.
          */
         created_at?: string;
@@ -19531,6 +19978,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * The order, as the orders app knows it.
          */
         order_id?: string | null;
+        /**
+         * The page they arrived on, without its parameters. Kept only with consent.
+         */
+        page_url?: string | null;
         /**
          * `meta`, `google_ads` or `linkedin`.
          */
@@ -19610,7 +20061,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         event?: ConversionRuleEvent;
         /**
-         * The conversion action or event name on the platform.
+         * The conversion on the platform: the conversion action id at Google Ads, the pixel id at Meta. Conversions of a rule without one wait.
          */
         external_conversion_ref?: string | null;
         /**
@@ -19660,7 +20111,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         event?: ConversionRulePatchEvent;
         /**
-         * The conversion action or event name on the platform.
+         * The conversion on the platform: the conversion action id at Google Ads, the pixel id at Meta. Conversions of a rule without one wait.
          */
         external_conversion_ref?: string | null;
         /**
@@ -19702,7 +20153,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         event: ConversionRuleWriteEvent;
         /**
-         * The conversion action or event name on the platform.
+         * The conversion on the platform: the conversion action id at Google Ads, the pixel id at Meta. Conversions of a rule without one wait.
          */
         external_conversion_ref?: string | null;
         /**
@@ -19721,6 +20172,16 @@ response carries no `tenant_id` (the listing envelope does) and no
          * `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
          */
         value_source?: ConversionRuleWriteValueSource;
+    }
+
+    /**
+     * 
+     */
+    export type ConversionTargets = {
+        /**
+         * 
+         */
+        items?: { id?: string; name?: string }[];
     }
 
     /**
@@ -20688,7 +21149,7 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         net_total?: number | null;
         /**
-         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; this app never looks it up, so a cart whose caller did not know it carries null.
+         * The buyer's company, as an organization of the customers app. Stored as the caller sent it on create, claim, import or update; a call acting for a contact that names none on create, claim or import gets the company the platform resolved for that contact. This app never looks it up, so any other cart whose caller did not know it carries null.
          */
         organization_id?: string | null;
         /**
@@ -21180,7 +21641,7 @@ response carries no `tenant_id` (the listing envelope does) and no
         /**
          * The page frame — everything a theme needs before it starts rendering blocks.
          */
-        page?: { bundle?: string; hostOptions?: object; id?: string; langcode?: string; meta?: object; route?: string | null; site?: 'shop' | 'sales-portal'; slug?: string | null; title?: string };
+        page?: { bundle?: string; hostOptions?: object; id?: string; langcode?: string; meta?: object; published_at?: string | null; route?: string | null; site?: 'shop' | 'sales-portal'; slug?: string | null; title?: string };
         /**
          * Who the page was resolved for (RAD-289): the audience codes and consent purposes the storefront passed, and how many blocks their visibility hid. Absent on an editor preview, which shows every block.
          */
@@ -21399,13 +21860,17 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         attempts?: number;
         /**
-         * 
+         * What its budget is booked at: `discounted` is the goods after their promotions, `with_charges` those and the charges the company pays on top. Null on one submitted before promotions were kept, which is booked at its list price.
          */
         budget_basis?: DirectOrderBudgetBasis;
         /**
-         * 
+         * The calculation of the orders app the order was placed from. Null where it was submitted without one.
          */
-        cart_id?: string;
+        calculation_id?: string | null;
+        /**
+         * The cart that was ordered. Null when the order was placed from the calculation of a quote.
+         */
+        cart_id?: string | null;
         /**
          * 
          */
@@ -21458,6 +21923,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * 
          */
         problem_code?: DirectOrderProblemCode;
+        /**
+         * Which purchase it is, as the orders app names it: made from what is ordered, so the same cart with something else in it is another purchase. Not to be taken apart. Among the requests that are neither declined nor cancelled there is one per purchase.
+         */
+        purchase_key?: string | null;
         /**
          * 
          */
@@ -22629,9 +23098,9 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         recipients: { address?: string; contact_id?: string }[];
         /**
-         * The code of the type the send is under.
+         * The code of the type the send is under. Required except on push.
          */
-        subscription_type: string;
+        subscription_type?: string;
     }
 
     /**
@@ -22647,13 +23116,17 @@ response carries no `tenant_id` (the listing envelope does) and no
          */
         counts?: { allowed?: number; refused?: number };
         /**
+         * On push only: whether the tenant has marketing by push switched on.
+         */
+        enabled?: boolean;
+        /**
          * One verdict per recipient, in order.
          */
-        items?: ({ address?: string | null; allowed?: boolean; contact_id?: string | null; legal_basis?: 'consent_doi' | 'consent_single' | 'existing_customer' | 'contract'; reason?: 'no_subscription' | 'pending' | 'lapsed' | 'withdrawn' | 'basis_not_allowed' | 'contract_basis' | 'erased' })[];
+        items?: ({ address?: string | null; allowed?: boolean; contact_id?: string | null; legal_basis?: 'consent_doi' | 'consent_single' | 'existing_customer' | 'contract'; reason?: 'no_subscription' | 'pending' | 'lapsed' | 'withdrawn' | 'basis_not_allowed' | 'contract_basis' | 'erased' | 'push_channel_disabled'; subscription_type?: string })[];
         /**
-         * The code asked about.
+         * The code asked about; null on push when none was named.
          */
-        subscription_type?: string;
+        subscription_type?: string | null;
     }
 
     /**
@@ -22918,6 +23391,10 @@ response carries no `tenant_id` (the listing envelope does) and no
          * Consent events stripped of personal fields.
          */
         events_anonymised?: number;
+        /**
+         * Only when the contact had a push consent: `withdrawn` when the sequencer's push consent register confirmed the withdrawal now, `pending` when the hourly job still sends it.
+         */
+        push_register?: EraseResponsePushRegister;
         /**
          * Subscriptions erased.
          */
@@ -29093,6 +29570,10 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         lapsed?: number;
         /**
+         * What went to the sequencer's push consent register.
+         */
+        push_register?: { failed?: number; has_more?: boolean; people?: number; reported?: number; unchanged?: number } | null;
+        /**
          * Suppressions written on retry.
          */
         suppressions_retried?: number;
@@ -34896,6 +35377,10 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         prices_include_tax?: boolean | null;
         /**
+         * Whether a shop that shows net prices also shows the price with the article's own tax on the product page. Display only: it changes neither `tax_basis` nor any amount. False unless configured.
+         */
+        show_price_with_tax?: boolean;
+        /**
          * Where the value came from. 'market' — configured on this market. 'tenant' — the market holds no value of its own and the tenant baseline answered. 'unset' — nothing is configured anywhere in this app, and the reader must fall through to the prices app's tax_inclusive_default.
          */
         source?: MarketPricingSource;
@@ -35419,6 +35904,10 @@ are no `created_at` / `updated_at` fields on this resource.
          * The market code the row was written in, taken from `x-revenexx-market`; '' is the shop as a whole.
          */
         market?: string;
+        /**
+         * Push only: whether the sequencer's push consent register holds a yes for this person, as it last confirmed. Null means a change waits to be reported; the hourly job sends it again until the register confirms it. Empty on other channels.
+         */
+        register_granted?: boolean | null;
         /**
          * When the latest sign-up for this address and type arrived.
          */
@@ -38120,7 +38609,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         id?: string;
         /**
-         * 
+         * What the line costs, net: its quantity at its unit price. A total written beside them is taken as far as the rounding of the unit price explains the difference, and not read otherwise.
          */
         line_total?: number;
         /**
@@ -38132,7 +38621,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         name?: string;
         /**
-         * 
+         * The number the line stands at on the request and on its order. A line added without one stands after the last. The orders app refuses two lines at one number, so lines that share one are told apart when the request is approved, unless a discount or a charge is put on that number.
          */
         position?: number;
         /**
@@ -38792,7 +39281,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         acknowledged_at?: string | null;
         /**
-         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
+         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown; an order also takes client_user_agent, the buyer's browser, and keeps it only beside a click id with `consent.ads`. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
          */
         attribution?: object | null;
         /**
@@ -38808,7 +39297,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         campaign_ref?: string | null;
         /**
-         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, and on every order cancelled before 3.10.0.
+         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, on one that broke off while a checkout placed it and was taken back (order.placement_failed in its history), and on every order cancelled before 3.10.0.
          */
         cancellation_kind?: OrderCancellationKind;
         /**
@@ -38843,6 +39332,22 @@ are no `created_at` / `updated_at` fields on this resource.
          * What installed apps CHARGED and this order books, NET (RAD-717): a copper or alloy surcharge on a line, an energy cost levy on the order, handed in as `charges` from the cart. The sum of the rows with source 'app', effect_kind 'surcharge' and metadata.direction 'add', each taxed at its own rate. Part of grand_total, never of subtotal, discount_total or a position's price. Zero when no app charged anything.
          */
         charge_total?: number;
+        /**
+         * What the order keeps of the calculation it was placed from, for an order whose figures this app worked out: which calculation, when they were looked up, whether one of them was provisional, which apps they came from, the promotions the order spent, and on an order out of a quote the positions it is about. Null on every order whose caller handed the figures in.
+         */
+        checkout?: ({ approval_reason?: 'permission' | 'value_threshold'; calculation_id?: string; dropped?: ({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[]; market?: string | null; priced_at?: string; promotions?: OrderCheckoutUse[]; provisional?: boolean; quote_item_ids?: string[]; threshold?: number }) | null;
+        /**
+         * What the purchase was ordered under, for an order placed from a calculation this app worked out (POST /orders/checkout, or POST /orders/place with an order it prepared): the cart it came from with a fingerprint of what was in it, or the quote with a fingerprint of the accepted positions. Unique per tenant, which is what turns one state of a cart into one order however often the call is repeated. Null on every order placed another way, and on one whose placement broke off and was taken back.
+         */
+        checkout_key?: string | null;
+        /**
+         * What is still to be done about an order that was placed from a calculation (vocabulary checkout-steps). 'writing' = its rows are being written: it is no order yet, and until it is one the row is cancelled and names neither buyer nor cart. 'announcing' = it is an order, and order.placed or order.requested is about to go out. 'undoing' = it broke off and became no order; what it took off is given back. 'releasing' = it was rejected or cancelled, and the same happens. Null once nothing is left to do, which is the ordinary case, and on every order placed another way.
+         */
+        checkout_step?: OrderCheckoutStep;
+        /**
+         * Since when checkout_step is what it is, by the clock on the wall. Whoever began a step is at it for some seconds; after a minute the next call that comes across the order finishes it. Null with checkout_step.
+         */
+        checkout_step_at?: string | null;
         /**
          * When the order was closed — by a full shipment, by payment or by hand, depending on the tenant's auto_complete_on. Null until then.
          */
@@ -39194,7 +39699,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         acknowledged_at?: string | null;
         /**
-         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
+         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown; an order also takes client_user_agent, the buyer's browser, and keeps it only beside a click id with `consent.ads`. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
          */
         attribution?: object | null;
         /**
@@ -39214,7 +39719,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         cancellation?: OrderCancellationSummary;
         /**
-         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, and on every order cancelled before 3.10.0.
+         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, on one that broke off while a checkout placed it and was taken back (order.placement_failed in its history), and on every order cancelled before 3.10.0.
          */
         cancellation_kind?: OrderCancellationKind;
         /**
@@ -39249,6 +39754,22 @@ are no `created_at` / `updated_at` fields on this resource.
          * What installed apps CHARGED and this order books, NET (RAD-717): a copper or alloy surcharge on a line, an energy cost levy on the order, handed in as `charges` from the cart. The sum of the rows with source 'app', effect_kind 'surcharge' and metadata.direction 'add', each taxed at its own rate. Part of grand_total, never of subtotal, discount_total or a position's price. Zero when no app charged anything.
          */
         charge_total?: number;
+        /**
+         * What the order keeps of the calculation it was placed from, for an order whose figures this app worked out: which calculation, when they were looked up, whether one of them was provisional, which apps they came from, the promotions the order spent, and on an order out of a quote the positions it is about. Null on every order whose caller handed the figures in.
+         */
+        checkout?: ({ approval_reason?: 'permission' | 'value_threshold'; calculation_id?: string; dropped?: ({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[]; market?: string | null; priced_at?: string; promotions?: OrderCheckoutUse[]; provisional?: boolean; quote_item_ids?: string[]; threshold?: number }) | null;
+        /**
+         * What the purchase was ordered under, for an order placed from a calculation this app worked out (POST /orders/checkout, or POST /orders/place with an order it prepared): the cart it came from with a fingerprint of what was in it, or the quote with a fingerprint of the accepted positions. Unique per tenant, which is what turns one state of a cart into one order however often the call is repeated. Null on every order placed another way, and on one whose placement broke off and was taken back.
+         */
+        checkout_key?: string | null;
+        /**
+         * What is still to be done about an order that was placed from a calculation (vocabulary checkout-steps). 'writing' = its rows are being written: it is no order yet, and until it is one the row is cancelled and names neither buyer nor cart. 'announcing' = it is an order, and order.placed or order.requested is about to go out. 'undoing' = it broke off and became no order; what it took off is given back. 'releasing' = it was rejected or cancelled, and the same happens. Null once nothing is left to do, which is the ordinary case, and on every order placed another way.
+         */
+        checkout_step?: OrderCheckoutStep;
+        /**
+         * Since when checkout_step is what it is, by the clock on the wall. Whoever began a step is at it for some seconds; after a minute the next call that comes across the order finishes it. Null with checkout_step.
+         */
+        checkout_step_at?: string | null;
         /**
          * When the order was closed — by a full shipment, by payment or by hand, depending on the tenant's auto_complete_on. Null until then.
          */
@@ -39495,6 +40016,974 @@ are no `created_at` / `updated_at` fields on this resource.
          * Per unit of the line, when the provider stated it. Kept for the documents.
          */
         unit_amount?: number | null;
+    }
+
+    /**
+     * One reason the shop does not take this purchase as it is.
+     */
+    export type OrderCheckoutBlock = {
+        /**
+         * What keeps it from being ordered. 'unorderable_position': a position nobody can order, in a shop that takes no such order. 'nothing_orderable': no position can be ordered. 'provisional_price': a figure is a stand-in or a charge is missing, and this shop takes no such order. 'too_many_positions': more than one order holds. 'no_shipping_method', 'no_payment_method': none serves it. 'permission_denied': this account may neither order nor request one.
+         */
+        code?: OrderCheckoutBlockCode;
+        /**
+         * How many positions one order may hold. Only with 'too_many_positions'.
+         */
+        max?: number;
+        /**
+         * The same in a sentence.
+         */
+        message?: string;
+        /**
+         * The positions it is about. Only with 'unorderable_position'.
+         */
+        positions?: number[];
+    }
+
+    /**
+     * What is being bought and how: exactly one of cart_id, quote_id and calculation_id, and what the buyer has chosen so far. Everything but the purchase may be missing, and the calculation then says what is still open. A price, a tax, a discount, a fee or a total anywhere in the body is refused with 400 'amount_not_accepted' and the name of the field: the figures are this app's to look up.
+     */
+    export type OrderCheckoutCalculateRequest = {
+        /**
+         * Where the invoice goes. Omitted, it is the shipping address.
+         */
+        billing_address?: ({ address_line1?: string | null; address_line2?: string | null; address_line3?: string | null; administrative_area_code?: string | null; administrative_area_name?: string | null; care_of?: string | null; country_code?: string; delivery_point_id?: string | null; delivery_point_type?: string | null; dependent_locality?: string | null; email?: string | null; formatted?: string[] | null; house_number?: string | null; house_number_addition?: string | null; language_code?: string | null; latin?: object | null; locality?: string | null; organization_name?: string | null; phone?: string | null; postal_code?: string | null; recipient_name?: string | null; script?: string | null; sorting_code?: string | null; source_address_id?: string | null; street_name?: string | null; validated_at?: string | null; validation_source?: string | null; validation_status?: string | null }) | null;
+        /**
+         * An earlier calculation, to have the same purchase worked out again with the same choices, for instance once the calculation has run out. Nothing else may stand beside it.
+         */
+        calculation_id?: string | null;
+        /**
+         * The cart to work out. On a buyer's own call it has to be theirs.
+         */
+        cart_id?: string | null;
+        /**
+         * How it is paid. Only the method: its fee is the payments app's answer.
+         */
+        payment?: ({ method?: string | null }) | null;
+        /**
+         * An accepted quote, or the accepted part of one that has not become an order yet. Its prices, freight and addresses were agreed and are not worked out again.
+         */
+        quote_id?: string | null;
+        /**
+         * The calendar day the buyer would like the goods, 'YYYY-MM-DD'. A wish, carried onto the order and judged by nobody here.
+         */
+        requested_delivery_date?: string | null;
+        /**
+         * How it is shipped. Only the method: what it costs is the shipping app's answer.
+         */
+        shipping?: ({ method?: string | null }) | null;
+        /**
+         * Where the goods go. Its country decides the freight, so without it the calculation lists no shipping method and names the address as open.
+         */
+        shipping_address?: ({ address_line1?: string | null; address_line2?: string | null; address_line3?: string | null; administrative_area_code?: string | null; administrative_area_name?: string | null; care_of?: string | null; country_code?: string; delivery_point_id?: string | null; delivery_point_type?: string | null; dependent_locality?: string | null; email?: string | null; formatted?: string[] | null; house_number?: string | null; house_number_addition?: string | null; language_code?: string | null; latin?: object | null; locality?: string | null; organization_name?: string | null; phone?: string | null; postal_code?: string | null; recipient_name?: string | null; script?: string | null; sorting_code?: string | null; source_address_id?: string | null; street_name?: string | null; validated_at?: string | null; validation_source?: string | null; validation_status?: string | null }) | null;
+        /**
+         * The voucher codes to try, at most 20. Omitted, the codes stored on the cart count; an empty list tries none. A code that does not work is no error: the calculation names it in rejected_codes.
+         */
+        voucher_codes?: string[] | null;
+    }
+
+    /**
+     * What a purchase costs, worked out by this app, and what is still missing to order it. Every amount is NET unless it says otherwise. The order placed from it carries the same figures.
+     */
+    export type OrderCheckoutCalculation = {
+        /**
+         * Whether the order is going to wait for somebody's approval, decided for the person who asks.
+         */
+        approval?: { reason?: ('permission' | 'value_threshold') | null; required?: boolean };
+        /**
+         * The contact this answer is for: 'approval', 'place_with' and a missing permission among 'blocks' are about them. Null for the shop's own systems, which need no approval. An app that asks on behalf of a buyer and reads null here was answered as itself.
+         */
+        asked_by?: string | null;
+        /**
+         * Where the invoice goes: the shipping address unless another one was named.
+         */
+        billing_address?: ({ address_line1?: string | null; address_line2?: string | null; address_line3?: string | null; administrative_area_code?: string | null; administrative_area_name?: string | null; care_of?: string | null; country_code?: string; delivery_point_id?: string | null; delivery_point_type?: string | null; dependent_locality?: string | null; email?: string | null; formatted?: string[] | null; house_number?: string | null; house_number_addition?: string | null; language_code?: string | null; latin?: object | null; locality?: string | null; organization_name?: string | null; phone?: string | null; postal_code?: string | null; recipient_name?: string | null; script?: string | null; sorting_code?: string | null; source_address_id?: string | null; street_name?: string | null; validated_at?: string | null; validation_source?: string | null; validation_status?: string | null }) | null;
+        /**
+         * What keeps the purchase from being ordered, whatever the buyer still chooses. Empty when nothing does.
+         */
+        blocks?: OrderCheckoutBlock[];
+        /**
+         * Who buys, as the order will name them. Null while the customers app does not answer; the order then asks again.
+         */
+        buyer?: { email?: string; name?: string } | null;
+        /**
+         * The cart it is about, or null.
+         */
+        cart_id?: string | null;
+        /**
+         * What installed apps charge and somebody else books, the ERP for instance. Part of no total: show it beside the total.
+         */
+        charge_shown_total?: number;
+        /**
+         * What installed apps charge and this shop books.
+         */
+        charge_total?: number;
+        /**
+         * What installed apps charge: a copper surcharge on a line, a levy on the order. One the ERP adds itself is stated and part of no total here.
+         */
+        charges?: OrderCheckoutCharge[];
+        /**
+         * The buyer it was worked out for.
+         */
+        contact_id?: string;
+        /**
+         * ISO 4217 code of every amount in the calculation.
+         */
+        currency?: string;
+        /**
+         * Everything promotions took off: the goods, the freight and the payment fee.
+         */
+        discount_total?: number;
+        /**
+         * What promotions take off, step by step, in the shape the order takes it in.
+         */
+        discounts?: OrderCheckoutDiscount[];
+        /**
+         * What is NOT going to be ordered, in a shop that leaves out positions nobody can order. Empty everywhere else.
+         */
+        dropped?: ({ cart_item_id?: string | null; name?: string | null; position?: number; sku?: string | null })[];
+        /**
+         * What the buyer owes, tax included. This is the total they agree to.
+         */
+        grand_total?: number;
+        /**
+         * The calculation. POST /orders/checkout takes it instead of figures.
+         */
+        id?: string;
+        /**
+         * What is going to be ordered, position by position.
+         */
+        items?: OrderCheckoutItem[];
+        /**
+         * The market of the shop it was worked out in, in the shop's own spelling: the one the call named, or the default one. Prices, stock, freight and the shop's rules are this market's, and every later call about the calculation happens in it whatever it names itself. Null in a shop without markets.
+         */
+        market?: string | null;
+        /**
+         * What the buyer should know before they order.
+         */
+        notes?: OrderCheckoutNote[];
+        /**
+         * What has to be chosen before it can be ordered. Empty when nothing is missing.
+         */
+        open?: ('shipping_address' | 'shipping_method' | 'payment_method')[];
+        /**
+         * The order that was placed from it. Null until then.
+         */
+        order_id?: string | null;
+        /**
+         * The company they buy for.
+         */
+        organization_id?: string | null;
+        /**
+         * The chosen payment method and its fee. Null while none is chosen.
+         */
+        payment?: { fee?: number; fee_tax_rate?: number; method?: string } | null;
+        /**
+         * The payment fee that is owed, after a promotion reduced it.
+         */
+        payment_fee_amount?: number;
+        /**
+         * The ways to pay for it. Null while there is no address. Empty in a shop without a payments app.
+         */
+        payment_methods?: OrderCheckoutPaymentMethod[];
+        /**
+         * Which app takes the order: 'orders' = POST /orders/checkout, 'procurement' = the shop checks approvals and budgets there, and POST /orders/checkout answers a buyer 403 'use_procurement'.
+         */
+        place_with?: OrderCheckoutPlaceWith;
+        /**
+         * When the figures were looked up.
+         */
+        priced_at?: string;
+        /**
+         * Whether the total may still change, because a system behind it did not answer: a price is a stand-in, or a charge is missing. Whether such a calculation can be ordered from is the setting order_at_provisional_price; when it can, say so beside the total.
+         */
+        provisional?: boolean;
+        /**
+         * The accepted quote it is about, or null.
+         */
+        quote_id?: string | null;
+        /**
+         * The codes that did not work.
+         */
+        rejected_codes?: { code?: string; reason?: string }[];
+        /**
+         * The day the buyer would like the goods.
+         */
+        requested_delivery_date?: string | null;
+        /**
+         * The chosen shipping method and its price. Null while none is chosen. In a calculation about a quote it is the freight that was agreed, with the method 'quote'.
+         */
+        shipping?: { method?: string; price?: number; tax_rate?: number } | null;
+        /**
+         * Where the goods go. Null while the buyer has named no address.
+         */
+        shipping_address?: ({ address_line1?: string | null; address_line2?: string | null; address_line3?: string | null; administrative_area_code?: string | null; administrative_area_name?: string | null; care_of?: string | null; country_code?: string; delivery_point_id?: string | null; delivery_point_type?: string | null; dependent_locality?: string | null; email?: string | null; formatted?: string[] | null; house_number?: string | null; house_number_addition?: string | null; language_code?: string | null; latin?: object | null; locality?: string | null; organization_name?: string | null; phone?: string | null; postal_code?: string | null; recipient_name?: string | null; script?: string | null; sorting_code?: string | null; source_address_id?: string | null; street_name?: string | null; validated_at?: string | null; validation_source?: string | null; validation_status?: string | null }) | null;
+        /**
+         * The ways to ship it. Null while there is no address to ship to. Empty in a calculation about a quote, and in a shop without a shipping app.
+         */
+        shipping_methods?: OrderCheckoutShippingMethod[];
+        /**
+         * The freight before a promotion reduced it.
+         */
+        shipping_total?: number;
+        /**
+         * Which app each kind of figure came from: one of the platform's, or by its name the one this shop put in its place. Null where the shop has no such app, or nothing was asked.
+         */
+        sources?: { availability?: string | null; charges?: string[]; charges_complete?: boolean; payment?: string | null; prices?: string; promotions?: string | null; shipping?: string | null };
+        /**
+         * All positions before any discount.
+         */
+        subtotal?: number;
+        /**
+         * What promotions added.
+         */
+        surcharge_total?: number;
+        /**
+         * What promotions add, one entry per tax rate.
+         */
+        surcharges?: OrderCheckoutSurcharge[];
+        /**
+         * All tax in the calculation.
+         */
+        tax_total?: number;
+        /**
+         * The tax per rate, highest rate first. Adds up to tax_total.
+         */
+        taxes?: { net?: number; tax?: number; tax_rate?: number }[];
+        /**
+         * Until when the purchase can be ordered from exactly this calculation. After that it is worked out again while ordering, and the order goes through when the total and the goods are still the same.
+         */
+        valid_until?: string;
+        /**
+         * The codes that were tried.
+         */
+        voucher_codes?: string[];
+    }
+
+    /**
+     * One charge an installed app computed for this purchase, as the cart carries it.
+     */
+    export type OrderCheckoutCharge = {
+        /**
+         * The charge, NET, in the order currency: the whole charge for the line or the order, not per unit. Zero stores nothing.
+         */
+        amount: number;
+        /**
+         * What the provider computed it from (rate, weight, factor…), kept with the step so the figure can be defended after its inputs moved.
+         */
+        basis?: object | null;
+        /**
+         * 'booked' (default) adds it to the order; 'shown' states it only.
+         */
+        booking?: OrderCheckoutChargeBooking;
+        /**
+         * The kind of charge, as the provider named it and the merchant configured it.
+         */
+        code: string;
+        /**
+         * How the merchant shows it: 'included' in the line price, 'own_line' as a line of its own, 'note' as a remark. Defaults to 'own_line'. Recorded for the documents; it changes no figure.
+         */
+        display?: OrderCheckoutChargeDisplay;
+        /**
+         * The ERP computes this charge itself: stated on the order, never booked here, and marked for the ERP export. Defaults to false.
+         */
+        erp_calculates?: boolean;
+        /**
+         * What the buyer was shown, as one text or by locale. Frozen on the step; the German text, else the first, is its promotion_name.
+         */
+        label: string | Record<string, string>;
+        /**
+         * The position a line charge belongs to, by its 1-based place in 'items', as for a discount. Required for scope 'line'. A charge naming a line that was dropped or is not there is not stored and adds nothing.
+         */
+        line_position?: number | null;
+        /**
+         * The app that computed the charge, by its slug.
+         */
+        provider: string;
+        /**
+         * 'line' belongs to the position in line_position; 'order' to the order as a whole. Defaults to 'line'.
+         */
+        scope?: OrderCheckoutChargeScope;
+        /**
+         * The rate the charge is taxed at, a percentage. Required: missing is a 422, outside 0–100 a 400.
+         */
+        tax_rate: number;
+        /**
+         * Per unit of the line, when the provider stated it. Kept for the documents.
+         */
+        unit_amount?: number | null;
+    }
+
+    /**
+     * One step a promotion took on this purchase.
+     */
+    export type OrderCheckoutDiscount = {
+        /**
+         * What this step took off, in the order currency — or, on a surcharge row (effect_kind 'surcharge', metadata.direction 'add'), what it ADDED. The amounts of the rows that took off sum to the order's discount_total; those of the promotion surcharge rows (source 'promotion') to surcharge_total; those of the app charge rows (source 'app') to charge_total where metadata.direction is 'add' and to charge_shown_total where it is 'none'. None of the surcharge or charge rows is part of discount_total. Summing every row gives none of these. Below zero is a 400.
+         */
+        amount: number;
+        /**
+         * What was reduced: 'item' a position, 'shipping' the delivery charge, 'payment_fee' the payment surcharge. A surcharge row (effect_kind 'surcharge', metadata.direction 'add') reduced nothing and carries 'item' only because the column needs a value: it was added to the goods. Defaults to 'item'.
+         */
+        applies_to?: OrderDiscountTarget;
+        /**
+         * What kind of effect this was, mirroring the promotions app's own vocabulary: a discount, a free item, a surcharge, a bundle, or a custom effect a tenant defined. 'surcharge' with metadata.direction 'add' is a row a promotion ADDED (RAD-706, from `surcharges` on the placement): its amount raises tax_total and grand_total and counts toward surcharge_total, never toward discount_total. 'surcharge' with source 'app' is a charge an installed app computed (RAD-717): with metadata.direction 'add' it is booked and counts toward charge_total; with metadata.direction 'none' it is stated only (shown, or calculated by the ERP) and counts toward charge_shown_total and no other total. Every other row took money off. Since 3.35.0 a placement refuses 'surcharge' among the discounts (422 surcharge_in_discounts), so only an order placed before it can carry a 'surcharge' row without the marker — that one was taken off. Defaults to 'discount'. 'surcharge' is refused here with 422 'surcharge_in_discounts': a promotion's surcharge is added, and travels in 'surcharges'.
+         */
+        effect_kind?: OrderDiscountEffectKind;
+        /**
+         * The position this discount reduces, by its 1-based place in 'items' — never by the line's own 'position' number. Required for applies_to 'item' with placement 'line', unless 'shares' names the positions. One naming a line that is not there takes nothing off.
+         */
+        line_position?: number | null;
+        /**
+         * The percentage THIS step applied, when it was a percentage — not the effective rate on the position, which is the position's own discount_percent. Null for an absolute amount.
+         */
+        percent?: number | null;
+        /**
+         * Where the merchant configured the discount to land. 'line' reduces the named position; 'head' is spread across the positions in proportion to what is left of each, which is how a voucher stays correct in a cart with several tax rates; 'line_item' leaves the positions whole and becomes a position of its own — one per tax rate, because a single discount line in a cart holding 19 % and 7 % is wrong at either. A promotion surcharge row (source 'promotion', metadata.direction 'add') is always 'head' and is spread over nothing: it is added to the order as a whole. An app charge row (source 'app') is 'line' with order_item_id when it was charged on one position, 'head' when on the order; neither changes a position's price. Defaults to 'line'; a 'line' discount on a position names it with line_position.
+         */
+        placement?: OrderDiscountPlacement;
+        /**
+         * The promotion in the promotions app that granted this — its id, a UUID, never its name or code. Required on a placement: everything that reaches an order this way is a promotion's effect.
+         */
+        promotion_id: string;
+        /**
+         * What the promotion was called when it applied, frozen. Renaming it later does not rewrite this order.
+         */
+        promotion_name: string;
+        /**
+         * The order in which the steps were applied, from 1. It is not decoration: a percentage acts on what is LEFT, so replaying the chain out of order gives a different answer. Defaults to the place in this array.
+         */
+        sequence?: number | null;
+        /**
+         * How the discount falls on the positions, where the caller knows it: a promotion that reduced three lines out of forty says which three. Each share is taken off its own position, taxed at that position's rate and given back with it. Together they have to come to 'amount' (400 invalid_discount otherwise), only with applies_to 'item' and placement 'line' or 'head', and never beside line_position. Omitted, this app splits a head discount over the order itself.
+         */
+        shares?: { amount: number; line_position: number }[] | null;
+        /**
+         * How the promotion expressed itself: a 'percentage' of the base, an absolute 'amount', or a 'fixed_price' the position was set to. Null when the effect has no value of its own.
+         */
+        value_type?: OrderDiscountValueType;
+        /**
+         * The code the buyer entered, when a voucher was what triggered this. Null for an automatic promotion.
+         */
+        voucher_code?: string | null;
+    }
+
+    /**
+     * One position as it is going to stand on the order, with the price it is ordered at.
+     */
+    export type OrderCheckoutItem = {
+        /**
+         * The cart line it came from. Null in a calculation about a quote.
+         */
+        cart_item_id?: string | null;
+        /**
+         * Why compare_unit_price is higher: 'promotion' (a promotion price applied), 'customer_price' (the buyer's own price, compared with a guest's) or 'rrp' (the manufacturer's recommended retail price). Set exactly when compare_unit_price is; null otherwise. Published as GET /orders/vocabularies/compare-reasons.
+         */
+        compare_reason?: OrderItemCompareReason;
+        /**
+         * The higher price shown beside unit_price when the order was placed — the price without the promotion, a guest's price or the manufacturer's recommendation, as compare_reason says. Per unit, on the same basis as unit_price, FROZEN at place-time like it and never recomputed. The placing caller copies it out of the same prices answer unit_price came from; one at or below unit_price is kept as none. Null when the line showed no compare price. It is what the savings read reckons from.
+         */
+        compare_unit_price?: number | null;
+        /**
+         * What promotions took off this position, summed. `line_total` stays the undiscounted figure beside it, so an ERP that recomputes finds the original price where it has always been. Zero when nothing applied. The components behind it — which promotion, in what order, on what base — are answered with the order.
+         */
+        discount_amount?: number;
+        /**
+         * What the position costs before any discount, NET: quantity × unit_price, or the figure the price authority rounded it to where the price has more digits than a unit price keeps. The order's subtotal is the sum of these.
+         */
+        line_total?: number;
+        /**
+         * line_total less discount_amount: what this position is actually owed, and what its tax is computed on. Named this rather than "net" because net already means "excluding VAT" here and the two would be confused. A discount placed as a position of its own carries a NEGATIVE value here, so adding this column over all positions gives the order's goods total.
+         */
+        line_total_discounted?: number;
+        /**
+         * The article name as it stood at place-time, frozen. Falls back to the sku when the caller sent none — a position always reads as something.
+         */
+        name?: string;
+        /**
+         * The position's place, counted from 1. Discounts and charges name it by this number.
+         */
+        position?: number;
+        /**
+         * Where the price is from: 'prices' = looked up just now, 'agreed' = the shop had agreed it with the buyer when the line went into the cart, 'quote' = the accepted quote.
+         */
+        price_source?: OrderCheckoutPriceSource;
+        /**
+         * The catalog product this line was taken from (the products app). Null on a custom line, and it stays a reference — the position keeps working after the product is retired.
+         */
+        product_id?: string | null;
+        /**
+         * Whether the price is a stand-in, because the system that prices the article did not answer.
+         */
+        provisional?: boolean;
+        /**
+         * How much was ORDERED, in `unit`. Three decimal places, so 2.5 m of cable is a real order line. Never changed afterwards — cancelling or returning writes the quantity_* columns instead, which is what keeps the order a truthful record of what was asked for.
+         */
+        quantity?: number;
+        /**
+         * The quote position it came from. Null in a calculation about a cart.
+         */
+        quote_item_id?: string | null;
+        /**
+         * The article number as it stood at place-time, frozen with the rest of the line. The value an ERP and a warehouse both join on, and the one field a picker reads. Null only on a line that never had one.
+         */
+        sku?: string | null;
+        /**
+         * What the stock app says about the position. Null for a line that is no article, and in a shop without a stock app.
+         */
+        stock?: ({ availability_code?: string | null; available?: number | null; expected_at?: string | null; orderable?: boolean; reason?: ('quantity' | 'state') | null }) | null;
+        /**
+         * Tax on this line in `currency`, always COMPUTED here: line_total_discounted × tax_rate/100 — the money actually owed, not the list price. A caller cannot set it; a value sent at placement is not read.
+         */
+        tax_amount?: number;
+        /**
+         * Tax percentage for this line, as a number from 0 to 100 (19 means 19 %). Frozen at place-time with everything else.
+         */
+        tax_rate?: number;
+        /**
+         * What kind of line this is: 'product' is a catalog article, 'configuration' a configured one carrying its configuration, 'custom' a line typed by hand that no catalog knows.
+         */
+        type?: OrderItemType;
+        /**
+         * The unit the quantity is counted in — piece, metre, kilogram, package. Free text as the catalog carries it; this app does no conversion.
+         */
+        unit?: string | null;
+        /**
+         * NET price per unit, FROZEN at place-time, never below zero. A later price change in the catalog does not reach this order. It is the placing caller's figure — this app reads no price list, so the server-side orchestrator that places the order (a storefront BFF, procurement, a quote) is what stands behind it.
+         */
+        unit_price?: number;
+    }
+
+    /**
+     * Something the buyer should know that does not keep them from ordering.
+     */
+    export type OrderCheckoutNote = {
+        /**
+         * 'charges_incomplete': an app that adds a charge did not answer, and its charge is missing, which makes the calculation provisional. 'promotion_notice': a promotion has something to say, usually how much is missing for it. 'free_article_missing': a promotion gives an article away, and it is not among the goods; it has to be put into the cart. 'shipping_on_request': the freight is priced by hand. 'quote_without_shipping': the quote names no freight. 'ordered_before': an order came out of this cart already and what it holds is still in it; show it, or the goods are delivered twice.
+         */
+        code?: OrderCheckoutNoteCode;
+        /**
+         * The sentence to show. For a promotion notice it is the merchant's own.
+         */
+        message?: string;
+    }
+
+    /**
+     * One way this buyer can pay for this purchase.
+     */
+    export type OrderCheckoutPaymentMethod = {
+        /**
+         * What a client needs to run the payment after the order, as the payments app states it. Null for a method that needs nothing.
+         */
+        checkout?: object | null;
+        /**
+         * What `payment.method` names to choose it.
+         */
+        code?: string;
+        /**
+         * ISO 4217 code of the fee.
+         */
+        currency?: string;
+        /**
+         * What the merchant says about it.
+         */
+        description?: string | null;
+        /**
+         * The same per locale.
+         */
+        descriptions?: Record<string, string> | null;
+        /**
+         * What the method costs, NET. Zero for most.
+         */
+        fee?: number;
+        /**
+         * How it works, in the words of the payments app: settled by the shop itself or by a payment provider.
+         */
+        kind?: string | null;
+        /**
+         * The name per locale. Null when the merchant wrote none.
+         */
+        labels?: Record<string, string> | null;
+        /**
+         * The name to show where no locale fits.
+         */
+        name?: string;
+        /**
+         * The payment provider behind it, where there is one.
+         */
+        provider?: string | null;
+        /**
+         * What the fee is taxed at, a percentage.
+         */
+        tax_rate?: number | null;
+    }
+
+    /**
+     * The order as POST /orders/place answers it, with the calculation it was placed from and what is still to be done.
+     */
+    export type OrderCheckoutPlaced = {
+        /**
+         * When the fulfilling system took the order over. Written once. While it is null the order can still be modified here; afterwards modification goes through that system, unless the tenant sets allow_modification_after_acknowledge.
+         */
+        acknowledged_at?: string | null;
+        /**
+         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown; an order also takes client_user_agent, the buyer's browser, and keeps it only beside a click id with `consent.ads`. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
+         */
+        attribution?: object | null;
+        /**
+         * The invoice address, FROZEN at place-time with `formatted`, the lines it prints as, and the `source_address_id` the caller copied it from. Held to the platform address type on every write (400 naming the field otherwise); the old flat shape (street, zip, city, country) and the storefront's camelCase one are accepted and stored as the type. A read also answers the old flat keys beside the type, derived and never stored, until every client has moved. Changing the customer's address afterwards does not change what this order was billed to.
+         */
+        billing_address?: ({ address_line1?: string | null; address_line2?: string | null; address_line3?: string | null; administrative_area_code?: string | null; administrative_area_name?: string | null; care_of?: string | null; country_code?: string; delivery_point_id?: string | null; delivery_point_type?: string | null; dependent_locality?: string | null; email?: string | null; formatted?: string[] | null; house_number?: string | null; house_number_addition?: string | null; language_code?: string | null; latin?: object | null; locality?: string | null; organization_name?: string | null; phone?: string | null; postal_code?: string | null; recipient_name?: string | null; script?: string | null; sorting_code?: string | null; source_address_id?: string | null; street_name?: string | null; validated_at?: string | null; validation_source?: string | null; validation_status?: string | null }) | null;
+        /**
+         * The ordering party as it was at place-time, FROZEN: a copy, not a reference, so the order still reads correctly after the customer record is renamed, merged or deleted. The caller decides what goes in; this app stores it and reads nothing out of it.
+         */
+        buyer?: { company?: string; contact_id?: string; customer_number?: string; email?: string; name?: string; organization_id?: string; phone?: string } | null;
+        /**
+         * Only on an order placed from a calculation this app worked out: the calculation. Not always the one that was named. Where that one had run out, it is the one that came to the same total.
+         */
+        calculation_id?: string;
+        /**
+         * `attribution.campaign_ref` — the campaign in the campaigns app — copied into a column of its own at placement so the order list can filter by it.
+         */
+        campaign_ref?: string | null;
+        /**
+         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, on one that broke off while a checkout placed it and was taken back (order.placement_failed in its history), and on every order cancelled before 3.10.0.
+         */
+        cancellation_kind?: OrderCancellationKind;
+        /**
+         * Why, as given with the cancellation or the rejection. Always set on a rejection. Null where cancellation_kind is.
+         */
+        cancellation_reason?: string | null;
+        /**
+         * When the order was cancelled, whether by a full cancel or by the last open quantity being cancelled position by position. Null otherwise.
+         */
+        cancelled_at?: string | null;
+        /**
+         * Who ended it, as order_cancellations.cancelled_by says: on a rejection the platform's word (the approver's contact id, the operator's user id, or null for a system), on a cancellation the buyer's contact id on a buyer's own call and the caller's free text otherwise. Null where cancellation_kind is.
+         */
+        cancelled_by?: string | null;
+        /**
+         * The cart this order was placed from, when a storefront handed one over. A reference across an app boundary (the carts app), not a foreign key — nothing here checks that it resolves. Null for an order an integration or an operator created.
+         */
+        cart_id?: string | null;
+        /**
+         * The sales channel the order arrived through — webshop, app, phone desk, EDI. Null when the caller named none.
+         */
+        channel_id?: string | null;
+        /**
+         * App charges this order STATES and does not book, NET: those the merchant set to be shown only, and those the ERP calculates itself (metadata.charge.erp_calculates). Rows with metadata.direction 'none'. Part of no total — an ERP export that adds it would bill it twice.
+         */
+        charge_shown_total?: number;
+        /**
+         * Tax on the booked app charges, each at the rate its row carries. Part of tax_total, and stored separately so the charges can be stated on their own lines of an invoice or an export.
+         */
+        charge_tax_amount?: number;
+        /**
+         * What installed apps CHARGED and this order books, NET (RAD-717): a copper or alloy surcharge on a line, an energy cost levy on the order, handed in as `charges` from the cart. The sum of the rows with source 'app', effect_kind 'surcharge' and metadata.direction 'add', each taxed at its own rate. Part of grand_total, never of subtotal, discount_total or a position's price. Zero when no app charged anything.
+         */
+        charge_total?: number;
+        /**
+         * What the order keeps of the calculation it was placed from, for an order whose figures this app worked out: which calculation, when they were looked up, whether one of them was provisional, which apps they came from, the promotions the order spent, and on an order out of a quote the positions it is about. Null on every order whose caller handed the figures in.
+         */
+        checkout?: ({ approval_reason?: 'permission' | 'value_threshold'; calculation_id?: string; dropped?: ({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[]; market?: string | null; priced_at?: string; promotions?: OrderCheckoutUse[]; provisional?: boolean; quote_item_ids?: string[]; threshold?: number }) | null;
+        /**
+         * What the purchase was ordered under, for an order placed from a calculation this app worked out (POST /orders/checkout, or POST /orders/place with an order it prepared): the cart it came from with a fingerprint of what was in it, or the quote with a fingerprint of the accepted positions. Unique per tenant, which is what turns one state of a cart into one order however often the call is repeated. Null on every order placed another way, and on one whose placement broke off and was taken back.
+         */
+        checkout_key?: string | null;
+        /**
+         * What is still to be done about an order that was placed from a calculation (vocabulary checkout-steps). 'writing' = its rows are being written: it is no order yet, and until it is one the row is cancelled and names neither buyer nor cart. 'announcing' = it is an order, and order.placed or order.requested is about to go out. 'undoing' = it broke off and became no order; what it took off is given back. 'releasing' = it was rejected or cancelled, and the same happens. Null once nothing is left to do, which is the ordinary case, and on every order placed another way.
+         */
+        checkout_step?: OrderCheckoutStep;
+        /**
+         * Since when checkout_step is what it is, by the clock on the wall. Whoever began a step is at it for some seconds; after a minute the next call that comes across the order finishes it. Null with checkout_step.
+         */
+        checkout_step_at?: string | null;
+        /**
+         * When the order was closed — by a full shipment, by payment or by hand, depending on the tenant's auto_complete_on. Null until then.
+         */
+        completed_at?: string | null;
+        /**
+         * The PERSON who ordered — a contact in the customers app. Resolved from the acting principal whenever the caller carries one, and a body value that disagrees is refused rather than silently overridden. Null for a guest checkout.
+         */
+        contact_id?: string | null;
+        /**
+         * When the order row was written. For a placed order this is placed_at; for a requested one it is when the request was submitted; for an imported one it is when the import first wrote it, and placed_at is the source's.
+         */
+        created_at?: string;
+        /**
+         * ISO 4217 code of EVERY amount on this order. Frozen at place-time from the market's default_currency unless the caller named one. Nothing on this order is ever converted, and the approval threshold is read in this currency — which is why the threshold is a per-market setting.
+         */
+        currency?: string;
+        /**
+         * The BUYER's own reference — their purchase-order number. Free text, not unique, never generated here: it exists so the paperwork can carry the number the buyer's accounts payable will look for. One of the few fields PUT /orders/{id} may still change.
+         */
+        customer_order_number?: string | null;
+        /**
+         * What an invoice has to quote: how the discount fell across the tax rates present, highest rate first. A 10.00 voucher on a cart holding 19 % and 7 % lines is not 10.00 at one rate — it is split in proportion, and that split is what makes the tax on the invoice defensible. Null when nothing was discounted. Derivable from the components and stored anyway, because an invoice must not have to be recomputed years later by code that has moved on.
+         */
+        discount_tax_split?: { amount: number; tax_rate: number }[] | null;
+        /**
+         * Every discount a promotion took off this order, summed: the positions' discounts, a head-level voucher distributed across them, a discount placed as its own position, and any reduction of the shipping charge. COMPUTED here from the components the caller evaluated — a caller cannot set it. `subtotal` stays the UNDISCOUNTED sum, so the two together say what was charged and what was given away.
+         */
+        discount_total?: number;
+        /**
+         * The discount steps that were applied, in the order they were applied. Empty when the placement carried no promotion.
+         */
+        discounts?: OrderDiscount[];
+        /**
+         * Present only when on_unorderable_position is 'drop' and a position marked orderable: false was left out. The same list travels on order.placed / order.requested.
+         */
+        dropped?: ({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[];
+        /**
+         * The key this order has in the system that OWNS it — the ERP's own handle on the sales order, which is what a write-back addresses. Distinct from `external_ref`, which is the readable ORDER NUMBER that system quotes at a human, and from `number`, which is the one this app issued. Unique per tenant where set, so a retried import that sends the same key again is refused rather than founding a second order. Null for an order the shop owns.
+         */
+        external_id?: string | null;
+        /**
+         * The FULFILLING system's reference for this order, typically the ERP order number. Written once by POST /orders/{id}/acknowledge and null until an integration acknowledged it.
+         */
+        external_ref?: string | null;
+        /**
+         * Every OTHER system that knows this order, keyed by system name — a second ERP, a procurement platform, a portal. `external_id` is the leading system; this is the rest. Not a query parameter: a jsonb column is compared as a whole document, so look the row up by `external_id` and read this off the answer.
+         */
+        external_refs?: object | null;
+        /**
+         * Whether the order has SHIPPED, and the one dimension nobody writes: it is DERIVED after every quantity change from the positions' own bookkeeping. 'fulfilled' means shipped >= ordered − cancelled across all positions, 'partial' means something went out. Sending it has no effect; ship, cancel or return something and it moves.
+         */
+        fulfillment_status?: OrderFulfillmentStatus;
+        /**
+         * What the buyer owes: the positions' discounted totals plus the discounted shipping charge plus the payment surcharge plus the promotion surcharges (surcharge_total) plus the booked app charges (charge_total) plus tax_total, COMPUTED by this app and NEVER taken from the caller — trusting a supplied total is how inconsistent orders happened. This is the number the approval threshold is compared against and the number the revenue rollup sums.
+         */
+        grand_total?: number;
+        /**
+         * Why the order is held, in the words the shipping guard quotes back. Null when it is not held — releasing a hold clears it.
+         */
+        hold_reason?: string | null;
+        /**
+         * Primary key of the order, and the id every other route takes. Not the order number.
+         */
+        id?: string;
+        /**
+         * When an import last wrote this order — set by POST /orders/import, null for every order placed here. An order carrying it is history taken over from a source system: its number, statuses, placed_at and totals are that system's, and its created_at is when it first arrived here. Never written by any other route.
+         */
+        imported_at?: string | null;
+        /**
+         * The summed ORDERED quantity over all lines of goods — the units, rounded to a whole number; `line_count` counts the lines. A headline figure for a list, computed once at place-time. Since 3.26.0 a discount placed as a position of its own is not counted as a unit; an order stored before keeps the figure it was placed with, which counted such a position as one. It is deliberately not reduced when something is cancelled or returned; the positions carry that arithmetic.
+         */
+        item_count?: number;
+        /**
+         * The created positions, numbered in steps of the order range position_step unless the caller set them.
+         */
+        items?: OrderItem[];
+        /**
+         * How many lines of goods the order holds — positions, not units (`item_count` is the units). Computed once at place-time and on import; a discount position is money, not goods, and is not counted. It is not reduced when a line is cancelled or returned. Null on an order stored before 3.26.0 until POST /orders/migrations/line-count has counted it.
+         */
+        line_count?: number | null;
+        /**
+         * Free-form data belonging to the INTEGRATION side — an ERP's own bookkeeping about this order. Stored and returned untouched; nothing here reads it.
+         */
+        metadata?: object | null;
+        /**
+         * The order number a human quotes — drawn from the tenant's order range at place-time, unique per tenant and never reused. It is NOT the id: every route addresses an order by uuid, and GET /orders?number=… is how a number becomes one.
+         */
+        number?: string;
+        /**
+         * A business stop, ORTHOGONAL to status: a held order keeps its lifecycle state and is refused at the guards. How far the hold reaches is the tenant's call (on_hold_blocks: shipping only, shipping and cancellation, or nothing at all).
+         */
+        on_hold?: boolean;
+        /**
+         * The COMPANY the order is booked on — an organization in the customers app, and the B2B half of who ordered. This is what orders.reports.customer-rollup aggregates by and what makes an order visible to a buyer's colleagues. Null on a private or guest order, which the rollup counts separately because it cannot attribute it.
+         */
+        organization_id?: string | null;
+        /**
+         * The payment arrangement as it was chosen, FROZEN. This app reads exactly two keys and stores the rest untouched: 'status' seeds payment_status at place-time when it names one of the permitted values (anything else is ignored and the order starts 'open'; a buyer's own call may only send 'open'), and 'payment_id' is merged in by POST /orders/{id}/payment-status. The method itself, its provider fields and any redirect state belong to the payments app.
+         */
+        payment?: { method?: string; payment_id?: string; status?: string } | null;
+        /**
+         * The payment surcharge this order was placed with, NET — what the payments app computed for the chosen method (a fixed amount, or a share of the order). Zero for a method that charges nothing, which is most of them. Passed in with the payment arrangement the way the shipping price is, and stored rather than folded into the `payment` blob: a grand_total that silently included a fee nobody could point at is a reconciliation nobody can finish.
+         */
+        payment_fee_amount?: number;
+        /**
+         * Tax on the payment surcharge, part of tax_total and stored separately so the fee can be stated on its own line of an invoice or an export.
+         */
+        payment_fee_tax_amount?: number;
+        /**
+         * The rate the payment surcharge was taxed at, frozen at place-time (19 means 19 %). A surcharge is a Nebenleistung and is taxed like one.
+         */
+        payment_fee_tax_rate?: number;
+        /**
+         * Whether the order is PAID, and the dimension this app does not decide: it is fed from outside through POST /orders/{id}/payment-status (the payments app or an ERP), and only seeded at place-time from payment.status. Orthogonal to the lifecycle — a completed order can still be open, and a paid one can still be pending.
+         */
+        payment_status?: OrderPaymentStatus;
+        /**
+         * When the order was PLACED. Null while it is pending approval: an order awaiting sign-off exists but was never placed, and that is exactly the difference this field records.
+         */
+        placed_at?: string | null;
+        /**
+         * The code of the sales rep who placed the order (RAD-207), null when no rep did. On a buyer's call it is the rep who opened the handed-over session, as the gateway names it; on an app's call (procurement checking out for a rep) the body's `placed_by_rep`; on an import the source's. Written at placement and never changed after (a PUT naming another value is a 400 `placed_by_rep_frozen`). `order.placed`, `order.requested` and `order.imported` carry it.
+         */
+        placed_by_rep?: string | null;
+        /**
+         * The rep's number in the ERP (`external_id` in `sales-reps`) as it was when the order was placed — what an order export maps. Null like placed_by_rep_name.
+         */
+        placed_by_rep_external_id?: string | null;
+        /**
+         * The rep's name as `sales-reps` held it when the order was placed — kept, because a rep may be renamed or deleted since. Null when no rep placed the order, or when the rep could not be read at placement: the order is then placed with the code alone.
+         */
+        placed_by_rep_name?: string | null;
+        /**
+         * The UTC calendar day of placed_at, or of created_at while there is none. Generated by the database and never written: a request that sends it changes nothing. It is the column a report groups by to add orders up per day.
+         */
+        placed_on?: string | null;
+        /**
+         * The calendar day the BUYER asked to be delivered on, as a date and not a moment — a buyer asks for Tuesday, not for Tuesday at 14:03 in a timezone nobody named. It is a wish and nothing here judges it: a date in the past, a weekend or a day inside the lead time is stored as sent, because what is deliverable is the merchant's answer and this app reads neither stock nor carrier calendar. The positions carry their own, and A POSITION'S DATE WINS over this one — this is the proposal for every position that names none. Null on an order that asked for nothing, which is the ordinary case. It was collected in `user_data.requested_date` before this column existed and is still echoed there by callers that have not moved over; the column is what is compared, sorted and mapped.
+         */
+        requested_delivery_date?: string | null;
+        /**
+         * The shipping arrangement as it was chosen, FROZEN. Two keys are READ at place-time and feed the totals: 'price' becomes shipping_total (the shipping_total field is only the fallback when this is absent) and 'tax_rate' is what shipping is taxed at, because shipping is a Nebenleistung and is taxed too. Everything else — the carrier product, the delivery window, the pickup point — is stored untouched and belongs to the shipping app.
+         */
+        shipping?: { method?: string; price?: number; tax_rate?: number } | null;
+        /**
+         * The delivery address, FROZEN at place-time with `formatted` — the lines on the label of every shipment of this order — and held to the platform address type like the billing address. Null on an order that is never delivered (a service, a digital item, a collection).
+         */
+        shipping_address?: ({ address_line1?: string | null; address_line2?: string | null; address_line3?: string | null; administrative_area_code?: string | null; administrative_area_name?: string | null; care_of?: string | null; country_code?: string; delivery_point_id?: string | null; delivery_point_type?: string | null; dependent_locality?: string | null; email?: string | null; formatted?: string[] | null; house_number?: string | null; house_number_addition?: string | null; language_code?: string | null; latin?: object | null; locality?: string | null; organization_name?: string | null; phone?: string | null; postal_code?: string | null; recipient_name?: string | null; script?: string | null; sorting_code?: string | null; source_address_id?: string | null; street_name?: string | null; validated_at?: string | null; validation_source?: string | null; validation_status?: string | null }) | null;
+        /**
+         * Tax on the shipping charge, computed on what is OWED after any promotion reduced it. Part of tax_total, and stored separately so the shipping line can be stated on its own.
+         */
+        shipping_tax_amount?: number;
+        /**
+         * The tax percentage the shipping charge was taxed at, frozen at place-time (19 means 19 %). Stored rather than only used, because otherwise nobody could say afterwards how much of tax_total was shipping — which an ERP export of a discounted shipping charge needs.
+         */
+        shipping_tax_rate?: number;
+        /**
+         * NET shipping cost, taken from shipping.price or, when the snapshot carries no price, from the request's shipping_total. In `currency`. This is the price BEFORE any promotion reduced it; the reduction is a row in the discount components.
+         */
+        shipping_total?: number;
+        /**
+         * What the source said about this row, kept as it said it: `{"system": …, "etag": …, "raw": {…}}`. The `etag` is what a write-back has to send back in `If-Match`, and there is nowhere else to keep it between two runs. `raw` holds the source fields this app does not model, so they survive a round trip instead of being lost on the first edit. Nothing here reads it, and no transition clears it.
+         */
+        source_data?: object | null;
+        /**
+         * When this order was last confirmed against its source. What a delta run asks for changes since, and what tells an operator that a feed has gone quiet — an edit made here does not touch it, because it says when the SOURCE was last seen, not when the row changed. Null for a order no source owns.
+         */
+        source_synced_at?: string | null;
+        /**
+         * Where the order stands in its LIFECYCLE, and one of three independent status dimensions. 'pending' = created but not placed, an order waiting for approval; 'placed' = accepted, nothing shipped; 'in_fulfillment' = part of it has gone out, or all of it has and the tenant does not close on shipment; 'completed' and 'cancelled' end it. Moved by the action routes only — it is not writable through PUT /orders/{id}.
+         */
+        status?: OrderStatus;
+        /**
+         * NET total of the positions (the sum of their line_total), COMPUTED here at place-time. In `currency`, four decimal places. A caller cannot set it.
+         */
+        subtotal?: number;
+        /**
+         * Tax on the promotion surcharges, each taxed at the rate its component carries. Part of tax_total, and stored separately so a surcharge can be stated on its own line of an invoice or an export.
+         */
+        surcharge_tax_amount?: number;
+        /**
+         * What promotions ADDED to this order, NET — an energy cost levy per order, a small-quantity fee (RAD-706). The sum of the `amount` of the order's discount components that were ADDED — effect_kind 'surcharge' with metadata.direction 'add' — each of which names its promotion and its own tax rate. Part of grand_total, never of discount_total and never of subtotal: it is no article's price. Zero on an order no surcharge reached, which is most of them.
+         */
+        surcharge_total?: number;
+        /**
+         * All tax on this order: the positions' tax_amount plus the tax on shipping (shipping_total × shipping.tax_rate), on the payment surcharge, on the promotion surcharges and on the booked app charges (charge_tax_amount). COMPUTED here — a caller cannot set it.
+         */
+        tax_total?: number;
+        /**
+         * Only on an order placed from a calculation: what could not be done after it was placed. 'cart' = the cart is still open, 'quote' = the quote does not know its order. Empty as a rule. The order stands either way, and the next call about the purchase does what is left.
+         */
+        unfinished?: ('cart' | 'quote')[];
+        /**
+         * When any column of the order last changed — every status move, every re-derived fulfillment, every modification.
+         */
+        updated_at?: string;
+        /**
+         * Free-form data belonging to the ORDERING side — carried through from the storefront or the cart and handed back untouched. One of the few fields PUT /orders/{id} may still change. One key of it is read: `requested_date`, which is where the wanted delivery date was collected before it had a column, and which is taken as the date only when `requested_delivery_date` names none. The blob itself is never rewritten by that reading.
+         */
+        user_data?: object | null;
+        /**
+         * `attribution.utm_campaign`, copied into a column of its own at placement so the order list can filter by it. Never written otherwise.
+         */
+        utm_campaign?: string | null;
+    }
+
+    /**
+     * A purchase that can be ordered, as somebody else is going to have it approved: the calculation to show and to decide by, and the order it would become.
+     */
+    export type OrderCheckoutPrepared = {
+        /**
+         * The calculation it was prepared from. Not always the one that was named: where that one had run out, it is the one that came to the same total.
+         */
+        calculation?: OrderCheckoutCalculation;
+        /**
+         * The order the calculation would become, in the shape POST /orders/place takes. Keep it whole and hand it back unchanged once the purchase is approved. It holds what is going to be ordered and nothing else: a position the shop leaves out is not in it, and discounts and charges name the others by their place in this list. Every position names its cost centre, or null.
+         */
+        placement?: OrderPlaceRequest;
+    }
+
+    /**
+     * The calculation to order from, and what an order carries that costs nothing. An amount in the body is 400 'amount_not_accepted'. A choice the calculation has settled (the address, a method, a voucher, the wanted day) is 400 'settled_by_calculation': it is changed by calculating again.
+     */
+    export type OrderCheckoutRequest = {
+        /**
+         * The calculation the buyer agreed to, as POST /orders/checkout/calculate answered it.
+         */
+        calculation_id: string;
+        /**
+         * The cost centre every position is booked to that names none of its own. A position that carries one from the cart keeps it.
+         */
+        cost_center?: string | null;
+        /**
+         * The BUYER's own reference — their purchase-order number. Free text, not unique, never generated here: it exists so the paperwork can carry the number the buyer's accounts payable will look for. One of the few fields PUT /orders/{id} may still change.
+         */
+        customer_order_number?: string | null;
+        /**
+         * Free-form data belonging to the INTEGRATION side — an ERP's own bookkeeping about this order. Stored and returned untouched; nothing here reads it. Laid over nothing the cart carries: a key the cart's own metadata has keeps the cart's value, and so do the quote's id and number on an order out of a quote.
+         */
+        metadata?: object | null;
+        /**
+         * The code of the sales rep who placed the order (RAD-207), null when no rep did. On a buyer's call it is the rep who opened the handed-over session, as the gateway names it; on an app's call (procurement checking out for a rep) the body's `placed_by_rep`; on an import the source's. Written at placement and never changed after (a PUT naming another value is a 400 `placed_by_rep_frozen`). `order.placed`, `order.requested` and `order.imported` carry it. Read as on POST /orders/place: on a buyer's own call only the rep the gateway names counts, and one in the body is 400 'placed_by_rep_not_accepted'.
+         */
+        placed_by_rep?: string | null;
+        /**
+         * Free-form data belonging to the ORDERING side — carried through from the storefront or the cart and handed back untouched. One of the few fields PUT /orders/{id} may still change. One key of it is read: `requested_date`, which is where the wanted delivery date was collected before it had a column, and which is taken as the date only when `requested_delivery_date` names none. The blob itself is never rewritten by that reading.
+         */
+        user_data?: object | null;
+    }
+
+    /**
+     * One way to ship this purchase to this address.
+     */
+    export type OrderCheckoutShippingMethod = {
+        /**
+         * The carrier as the shop names it.
+         */
+        carrier_name?: string | null;
+        /**
+         * What the buyer should read before choosing it, as one text or per locale.
+         */
+        checkout_notes?: (string | Record<string, string>) | null;
+        /**
+         * What `shipping.method` names to choose it.
+         */
+        code?: string;
+        /**
+         * ISO 4217 code of the price.
+         */
+        currency?: string;
+        /**
+         * Whether that time had passed when the calculation was worked out.
+         */
+        cutoff_passed?: boolean | null;
+        /**
+         * Until when an order leaves the same day, as `HH:MM` in UTC. Null when the shop names no such time.
+         */
+        cutoff_time?: string | null;
+        /**
+         * What the merchant says about it.
+         */
+        description?: string | null;
+        /**
+         * The earliest day it arrives, where the shipping app works one out.
+         */
+        earliest?: string | null;
+        /**
+         * How many days it is on its way at most.
+         */
+        eta_days_max?: number | null;
+        /**
+         * How many days it is on its way at least, where the shipping app says so.
+         */
+        eta_days_min?: number | null;
+        /**
+         * The name per locale. Null when the merchant wrote none.
+         */
+        labels?: Record<string, string> | null;
+        /**
+         * The latest day it arrives.
+         */
+        latest?: string | null;
+        /**
+         * The name to show where no locale fits.
+         */
+        name?: string;
+        /**
+         * Whether the freight is priced by hand after the order. It is then no part of the total, and a note says so.
+         */
+        on_request?: boolean;
+        /**
+         * What it costs, NET. Null when it is priced by hand.
+         */
+        price?: number | null;
+        /**
+         * The day the goods leave when the order is placed at the time of the calculation.
+         */
+        ship_date?: string | null;
+        /**
+         * What it is taxed at, a percentage. Null when nobody could say, and then it cannot be chosen.
+         */
+        tax_rate?: number | null;
+    }
+
+    /**
+     * One amount a promotion adds, split over the tax rates of the goods it is levied on.
+     */
+    export type OrderCheckoutSurcharge = {
+        /**
+         * The surcharge, NET, in the order currency — the figure the promotions app answered. Below zero is a 400; zero adds nothing and stores no component.
+         */
+        amount: number;
+        /**
+         * The percentage THIS step applied, when it was a percentage — not the effective rate on the position, which is the position's own discount_percent. Null for an absolute amount.
+         */
+        percent?: number | null;
+        /**
+         * The promotion in the promotions app that charges this — its id, a UUID, never its name or code.
+         */
+        promotion_id: string;
+        /**
+         * What the buyer was shown the surcharge as — the promotion's name. Frozen on the component.
+         */
+        promotion_name: string;
+        /**
+         * The order in which the steps were applied, from 1. It is not decoration: a percentage acts on what is LEFT, so replaying the chain out of order gives a different answer. Orders the surcharges among themselves; they are numbered after every discount step. Defaults to the place in this array.
+         */
+        sequence?: number | null;
+        /**
+         * The rate the surcharge is taxed at, a percentage (19 means 19 %). Required: missing is a 422, outside 0–100 a 400.
+         */
+        tax_rate: number;
+        /**
+         * How the promotion expressed itself: a 'percentage' of the base, an absolute 'amount', or a 'fixed_price' the position was set to. Null when the effect has no value of its own.
+         */
+        value_type?: OrderDiscountValueType;
+        /**
+         * The code the buyer entered, when a voucher was what triggered this. Null for an automatic promotion.
+         */
+        voucher_code?: string | null;
+    }
+
+    /**
+     * One promotion, with the voucher behind it where a code was used.
+     */
+    export type OrderCheckoutUse = {
+        /**
+         * What it took off, NET, in the currency of the order.
+         */
+        amount: number;
+        /**
+         * The promotion in the promotions app.
+         */
+        promotion_id: string;
+        /**
+         * Its name, as the buyer was shown it.
+         */
+        promotion_name?: string | null;
+        /**
+         * Its code, as the buyer typed it.
+         */
+        voucher_code?: string | null;
+        /**
+         * The voucher. Absent for a promotion that needs no code.
+         */
+        voucher_id?: string | null;
     }
 
     /**
@@ -39762,7 +41251,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         acknowledged_at?: string | null;
         /**
-         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
+         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown; an order also takes client_user_agent, the buyer's browser, and keeps it only beside a click id with `consent.ads`. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
          */
         attribution?: object | null;
         /**
@@ -39778,7 +41267,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         campaign_ref?: string | null;
         /**
-         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, and on every order cancelled before 3.10.0.
+         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, on one that broke off while a checkout placed it and was taken back (order.placement_failed in its history), and on every order cancelled before 3.10.0.
          */
         cancellation_kind?: OrderCancellationKind;
         /**
@@ -39817,6 +41306,22 @@ are no `created_at` / `updated_at` fields on this resource.
          * What installed apps CHARGED and this order books, NET (RAD-717): a copper or alloy surcharge on a line, an energy cost levy on the order, handed in as `charges` from the cart. The sum of the rows with source 'app', effect_kind 'surcharge' and metadata.direction 'add', each taxed at its own rate. Part of grand_total, never of subtotal, discount_total or a position's price. Zero when no app charged anything.
          */
         charge_total?: number;
+        /**
+         * What the order keeps of the calculation it was placed from, for an order whose figures this app worked out: which calculation, when they were looked up, whether one of them was provisional, which apps they came from, the promotions the order spent, and on an order out of a quote the positions it is about. Null on every order whose caller handed the figures in.
+         */
+        checkout?: ({ approval_reason?: 'permission' | 'value_threshold'; calculation_id?: string; dropped?: ({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[]; market?: string | null; priced_at?: string; promotions?: OrderCheckoutUse[]; provisional?: boolean; quote_item_ids?: string[]; threshold?: number }) | null;
+        /**
+         * What the purchase was ordered under, for an order placed from a calculation this app worked out (POST /orders/checkout, or POST /orders/place with an order it prepared): the cart it came from with a fingerprint of what was in it, or the quote with a fingerprint of the accepted positions. Unique per tenant, which is what turns one state of a cart into one order however often the call is repeated. Null on every order placed another way, and on one whose placement broke off and was taken back.
+         */
+        checkout_key?: string | null;
+        /**
+         * What is still to be done about an order that was placed from a calculation (vocabulary checkout-steps). 'writing' = its rows are being written: it is no order yet, and until it is one the row is cancelled and names neither buyer nor cart. 'announcing' = it is an order, and order.placed or order.requested is about to go out. 'undoing' = it broke off and became no order; what it took off is given back. 'releasing' = it was rejected or cancelled, and the same happens. Null once nothing is left to do, which is the ordinary case, and on every order placed another way.
+         */
+        checkout_step?: OrderCheckoutStep;
+        /**
+         * Since when checkout_step is what it is, by the clock on the wall. Whoever began a step is at it for some seconds; after a minute the next call that comes across the order finishes it. Null with checkout_step.
+         */
+        checkout_step_at?: string | null;
         /**
          * When the order was closed — by a full shipment, by payment or by hand, depending on the tenant's auto_complete_on. Null until then.
          */
@@ -40118,7 +41623,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         effect_kind?: OrderDiscountEffectKind;
         /**
-         * The position this discount reduces, by its 1-based place in 'items' — never by the line's own 'position' number. Required for applies_to 'item' with placement 'line'. One naming a line that is not there takes nothing off.
+         * The position this discount reduces, by its 1-based place in 'items' — never by the line's own 'position' number. Required for applies_to 'item' with placement 'line', unless 'shares' names the positions. One naming a line that is not there takes nothing off.
          */
         line_position?: number | null;
         /**
@@ -40141,6 +41646,10 @@ are no `created_at` / `updated_at` fields on this resource.
          * The order in which the steps were applied, from 1. It is not decoration: a percentage acts on what is LEFT, so replaying the chain out of order gives a different answer. Defaults to the place in this array.
          */
         sequence?: number | null;
+        /**
+         * How the discount falls on the positions, where the caller knows it: a promotion that reduced three lines out of forty says which three. Each share is taken off its own position, taxed at that position's rate and given back with it. Together they have to come to 'amount' (400 invalid_discount otherwise), only with applies_to 'item' and placement 'line' or 'head', and never beside line_position. Omitted, this app splits a head discount over the order itself.
+         */
+        shares?: { amount: number; line_position: number }[] | null;
         /**
          * How the promotion expressed itself: a 'percentage' of the base, an absolute 'amount', or a 'fixed_price' the position was set to. Null when the effect has no value of its own.
          */
@@ -40244,11 +41753,11 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         id?: string;
         /**
-         * Set only on an entry that must exist once per order — today `order.cancelled:<order_id>` on the whole-order cancellation (3.10.0) — so two calls finishing the same order at once write one entry; a unique index holds it. Null on every other entry and on every entry written before 3.10.0.
+         * Set only on an entry that must exist once per order — today `order.cancelled:<order_id>` on the whole-order cancellation (3.10.0) — so two calls finishing the same order at once write one entry, and `placement:<order_id>` on the entry that ends the placement of an order from a calculation, so an order is either placed or taken back and never both; a unique index holds it. Null on every other entry and on every entry written before 3.10.0.
          */
         idempotency_key?: string | null;
         /**
-         * WHAT happened, and this is the domain event: the manifest emits order_event.created on insert and this value is the event name on the bus. The names this app writes are order.placed, order.requested, order.updated, order.acknowledged, order.cancelled, order.item.cancelled, order.shipment.created, order.completed, order.held, order.unheld, order.payment_status.changed, order.comment.added, order.return.registered, order.return.received, order.return.completed and order.return.rejected.
+         * WHAT happened, and this is the domain event: the manifest emits order_event.created on insert and this value is the event name on the bus. The names this app writes are order.placed, order.requested, order.updated, order.acknowledged, order.cancelled, order.item.cancelled, order.shipment.created, order.completed, order.held, order.unheld, order.payment_status.changed, order.comment.added, order.return.registered, order.return.received, order.return.completed and order.return.rejected. One name stands on this trail and is no topic of its own: order.placement_failed, for a placement that broke off before the order was whole and was taken back. No topic announced that order; order.created and order_event.created did, as they follow every row, so a consumer of those reads this name as: that order never was.
          */
         name?: string;
         /**
@@ -40656,7 +42165,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         id?: string;
         /**
-         * quantity × unit_price, NET, always COMPUTED here — a caller cannot set it. The order's subtotal is the sum of these.
+         * What the position costs before any discount, NET: quantity × unit_price, or the figure the price authority rounded it to where the price has more digits than a unit price keeps. The order's subtotal is the sum of these.
          */
         line_total?: number;
         /**
@@ -40782,6 +42291,10 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         external_refs?: object | null;
         /**
+         * What the position costs before any discount, NET, as the price authority rounded it. Needed only where the price has more digits than a unit price keeps: 1000 pieces at 1.234 per hundred cost 12.34, and 1000 times the unit price of 0.0123 is 12.30. It is used while the rounding of the unit price explains the distance between the two; anything further away is not read and quantity × unit_price counts, because a line total is no second way to state a price.
+         */
+        line_total?: number | null;
+        /**
          * Free-form data belonging to the integration side, per position. Stored and returned untouched.
          */
         metadata?: object | null;
@@ -40850,7 +42363,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         unit?: string | null;
         /**
-         * NET price per unit, FROZEN at place-time, never below zero. A later price change in the catalog does not reach this order. It is the placing caller's figure — this app reads no price list, so the server-side orchestrator that places the order (a storefront BFF, procurement, a quote) is what stands behind it. Defaults to 0. Below zero is a 400: a reduction travels in 'discounts'. line_total is always derived from it and never taken from the body.
+         * NET price per unit, FROZEN at place-time, never below zero. A later price change in the catalog does not reach this order. It is the placing caller's figure — this app reads no price list, so the server-side orchestrator that places the order (a storefront BFF, procurement, a quote) is what stands behind it. Defaults to 0. Below zero is a 400: a reduction travels in 'discounts'.
          */
         unit_price?: number | null;
         /**
@@ -42288,6 +43801,10 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         charges?: OrderChargeInput[];
         /**
+         * Only on an order POST /orders/checkout/prepare answered, and then exactly as it was answered: it names the purchase, so that one purchase becomes one order whichever way it is placed, and says what the order keeps of its calculation. The order is then placed with the line totals it was prepared with, its promotions are spent on it, and a repeated call answers the order that exists with 200. A buyer's own call that carries it is 400 'server_owned_field', and one that cannot be read a 400 naming the field. Omitted or null is an ordinary placement.
+         */
+        checkout?: OrderPreparedCheckout;
+        /**
          * The PERSON who ordered — a contact in the customers app. Resolved from the acting principal whenever the caller carries one, and a body value that disagrees is refused rather than silently overridden. Null for a guest checkout. Ignored when the caller carries a principal — the RESOLVED contact wins, and a body value that disagrees is a 400 rather than a silent override.
          */
         contact_id?: string | null;
@@ -42382,7 +43899,7 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         acknowledged_at?: string | null;
         /**
-         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
+         * Where the order came from (RAD-287): the cart's typed attribution — UTM values, campaign_ref, click_id and click_id_kind (gclid, fbclid, li_fat_id, msclkid), landing_url, referrer, first_touch_at, last_touch_at, consent { ads, analytics, policy_version, purposes } and objection_notice_shown; an order also takes client_user_agent, the buyer's browser, and keeps it only beside a click id with `consent.ads`. Copied at placement from the placement body — the caller hands in the cart's copy, as it hands in the lines — and never edited after (a PUT naming it is a 400 `attribution_frozen`). `order.placed` carries it: campaigns credit the sale, the consent app reads the objection notice, ads sends a conversion only with `consent.ads`. Null when the cart carried none.
          */
         attribution?: object | null;
         /**
@@ -42394,11 +43911,15 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         buyer?: { company?: string; contact_id?: string; customer_number?: string; email?: string; name?: string; organization_id?: string; phone?: string } | null;
         /**
+         * Only on an order placed from a calculation this app worked out: the calculation. Not always the one that was named. Where that one had run out, it is the one that came to the same total.
+         */
+        calculation_id?: string;
+        /**
          * `attribution.campaign_ref` — the campaign in the campaigns app — copied into a column of its own at placement so the order list can filter by it.
          */
         campaign_ref?: string | null;
         /**
-         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, and on every order cancelled before 3.10.0.
+         * How a WHOLE-order cancellation ended it: 'cancellation' — withdrawn through POST /orders/{id}/cancel — or 'rejection' — refused while pending approval through POST /orders/{id}/reject. Written in the same step as the status. Null on an order that is not cancelled, on one whose every position was cancelled one by one, on one that broke off while a checkout placed it and was taken back (order.placement_failed in its history), and on every order cancelled before 3.10.0.
          */
         cancellation_kind?: OrderCancellationKind;
         /**
@@ -42433,6 +43954,22 @@ are no `created_at` / `updated_at` fields on this resource.
          * What installed apps CHARGED and this order books, NET (RAD-717): a copper or alloy surcharge on a line, an energy cost levy on the order, handed in as `charges` from the cart. The sum of the rows with source 'app', effect_kind 'surcharge' and metadata.direction 'add', each taxed at its own rate. Part of grand_total, never of subtotal, discount_total or a position's price. Zero when no app charged anything.
          */
         charge_total?: number;
+        /**
+         * What the order keeps of the calculation it was placed from, for an order whose figures this app worked out: which calculation, when they were looked up, whether one of them was provisional, which apps they came from, the promotions the order spent, and on an order out of a quote the positions it is about. Null on every order whose caller handed the figures in.
+         */
+        checkout?: ({ approval_reason?: 'permission' | 'value_threshold'; calculation_id?: string; dropped?: ({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[]; market?: string | null; priced_at?: string; promotions?: OrderCheckoutUse[]; provisional?: boolean; quote_item_ids?: string[]; threshold?: number }) | null;
+        /**
+         * What the purchase was ordered under, for an order placed from a calculation this app worked out (POST /orders/checkout, or POST /orders/place with an order it prepared): the cart it came from with a fingerprint of what was in it, or the quote with a fingerprint of the accepted positions. Unique per tenant, which is what turns one state of a cart into one order however often the call is repeated. Null on every order placed another way, and on one whose placement broke off and was taken back.
+         */
+        checkout_key?: string | null;
+        /**
+         * What is still to be done about an order that was placed from a calculation (vocabulary checkout-steps). 'writing' = its rows are being written: it is no order yet, and until it is one the row is cancelled and names neither buyer nor cart. 'announcing' = it is an order, and order.placed or order.requested is about to go out. 'undoing' = it broke off and became no order; what it took off is given back. 'releasing' = it was rejected or cancelled, and the same happens. Null once nothing is left to do, which is the ordinary case, and on every order placed another way.
+         */
+        checkout_step?: OrderCheckoutStep;
+        /**
+         * Since when checkout_step is what it is, by the clock on the wall. Whoever began a step is at it for some seconds; after a minute the next call that comes across the order finishes it. Null with checkout_step.
+         */
+        checkout_step_at?: string | null;
         /**
          * When the order was closed — by a full shipment, by payment or by hand, depending on the tenant's auto_complete_on. Null until then.
          */
@@ -42622,6 +44159,10 @@ are no `created_at` / `updated_at` fields on this resource.
          */
         tax_total?: number;
         /**
+         * Only on an order placed from a calculation: what could not be done after it was placed. 'cart' = the cart is still open, 'quote' = the quote does not know its order. Empty as a rule. The order stands either way, and the next call about the purchase does what is left.
+         */
+        unfinished?: ('cart' | 'quote')[];
+        /**
          * When any column of the order last changed — every status move, every re-derived fulfillment, every modification.
          */
         updated_at?: string;
@@ -42633,6 +44174,52 @@ are no `created_at` / `updated_at` fields on this resource.
          * `attribution.utm_campaign`, copied into a column of its own at placement so the order list can filter by it. Never written otherwise.
          */
         utm_campaign?: string | null;
+    }
+
+    /**
+     * Only on an order POST /orders/checkout/prepare answered, and then exactly as it was answered: it names the purchase, so that one purchase becomes one order whichever way it is placed, and says what the order keeps of its calculation. The order is then placed with the line totals it was prepared with, its promotions are spent on it, and a repeated call answers the order that exists with 200. A buyer's own call that carries it is 400 'server_owned_field', and one that cannot be read a 400 naming the field. Omitted or null is an ordinary placement.
+     */
+    export type OrderPreparedCheckout = {
+        /**
+         * The calculation it was prepared from.
+         */
+        calculation_id: string;
+        /**
+         * The positions the shop left out because nobody could order them. Its items are numbered without them, so none names a position. Absent when there were none.
+         */
+        dropped?: (({ item_index?: number; name?: string | null; position?: number; sku?: string | null })[]) | null;
+        /**
+         * The market of the shop the purchase was made in. The order is filed there, whichever market the call names. Null in a shop without markets.
+         */
+        market: string | null;
+        /**
+         * When the figures were looked up.
+         */
+        priced_at: string;
+        /**
+         * What the order takes off and spends once it exists.
+         */
+        promotions: OrderCheckoutUse[];
+        /**
+         * Whether one of them was a stand-in or a charge was missing.
+         */
+        provisional: boolean;
+        /**
+         * What is being bought. The key the order is placed under.
+         */
+        purchase_key: string;
+        /**
+         * The quote it comes out of. Absent for a cart.
+         */
+        quote_id?: string | null;
+        /**
+         * The positions of that quote it delivers. Goes with quote_id.
+         */
+        quote_item_ids?: string[] | null;
+        /**
+         * Which app each kind of figure came from.
+         */
+        sources: object;
     }
 
     /**
@@ -47450,6 +49037,116 @@ are no `created_at` / `updated_at` fields on this resource.
     /**
      * 
      */
+    export type Platform = {
+        /**
+         * Ad accounts used with this login.
+         */
+        accounts?: number;
+        /**
+         * The connection key of this app.
+         */
+        connection?: string;
+        /**
+         * 
+         */
+        imports_spend?: boolean;
+        /**
+         * 
+         */
+        label?: string;
+        /**
+         * 
+         */
+        platform?: PlatformPlatform;
+        /**
+         * 
+         */
+        sends_conversions?: boolean;
+        /**
+         * 
+         */
+        state?: PlatformState;
+        /**
+         * 
+         */
+        uploads_audiences?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type PlatformAccount = {
+        /**
+         * 
+         */
+        ad_account_id?: string | null;
+        /**
+         * 
+         */
+        added?: boolean;
+        /**
+         * 
+         */
+        currency?: string | null;
+        /**
+         * 
+         */
+        external_account_id?: string;
+        /**
+         * Id and currency in one line, for a list.
+         */
+        hint?: string;
+        /**
+         * 
+         */
+        manager_account_id?: string | null;
+        /**
+         * 
+         */
+        name?: string;
+        /**
+         * A test account of the platform.
+         */
+        test?: boolean;
+    }
+
+    /**
+     * 
+     */
+    export type PlatformAccountAdd = {
+        /**
+         * 
+         */
+        external_account_id: string;
+        /**
+         * 
+         */
+        platform: PlatformAccountAddPlatform;
+    }
+
+    /**
+     * 
+     */
+    export type PlatformAccounts = {
+        /**
+         * 
+         */
+        items?: PlatformAccount[];
+    }
+
+    /**
+     * 
+     */
+    export type Platforms = {
+        /**
+         * 
+         */
+        items?: Platform[];
+    }
+
+    /**
+     * 
+     */
     export type PointLedgerEntry = {
         /**
          * When the points moved.
@@ -50310,7 +52007,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         tax_class?: string | null;
         /**
-         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored, the first item of a list. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
+         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored; of a list, the item marked `role: primary`, then the one with the lowest `position`, then the first stored. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
          */
         thumbnail?: string | null;
         /**
@@ -51449,7 +53146,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         tax_class?: string | null;
         /**
-         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored, the first item of a list. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
+         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored; of a list, the item marked `role: primary`, then the one with the lowest `position`, then the first stored. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
          */
         thumbnail?: string | null;
         /**
@@ -51968,7 +53665,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         tax_class?: string | null;
         /**
-         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored, the first item of a list. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
+         * The product's picture: the value of the attribute its family names as `image_attribute`, in the common values, as a render-ready address — an asset code resolved to that asset's delivery key or external URL, a delivery key or URL as stored; of a list, the item marked `role: primary`, then the one with the lowest `position`, then the first stored. Null without a family, an image attribute or a value, and for a code no live asset carries. Worked out fresh on every product read; the same value is stored for the Cockpit list, and a write that names it has it dropped.
          */
         thumbnail?: string | null;
         /**
@@ -57093,13 +58790,25 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         billing_address?: object | null;
         /**
-         * 
+         * What its budget is booked at: `discounted` is the goods after their promotions, `with_charges` those and the charges the company pays on top. Null on one submitted before promotions were kept, which is booked at its list price.
          */
         budget_basis?: PurchaseRequestBudgetBasis;
+        /**
+         * Since when a call is at work on this request: writing it or its lines, reserving its budget, deciding or ordering it. Another call waits for it for up to three seconds and is then refused (409 `order_in_progress`). A call that broke off counts as being at work for a minute. Null otherwise.
+         */
+        busy_since?: string | null;
         /**
          * 
          */
         buyer?: object | null;
+        /**
+         * What the orders app prepared beside the columns of the request and its lines. `order` and `items` go back to it unchanged when the request is ordered. The rest is for whoever approves it: `quote_id` when it was made from a quote, `priced_at`, `sources` (which app said which figure), `taxes` per rate, `notes`, `dropped` (positions the shop could not deliver and left out), `charge_shown_total` (charges that are shown but not paid with this order) and `approval` (`required`, and why: `permission` or `value_threshold`).
+         */
+        calculation?: object | null;
+        /**
+         * The calculation of the orders app this request was made from. Null where it was submitted without one, and once a submission that broke off was given up.
+         */
+        calculation_id?: string | null;
         /**
          * 
          */
@@ -57112,6 +58821,14 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 
          */
         channel_id?: string | null;
+        /**
+         * 
+         */
+        charge_total?: number;
+        /**
+         * 
+         */
+        charges?: object | null;
         /**
          * 
          */
@@ -57140,6 +58857,10 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * 
          */
         discount_includes_zero_rated?: boolean | null;
+        /**
+         * What the promotions in its calculation take off, net.
+         */
+        discount_total?: number | null;
         /**
          * 
          */
@@ -57201,6 +58922,18 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         payment?: object | null;
         /**
+         * The fee of the payment method, net.
+         */
+        payment_fee_amount?: number | null;
+        /**
+         * True when a figure in its calculation was not confirmed by the system it comes from. Such a purchase is held for an approver wherever approval rules apply.
+         */
+        provisional?: boolean;
+        /**
+         * Which purchase it is, as the orders app names it: made from what is ordered, so the same cart with something else in it is another purchase. Not to be taken apart. Among the requests that are neither declined nor cancelled there is one per purchase.
+         */
+        purchase_key?: string | null;
+        /**
          * 
          */
         sender_country?: string | null;
@@ -57239,7 +58972,19 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
         /**
          * 
          */
+        surcharge_total?: number;
+        /**
+         * 
+         */
+        surcharges?: object | null;
+        /**
+         * 
+         */
         tax_total?: number;
+        /**
+         * True while a line of this request is being written, and afterwards when that broke off: its totals and the budget held for it may not have followed its lines. The next line write makes up for it, and so does an approval, which is refused (409 `request_corrected`) when the request comes to something else then.
+         */
+        unsettled?: boolean;
         /**
          * 
          */
@@ -57357,7 +59102,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         id?: string;
         /**
-         * 
+         * What the line costs, net: its quantity at its unit price. A total written beside them is taken as far as the rounding of the unit price explains the difference, and not read otherwise.
          */
         line_total?: number;
         /**
@@ -57369,7 +59114,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         name?: string;
         /**
-         * 
+         * The number the line stands at on the request and on its order. A line added without one stands after the last. The orders app refuses two lines at one number, so lines that share one are told apart when the request is approved, unless a discount or a charge is put on that number.
          */
         position?: number;
         /**
@@ -57455,7 +59200,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         external_refs?: object | null;
         /**
-         * 
+         * What the line costs, net: its quantity at its unit price. A total written beside them is taken as far as the rounding of the unit price explains the difference, and not read otherwise.
          */
         line_total?: number;
         /**
@@ -57467,7 +59212,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         name: string;
         /**
-         * 
+         * The number the line stands at on the request and on its order. A line added without one stands after the last. The orders app refuses two lines at one number, so lines that share one are told apart when the request is approved, unless a discount or a charge is put on that number.
          */
         position?: number;
         /**
@@ -57529,7 +59274,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
-     * Partial update — omitted fields keep their current value. A column sent exactly as stored (the id, the timestamps, the request) is no change (RAD-427). Refused (409) once the parent request has left `pending` — except a write naming only where the line came from (`external_id`, `external_refs`, `source_synced_at`, `source_data`), which is accepted in every state and moves no budget. An `external_id` another line of the tenant holds is a 409. A line cannot be moved to another request (400 `line_request_fixed`).
+     * Partial update — omitted fields keep their current value. A column sent exactly as stored (the id, the timestamps, the request) is no change (RAD-427). Refused (409) once the parent request has left `pending` — except a write naming only where the line came from (`external_id`, `external_refs`, `source_synced_at`, `source_data`), which is accepted in every state and moves no budget. A line of a request made from a calculation is refused from the start, because the request is ordered from that calculation (409 `request_from_calculation`). An `external_id` another line of the tenant holds is a 409. A line cannot be moved to another request (400 `line_request_fixed`). A discount or a charge put on one line, and the share a split discount takes off it, name it by its `position` and follow it to a new one; the position of another line is refused while one of the two carries any of them (409 `position_taken`). Writes on one request take turns: one that finds another call at work waits for up to three seconds and is then refused (409 `order_in_progress`).
      */
     export type PurchaseRequestItemUpdateRequest = {
         /**
@@ -57549,7 +59294,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         external_refs?: object | null;
         /**
-         * 
+         * What the line costs, net: its quantity at its unit price. A total written beside them is taken as far as the rounding of the unit price explains the difference, and not read otherwise.
          */
         line_total?: number;
         /**
@@ -57561,7 +59306,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         name?: string;
         /**
-         * 
+         * The number the line stands at on the request and on its order. A line added without one stands after the last. The orders app refuses two lines at one number, so lines that share one are told apart when the request is approved, unless a discount or a charge is put on that number.
          */
         position?: number;
         /**
@@ -57623,7 +59368,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
-     * Administrative correction — omitted fields keep their current value, and `null` clears one. The state columns and their stamps are absent deliberately: they are written by approving, declining, cancelling or ordering the request (400 `lifecycle_column`). What the request was submitted for is refused too (400 `submission_column`). A column sent exactly as stored — the id, the timestamps or any other, as an edit form sends them back — is no change and is not judged; a different id or timestamp is refused (400 `managed_column`). Once the request has left `pending`, only the reference, snapshot and note columns and where the request came from (`external_id`, `external_refs`, `source_synced_at`, `source_data`) can still be corrected (409 `request_settled`). An `external_id` another request of the tenant holds is a 409. Every refusal names the column in `details.field`.
+     * Administrative correction — omitted fields keep their current value, and `null` clears one. The state columns and their stamps are absent deliberately: they are written by approving, declining, cancelling or ordering the request (400 `lifecycle_column`). What the request was submitted for is refused too (400 `submission_column`). A column sent exactly as stored — the id, the timestamps or any other, as an edit form sends them back — is no change and is not judged; a different id or timestamp is refused (400 `managed_column`). Once the request has left `pending`, only the reference, snapshot and note columns and where the request came from (`external_id`, `external_refs`, `source_synced_at`, `source_data`) can still be corrected (409 `request_settled`). A request made from a calculation is held to that from the start, because it is ordered from its calculation (409 `request_from_calculation`). An `external_id` another request of the tenant holds is a 409. Every refusal names the column in `details.field`.
      */
     export type PurchaseRequestUpdateRequest = {
         /**
@@ -57631,7 +59376,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         billing_address?: object | null;
         /**
-         * 
+         * What its budget is booked at: `discounted` is the goods after their promotions, `with_charges` those and the charges the company pays on top. Null on one submitted before promotions were kept, which is booked at its list price.
          */
         budget_basis?: PurchaseRequestUpdateRequestBudgetBasis;
         /**
@@ -57884,6 +59629,120 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          * As a form echoes it. Ignored — server-set.
          */
         updated_at?: string | null;
+    }
+
+    /**
+     * 
+     */
+    export type PushConsent = {
+        /**
+         * Always null: the buyer reads their own consent.
+         */
+        address_hint?: any;
+        /**
+         * Always push.
+         */
+        channel?: PushConsentChannel;
+        /**
+         * Whether the tenant has marketing by push switched on. Off until the legal review is done; while off a yes is refused and a no still works.
+         */
+        enabled?: boolean;
+        /**
+         * The language the texts are in.
+         */
+        locale?: string;
+        /**
+         * Every active type offered by the channel, in position order.
+         */
+        subscription_types?: ({ code?: string; consent_text?: object | null; description?: string | null; label?: string | null; legal_basis?: string | null; requires_doi?: boolean; state?: ('pending' | 'confirmed' | 'withdrawn' | 'lapsed') | null; subscribed?: boolean })[];
+    }
+
+    /**
+     * 
+     */
+    export type PushConsentUpdateRequest = {
+        /**
+         * The choices.
+         */
+        choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[];
+        /**
+         * The buyer's IP address, as the shop or app saw it.
+         */
+        ip?: string;
+        /**
+         * The language of the screen.
+         */
+        locale?: string;
+        /**
+         * Withdraw every push consent.
+         */
+        unsubscribe_all?: boolean;
+        /**
+         * The buyer's browser or app.
+         */
+        user_agent?: string;
+    }
+
+    /**
+     * 
+     */
+    export type PushConsentUpdateResponse = {
+        /**
+         * Always null: the buyer reads their own consent.
+         */
+        address_hint?: any;
+        /**
+         * What happened per type: withdrawn, subscribed, unchanged, unknown, or refused (a yes while push is switched off, with `reason`).
+         */
+        changes?: object[];
+        /**
+         * Always push.
+         */
+        channel?: PushConsentUpdateResponseChannel;
+        /**
+         * Whether the tenant has marketing by push switched on. Off until the legal review is done; while off a yes is refused and a no still works.
+         */
+        enabled?: boolean;
+        /**
+         * The language the texts are in.
+         */
+        locale?: string;
+        /**
+         * Every active type offered by the channel, in position order.
+         */
+        subscription_types?: ({ code?: string; consent_text?: object | null; description?: string | null; label?: string | null; legal_basis?: string | null; requires_doi?: boolean; state?: ('pending' | 'confirmed' | 'withdrawn' | 'lapsed') | null; subscribed?: boolean })[];
+    }
+
+    /**
+     * No payload — send {}.
+     */
+    export type PushRegisterRunRequest = {
+    }
+
+    /**
+     * What went to the sequencer's push consent register.
+     */
+    export type PushRegisterRunResponse = {
+        /**
+         * Buyers whose report failed; the next run sends it again.
+         */
+        failed?: number;
+        /**
+         * Whether more push rows wait than one run reads.
+         */
+        has_more?: boolean;
+        /**
+         * Buyers with a push consent row looked at.
+         */
+        people?: number;
+        /**
+         * Buyers whose push state the register now confirms.
+         */
+        reported?: number;
+        /**
+         * Buyers whose confirmed state was already right.
+         */
+        unchanged?: number;
     }
 
     /**
@@ -59504,11 +61363,11 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
     }
 
     /**
-     * Bounded sweep: how many purchase requests, direct orders and budget releases to examine per status.
+     * Bounded sweep: how many purchase requests, direct orders and budget releases are read at a time.
      */
     export type ReconcileRequest = {
         /**
-         * Records examined per status (default 50, max 200).
+         * How many records of one status are read at a time (default 50, max 200). Of what is still to be finished that is one pass, and the next one goes on. Requests that changed within the last week are read to the end, up to 1000 per status.
          */
         limit?: number;
     }
@@ -59530,7 +61389,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         awaiting_order?: string[];
         /**
-         * Approved PRs cancelled because orders called their Order off before it was placed; their reservation is released (RAD-230).
+         * PRs cancelled by this run; their reservation is released. An approved one because orders called its Order off before it was placed (RAD-230), or because its voucher was used up or its quote was ordered another way. A pending one because the submission of its calculation broke off before anybody was asked to approve it; nobody is told about that one.
          */
         cancelled?: string[];
         /**
@@ -59542,7 +61401,7 @@ It exists because a PIM import (Akeneo, BMEcat) carries these in one blob keyed 
          */
         discovered?: string[];
         /**
-         * Per-record failures ({ purchase_request_id | direct_order_id | budget_release_id | order_id, return_id?, step, error }; `step` discover_returns for a return that could not be read or settled); the sweep continues past them.
+         * Per-record failures ({ purchase_request_id | direct_order_id | budget_release_id | order_id, return_id?, step, error }; `step` decision for a decision its request could not be told, discover_returns for a return that could not be read or settled); the sweep continues past them.
          */
         failed?: object[];
         /**
@@ -67475,6 +69334,34 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     /**
      * 
      */
+    export type SpendImportNow = {
+    }
+
+    /**
+     * 
+     */
+    export type SpendImportReport = {
+        /**
+         * 
+         */
+        finished?: boolean;
+        /**
+         * 
+         */
+        from?: string;
+        /**
+         * Rows imported by this call.
+         */
+        imported?: number;
+        /**
+         * 
+         */
+        to?: string;
+    }
+
+    /**
+     * 
+     */
     export type SpendImportResult = {
         /**
          * 
@@ -68485,21 +70372,37 @@ Which attributes a record of this entity has comes from `attributes` rows with `
     }
 
     /**
-     * A cart stored in carts, checked out by id — the back office's checkout. The cart and its lines are read from carts and decided exactly as /procurement/submit decides them; the caller names only what a cart cannot say.
+     * What is handed in by id: either `cart_id`, a cart stored in carts, which is the back office's checkout, or `calculation_id`, the calculation the orders app worked out for a purchase (POST /orders/checkout/calculate), which is what a buyer's app hands in. Exactly one of the two. No amount is taken here, whoever calls.
      */
     export type SubmitCartRequest = {
         /**
-         * The cart to check out. It must be active (409 `cart_not_active` otherwise); a re-submit answers the order or request already made for it.
+         * The calculation of the purchase, as the orders app answered it. It holds for some minutes; one that ran out is worked out again, and only another total is refused (409 `total_changed`). The same purchase handed in again is answered with what it became.
          */
-        cart_id: string;
+        calculation_id?: string;
         /**
-         * The cost centre every line books to. A cart line names none, so without one no budget moves.
+         * The cart to check out, for staff and integrations. It must be active (409 `cart_not_active` otherwise); a re-submit answers the order or request already made for it. A buyer who names one is refused (400 `calculation_required`).
+         */
+        cart_id?: string;
+        /**
+         * The cost centre lines book to. A cart line names none, so for a cart that is every line. For a calculation it is every line without a centre of its own, and it has to be one of the buyer's company that is in use (400 `unknown_cost_center`).
          */
         cost_center_id?: string | null;
         /**
-         * 
+         * The buyer's own order number.
          */
         customer_order_number?: string | null;
+        /**
+         * With a `calculation_id` only: free-form data, carried to the order.
+         */
+        metadata?: object | null;
+        /**
+         * With a `calculation_id` only: the code of the sales rep the purchase is made through. The orders app decides who may name one.
+         */
+        placed_by_rep?: string | null;
+        /**
+         * With a `calculation_id` only: free-form data of the ordering side, carried to the order.
+         */
+        user_data?: object | null;
     }
 
     /**
@@ -68515,11 +70418,11 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         budget_pending?: boolean;
         /**
-         * { id, status } of the cart after the checkout — `ordered` once an order was placed.
+         * { id, status } of the cart after the checkout — `ordered` once an order was placed, and for a calculation also once a request was made. Absent for a quote.
          */
         cart?: object | null;
         /**
-         * True when the order stands but carts refused to mark the cart ordered; a repeat of the call finishes it. Absent otherwise.
+         * True when the order or the request stands but carts refused to mark the cart ordered; a repeat of the call finishes it. Absent otherwise.
          */
         cart_pending?: boolean;
         /**
@@ -68543,7 +70446,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         idempotent?: boolean;
         /**
-         * Why the checkout was refused (HTTP 409/502).
+         * Why the checkout was refused.
          */
         message?: string;
         /**
@@ -68609,7 +70512,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         name: string;
         /**
-         * 
+         * The number the line gets on the order. Left out, or the same for two lines, the lines are numbered by their place.
          */
         position?: number;
         /**
@@ -68679,6 +70582,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         channel_id?: string | null;
         /**
+         * What apps added to the cart, each as orders takes it: `code`, `provider`, `label`, a net `amount` and its `tax_rate`, and for one on a line `line_position`, the line's 1-based place in `items`. Handed to the order; a purchase request keeps them and states the booked ones in its totals. They move no budget.
+         */
+        charges?: object[] | null;
+        /**
          * 
          */
         contact_id?: string | null;
@@ -68722,6 +70629,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * An address of the platform address type (customers, https://schemas.revenexx.com/apps/customers/address/). The old flat shape (street, zip, city, country, …) and the storefront shape (companyName, contactName, postalCode, id) are accepted and stored as the type; an `id` becomes `source_address_id`; an invalid address is refused (400) naming the field. From submission on it carries `formatted` (the lines as printed) and `source_address_id`. Reads answer the type plus the old flat keys derived from it, until the storefront moves. Not correctable once the request is ordered (409).
          */
         shipping_address?: object | null;
+        /**
+         * What a promotion adds to the order, each as orders takes it: `promotion_id`, `promotion_name`, a net `amount` and its `tax_rate`. Handed to the order; a purchase request keeps them and states them in its totals. They move no budget.
+         */
+        surcharges?: object[] | null;
         /**
          * 
          */
@@ -68874,6 +70785,10 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          * The market code the row was written in, taken from `x-revenexx-market`; '' is the shop as a whole.
          */
         market?: string;
+        /**
+         * Push only: whether the sequencer's push consent register holds a yes for this person, as it last confirmed. Null means a change waits to be reported; the hourly job sends it again until the register confirms it. Empty on other channels.
+         */
+        register_granted?: boolean | null;
         /**
          * When the latest sign-up for this address and type arrived.
          */
@@ -69117,7 +71032,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * The channels this type is offered by, drawn from email, sms and whatsapp. A subscription holds exactly one of them. Defaults to ["email"] on create.
          */
-        channels?: ('email' | 'sms' | 'whatsapp')[];
+        channels?: ('email' | 'sms' | 'whatsapp' | 'push')[];
         /**
          * The type's fixed identity, named by every mailing, journey step, eligibility call and bus event. Lowercase letters, digits and '_'; never changes once created. Sent on create only; an update may repeat it unchanged.
          */
@@ -69155,7 +71070,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
         /**
          * The channels this type is offered by, drawn from email, sms and whatsapp. A subscription holds exactly one of them. Defaults to ["email"] on create.
          */
-        channels?: ('email' | 'sms' | 'whatsapp')[];
+        channels?: ('email' | 'sms' | 'whatsapp' | 'push')[];
         /**
          * The type's fixed identity, named by every mailing, journey step, eligibility call and bus event. Lowercase letters, digits and '_'; never changes once created. Sent on create only; an update may repeat it unchanged.
          */
@@ -73019,7 +74934,7 @@ Which attributes a record of this entity has comes from `attributes` rows with `
          */
         subscription?: MarketingConsentsSubscription;
         /**
-         * What the sequencer's suppression got: written; failed (the hourly job retries); skipped (no address left); null when nothing changed.
+         * What the sequencer's suppression got: written; failed (the hourly job retries); skipped (no address left); not_needed (a push consent: no suppression, the withdrawal goes to the sequencer's push consent register instead, at once and hourly until it confirms it); null when nothing changed.
          */
         suppression?: WithdrawResponseSuppression;
     }

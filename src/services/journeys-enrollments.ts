@@ -88,6 +88,7 @@ export class JourneysEnrollments {
     }
 
     /**
+     * Returns one enrollment, the passage of one person through a journey: the version they are on, their current step, their `state` and, once it has ended, when and why. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -118,6 +119,7 @@ export class JourneysEnrollments {
     }
 
     /**
+     * Ends an `active` or `waiting` enrollment with state `exited` and exit reason `removed`. The person gets no further steps of this run, and the counts of the journey are updated. An enrollment that has ended is refused with 409 `enrollment_ended`. If the step job moves it at the same moment, the call is refused with 409 `enrollment_moved` and can be repeated.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body

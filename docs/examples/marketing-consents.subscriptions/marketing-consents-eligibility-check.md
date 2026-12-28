@@ -11,7 +11,7 @@ const marketingConsentsSubscriptions = new MarketingConsentsSubscriptions(client
 
 const result = await marketingConsentsSubscriptions.marketingConsentsEligibilityCheck({
     recipients: [],
-    subscriptionType: 'newsletter',
+    subscriptionType: 'newsletter', // optional
     channel: EligibilityRequestChannel.Email, // optional
     idempotencyKey: '' // optional
 });

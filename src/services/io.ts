@@ -28,12 +28,12 @@ export class Io {
      * never here; this surface is read-only.
      * 
      *
-     * @param {ListBulkJobsType} params.type - 
-     * @param {ListBulkJobsStatus} params.status - 
-     * @param {string} params.vendor - 
-     * @param {string} params.app - 
-     * @param {string} params.entity - 
-     * @param {number} params.limit - 
+     * @param {ListBulkJobsType} params.type - Only jobs of this type. Any other value is refused with 422.
+     * @param {ListBulkJobsStatus} params.status - Only jobs with this status. Any other value is refused with 422.
+     * @param {string} params.vendor - Only jobs for data of apps from this vendor.
+     * @param {string} params.app - Only jobs for data of this app.
+     * @param {string} params.entity - Only jobs for this entity.
+     * @param {number} params.limit - The most jobs to return, newest first, from 1 to 200. The default is 50. A value outside the range is refused with 422.
      * @throws {RevenexxException}
      * @returns {Promise<{ count: number; jobs: Models.BulkJob[]; tenant_id: string }>}
      */
@@ -77,7 +77,7 @@ export class Io {
      * intent.
      * 
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - The id of the bulk job. An id that is not a job of your tenant is answered with 404.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BulkJob>}
      */
@@ -527,7 +527,7 @@ empty means global — offered for every market.
      * does not belong to the tenant still answers `200`, with `deleted: 0`.
      * 
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - The id of the saved profile. A profile of another tenant counts as unknown: reading, updating or running it answers 404, and deleting it answers 200 with `deleted: 0`.
      * @throws {RevenexxException}
      * @returns {Promise<{ deleted?: number; status?: string }>}
      */
@@ -560,7 +560,7 @@ empty means global — offered for every market.
      * is indistinguishable from a non-existent one and answers `404`.
      * 
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - The id of the saved profile. A profile of another tenant counts as unknown: reading, updating or running it answers 404, and deleting it answers 200 with `deleted: 0`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.IoProfileResource>}
      */
@@ -591,7 +591,7 @@ empty means global — offered for every market.
     /**
      * Replace a saved profile's mapping, format, or apply mode (tenant-scoped).
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - The id of the saved profile. A profile of another tenant counts as unknown: reading, updating or running it answers 404, and deleting it answers 200 with `deleted: 0`.
      * @param {string} params.app - 
      * @param {UpdateProfileDirection} params.direction - 
      * @param {string} params.entity - 
@@ -699,7 +699,7 @@ empty means global — offered for every market.
      * `object_key` (upload first); an export run writes a generated key.
      * 
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - The id of the saved profile. A profile of another tenant counts as unknown: reading, updating or running it answers 404, and deleting it answers 200 with `deleted: 0`.
      * @param {boolean} params.dryRun - Import only (PE-886): parse, resolve and merge as for real,
 then roll back. The job reports its counts with
 `progress.dry_run: true`; `progress.warnings` lists what the

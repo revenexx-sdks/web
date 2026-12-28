@@ -182,6 +182,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one bonus agreement with its base, its frozen tiers, its state and the figures last computed (`computed_at`). Use the progress operation for the figures as of today. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -273,6 +274,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Approves a calculated bonus and records who approved it and when. Unless the shop settings waive it, `receivables_cleared` must be true (409 `receivables_unconfirmed`). Any other state than `calculated` is refused with 409 `not_calculated`. An approved agreement takes no more turnover. No money is paid by this call.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.checkedBy - 
@@ -372,6 +374,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Forfeits a bonus that is calculated or approved. The state becomes `forfeited`, the bonus amount is set to 0 and the reason is kept. Without a `reason` the call is refused with 400 `reason_required`, and in any other state with 409 `not_calculated`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.reason - 
@@ -674,6 +677,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one turnover line of an agreement: its source, reference, signed amount and date. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

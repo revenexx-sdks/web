@@ -25,7 +25,7 @@ export class Storage {
      * `GET /assets/{id}/download` or hand out a link with
      * `POST /assets/{id}/sign`. Deleted assets are not listed.
      *
-     * @param {string} params.search - 
+     * @param {string} params.search - Text to look for, anywhere in the original name, display name, alt text or description.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.AssetResource[]; links: { first: string | null; last: string | null; next: string | null; prev: string | null }; meta: { current_page: number; from: number | null; last_page: number; links: ({ active: boolean; label: string; url: string | null })[]; path: string | null; per_page: number; to: number | null; total: number } }>}
      */
@@ -197,7 +197,7 @@ export class Storage {
      * against the tenant's storage quota — use `DELETE /assets/{id}/permanent`
      * to erase it and free the quota immediately.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -231,7 +231,7 @@ export class Storage {
      * bytes are served by `GET /assets/{id}/download`. A deleted asset is not
      * visible here until `POST /assets/{id}/restore` brings it back.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.AssetResource }>}
      */
@@ -269,7 +269,7 @@ export class Storage {
      * The stored file itself is never modified here — to change the content,
      * upload a new asset.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @param {string} params.altText - 
      * @param {string} params.description - 
      * @param {string} params.displayName - 
@@ -339,7 +339,7 @@ export class Storage {
      * `revision` names the render that is delivered; pass it as `v` with the
      * delivery parameters `d=manifest|outline|page|thumb|text`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the PDF asset.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.DocumentRenderResource }>}
      */
@@ -376,7 +376,7 @@ export class Storage {
      * the new ones are complete. While a render is running, that one is
      * answered and no second one starts.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the PDF asset.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.DocumentRenderResource }>}
      */
@@ -413,7 +413,7 @@ export class Storage {
      * To let a browser, an email or a third party fetch the file without an API
      * credential, mint a link with `POST /assets/{id}/sign` instead.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @throws {RevenexxException}
      * @returns {Promise<ArrayBuffer>}
      */
@@ -450,7 +450,7 @@ export class Storage {
      * asset stop resolving at once. Use `DELETE /assets/{id}` for the
      * reversible variant. Requires the elevated (admin) tier.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -488,7 +488,7 @@ export class Storage {
      * produced: delivery transforms are applied on the fly when the asset is
      * served, not here.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.AssetResource }>}
      */
@@ -524,7 +524,7 @@ export class Storage {
      * `DELETE /assets/{id}/permanent` or by the retention sweep, there is
      * nothing left to restore.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.AssetResource }>}
      */
@@ -563,7 +563,7 @@ export class Storage {
      * before it expires, so keep the lifetime short. A public asset already
      * carries an unsigned delivery URL on its record and does not need this.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @param {number} params.ttlSeconds - 
      * @throws {RevenexxException}
      * @returns {Promise<{ expires_in: number; url: string }>}
@@ -612,7 +612,7 @@ export class Storage {
      * a supported type can be unpacked; an upload can ask for the same thing
      * inline with `unpack`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the asset.
      * @param {boolean} params.keepArchive - 
      * @param {string} params.targetFolderId - 
      * @throws {RevenexxException}
@@ -737,8 +737,8 @@ export class Storage {
      * quota, and each remains restorable through `POST /assets/{id}/restore`.
      * System folders cannot be deleted.
      *
-     * @param {string} params.id - 
-     * @param {boolean} params.recursive - 
+     * @param {string} params.id - Id of the folder.
+     * @param {boolean} params.recursive - `true` deletes the folder with everything beneath it. Without it, a folder that is not empty is refused with 409 `conflict`.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -775,7 +775,7 @@ export class Storage {
      * Its contents are not included — list them with `GET /assets` and
      * `filter[folder_id]`, and its child folders with `GET /folders`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the folder.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.FolderResource }>}
      */
@@ -815,7 +815,7 @@ export class Storage {
      * inside its own subtree, and the new name has to slug to a segment free
      * among its new siblings.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the folder.
      * @param {string} params.name - 
      * @param {string} params.parentId - 
      * @throws {RevenexxException}
@@ -971,7 +971,7 @@ export class Storage {
      * `PATCH /sftp/rules/{id}` instead — a deleted rule cannot be restored.
      * Requires the elevated (admin) tier.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the sync rule.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -1007,7 +1007,7 @@ export class Storage {
      * not whether it succeeded. What a run did is in
      * `GET /sftp/rules/{id}/runs/{runId}` and `GET /sftp/sync-history`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the sync rule.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.SyncRuleResource }>}
      */
@@ -1045,7 +1045,7 @@ export class Storage {
      * affected, and nothing a previous run imported is revisited or undone.
      * Requires the elevated (admin) tier.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the sync rule.
      * @param {boolean} params.enabled - 
      * @param {string[]} params.options - 
      * @param {string} params.schedule - 
@@ -1114,7 +1114,7 @@ export class Storage {
      * rule: the job is queued but does nothing when it picks a disabled rule
      * up. Requires the elevated (admin) tier.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the sync rule.
      * @throws {RevenexxException}
      * @returns {Promise<{ rule_id: string; status: 'queued' }>}
      */
@@ -1154,8 +1154,8 @@ export class Storage {
      * `GET /sftp/sync-history`. An unknown `runId` under a rule that does exist
      * is an empty protocol, not a 404.
      *
-     * @param {string} params.id - 
-     * @param {string} params.runId - 
+     * @param {string} params.id - Id of the sync rule.
+     * @param {string} params.runId - Id of the run, the `run_id` of a sync history entry.
      * @throws {RevenexxException}
      * @returns {Promise<{ entries: Models.SyncHistory[]; rule_id: string; run_id: string; summary: Record<string, number> }>}
      */
@@ -1201,7 +1201,7 @@ export class Storage {
      * nothing leaves one too. To read a single run whole instead, group by
      * `run_id` and call `GET /sftp/rules/{id}/runs/{runId}`.
      *
-     * @param {string} params.ruleId - 
+     * @param {string} params.ruleId - Only entries recorded by this sync rule.
      * @param {string} params.from - Only runs recorded at or after this instant.
      * @param {string} params.to - Only runs recorded at or before this instant.
      * @throws {RevenexxException}
@@ -1447,7 +1447,7 @@ export class Storage {
      * Give up an upload and remove the parts stored so far. Possible while it
      * is `open` or `failed`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the upload.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
      */
@@ -1481,7 +1481,7 @@ export class Storage {
      * being checked for viruses. `completed` carries the `asset_id`.
      * `infected` and `failed` carry an `error_code`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the upload.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.UploadResource }>}
      */
@@ -1516,7 +1516,7 @@ export class Storage {
      * file is in the media library only after it passed the scan. Calling this
      * again is safe, and on a `failed` upload it starts the scan again.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the upload.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.UploadResource }>}
      */
@@ -1551,8 +1551,8 @@ export class Storage {
      * may follow in any order and side by side. Sending a part again replaces
      * it.
      *
-     * @param {string} params.id - 
-     * @param {number} params.number - 
+     * @param {string} params.id - Id of the upload.
+     * @param {number} params.number - Number of the part, from 1 to the `part_count` of the upload. A number outside that range is refused with 422 `part_out_of_range`.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.UploadResource }>}
      */

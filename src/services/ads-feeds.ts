@@ -69,6 +69,7 @@ export class AdsFeeds {
     }
 
     /**
+     * Names the product feed a market hands to a destination. `market`, `destination` and either `feed_id` or an http(s) `feed_url` are required, each refused with its own 400 code when missing or wrong. A market that already has a feed for the destination is refused with 409 `feed_exists`. The reference starts active, and the feed itself is not built or checked here.
      *
      * @param {FeedRefWriteDestination} params.destination - `google_merchant_center`, `meta_catalog`, `linkedin` or `other`.
      * @param {string} params.market - The market code.
@@ -145,6 +146,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the feed reference for good; the feed itself is not touched. To switch a reference off and keep it, set `active: false`. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -184,6 +186,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one feed reference. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -214,6 +217,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. Another `market` or `destination` is refused with 400 `feed_fixed`. The result must still name the feed by `feed_id` or `feed_url` (400 `feed_source_required`), and a `feed_url` must be an http(s) address (400 `feed_url_invalid`).
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and does nothing.

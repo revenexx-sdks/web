@@ -26,7 +26,9 @@ const result = await procurement.procurementSubmit({
     shipping: {}, // optional
     shippingAddress: {}, // optional
     userData: {}, // optional
-    idempotencyKey: '' // optional
+    idempotencyKey: '', // optional
+    charges: [], // optional
+    surcharges: [] // optional
 });
 
 console.log(result);

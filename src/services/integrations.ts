@@ -429,7 +429,7 @@ export class Integrations {
      * @param {string} params.until - Only firings captured at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
      * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
      * @param {number} params.perPage - Firings per page. Clamped to the configured maximum (100) rather than rejected.
-     * @param {string} params.search - 
+     * @param {string} params.search - Not accepted: missed firings are not searched by text. A request that sends a value is refused with 422.
      * @throws {RevenexxException}
      * @returns {Promise<{ data?: { created_at?: string; id?: number; reason: string; source?: string; status?: string; trigger_handle?: string; trigger_id?: number; updated_at?: string; workflow_id?: number; workflow_name: string }[]; meta?: { current_page?: number; has_more: boolean; per_page?: number } }>}
      */
@@ -482,7 +482,7 @@ export class Integrations {
      * @param {string} params.until - Only firings captured at or before this instant. Must not precede `since`. Must be a valid date. Must be a date after or equal to <code>since</code>.
      * @param {number} params.page - Page number to retrieve (1-based). Defaults to 1. Must be at least 1.
      * @param {number} params.perPage - Firings per page. Clamped to the configured maximum (100) rather than rejected.
-     * @param {string} params.search - 
+     * @param {string} params.search - Not accepted: missed firings are not searched by text. A request that sends a value is refused with 422.
      * @throws {RevenexxException}
      * @returns {Promise<{ data?: { by_status: { discarded?: number; pending?: number; replayed?: number }; total: number } }>}
      */
@@ -2142,10 +2142,10 @@ gallery — asks for nothing and gets an empty list, not a 422.
      * @param {IntegrationsTriggerType} params.triggerType - Restrict to runs started by this kind of trigger (manual, schedule, webhook, event).
      * @param {IntegrationsSort} params.sort - Which order to read the list in (created_at, started_at, duration). Defaults to `created_at`. `duration` is the time between a run starting and finishing. A run the chosen column cannot describe — one that never started, or one still running — is listed last whichever direction is asked for. Ordering is always broken by the run id, so paging never repeats or loses a row.
      * @param {IntegrationsDirection} params.direction - Which way to read the order: `desc` (the default) or `asc`.
-     * @param {string} params.workflowIdQuery - 
-     * @param {string} params.since - 
-     * @param {string} params.until - 
-     * @param {string} params.search - 
+     * @param {string} params.workflowIdQuery - Not accepted here: the path already names the workflow. A request that sends a value is refused with 422.
+     * @param {string} params.since - Not accepted here. A request that sends a value is refused with 422. To narrow by time, use the tenant-wide run list and set its `workflow_id`.
+     * @param {string} params.until - Not accepted here. A request that sends a value is refused with 422. To narrow by time, use the tenant-wide run list and set its `workflow_id`.
+     * @param {string} params.search - Not accepted here. A request that sends a value is refused with 422. The tenant-wide run list searches by workflow name.
      * @throws {RevenexxException}
      * @returns {Promise<{ data?: any[]; meta?: { current_page?: number; last_page?: number; per_page?: number; total?: number } }>}
      */

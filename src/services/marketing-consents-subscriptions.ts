@@ -120,10 +120,10 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * The one call `mailings` and `journeys` make before every batch. Per recipient: allowed or not, with the legal basis or the reason. Only a confirmed subscription allows; `contract` never does; `existing_customer` only on a type that allows it; an erased address answers `erased`. At most 500 recipients per call. The sequencer's suppression stays the last refusal at send time.
+     * The one call `mailings` and `journeys` make before every batch, and the messaging service before every marketing push to a person. Per recipient: allowed or not, with the legal basis or the reason. Only a confirmed subscription allows; `contract` never does; `existing_customer` only on a type that allows it; an erased address answers `erased`. At most 500 recipients per call. The sequencer's suppression stays the last refusal at send time. On `channel: push` a recipient is the person `contact:<id>` (or `contact_id`), the type is optional — without one, any active type offered by push whose consent allows answers yes, and the item names it — and while the tenant has marketing by push switched off every recipient is refused for `push_channel_disabled`.
      *
      * @param {{ address?: string; contact_id?: string }[]} params.recipients - Up to 500 recipients.
-     * @param {string} params.subscriptionType - The code of the type the send is under.
+     * @param {string} params.subscriptionType - The code of the type the send is under. Required except on push.
      * @param {EligibilityRequestChannel} params.channel - Defaults to email.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -133,7 +133,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @throws {RevenexxException}
      * @returns {Promise<Models.EligibilityResponse>}
      */
-    marketingConsentsEligibilityCheck(params: { recipients: { address?: string; contact_id?: string }[], subscriptionType: string, channel?: EligibilityRequestChannel, idempotencyKey?: string }): Promise<Models.EligibilityResponse> {
+    marketingConsentsEligibilityCheck(params: { recipients: { address?: string; contact_id?: string }[], subscriptionType?: string, channel?: EligibilityRequestChannel, idempotencyKey?: string }): Promise<Models.EligibilityResponse> {
         Client.onlyParams(arguments, ['recipients', 'subscriptionType', 'channel', 'idempotencyKey']);
         const recipients = params?.recipients;
         const subscriptionType = params?.subscriptionType;
@@ -142,9 +142,6 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 
         if (typeof recipients === 'undefined') {
             throw new RevenexxException('Missing required parameter: "recipients"');
-        }
-        if (typeof subscriptionType === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "subscriptionType"');
         }
 
         const apiPath = '/v1/marketing-consents/eligibility';
@@ -355,6 +352,96 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * For the shop's and the app's push toggles: every active type offered by push, where the signed-in buyer stands on each, the wording to show, and whether the tenant has the channel switched on. The buyer is the contact the gateway named; nobody reads another buyer's push consent here.
+     *
+     * @param {string} params.locale - The language for labels and wording (default de).
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PushConsent>}
+     */
+    marketingConsentsPushConsentGet(params?: { locale?: string }): Promise<Models.PushConsent> {
+        Client.onlyParams(arguments, ['locale']);
+        const locale = params?.locale;
+
+
+        const apiPath = '/v1/marketing-consents/push-consent';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "locale", locale);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * Per type: `subscribed: true` gives the buyer's consent to marketing by push, confirmed at once on `consent_single` with the proof (source storefront, the wording version, IP and browser when sent); `subscribed: false` withdraws at once. `unsubscribe_all: true` withdraws every push consent. Consent for push is kept apart from e-mail, SMS and WhatsApp. While the tenant has marketing by push switched off, a yes is refused and a no still works: a no in the same request is applied, and the yes is answered as `refused` with reason `push_channel_disabled`.
+     *
+     * @param {{ consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[]} params.choices - The choices.
+     * @param {string} params.ip - The buyer's IP address, as the shop or app saw it.
+     * @param {string} params.locale - The language of the screen.
+     * @param {boolean} params.unsubscribeAll - Withdraw every push consent.
+     * @param {string} params.userAgent - The buyer's browser or app.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PushConsentUpdateResponse>}
+     */
+    marketingConsentsPushConsentUpdate(params?: { choices?: { consent_text_id?: string; subscribed?: boolean; subscription_type?: string }[], ip?: string, locale?: string, unsubscribeAll?: boolean, userAgent?: string, idempotencyKey?: string }): Promise<Models.PushConsentUpdateResponse> {
+        Client.onlyParams(arguments, ['choices', 'ip', 'locale', 'unsubscribeAll', 'userAgent', 'idempotencyKey']);
+        const choices = params?.choices;
+        const ip = params?.ip;
+        const locale = params?.locale;
+        const unsubscribeAll = params?.unsubscribeAll;
+        const userAgent = params?.userAgent;
+        const idempotencyKey = params?.idempotencyKey;
+
+
+        const apiPath = '/v1/marketing-consents/push-consent';
+        const apiPayload: Payload = {};
+        if (typeof choices !== 'undefined') {
+            apiPayload['choices'] = Client.toWireKeys(choices, {"consentTextId":{"wire":"consent_text_id","children":null},"subscriptionType":{"wire":"subscription_type","children":null}});
+        }
+        if (typeof ip !== 'undefined') {
+            apiPayload['ip'] = ip;
+        }
+        if (typeof locale !== 'undefined') {
+            apiPayload['locale'] = locale;
+        }
+        if (typeof unsubscribeAll !== 'undefined') {
+            apiPayload['unsubscribe_all'] = unsubscribeAll;
+        }
+        if (typeof userAgent !== 'undefined') {
+            apiPayload['user_agent'] = userAgent;
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Every subscription. Filter by `subscription_type_id`, `state`, `channel`, `contact_id`, `address`.
      *
      * @param {string} params.id - Filter to rows whose `id` is exactly this value. The row's own id, generated by the database. A caller never sends one; it reads one back and puts it in the path of later calls.
@@ -386,11 +473,12 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @param {number} params.limit - Page size (default 50, max 200). A larger value is clamped.
      * @param {number} params.offset - Row offset (default 0).
      * @param {string} params.order - Sort by one column: 'column', 'column.asc' or 'column.desc'.
+     * @param {boolean} params.registerGranted - Filter to rows whose `register_granted` is exactly this value. Push only: whether the sequencer's push consent register holds a yes for this person, as it last confirmed. Null means a change waits to be reported; the hourly job sends it again until the register confirms it. Empty on other channels.
      * @throws {RevenexxException}
-     * @returns {Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
+     * @returns {Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; register_granted?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    marketingConsentsSubscriptionsList(params?: { id?: string, contactId?: string, channel?: MarketingConsentsChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string }): Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        Client.onlyParams(arguments, ['id', 'contactId', 'channel', 'address', 'addressHash', 'subscriptionTypeId', 'state', 'legalBasis', 'consentTextId', 'locale', 'market', 'campaignRef', 'source', 'sourceRef', 'requestedAt', 'confirmationSentAt', 'confirmedAt', 'withdrawnAt', 'lapseAt', 'erasedAt', 'suppressionWrittenAt', 'suppressionRef', 'externalId', 'sourceSyncedAt', 'createdAt', 'updatedAt', 'limit', 'offset', 'order']);
+    marketingConsentsSubscriptionsList(params?: { id?: string, contactId?: string, channel?: MarketingConsentsChannel, address?: string, addressHash?: string, subscriptionTypeId?: string, state?: MarketingConsentsSubscriptionsListState, legalBasis?: MarketingConsentsLegalBasis, consentTextId?: string, locale?: string, market?: string, campaignRef?: string, source?: MarketingConsentsSubscriptionsListSource, sourceRef?: string, requestedAt?: string, confirmationSentAt?: string, confirmedAt?: string, withdrawnAt?: string, lapseAt?: string, erasedAt?: string, suppressionWrittenAt?: string, suppressionRef?: string, externalId?: string, sourceSyncedAt?: string, createdAt?: string, updatedAt?: string, limit?: number, offset?: number, order?: string, registerGranted?: boolean }): Promise<{ filter?: { address?: string; address_hash?: string; campaign_ref?: string; channel?: string; confirmation_sent_at?: string; confirmed_at?: string; consent_text_id?: string; contact_id?: string; created_at?: string; erased_at?: string; external_id?: string; id?: string; lapse_at?: string; legal_basis?: string; locale?: string; market?: string; register_granted?: string; requested_at?: string; source?: string; source_ref?: string; source_synced_at?: string; state?: string; subscription_type_id?: string; suppression_ref?: string; suppression_written_at?: string; updated_at?: string; withdrawn_at?: string }; items?: Models.MarketingConsentsSubscription[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        Client.onlyParams(arguments, ['id', 'contactId', 'channel', 'address', 'addressHash', 'subscriptionTypeId', 'state', 'legalBasis', 'consentTextId', 'locale', 'market', 'campaignRef', 'source', 'sourceRef', 'requestedAt', 'confirmationSentAt', 'confirmedAt', 'withdrawnAt', 'lapseAt', 'erasedAt', 'suppressionWrittenAt', 'suppressionRef', 'externalId', 'sourceSyncedAt', 'createdAt', 'updatedAt', 'limit', 'offset', 'order', 'registerGranted']);
         const id = params?.id;
         const contactId = params?.contactId;
         const channel = params?.channel;
@@ -420,6 +508,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const limit = params?.limit;
         const offset = params?.offset;
         const order = params?.order;
+        const registerGranted = params?.registerGranted;
 
 
         const apiPath = '/v1/marketing-consents/subscriptions';
@@ -447,6 +536,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         Client.appendQuery(uri, "erased_at", erasedAt);
         Client.appendQuery(uri, "suppression_written_at", suppressionWrittenAt);
         Client.appendQuery(uri, "suppression_ref", suppressionRef);
+        Client.appendQuery(uri, "register_granted", registerGranted);
         Client.appendQuery(uri, "external_id", externalId);
         Client.appendQuery(uri, "source_synced_at", sourceSyncedAt);
         Client.appendQuery(uri, "created_at", createdAt);
@@ -468,7 +558,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * Used by the forms listener and the storefront. Opens (or reopens) a pending subscription, creates the `customers` contact when the address has none (stage `subscriber`), writes the `requested` proof and asks the sequencer for the advertising-free confirmation. The token is in that message only — never in this answer. A confirmed address is answered as it is; a pending one asked again within ten minutes gets no second mail. A type without double opt-in is confirmed at once on the single-opt-in basis.
+     * Used by the forms listener and the storefront. Opens (or reopens) a pending subscription, creates the `customers` contact when the address has none (stage `subscriber`), writes the `requested` proof and asks the sequencer for the advertising-free confirmation. The token is in that message only — never in this answer. A confirmed address is answered as it is; a pending one asked again within ten minutes gets no second mail. A type without double opt-in is confirmed at once on the single-opt-in basis. On `channel: push` only the signed-in buyer signs up, for themselves (the address is `contact:<id>` of the contact the gateway named), confirmed at once on `consent_single`, and only while the tenant has marketing by push switched on.
      *
      * @param {string} params.subscriptionType - The code of the subscription type.
      * @param {string} params.address - Alias for `email` or `phone`, whichever the channel takes.

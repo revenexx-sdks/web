@@ -88,6 +88,7 @@ export class CampaignsTasks {
     }
 
     /**
+     * Adds a task to a campaign. `title` and `campaign_id` are required, and a campaign that does not exist or is in the trash is refused with 400. With an `assignee_user_id` the assignee name is taken from the Cockpit team. An unknown or inactive member is refused with 400, and nothing is written when the team cannot be read (403 or 502).
      *
      * @param {string} params.campaignId - The campaign this row belongs to.
      * @param {string} params.title - What has to be done.
@@ -164,6 +165,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the task for good. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -203,6 +205,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one task with its assignee, due date and, once ticked off, `done_at`. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -233,6 +236,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. A task cannot move to another campaign (400), and `title` cannot be emptied (400). Picking another `assignee_user_id` checks the Cockpit team and writes the name, and an empty value removes the assignee.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.assignee - The name of whoever does it. Written from the tenant's Cockpit team when `assignee_user_id` is set, and a sent name is ignored while it is; free text only on a task without a user, such as one from before that holds the name typed at the time.
@@ -348,6 +352,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Clears `done_at`, so the task is open again. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.

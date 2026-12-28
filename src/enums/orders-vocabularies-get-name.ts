@@ -1,6 +1,7 @@
 export enum OrdersVocabulariesGetName {
     Cancellationkinds = 'cancellation-kinds',
     Cancellationscopes = 'cancellation-scopes',
+    Checkoutsteps = 'checkout-steps',
     Commentvisibilities = 'comment-visibilities',
     Comparereasons = 'compare-reasons',
     Deliverysources = 'delivery-sources',

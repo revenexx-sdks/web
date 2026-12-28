@@ -88,6 +88,7 @@ export class CampaignsAttribution {
     }
 
     /**
+     * Returns one attribution fact: the order, the campaign, the touch that links them and the amount credited. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

@@ -1,3 +1,15 @@
+## v0.20.0
+
+No breaking changes. 2 response fields can now be null. 1 new class, 12 new methods, 87 new optional
+fields, 36 new types, 21 new enums, 20 new enum cases, 13 compatible type changes.
+
+### Can now be null
+These response fields could already be missing and can now also be `null`. Code that only checks for
+`undefined` needs a check for `null` too, for example `value ?? fallback`.
+
+- **Models.DirectOrder**: `cart_id`.
+- **Models.EligibilityResponse**: `subscription_type`.
+
 ## v0.19.1
 
 No breaking changes. 2 new methods, 4 new types.

@@ -74,6 +74,7 @@ export class LoyaltyRewards {
     }
 
     /**
+     * Returns one redeemed reward with the points it cost, the voucher code and its state. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -187,6 +188,7 @@ export class LoyaltyRewards {
     }
 
     /**
+     * Adds a reward to a points programme. `program_id`, `code`, `labels`, `points_cost` and `promotion_id` are required. The reward is active unless the body says otherwise. A programme of another kind is refused with 400 `not_points_programme`, and a code already used in the programme with 409 `code_taken`, or `in_trash` when a reward or programme in the trash is in the way.
      *
      * @param {string} params.code - The reward code, unique within the programme.
      * @param {any} params.labels - What it is called, as `{ de, en }`. A bare string is taken for both.
@@ -417,6 +419,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one reward with its point cost, its promotion and how often it was redeemed. A reward in the trash is still returned, with `deleted_at` set. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -447,6 +450,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. A reward cannot move to another programme, and `redeemed_count` is ignored. `min_tier_id` must name a tier of the same programme. A code already used in the programme is refused with 409 `code_taken`. A record in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and is not offered.

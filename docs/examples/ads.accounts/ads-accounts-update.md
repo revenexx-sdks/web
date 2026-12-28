@@ -26,7 +26,8 @@ const result = await adsAccounts.adsAccountsUpdate({
     sourceData: null, // optional
     sourceSyncedAt: '2026-01-01T12:00:00Z', // optional
     spendTotal: 9.99, // optional
-    idempotencyKey: '' // optional
+    idempotencyKey: '', // optional
+    customerTermsAccepted: true // optional
 });
 
 console.log(result);

@@ -96,6 +96,7 @@ export class Promotions {
     }
 
     /**
+     * Adds a bundle to a promotion. It discounts through an effect of kind `bundle` that names it. `units_required` is 2 unless the body says otherwise. A `promotion_id` that names no promotion is refused with 400 `foreign_key_violation`.
      *
      * @param {string} params.name - What the bundle is called, and what every discount it produces is attributed to.
      * @param {string} params.promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
@@ -167,6 +168,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the bundle for good, together with the effects that name it. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -206,6 +208,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one bundle with its selectors and limits. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -236,6 +239,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names and leaves the rest as they are. An empty body is refused with 400 `empty_update`, and an unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {PromotionBundlePatchAllocation} params.allocation - How the units that form a bundle are picked: `best_for_buyer` ranks them by price so whichever unit the effect discounts is worth as much as the cart permits, `cart_order` takes the first it finds. Empty follows the tenant default.
@@ -374,6 +378,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Adds a group or a question to the condition tree of a promotion and rewrites the summary texts. A question with an unknown `subject` or `comparison`, a `between` without both values, or a place deeper than the tenant allows is refused with 400. For `in` and `not_in` a comma, semicolon or line separated string is stored as a list, and numeric text for a number comparison is stored as a number. The `summary` fields are written by the app.
      *
      * @param {string} params.promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {number} params.addend - Added to the right-hand subject after the factor.
@@ -553,6 +558,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the condition for good. Deleting a group also deletes everything inside it. The summary texts of the promotion are written again. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -592,6 +598,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one row of a condition tree, either a group or a question, with its sentence in `summary`. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -622,6 +629,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. The resulting row is checked and normalised as on create, and its sentence and the summary texts of the promotion are written again. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {number} params.addend - Added to the right-hand subject after the factor.
@@ -777,6 +785,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Registers an effect type of the tenant with `shape_version` 1, active unless the body says otherwise. `name` is required, and a name already in use is refused with 409 `conflict`. In `payload_shape.properties` a plain string is stored as the description of that field.
      *
      * @param {string} params.name - The identifier whatever consumes this effect dispatches on. Unique per tenant.
      * @param {boolean} params.active - Whether a promotion may newly use this type. An inactive type stays valid on every effect already written against it, which keeps applying and keeps its title; a new effect of it, or an effect moved onto it, is refused with 409. Every type is active until a merchant says otherwise.
@@ -850,6 +859,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the type for good. A type that any effect uses is refused with 409 `conflict`, which names the promotions; set `active` to false to stop new use. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -889,6 +899,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one registered effect type with its payload shape and `shape_version`. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -919,6 +930,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. A `payload_shape` that differs from the stored one raises `shape_version` by one. While effects use the type, removing a property or requiring a new one is refused with 409 `conflict`, which names the promotions. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Whether a promotion may newly use this type. An inactive type stays valid on every effect already written against it, which keeps applying and keeps its title; a new effect of it, or an effect moved onto it, is refused with 409. Every type is active until a merchant says otherwise.
@@ -1065,6 +1077,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Adds an effect to a promotion. `kind` is required: `discount`, `surcharge` and `bundle` need `value_type` and `amount`, a discount also `target_scope`, a bundle effect `bundle_id`, a free item `free_items` and a custom effect `custom_type_id`. A surcharge is refused with 400 while the tenant has surcharges switched off, and an inactive custom type with 409 `custom_type_inactive`. A custom payload must carry the fields its type requires and stay within 8192 bytes. The summary texts and product marks of the promotion are updated.
      *
      * @param {string} params.promotionId - The promotion this row belongs to. Deleting the promotion deletes it.
      * @param {number} params.amount - The figure the value type is read with.
@@ -1203,6 +1216,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the effect for good and updates the summary texts and product marks of its promotion. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -1242,6 +1256,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one effect with its sentence in `summary`. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -1272,6 +1287,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. The resulting effect is checked as on create, so an incomplete one is refused with 400. Moving it onto an inactive custom type is refused with 409 `custom_type_inactive`; an effect already of that type keeps it. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {number} params.amount - The figure the value type is read with.
@@ -1468,6 +1484,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Creates a stacking group; `mode` is `stack` and `active` is true unless the body says otherwise. A parent that would put the group deeper than the tenant setting `max_nesting_depth` (default 3) is refused with 400. An inactive parent is refused with 409 `group_inactive`, and a `code` already in use with 409 `unique_violation`.
      *
      * @param {string} params.code - The stable identifier a merchant refers to the group by. Unique per tenant.
      * @param {string} params.name - What the group is called in the Cockpit.
@@ -1549,6 +1566,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the group for good. Its promotions and child groups are kept and no longer belong to a group, so those promotions follow the tenant default for stacking. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -1588,6 +1606,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one stacking group with its mode, its parent group and whether it still takes new members. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -1618,6 +1637,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. Naming the group as its own parent, or a parent that is nested too deep, is refused with 400. Moving it into an inactive group is refused with 409 `group_inactive`. Setting `active` to false keeps what is already in the group. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Whether promotions and groups may newly be put into this group. An inactive group keeps what is already in it and goes on weighing those promotions by its mode exactly as before; putting a promotion or a group into it is refused with 409. Every group is active until a merchant says otherwise.
@@ -1781,6 +1801,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Creates a promotion, as a draft that applies on its own unless `status` or `reach` say otherwise. Without a `code` one is formed from the `name`; a code held by a promotion in the trash is refused with 409 `in_trash`, any other taken code with 409 `unique_violation`. An inactive `group_id` is refused with 409 `group_inactive`. A running total or a trash field with a value is refused with 400 `read_only_field`, and a recurrence stated both by weekdays and by days of the month with 400.
      *
      * @param {string} params.name - What the promotion is called.
      * @param {any} params.audienceChannels - Who it is for, by channel: a list of channel codes, one of which the cart must arrive through. Empty is every channel. Checked before the conditions, like a question that must hold.
@@ -2173,6 +2194,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one promotion by its id, a promotion in the trash included. `effective_state` and the summary texts are the stored values; use the state operation for what the clock makes of it now. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -2203,6 +2225,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. A promotion in the trash is refused with 409 `in_trash`, and pausing a draft with 409 `conflict`. A new code or group is refused as on create. Changing a running total or a trash field is refused with 400 `read_only_field`; sending back the stored value is accepted. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {any} params.audienceChannels - Who it is for, by channel: a list of channel codes, one of which the cart must arrive through. Empty is every channel. Checked before the conditions, like a question that must hold.

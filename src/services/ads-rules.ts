@@ -74,13 +74,14 @@ export class AdsRules {
     }
 
     /**
+     * Adds a rule that reports one kind of event to one ad account. `ad_account_id`, `name` and `event` are required. `value_source` defaults to `order_net`, `consent_purpose` to the tenant setting, and the rule starts active. A `fixed` value needs a `fixed_value` above 0 (400), and an account in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.adAccountId - The ad account this row belongs to.
      * @param {ConversionRuleWriteEvent} params.event - `order.placed`, `subscription.confirmed` or `form.submitted`.
      * @param {string} params.name - What the merchant calls the rule.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and does nothing.
      * @param {string} params.consentPurpose - The consent manager purpose the visitor must have allowed.
-     * @param {string} params.externalConversionRef - The conversion action or event name on the platform.
+     * @param {string} params.externalConversionRef - The conversion on the platform: the conversion action id at Google Ads, the pixel id at Meta. Conversions of a rule without one wait.
      * @param {number} params.fixedValue - The value when value_source is fixed.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {ConversionRuleWriteValueSource} params.valueSource - `order_net` (goods after discount, no tax or freight), `order_gross`, `fixed` or `none`. A sign-up or a form has no order, so it reports a value only when it is `fixed`.
@@ -163,6 +164,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes a rule for good. A rule that has recorded a conversion, sent or not, is refused with 409 `rule_in_use`; set `active: false` to switch it off instead.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -202,6 +204,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one conversion rule. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -232,13 +235,14 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names; the resulting rule is checked like a new one. Another `ad_account_id` is refused with 400 `rule_fixed`, and an empty `consent_purpose` with 400. Conversions already recorded keep their value and state. A rule of an account in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and does nothing.
      * @param {string} params.adAccountId - The ad account this row belongs to.
      * @param {string} params.consentPurpose - The consent manager purpose the visitor must have allowed.
      * @param {ConversionRulePatchEvent} params.event - `order.placed`, `subscription.confirmed` or `form.submitted`.
-     * @param {string} params.externalConversionRef - The conversion action or event name on the platform.
+     * @param {string} params.externalConversionRef - The conversion on the platform: the conversion action id at Google Ads, the pixel id at Meta. Conversions of a rule without one wait.
      * @param {number} params.fixedValue - The value when value_source is fixed.
      * @param {any} params.metadata - Free-form JSON a caller may keep on the row. Nothing here reads it.
      * @param {string} params.name - What the merchant calls the rule.

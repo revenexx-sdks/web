@@ -131,13 +131,13 @@ export class Carts {
      * Opens an empty cart. The one thing it requires is an OWNER — `contact_id` for a signed-in customer or `session_key` for a guest, never neither: that is a database check on the table, and this route refuses it first with a 400 so the caller gets a sentence rather than a constraint name. Everything else is defaulted: the name 'Cart', status 'active', both totals 0, and the currency from the market's `default_currency` setting — resolved once and WRITTEN to the cart, so every amount the cart ever holds is read in the code it was opened in. The market: a cart opened with `X-Revenexx-Market` belongs to that market — the platform's scope assignment, read back through `?select=*,scopes`, and what decides which market's settings, retention included, the cart runs on. Without the header the cart belongs to no market and is global. The code is trimmed and lowercased; a header that is no market code leaves the cart global. Whether the tenant has that market is not checked. No column of a cart is unique, so one owner may hold as many carts as they like — unless the tenant's `multi_cart_enabled` is off, in which case a second ACTIVE cart for the same owner answers 409 naming the cart that already exists, because a storefront that hit that wants to fill THAT cart. Send `is_current: true` to have the new cart made current in the same call, which clears the flag on every sibling of the same owner. Lines are added afterwards, one call each or one bulk replace.
      *
      * @param {object} params.attribution - Where the cart came from (RAD-287): the UTM values of the visit, the campaign, the ad click id, the landing page and referrer, first and last touch, the consent state of the consent manager and whether the objection notice for existing-customer mail was shown. The storefront writes it whole on every touch while the cart is open; it is frozen once the cart is ordered, and the order copies it at placement. A merge keeps the survivor's, or adopts the merged cart's when the survivor has none. Null until written.
-     * @param {string} params.channelId - The sales channel this cart is being opened in, as a channel of the channels app. Stored for attribution; nothing in this app reads it.
+     * @param {string} params.channelId - The sales channel this cart is being opened in, as a channel of the channels app. Stored for attribution, and handed to the prices app with every price this app asks for. Not a buyer's app's to set (400).
      * @param {string} params.contactId - The customer who owns this cart, as a contact of the customers app. Send this OR session_key — a cart with neither owner is refused.
      * @param {string} params.currency - ISO 4217 code EVERY amount in this cart will be read in, lines included — a line carries no currency of its own. Omit it and the cart is opened in the market's `default_currency` setting (EUR unless a market says otherwise), which is resolved once here and written to the row: changing that setting later never re-denominates a cart that already exists.
      * @param {boolean} params.isCurrent - Make this THE current cart of its owner as it is created — the same thing carts.activate does later, and it clears the flag on every sibling cart of the same owner.
      * @param {object} params.metadata - Free-form data the storefront hangs on the cart. Stored and returned verbatim; no key in here is read by this app, and none is indexed.
      * @param {string} params.name - What the buyer calls this cart (default 'Cart'). An empty string is legal and lands on the default.
-     * @param {string} params.organizationId - The buyer's company, as an organization of the customers app. Stored as sent; this app never looks it up.
+     * @param {string} params.organizationId - The buyer's company, as an organization of the customers app. Optional. Stored as sent; this app never looks it up. A call acting for a contact that names none is filled in with that contact's own company, if it has one. From a buyer's app, naming another is a 400.
      * @param {string} params.sessionKey - The guest session that owns this cart — the key the storefront already keeps in its own session or cookie. Any non-empty string is accepted; this app issues none and parses none, so the example shows a shape and not a format. Send this OR contact_id.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -213,7 +213,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      *
      * @param {string} params.contactId - The contact taking ownership. Every active cart of that session ends up with this contact — adopted as it stands, or folded into `target_cart_id`.
      * @param {string} params.sessionKey - The guest session whose active carts are handed over — the key the storefront keeps in its own session or cookie and has been sending on every anonymous call. This app neither issues nor parses it, so the example shows the shape of an opaque token and not a format anything enforces.
-     * @param {string} params.organizationId - The contact's company, written onto every cart that is adopted as it stands. Omit it and an adopted cart keeps what it had.
+     * @param {string} params.organizationId - The contact's company, written onto every cart that is adopted as it stands. Omit it on a call acting for a contact and that contact's own company is written, if it has one; otherwise an adopted cart keeps what it had. From a buyer's app, naming another is a 400.
      * @param {CartMergeStrategy} params.strategy - Override the tenant's cart_merge_strategy for this call: 'merge' keeps the target cart's own lines, 'replace' clears them first. Omit to use the setting.
      * @param {string} params.targetCartId - Merge the session carts into this cart instead of adopting them.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -662,14 +662,14 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @param {string} params.id - The cart, by its id — the `id` every cart answer carries. A uuid: the data plane casts the segment, so a code or a slug is refused before the cart is looked up.
      * @param {string} params.sessionKey - For a call acting for a contact: the session key of a cart owned by no contact — a guest's, or a punchout visit's pSid. Such a cart answers 404 to a buyer who does not present its key. A contact's cart is never reached by a key. Ignored on a call acting for no contact.
      * @param {object} params.attribution - Where the cart came from (RAD-287): the UTM values of the visit, the campaign, the ad click id, the landing page and referrer, first and last touch, the consent state of the consent manager and whether the objection notice for existing-customer mail was shown. The storefront writes it whole on every touch while the cart is open; it is frozen once the cart is ordered, and the order copies it at placement. A merge keeps the survivor's, or adopts the merged cart's when the survivor has none. Null until written. Replaced whole; `null` clears it. An ordered or merged cart answers 409 `attribution_frozen`.
-     * @param {string} params.channelId - Move the cart to another sales channel.
+     * @param {string} params.channelId - Move the cart to another sales channel. Not a buyer's app's to change (400).
      * @param {string} params.currency - Re-denominate the cart — which re-denominates every amount in it, because the lines are read in this code and hold none of their own. Only while the cart is still empty of money: a cart whose subtotal or any line price is non-zero answers 409 `currency_mismatch`, since nothing here converts and a changed code would restate a history in a currency it was never in. `null` is refused: a cart is always priced in one.
-     * @param {{ amount: number; detail?: string; label: string; promotion_id?: string; voucher_code?: string; voucher_id?: string }[]} params.discountLines - The discounts the storefront evaluated for this cart with the promotions app, replacing the stored ones. An entry naming a voucher must name one the cart holds (400 `voucher_not_held`). The cart recomputes discount_total, tax_total and grand_total from them. Only on an active cart. `null` clears them.
+     * @param {{ amount: number; detail?: string; label: string; promotion_id?: string; voucher_code?: string; voucher_id?: string }[]} params.discountLines - The discounts the storefront evaluated for this cart with the promotions app, replacing the stored ones. An entry naming a voucher must name one the cart holds (400 `voucher_not_held`). The cart recomputes discount_total, tax_total and grand_total from them. Only on an active cart. `null` clears them. Not a buyer's app's to send (400).
      * @param {object} params.metadata - Free-form data the storefront hangs on the cart. Stored and returned verbatim; no key in here is read by this app, and none is indexed.
      * @param {string} params.name - Rename the cart. Unlike on create, this is written verbatim — `null` and `''` are refused by the database.
-     * @param {string} params.organizationId - Set or correct the buyer's company. `null` clears it.
-     * @param {string} params.shippingMethod - The method shipping_total was quoted for.
-     * @param {number} params.shippingTotal - Shipping for this cart as the shipping app quoted it, net. The cart recomputes its tax and total. Only on an active cart.
+     * @param {string} params.organizationId - Set or correct the buyer's company. `null` clears it. A buyer's app can only name the buyer's own, and `null` from one sets that.
+     * @param {string} params.shippingMethod - The method shipping_total was quoted for. Not a buyer's app's to send (400).
+     * @param {number} params.shippingTotal - Shipping for this cart as the shipping app quoted it, net. The cart recomputes its tax and total. Only on an active cart. Not a buyer's app's to send (400).
      * @param {string[]} params.voucherCodes - Replace the codes the buyer entered. A discount line naming a code that is no longer in the list is dropped, and the totals are recomputed.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -1004,6 +1004,49 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
 
         const apiPath = '/v1/carts/{id}/reopen'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+        Client.appendQuery(uri, "session_key", sessionKey);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * What a checkout calls before it states what an order costs. A line holds the price it was written with, days ago or by a buyer's browser; this asks the products and prices apps for every article once more, in one call each, writes what changed, asks the charge providers again, recomputes the bill and answers the cart WITH its lines, each saying where its price comes from. Prices are asked for the acting buyer and their company, else for the cart's, in the market the call names, else in the cart's own. A price an operator agreed stays from the agreed quantity on. A line nobody can price (a custom or configured line, an article on request, one the catalogue no longer knows) is left as it was and named in `pricing.unpriced` with the reason: whether it stops an order is the checkout's decision. The answered lines are the ones that were priced; a quantity changed meanwhile is asked again once, and a cart that keeps changing answers 409. A cart that names no company is booked to the acting buyer's. Discounts and shipping stay as the storefront handed them in. Safe to repeat.
+     *
+     * @param {string} params.id - The cart, by its id — the `id` every cart answer carries. A uuid: the data plane casts the segment, so a code or a slug is refused before the cart is looked up.
+     * @param {string} params.sessionKey - For a call acting for a contact: the session key of a cart owned by no contact — a guest's, or a punchout visit's pSid. Such a cart answers 404 to a buyer who does not present its key. A contact's cart is never reached by a key. Ignored on a call acting for no contact.
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.CartRepriced>}
+     */
+    cartsReprice(params: { id: string, sessionKey?: string, idempotencyKey?: string }): Promise<Models.CartRepriced> {
+        Client.onlyParams(arguments, ['id', 'sessionKey', 'idempotencyKey']);
+        const id = params?.id;
+        const sessionKey = params?.sessionKey;
+        const idempotencyKey = params?.idempotencyKey;
+
+        if (typeof id === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "id"');
+        }
+
+        const apiPath = '/v1/carts/{id}/reprice'.replace('{id}', encodeURIComponent(Client.simpleValue(id)));
         const apiPayload: Payload = {};
         const uri = new URL(this.client.config.endpoint + apiPath);
         Client.appendQuery(uri, "session_key", sessionKey);

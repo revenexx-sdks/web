@@ -79,6 +79,7 @@ export class JourneysSteps {
     }
 
     /**
+     * Returns one step of one journey version, with its kind, its settings and where it leads. Saving a draft writes its step rows anew, so a row id of a draft does not last. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

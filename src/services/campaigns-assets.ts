@@ -70,6 +70,7 @@ export class CampaignsAssets {
     }
 
     /**
+     * Returns one asset row: which app owns the asset, its id there and the campaign that holds it. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

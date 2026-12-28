@@ -82,6 +82,7 @@ export class JourneysStats {
     }
 
     /**
+     * Returns the counters of one step in one journey version, such as how many entered, passed, were sent a message or left. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

@@ -92,6 +92,7 @@ export class Audiences {
     }
 
     /**
+     * Creates an audience, `active` unless `kind` says `static`. A new one has no members: an active one gets them when it is recomputed, a static one by import or by hand. Without `code` one is made from the name in `labels`, and without both the call is refused with 400 `invalid_audience`. A `code` you choose that is taken is refused with 409 `code_taken`, or `in_trash` when the audience holding it is in the trash.
      *
      * @param {boolean} params.active - An inactive audience is not recomputed and is left out of a person's memberships; its members stay as they are.
      * @param {string} params.code - The stable identifier other apps and the storefront refer to the audience by. Unique per tenant, and fixed once created. Left out, it is made from the name (labels.de, else another language): lower-case with dashes, a number appended when taken.
@@ -327,6 +328,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one audience with its kind, its rule match, its member counts and the state of its last recompute. An audience in the trash is returned too, with `deleted_at` set. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -357,6 +359,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. `kind` and `code` cannot change (409 `kind_immutable`, `code_immutable`), and calculated fields such as the counts are ignored. A new `rule_match`, or switching an active audience back on, makes it due for a recompute. A body with nothing to change is refused with 400 `empty_update`, and an audience in the trash with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - An inactive audience is not recomputed and is left out of a person's memberships; its members stay as they are.
@@ -747,6 +750,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Lists the closed lists this app works with, such as audience kinds, rule subjects and operators, each with its name and title. Read one by name for its values.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.AudienceVocabularyIndex>}
@@ -770,6 +774,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one list with its values in display order, each with a key, a title and a display tone. The `subjects` list also says which operators each subject takes. An unknown name answers 404.
      *
      * @param {string} params.name - The vocabulary, e.g. `subjects` or `operators`.
      * @throws {RevenexxException}

@@ -334,6 +334,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one closed list with its values in display order, each with a key, a title, a description and a tone. An unknown name answers 404.
      *
      * @param {string} params.name - The vocabulary name, as the list answers it.
      * @throws {RevenexxException}

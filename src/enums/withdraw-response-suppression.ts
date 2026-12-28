@@ -3,4 +3,5 @@ export enum WithdrawResponseSuppression {
     Failed = 'failed',
     Skipped = 'skipped',
     BySequencer = 'by_sequencer',
+    NotNeeded = 'not_needed',
 }

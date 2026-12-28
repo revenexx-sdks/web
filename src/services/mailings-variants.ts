@@ -169,6 +169,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one A/B variant with its share, the content it overrides, whether it won and its figures. An empty override means the variant takes that value from the mailing. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

@@ -118,7 +118,8 @@ const result = await customersContacts.customersContactsList({
     trashed: Trashed.Exclude, // optional
     limit: 1, // optional
     offset: 1, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    deletionRequestedAt: '2026-01-01T12:00:00Z' // optional
 });
 
 console.log(result);
@@ -581,6 +582,29 @@ const customersContacts = new CustomersContacts(client);
 
 const result = await customersContacts.customersContactsRestore({
     id: '',
+    idempotencyKey: '' // optional
+});
+
+console.log(result);
+```
+
+## customers-my-account-close
+
+Close the signed-in buyer's own account
+
+```javascript
+import { Client, CustomersContacts } from "@revenexx/sdk";
+
+const client = new Client()
+    .setEndpoint('https://api.revenexx.com') // Your API Endpoint
+    .setTenant('<TENANT_SLUG>') // Your tenant slug
+    .setApiKeyAuth('<API_KEY>') // A gateway-managed scoped API key (rvxk_…).
+;
+
+const customersContacts = new CustomersContacts(client);
+
+const result = await customersContacts.customersMyAccountClose({
+    confirm: true,
     idempotencyKey: '' // optional
 });
 

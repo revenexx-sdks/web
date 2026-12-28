@@ -70,6 +70,7 @@ export class JourneysTimeline {
     }
 
     /**
+     * Returns one entry in the history of an enrollment: what happened, at which step, when and with what outcome. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

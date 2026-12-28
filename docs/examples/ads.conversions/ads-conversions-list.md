@@ -28,7 +28,9 @@ const result = await adsConversions.adsConversionsList({
     state: '', // optional
     attempts: '', // optional
     externalRef: '', // optional
-    lastError: '' // optional
+    lastError: '', // optional
+    pageUrl: '', // optional
+    clientUserAgent: '' // optional
 });
 
 console.log(result);

@@ -362,6 +362,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one mailing with its content, audience, send time, `state`, `folder` and recipient counts. A mailing in the trash is returned too, with `deleted_at` set. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -608,6 +609,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Moves a mailing to the `archived` folder; its `state` stays as it is. Archiving an archived mailing answers with it unchanged. A scheduled or sending mailing is refused with 409 `mailing_active` (cancel it first), and one in the trash with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
@@ -1085,6 +1087,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Takes a mailing out of the archive and puts it back into the folder that fits its `state`. A mailing that is not archived is answered unchanged. One in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body

@@ -13,6 +13,7 @@ export class Punchout {
     }
 
     /**
+     * Returns punchout accounts, one page at a time, enabled or not, never with their credentials. Each carries `entry_url`, the address to give the external system. Columns such as `code`, `protocol`, `enabled` and `external_id` filter by exact value; a key that cannot be filtered on is ignored. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -50,6 +51,7 @@ export class Punchout {
     }
 
     /**
+     * Adds a punchout account; its credentials are stored and never returned. `enabled` defaults to false, and creating an enabled account is refused with 409 unless the tenant has switched the entry URL check off. A `code` or `external_id` already in use is refused with 409. A version the protocol does not have, a half-filled `classification_target` or a `frame_ancestors` entry that is not an origin is refused with 400.
      *
      * @param {string} params.channelCode - 
      * @param {string} params.code - 
@@ -237,8 +239,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Deletes the account together with its sessions, its own field mappings and its refused entries. An account with a transfer on record is refused with 409; set `enabled: false` instead. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout account.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -276,8 +279,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one punchout account with its `entry_url`. Credentials are never returned. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout account.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutPunchoutAccount>}
      */
@@ -306,8 +310,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names, credentials included. Enabling a disabled account is refused with 409 until its current entry URL has passed the probe, unless the tenant has switched that check off. A change that alters the entry URL clears the stored probe result. Invalid values are refused with 400 as on create. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout account.
      * @param {string} params.authStrategy - Null is ignored: a new account takes the default, a corrected one keeps its value.
      * @param {string} params.channelCode - 
      * @param {object} params.classificationTarget - The classification system and release this account's procurement system files lines under, `{system, release}` — a system code and a release version as the classifications app offers them (GET /v1/classifications/standards). A mapping reading the `classification` source sends each article's class in that target: exactly where the article carries it, translated where a mapping exists, empty where nothing fits. Null — the ordinary case — means the tenant's delivery default, and with none either the shipped cXML rows send the `unspsc` attribute as before. One half without the other is refused.
@@ -488,7 +493,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * What a buyer's system would receive, before a buyer is in the shop: the account's mappings run over a cart that exists, through the same production code a real hand-back runs, and the field set or the document that comes out. Writes nothing — no visit, no transfer, no correlation key kept — and posts nothing. `mapping` says which mappings produced nothing and why, because a field the document deliberately leaves out reads exactly like one whose source resolved to nothing and only one of the two is a fault.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout account.
      * @param {string} params.cartId - The cart to produce the payload for — already priced, the way a hand-back reads one.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -537,7 +542,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * Punchout entry is served on the tenant's own storefront host and never by this app (adr/ADR-0002), so whether an account is reachable is a fact about somebody else's runtime — a per-DOMAIN fact, which no install-time check can see. The probe calls the account's own public entry address, carrying a single-use token this app's entry route echoes back, and records what it found: reachable, not_found, not_entry, wrong_host, tls, timeout, unreachable, unconfigured. Only the echo counts as reachable — a storefront that answers 200 with its own page for every unknown path is exactly the setup this exists to catch. The outcome, the address it was taken on and what came back are answered and kept on the account. Changing the entry URL retires the finding.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout account.
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -586,7 +591,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * The operator's way to tell "the ERP is configured wrong" from "we are broken", with no procurement system in the loop. Builds the entry call this account would receive — its own credentials, in the transport its standard uses — hands it to the same adapter an ERP reaches, and answers the status, the headers and the body the storefront would have written out, rather than a summary of them. It leaves nothing that acts: an entry call opens a visit, so the visit it opened is marked as the tester's and revoked before the answer goes back, its refusals do not count against the credential throttle, and it sends no action that imports a cart. It creates no cart and records no transfer.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout account.
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -633,6 +638,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Adds the shipped field mappings the tenant is missing, for all three protocols. A tenant-wide mapping with the same scope and target is left as it is, switched off or not. Some older mappings are also moved to current sources. It runs on install and upgrade too, and is safe to repeat.
      *
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -676,6 +682,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the refused entry calls and claims, with the reason the external system is not told. The app writes them; callers only read. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -712,7 +719,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * cXML PunchOutSetupRequest for the account named in the path. The answer must be the PunchOutSetupResponse itself, in the same HTTP response — which is the whole reason ADR-0002 exists. What authenticates is Sender/Credential, not From: in the usual shape a network hub has already verified the buyer and presents its OWN credential (§5.3.2.2). Direct PunchOut (§5.7) authenticates by MAC or client certificate and is not supported. A requisition is reopened with operation — create, edit and inspect are served, with the ERP sending the lines back in the request and inspect recorded as view-only; source is not. Reached from the tenant's storefront host, never from this app's own URL and never as a public gateway route — see adr/ADR-0002. The storefront pass-through forwards the ERP's request as the envelope above and returns this answer unchanged.
      *
-     * @param {string} params.accountCode - 
+     * @param {string} params.accountCode - The `code` of the punchout account the external system enters.
      * @param {string} params.method - The method the external system used ('GET' for a typical OCI entry, 'POST' for cXML/IDS).
      * @param {string} params.bodyB64 - The raw request body, base64-encoded. Base64 because a cXML or IDS document must survive byte-for-byte — re-serialising it breaks signatures and encodings.
      * @param {string} params.clientIp - The external system's IP, for the session record and rate accounting.
@@ -855,7 +862,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * OCI entry for the account named in the path — V8's externalIdentifier, so an existing ERP configuration migrates unchanged. Answers a 302 to the account's start page carrying the session handle, and nothing else: no credential and no sign-in secret ride in a redirect. FUNCTION is a closed upper-case set and only its ABSENCE means "let the buyer shop"; the Level 2 functions (DETAIL, VALIDATE, SOURCING, BACKGROUND_SEARCH, DOWNLOADJSON, DETAILADD, QUANTITYCHECK) answer 501 naming the one asked for, and an undefined one a 400 — neither counts against the credential throttle. This address also carries Secure OCI's two backend legs, INITIALIZE and RETRIEVEOCI, where the cart is FETCHED rather than posted. Reached from the tenant's storefront host, never from this app's own URL and never as a public gateway route — see adr/ADR-0002. The storefront pass-through forwards the ERP's request as the envelope above and returns this answer unchanged.
      *
-     * @param {string} params.accountCode - 
+     * @param {string} params.accountCode - The `code` of the punchout account the external system enters.
      * @param {string} params.method - The method the external system used ('GET' for a typical OCI entry, 'POST' for cXML/IDS).
      * @param {string} params.bodyB64 - The raw request body, base64-encoded. Base64 because a cXML or IDS document must survive byte-for-byte — re-serialising it breaks signatures and encodings.
      * @param {string} params.clientIp - The external system's IP, for the session record and rate accounting.
@@ -927,6 +934,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns field mappings, one page at a time, both the tenant-wide ones and those of single accounts. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -961,6 +969,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Adds a mapping that fills one field of the hand-back. Without `account_id` it applies to every account of the protocol; with one, it replaces the tenant-wide mapping of the same scope and target for that account. A `target_kind` the protocol cannot serve is refused with 400. A second mapping for the same account, protocol, document, scope and target is refused with 409.
      *
      * @param {string} params.protocol - 
      * @param {string} params.source - 
@@ -1157,8 +1166,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the mapping for good. A deleted shipped default comes back the next time the defaults are seeded, so set `enabled: false` to switch one off. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the field mapping.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -1196,8 +1206,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one field mapping with its target, source and mutators. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the field mapping.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutFieldMapping>}
      */
@@ -1226,8 +1237,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. The mapping that results must still be one its protocol can serve (400). An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the field mapping.
      * @param {string} params.accountId - 
      * @param {string} params.document - 
      * @param {string} params.emit - 
@@ -1326,6 +1338,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns punchout sessions, one page at a time, test visits included. Open sessions that have run out are marked `expired` before the list is read. Every column doubles as an exact-match query filter, and other query keys are ignored. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -1360,6 +1373,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Opens a session by hand for an account, without the checks an entry call makes. An `account_id` that names no account is refused with 400. The session always starts as `open` and takes its `purchase_mode` from the account.
      *
      * @param {string} params.accountId - 
      * @param {string} params.channelCode - 
@@ -1550,8 +1564,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the session for good. A session with a transfer on record is refused with 409. To end a visit and keep its record, set `status` to `revoked` instead. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout session, not its `psid`.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -1589,8 +1604,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one session by its id. An open session past `expires_at` is marked `expired` first. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout session, not its `psid`.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutSession>}
      */
@@ -1619,8 +1635,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes an `open` session; one that is closed or has run out is refused with 409. Setting `status` to `transferred`, `expired` or `revoked` closes it for good. `ordered` is refused with 400, because only POST /punchout/sessions/{psid}/ordered records an order. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the punchout session, not its `psid`.
      * @param {string} params.accountId - 
      * @param {string} params.cartId - 
      * @param {string} params.channelCode - 
@@ -1801,7 +1818,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * The start of a punchout visit in the shop. Resolves the buyer the external system named to an ordinary contact — the named one, else the account's fallback contact, else whatever the account's policy for an unknown name says — gives the visit a cart of its own if it brought none (a new, empty one, owned by the visit's handle rather than by the contact, because one contact may carry several ERP users' visits at once), asks the app that owns buyer authentication to sign that contact in, and answers the secret together with the channel, the action and that cart. The secret is single-use and short-lived: redeem it server-side, and keep it out of a redirect URL, a browser history and a Referer. Answered exactly ONCE — the handle travelled through the external system in the clear. A second claim, an expired or revoked visit, one already handed back and a handle nobody minted all get the same answer, deliberately.
      *
-     * @param {string} params.psid - 
+     * @param {string} params.psid - Session handle of the visit, as the entry redirect carried it.
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -1850,7 +1867,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * The other way an IDS visit ends, for an account whose purchase mode is order: the buyer checked out in the shop, and the order is an ORDINARY order placed through the ordinary checkout. Call it after the checkout. This app believes the orders app, not the caller: it reads the order the visit's cart became, records its id, number and status on the visit and closes it as ordered. An order awaiting the buyer organisation's approval counts — the cart is converted either way — and a later decline changes nothing here. A visit that ran out while the buyer checked out is still closed as ordered when the order was created before it ran out. A retried call answers the visit as it was closed.
      *
-     * @param {string} params.psid - 
+     * @param {string} params.psid - Session handle of the visit, as the entry redirect carried it.
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -1899,7 +1916,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     /**
      * The end of a punchout visit. Answers where the cart goes, by which method and encoding, and the mapped fields to submit — one shape for all three protocols, whether that means dozens of named fields (OCI) or one field holding a whole document (cXML, IDS). The payload is ANSWERED, never posted from here: a request from this app carries none of the buyer's ERP session, and the protocols that expect a browser form post would reject it even if it did. Records a transfer with its normalised lines and the exact payload, mints a correlation key into that payload so an order arriving weeks later can be matched to it, and closes the visit as transferred. Creates NO order and reserves NO stock — the procurement system has decided nothing. On an IDS account whose purchase mode is order_and_transfer the cart was already ordered through the ordinary checkout: the hand-back requires that order, reads it from the orders app, names it in the document (RueckgabeKZ, OrderConfNo) and on the transfer, and closes the visit as transferred. A retried call answers the same payload and records no second transfer; a visit that expired or was revoked is refused, with the same answer a handle that never existed gets.
      *
-     * @param {string} params.psid - 
+     * @param {string} params.psid - Session handle of the visit, as the entry redirect carried it.
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -1970,6 +1987,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns lines of transfers, one page at a time. Filter by `transfer_id` for the lines of one transfer. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -2004,6 +2022,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Records one line on a transfer. The transfer must exist and `quantity` must be greater than 0 (400). The transfer's totals are not calculated again, and a line cannot be changed or removed afterwards.
      *
      * @param {string} params.name - 
      * @param {number} params.quantity - 
@@ -2118,8 +2137,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one transfer line with its quantity, prices and tax rate. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the transfer line.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransferItem>}
      */
@@ -2148,6 +2168,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the records of carts handed back to external systems, one page at a time. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -2182,6 +2203,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Records a transfer by hand; nothing is handed back and no session is closed. The hand-back call records its own. `session_id` and `account_id` must exist (400), and a `correlation_key` or `external_id` already in use is refused with 409.
      *
      * @param {string} params.accountId - 
      * @param {string} params.correlationKey - 
@@ -2334,8 +2356,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one transfer with its correlation key, totals, payload and any missing fields. Its lines are listed separately, filtered by `transfer_id`. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the transfer.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PunchoutTransfer>}
      */
@@ -2364,8 +2387,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names, for example the receiving system's `external_id` or a matched order. An `external_id` or `correlation_key` already in use is refused with 409. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the transfer.
      * @param {string} params.accountId - 
      * @param {string} params.cartId - 
      * @param {string} params.contactId - 

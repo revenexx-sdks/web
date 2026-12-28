@@ -135,7 +135,7 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
@@ -175,7 +175,7 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.read`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyBrandProfile }>}
      */
@@ -208,7 +208,7 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @param {string} params.accentColor - 
      * @param {string} params.name - 
@@ -265,8 +265,8 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.write`.
      *
-     * @param {string} params.key - 
-     * @param {CompanySlot} params.slot - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
+     * @param {CompanySlot} params.slot - Which picture of the profile: `logo_light` for white and light surfaces, `logo_on_color` for the primary colour and dark surfaces, `symbol` for the square mark, `favicon` for where the symbol does not serve as one.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyBrandProfile }>}
@@ -311,8 +311,8 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.write`.
      *
-     * @param {string} params.key - 
-     * @param {CompanySlot} params.slot - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
+     * @param {CompanySlot} params.slot - Which picture of the profile: `logo_light` for white and light surfaces, `logo_on_color` for the primary colour and dark surfaces, `symbol` for the square mark, `favicon` for where the symbol does not serve as one.
      * @param {string} params.data - The picture itself. A logo is at most 1 MB, a symbol or favicon 512 KB.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
@@ -363,7 +363,7 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyBrandProfile }>}
      */
@@ -396,7 +396,7 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {number} params.revision - The id of the entry.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
@@ -446,7 +446,7 @@ export class Company {
      * 
      * An API key needs the scope `company.brands.read`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyUsage[] }>}
      */
@@ -579,7 +579,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
@@ -619,7 +619,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.read`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyCertificate }>}
      */
@@ -652,7 +652,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @param {string} params.issuer - 
      * @param {string} params.kind - 
@@ -734,7 +734,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyCertificate }>}
@@ -775,7 +775,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.read`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<ArrayBuffer>}
      */
@@ -809,7 +809,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {Blob | ArrayBuffer | Uint8Array | string} params.data - The PDF itself, at most 5 MB.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
@@ -883,7 +883,7 @@ export class Company {
      * An API key needs the scope `company.entities.read`.
      *
      * @param {string} params.q - Part of a key, a name, a VAT ID or a city.
-     * @param {number} params.page - 
+     * @param {number} params.page - Page of the list, starting at 1. A page holds 25 legal entities, and `meta.pages` says how many pages there are.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyLegalEntity[]; meta: { page: number; pages: number; total: number } }>}
      */
@@ -1063,7 +1063,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @throws {RevenexxException}
      * @returns {Promise<{}>}
@@ -1103,7 +1103,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.read`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyLegalEntity }>}
      */
@@ -1136,7 +1136,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @param {string} params.ifMatch - The version you read.
      * @param {object} params.address - 
      * @param {string} params.brandProfile - Key of a brand profile. Empty means the default one.
@@ -1273,7 +1273,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.write`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyLegalEntity }>}
      */
@@ -1306,7 +1306,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.read`.
      *
-     * @param {string} params.key - 
+     * @param {string} params.key - The key of the record. It never changes. A legal entity and a brand profile keep the key chosen when they were added; a certificate gets its key from the service. A key with no record behind it is refused with 404.
      * @throws {RevenexxException}
      * @returns {Promise<{ data: Models.CompanyUsage[] }>}
      */
@@ -1449,7 +1449,7 @@ export class Company {
      * 
      * An API key needs the scope `company.entities.read`.
      *
-     * @param {CompanyListRevisionsEntity} params.entity - 
+     * @param {CompanyListRevisionsEntity} params.entity - Only changes to records of this kind. Any other value is refused with 422.
      * @param {string} params.key - The record.
      * @param {number} params.before - `meta.next_before` of the previous page.
      * @throws {RevenexxException}

@@ -170,7 +170,7 @@ export class MarketingConsentsEvidence {
     }
 
     /**
-     * An erasure request (Art. 17 GDPR). Withdraws every open subscription first (so the sequencer suppresses), then removes address, contact, IP, browser and page from every row and keeps type, basis, times and the address hash — so eligibility answers `erased` and an import cannot bring the address back. Publishes `consents.erased` per address.
+     * An erasure request (Art. 17 GDPR). Withdraws every open subscription first (so the sequencer suppresses), then removes address, contact, IP, browser and page from every row and keeps type, basis, times and the address hash — so eligibility answers `erased` and an import cannot bring the address back. A push consent's withdrawal is reported to the sequencer's push consent register; its row keeps the `contact:<id>` address only until the register confirmed it. Publishes `consents.erased` per address.
      *
      * @param {string} params.contactId - The contact.
      * @param {object} params.data - Request body
@@ -477,7 +477,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * Turns every pending subscription whose link expired into lapsed — no reminder is sent — and retries suppressions the sequencer did not receive. Bounded per call; the hourly `lapse-pending` schedule runs it.
+     * Turns every pending subscription whose link expired into lapsed — no reminder is sent — retries suppressions the sequencer did not receive, and reports to the sequencer's push consent register every buyer whose push change it has not confirmed or whose push state changed without a change of their own (the channel switched, a type archived). Bounded per call; the hourly `lapse-pending` schedule runs it.
      *
      * @param {object} params.data - Request body
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -498,6 +498,50 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
 
         const apiPath = '/v1/marketing-consents/lapse/run';
+        const apiPayload: Payload = {};
+        if (typeof data !== 'undefined') {
+            Object.assign(apiPayload, data);
+        }
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "content-type": "application/json",
+            "accept": "application/json",
+        }
+        if (typeof idempotencyKey !== 'undefined') {
+            apiHeaders["Idempotency-Key"] = Client.simpleValue(idempotencyKey, false, false);
+        }
+
+        return this.client.call(
+            'post',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
+     * The backfill for marketing by push: sends every buyer's push state — granted while the channel is switched on and an active type offered by push allows the buyer — to the sequencer's push consent register, with the time of the buyer's latest consent change, whether or not it changed. Idempotent: the register keeps the newer change and ignores one it holds. The hourly `lapse-pending` schedule sends only what changed.
+     *
+     * @param {object} params.data - Request body
+     * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
+
+The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
+
+Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @throws {RevenexxException}
+     * @returns {Promise<Models.PushRegisterRunResponse>}
+     */
+    marketingConsentsPushRegisterRun(params: { data: object, idempotencyKey?: string }): Promise<Models.PushRegisterRunResponse> {
+        Client.onlyParams(arguments, ['data', 'idempotencyKey']);
+        const data = params?.data;
+        const idempotencyKey = params?.idempotencyKey;
+
+        if (typeof data === 'undefined') {
+            throw new RevenexxException('Missing required parameter: "data"');
+        }
+
+        const apiPath = '/v1/marketing-consents/push-register/run';
         const apiPayload: Payload = {};
         if (typeof data !== 'undefined') {
             Object.assign(apiPayload, data);

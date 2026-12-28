@@ -88,6 +88,7 @@ export class AdsSyncs {
     }
 
     /**
+     * Links an audience to an ad account. `ad_account_id`, `audience_id` and `subscription_type` are required, and a missing subscription type is refused with 400 `subscription_type_required`. Nothing is uploaded by this call. An audience already synced to the account is refused with 409 `sync_exists`, and an account in the trash with 409 `in_trash`.
      *
      * @param {string} params.adAccountId - The ad account this row belongs to.
      * @param {string} params.audienceId - The audience in the audiences app.
@@ -167,6 +168,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the sync for good, so no further uploads are requested for it. The call sends nothing to the ad platform, so an audience already there stays. To pause a sync, set `active: false` instead. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -206,6 +208,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one audience sync with its state, the counts reported for the last upload and the last error. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -236,6 +239,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes `active`, `subscription_type`, `audience_code`, `external_audience_id` or `metadata`; other fields are ignored. Another account or audience is refused with 400 `sync_fixed`, and an empty subscription type with 400 `subscription_type_required`. A sync of an account in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and does nothing.
@@ -348,7 +352,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * Announces `audience_sync.requested` for the workflow of the platform.
+     * An account used with the own login is uploaded by the next run, within ten minutes, and `announced` is false. For any other, `audience_sync.requested` is announced for the workflow.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
@@ -397,6 +401,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Records the outcome of an upload, as reported by the connector workflow. With `ok: false` or an `error` the sync becomes `failed`; otherwise it becomes `synced` and `last_synced_at` is set. The ad account takes over the error, or on success its last error is cleared and an `error` status returns to `connected`. A sync of an account in the trash is refused with 409 `account_in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.error - 

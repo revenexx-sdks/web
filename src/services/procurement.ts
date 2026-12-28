@@ -22,6 +22,7 @@ export class Procurement {
     }
 
     /**
+     * Returns the approval rules, inactive ones included, one page at a time. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -56,6 +57,7 @@ export class Procurement {
     }
 
     /**
+     * Adds an approval rule that applies from the next checkout submission. A rule without `cost_center_id` applies to every cart; with one, only to carts that book to that cost centre. An `approver_type` of `role` needs `approver_role`, and `contact` needs `approver_contact_id` (400 `approver_missing`). A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {ApprovalRuleCreateRequestCondition} params.condition - 
      * @param {ApprovalRuleCreateRequestEffect} params.effect - 
@@ -165,8 +167,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes the rule for good. Approvals it already created stay as they are. Set `active: false` to switch a rule off instead. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the approval rule.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -204,8 +207,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one approval rule with its condition, effect and approver. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the approval rule.
      * @throws {RevenexxException}
      * @returns {Promise<Models.ApprovalRule>}
      */
@@ -234,8 +238,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. The rule that results must still name the approver its `approver_type` needs (400 `approver_missing`). Approvals already created keep their approver. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the approval rule.
      * @param {boolean} params.active - 
      * @param {string} params.approverContactId - 
      * @param {string} params.approverRole - 
@@ -339,6 +344,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the records of budget given back for cancelled or returned orders, with their state. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -373,8 +379,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one budget release with its order, scope, state and what was released or skipped. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the budget release.
      * @throws {RevenexxException}
      * @returns {Promise<Models.BudgetRelease>}
      */
@@ -403,8 +410,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Tries again to give the budget back. Only a `pending` or `refused` record is accepted (409). The record in the answer shows the result: `released`, `skipped`, `refused`, or `pending` when the order's budget is not booked yet or the call failed for a passing reason. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the budget release.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -442,8 +450,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Closes a `refused` release by hand, so the budget stays booked. `note` is required (400). Any other state is refused with 409. An acting contact needs `revenexx.customers.organizations.manage` (403); a call acting for no contact is accepted.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the budget release.
      * @param {string} params.note - Required free-text reason, kept on the record.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -490,6 +499,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the records of checkouts that became an order without approval, with the state of their budget booking. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -524,8 +534,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one direct order record with its cart, order, amount and booking state. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the direct order record, not of the order.
      * @throws {RevenexxException}
      * @returns {Promise<Models.DirectOrder>}
      */
@@ -554,8 +565,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Books the budget again, with the amounts recorded at checkout. Only a `commit_pending` or `commit_refused` record is accepted (409). A failure still answers 200, with `budget_pending: true` and the reason in `budget_error`. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the direct order record, not of the order.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -593,8 +605,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Closes a `commit_refused` record by hand, so its budget is never booked. `note` is required (400). Any other state is refused with 409. An acting contact needs `revenexx.customers.organizations.manage` (403); a call acting for no contact is accepted.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the direct order record, not of the order.
      * @param {string} params.note - Required free-text reason, kept on the record.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -641,7 +654,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * The lines of purchase requests still going somewhere — waiting, or approved and not yet ordered — that name one product. Asked before a product is deleted for good (RAD-247): a request that names it would become an order line pointing at nothing. `status` widens or narrows which request states count. Each line carries its request's `request_number` and `request_status`; lines are ordered by request number, then position. Not narrowed for a storefront contact, like every read address here.
+     * The lines of purchase requests still going somewhere — waiting, or approved and not yet ordered — that name one product. Asked before a product is deleted for good (RAD-247): a request that names it would become an order line pointing at nothing. `status` widens or narrows which request states count. Each line carries its request's `request_number` and `request_status`; lines are ordered by request number, then position. Not narrowed for a storefront contact, like every read address here. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {string} params.productId - The product whose open request lines to list. Required; 400 without it or when it is not a uuid.
      * @param {string} params.status - Purchase-request states separated by commas (default `pending,approved`); one of pending, approved, ordered, declined, cancelled each, 400 otherwise.
@@ -682,6 +695,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns approvals in every state, not only open ones. Filter by `status=pending` for those still open, or `purchase_request_id` for those of one request. A buyer's own call is answered with their company's approvals, or with those naming them when it filters by their own `approver_contact_id`. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -716,8 +730,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one approval with its approver, state and, once decided, who decided it and why. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the approval.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PendingApproval>}
      */
@@ -746,8 +761,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Approves one layer for the acting contact, who must hold `revenexx.orders.approve` and be the contact or role the approval names, if it names one (403). With separation of duties switched on, the requester is refused with 403 `separation_of_duties`. Refused with 409 when the approval or request is already decided, or an earlier layer of the same cost centre is open. The last approval marks the request `approved`, then places the order and confirms the budget. If the order cannot be placed yet, the answer carries `order_pending: true`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the approval.
      * @param {string} params.reason - Free-text note (decline/cancel reason, approval remark).
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -791,8 +807,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Declines the request as a whole for the acting contact, who must hold `revenexx.orders.approve` and be the contact or role this approval names, if it names one (403). Every other open approval is cancelled and the budget reservation is withdrawn. Refused with 409 when the approval or request is already decided, or an earlier layer of the same cost centre is open. If the budget cannot be released yet, the answer carries `budget_pending: true`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the approval.
      * @param {string} params.reason - Free-text note (decline/cancel reason, approval remark).
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -836,6 +853,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the recorded outcomes of purchase requests, such as requested, approved or ordered, one page at a time. Filter by `purchase_request_id` to follow one request; a buyer's own call must (400 `purchase_request_required`). The app writes them; callers only read. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -870,8 +888,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one recorded outcome with its name, acting party and a snapshot of the request. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the outcome record.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PurchaseRequestEvent>}
      */
@@ -900,6 +919,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns lines of purchase requests, one page at a time. Filter by `purchase_request_id` for the lines of one request; a buyer's own call must (400 `purchase_request_required`). Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -937,6 +957,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Adds a line to a `pending` request; any other state is refused with 409 `request_settled`. The budget reservation is moved first, and a refusal there leaves the request unchanged. The request's `item_count` and totals are then calculated again. Send `line_total` and `tax_amount`: they are not calculated for the stored line. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {string} params.name - 
      * @param {string} params.purchaseRequestId - 
@@ -945,9 +966,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
      * @param {string} params.costCenter - 
      * @param {string} params.externalId - The key this purchase request line has in the system that OWNS or mirrors it — rarely this app's own number. Unique per tenant where it is set (a second purchase request line with the same key is a 409), so a repeated import finds the row it wrote instead of opening another; `?external_id=` on the list is how it finds it. Not `external_ref`, which is the readable document number. Writable in every state of the request: it describes the purchase request line, not the spend.
      * @param {object} params.externalRefs - Every OTHER system that knows this purchase request line, keyed by system name. `external_id` names the leading system; this is the rest, and the next one costs no column. Answered on read and carrying no query parameter: the store compares such a field as a WHOLE document, so a filter over part of one is refused. Look the row up by `external_id` and read this off the answer.
-     * @param {number} params.lineTotal - 
+     * @param {number} params.lineTotal - What the line costs, net: its quantity at its unit price. A total written beside them is taken as far as the rounding of the unit price explains the difference, and not read otherwise.
      * @param {object} params.metadata - 
-     * @param {number} params.position - 
+     * @param {number} params.position - The number the line stands at on the request and on its order. A line added without one stands after the last. The orders app refuses two lines at one number, so lines that share one are told apart when the request is approved, unless a discount or a charge is put on that number.
      * @param {string} params.positionText - 
      * @param {object} params.product - 
      * @param {string} params.productId - 
@@ -1091,8 +1112,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Removes a line from a `pending` request and recalculates the request's totals; any other state is refused with 409 `request_settled`. The budget reservation is reduced to what the remaining lines book. Removing the last amount booked to a cost centre releases the whole reservation, and the request cannot reserve again (409). An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request line.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -1130,8 +1152,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one purchase request line. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request line.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PurchaseRequestItem>}
      */
@@ -1160,16 +1183,17 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names on a line of a `pending` request, then moves the budget reservation and recalculates the request's totals. A line counts with its stored `line_total` and `tax_amount`, so send new ones when the quantity, price or tax rate changes. A decided request accepts only origin fields (409 `request_settled`). Moving a line to another request is refused with 400 `line_request_fixed`. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request line.
      * @param {object} params.configuration - 
      * @param {string} params.costCenter - 
      * @param {string} params.externalId - The key this purchase request line has in the system that OWNS or mirrors it — rarely this app's own number. Unique per tenant where it is set (a second purchase request line with the same key is a 409), so a repeated import finds the row it wrote instead of opening another; `?external_id=` on the list is how it finds it. Not `external_ref`, which is the readable document number. Writable in every state of the request: it describes the purchase request line, not the spend.
      * @param {object} params.externalRefs - Every OTHER system that knows this purchase request line, keyed by system name. `external_id` names the leading system; this is the rest, and the next one costs no column. Answered on read and carrying no query parameter: the store compares such a field as a WHOLE document, so a filter over part of one is refused. Look the row up by `external_id` and read this off the answer.
-     * @param {number} params.lineTotal - 
+     * @param {number} params.lineTotal - What the line costs, net: its quantity at its unit price. A total written beside them is taken as far as the rounding of the unit price explains the difference, and not read otherwise.
      * @param {object} params.metadata - 
      * @param {string} params.name - 
-     * @param {number} params.position - 
+     * @param {number} params.position - The number the line stands at on the request and on its order. A line added without one stands after the last. The orders app refuses two lines at one number, so lines that share one are told apart when the request is approved, unless a discount or a charge is put on that number.
      * @param {string} params.positionText - 
      * @param {object} params.product - 
      * @param {string} params.productId - 
@@ -1310,6 +1334,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the tenant's purchase requests, one page at a time, in every state. A buyer's own call is answered with their company's requests only; a filter naming another company is refused with 400 `buyer_mismatch`. Every column doubles as an exact-match query filter; an unknown query key is refused with 400 `unknown_filter`. A `limit` above 200 is read as 200.
      *
      * @param {number} params.limit - Page size (default 50, max 200).
      * @param {number} params.offset - Row offset for pagination (default 0).
@@ -1347,7 +1372,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * What the Cockpit's CSV import of purchase requests calls (RAD-433). Each row finds a request by the first of `id`, `number`, `external_id` it carries and is held to every rule of the correction address: the state columns and their stamps, what the request was submitted for, the settled spend of a decided request and the addresses of an ordered one are refused with that address's codes. A row whose key names no request fails with `request_not_found` (a purchase request is created by submitting a cart, where its rules, approvals and budget are decided), unless the run sends `unmatched: "history"`: then it is taken over as a request that ended in another system — ordered, declined or cancelled, with its own number, stamps and totals, marked `imported_at` — and nothing a submission or a decision does follows (no budget, no approval, no order, no announcement). A row that says what is stored is `unchanged`. One row per request per batch (`duplicate_in_batch`). 1 to 100 rows per call (400 `batch_too_large` / `invalid_batch`); rows the call has no time left for are answered `not_processed`.
+     * What the Cockpit's CSV import of purchase requests calls (RAD-433). Each row finds a request by the first of `id`, `number`, `external_id` it carries and is held to every rule of the correction address: the state columns and their stamps, what the request was submitted for, the settled spend of a decided request and the addresses of an ordered one are refused with that address's codes. A row whose key names no request fails with `request_not_found` (a purchase request is created by submitting a cart, where its rules, approvals and budget are decided), unless the run sends `unmatched: "history"`: then it is taken over as a request that ended in another system — ordered, declined or cancelled, with its own number, stamps and totals, marked `imported_at` — and nothing a submission or a decision does follows (no budget, no approval, no order, no announcement). A row that says what is stored is `unchanged`. One row per request per batch (`duplicate_in_batch`). 1 to 100 rows per call (400 `batch_too_large` / `invalid_batch`); rows the call has no time left for are answered `not_processed`. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
      * @param {({ external_id?: string | null; id?: string | null; number?: string | null })[]} params.rows - The rows, answered in this order. A row is an object of purchase-request columns as a file carries them: an empty cell keeps the stored value, a jsonb column is its JSON text, a boolean is true or false. A column the request has not got fails the row (unknown_field); `updated_at` is ignored.
      * @param {boolean} params.dryRun - True: answer what would happen, write nothing.
@@ -1401,9 +1426,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
-     * Removes a request that holds no lines and no approvals — one nothing was submitted, reserved or signed for (RAD-427). A request with lines or approvals is refused with 409 `request_has_lines` / `request_has_approvals`, `details: { lines, approvals }`: cancel it instead. Answers `{ deleted: true, id }`.
+     * Removes a request that holds no lines and no approvals — one nothing was submitted, reserved or signed for (RAD-427). A request with lines or approvals is refused with 409 `request_has_lines` / `request_has_approvals`, `details: { lines, approvals }`: cancel it instead. Answers `{ deleted: true, id }`. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -1441,8 +1466,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one purchase request with its state, totals and address snapshots. Its lines and approvals are separate lists, filtered by `purchase_request_id`. An unknown id answers 404.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request.
      * @throws {RevenexxException}
      * @returns {Promise<Models.PurchaseRequest>}
      */
@@ -1471,10 +1497,11 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Corrects a stored request and moves no budget. While it is `pending`, spend fields can be corrected; afterwards only references, snapshots, notes and origin fields (409 `request_settled`), and no addresses once it is `ordered` (409 `address_handed_over`). State fields are refused with 400 `lifecycle_column`, and what the request was submitted with with 400 `submission_column`. A field sent exactly as stored is ignored. An unknown id answers 404. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request.
      * @param {object} params.billingAddress - An address of the platform address type (customers, https://schemas.revenexx.com/apps/customers/address/). The old flat shape (street, zip, city, country, …) and the storefront shape (companyName, contactName, postalCode, id) are accepted and stored as the type; an `id` becomes `source_address_id`; an invalid address is refused (400) naming the field. From submission on it carries `formatted` (the lines as printed) and `source_address_id`. Reads answer the type plus the old flat keys derived from it, until the storefront moves. Not correctable once the request is ordered (409).
-     * @param {PurchaseRequestUpdateRequestBudgetBasis} params.budgetBasis - 
+     * @param {PurchaseRequestUpdateRequestBudgetBasis} params.budgetBasis - What its budget is booked at: `discounted` is the goods after their promotions, `with_charges` those and the charges the company pays on top. Null on one submitted before promotions were kept, which is booked at its list price.
      * @param {object} params.buyer - 
      * @param {string} params.cartId - 
      * @param {string} params.channelId - 
@@ -1656,8 +1683,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Approves all open layers of a `pending` request at once, then places the order. A contact needs `revenexx.customers.organizations.manage` and `revenexx.orders.approve` (403); a call acting for no contact is accepted. With separation of duties switched on, the requester is refused with 403 `separation_of_duties`. A request that is not `pending` is refused with 409.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request.
      * @param {string} params.reason - Free-text note (decline/cancel reason, approval remark).
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -1701,8 +1729,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Cancels a `pending` request, closes its open approvals and withdraws its budget reservation; any other state is refused with 409. A contact may cancel their own request, or any request with `revenexx.customers.organizations.manage` (403). A call acting for no contact is accepted. If the budget cannot be released yet, the answer carries `budget_pending: true`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request.
      * @param {string} params.reason - Free-text note (decline/cancel reason, approval remark).
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
@@ -1746,8 +1775,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Places the order for an `approved` request and confirms its budget, for use when this did not finish at approval. It does not place a second order, and an `ordered` request is answered again. While the order waits for its own approval, the answer carries `order_pending: true`. An order called off before it was placed cancels the request. A `pending`, `declined` or `cancelled` request is refused with 409. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {string} params.id - 
+     * @param {string} params.id - Id of the purchase request.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -1785,8 +1815,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Finishes what earlier calls left open: orders for approved requests, budget withdrawals and commits, missing outcome records and budget releases. It also looks for cancelled and returned orders whose budget is due back. It handles up to `limit` records per state and lists failures in `failed` without stopping. It runs hourly by itself, so a call is needed only to run it early. A buyer's own call is refused with 403 `buyer_not_permitted`.
      *
-     * @param {number} params.limit - Records examined per status (default 50, max 200).
+     * @param {number} params.limit - How many records of one status are read at a time (default 50, max 200). Of what is still to be finished that is one pass, and the next one goes on. Requests that changed within the last week are read to the end, up to 1000 per status.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
@@ -1825,6 +1856,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Checks a cart against the approval rules and answers 201 with either an order or a purchase request with its approvals. It answers 409 when a rule blocks the cart (`prevent`), a cost centre has no active budget (`no_budget`), currencies differ (`currency_mismatch`) or the cart's request was declined or cancelled (`decided`). A repeat for the same `cart_id` answers 200 and finishes what is missing. When the budget cannot be moved after creation, the answer carries `budget_pending: true`. A refusal by another app is answered with 502. A buyer submits for themselves: a body naming somebody else is refused with 400 `buyer_mismatch`.
      *
      * @param {string} params.cartId - Idempotency key — a re-submit for the same cart returns the existing PR/Order; a cart whose request was declined or cancelled is refused (409).
      * @param {Models.SubmitItem[]} params.items - 
@@ -1847,11 +1879,13 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @param {object[]} params.charges - What apps added to the cart, each as orders takes it: `code`, `provider`, `label`, a net `amount` and its `tax_rate`, and for one on a line `line_position`, the line's 1-based place in `items`. Handed to the order; a purchase request keeps them and states the booked ones in its totals. They move no budget.
+     * @param {object[]} params.surcharges - What a promotion adds to the order, each as orders takes it: `promotion_id`, `promotion_name`, a net `amount` and its `tax_rate`. Handed to the order; a purchase request keeps them and states them in its totals. They move no budget.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SubmitResult>}
      */
-    procurementSubmit(params: { cartId: string, items: Models.SubmitItem[], billingAddress?: object, buyer?: object, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalRef?: string, metadata?: object, organizationId?: string, payment?: object, senderCountry?: string, shipping?: object, shippingAddress?: object, userData?: object, idempotencyKey?: string }): Promise<Models.SubmitResult> {
-        Client.onlyParams(arguments, ['cartId', 'items', 'billingAddress', 'buyer', 'channelId', 'contactId', 'currency', 'customerOrderNumber', 'externalRef', 'metadata', 'organizationId', 'payment', 'senderCountry', 'shipping', 'shippingAddress', 'userData', 'idempotencyKey']);
+    procurementSubmit(params: { cartId: string, items: Models.SubmitItem[], billingAddress?: object, buyer?: object, channelId?: string, contactId?: string, currency?: string, customerOrderNumber?: string, externalRef?: string, metadata?: object, organizationId?: string, payment?: object, senderCountry?: string, shipping?: object, shippingAddress?: object, userData?: object, idempotencyKey?: string, charges?: object[], surcharges?: object[] }): Promise<Models.SubmitResult> {
+        Client.onlyParams(arguments, ['cartId', 'items', 'billingAddress', 'buyer', 'channelId', 'contactId', 'currency', 'customerOrderNumber', 'externalRef', 'metadata', 'organizationId', 'payment', 'senderCountry', 'shipping', 'shippingAddress', 'userData', 'idempotencyKey', 'charges', 'surcharges']);
         const cartId = params?.cartId;
         const items = params?.items;
         const billingAddress = params?.billingAddress;
@@ -1869,6 +1903,8 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         const shippingAddress = params?.shippingAddress;
         const userData = params?.userData;
         const idempotencyKey = params?.idempotencyKey;
+        const charges = params?.charges;
+        const surcharges = params?.surcharges;
 
         if (typeof cartId === 'undefined') {
             throw new RevenexxException('Missing required parameter: "cartId"');
@@ -1890,6 +1926,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
         if (typeof channelId !== 'undefined') {
             apiPayload['channel_id'] = channelId;
+        }
+        if (typeof charges !== 'undefined') {
+            apiPayload['charges'] = charges;
         }
         if (typeof contactId !== 'undefined') {
             apiPayload['contact_id'] = contactId;
@@ -1924,6 +1963,9 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         if (typeof shippingAddress !== 'undefined') {
             apiPayload['shipping_address'] = shippingAddress;
         }
+        if (typeof surcharges !== 'undefined') {
+            apiPayload['surcharges'] = surcharges;
+        }
         if (typeof userData !== 'undefined') {
             apiPayload['user_data'] = userData;
         }
@@ -1946,31 +1988,40 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * The checkout that takes no amounts. Staff and integrations name a cart: it is read from carts and decided as /procurement/submit decides it. A buyer's app names the calculation the orders app worked out for it. The approval rules and the budgets are held against that calculation: the goods after promotions, and the charges the company pays, its ERP's own included. What nothing holds is ordered from the calculation at once (`direct`). What a rule holds, what the buyer may not order alone, and a purchase whose price is provisional in a shop with approval rules becomes a purchase request that keeps the whole calculation (`approval`), and is ordered from it once it is approved. One purchase leads to one order or one request. A client that got no answer hands the same calculation in again and is told what became of it, by 200 instead of 201. What the orders app refuses is answered with its status, `code`, `message` and `details`.
      *
-     * @param {string} params.cartId - The cart to check out. It must be active (409 `cart_not_active` otherwise); a re-submit answers the order or request already made for it.
-     * @param {string} params.costCenterId - The cost centre every line books to. A cart line names none, so without one no budget moves.
-     * @param {string} params.customerOrderNumber - 
+     * @param {string} params.cartId - The cart to check out, for staff and integrations. It must be active (409 `cart_not_active` otherwise); a re-submit answers the order or request already made for it. A buyer who names one is refused (400 `calculation_required`).
+     * @param {string} params.costCenterId - The cost centre lines book to. A cart line names none, so for a cart that is every line. For a calculation it is every line without a centre of its own, and it has to be one of the buyer's company that is in use (400 `unknown_cost_center`).
+     * @param {string} params.customerOrderNumber - The buyer's own order number.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
 
 The first call with a key runs. A later call with the same key and the same request (method, route, query and body) is answered with the first call's answer, marked `Idempotent-Replayed: true`, and does not reach the app again. The same key with another request is `422 idempotency_key_reuse`; a call while the first is still running is `409 idempotency_key_in_use` with `Retry-After`.
 
 Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up to 1 MB: after a `5xx` a retry with the same key runs again. The key is passed on to the app.
+     * @param {string} params.calculationId - The calculation of the purchase, as the orders app answered it. It holds for some minutes; one that ran out is worked out again, and only another total is refused (409 `total_changed`). The same purchase handed in again is answered with what it became.
+     * @param {object} params.metadata - With a `calculation_id` only: free-form data, carried to the order.
+     * @param {string} params.placedByRep - With a `calculation_id` only: the code of the sales rep the purchase is made through. The orders app decides who may name one.
+     * @param {object} params.userData - With a `calculation_id` only: free-form data of the ordering side, carried to the order.
      * @throws {RevenexxException}
      * @returns {Promise<Models.SubmitCartResult>}
      */
-    procurementSubmitCart(params: { cartId: string, costCenterId?: string, customerOrderNumber?: string, idempotencyKey?: string }): Promise<Models.SubmitCartResult> {
-        Client.onlyParams(arguments, ['cartId', 'costCenterId', 'customerOrderNumber', 'idempotencyKey']);
+    procurementSubmitCart(params?: { cartId?: string, costCenterId?: string, customerOrderNumber?: string, idempotencyKey?: string, calculationId?: string, metadata?: object, placedByRep?: string, userData?: object }): Promise<Models.SubmitCartResult> {
+        Client.onlyParams(arguments, ['cartId', 'costCenterId', 'customerOrderNumber', 'idempotencyKey', 'calculationId', 'metadata', 'placedByRep', 'userData']);
         const cartId = params?.cartId;
         const costCenterId = params?.costCenterId;
         const customerOrderNumber = params?.customerOrderNumber;
         const idempotencyKey = params?.idempotencyKey;
+        const calculationId = params?.calculationId;
+        const metadata = params?.metadata;
+        const placedByRep = params?.placedByRep;
+        const userData = params?.userData;
 
-        if (typeof cartId === 'undefined') {
-            throw new RevenexxException('Missing required parameter: "cartId"');
-        }
 
         const apiPath = '/v1/procurement/submit-cart';
         const apiPayload: Payload = {};
+        if (typeof calculationId !== 'undefined') {
+            apiPayload['calculation_id'] = calculationId;
+        }
         if (typeof cartId !== 'undefined') {
             apiPayload['cart_id'] = cartId;
         }
@@ -1979,6 +2030,15 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
         }
         if (typeof customerOrderNumber !== 'undefined') {
             apiPayload['customer_order_number'] = customerOrderNumber;
+        }
+        if (typeof metadata !== 'undefined') {
+            apiPayload['metadata'] = metadata;
+        }
+        if (typeof placedByRep !== 'undefined') {
+            apiPayload['placed_by_rep'] = placedByRep;
+        }
+        if (typeof userData !== 'undefined') {
+            apiPayload['user_data'] = userData;
         }
         const uri = new URL(this.client.config.endpoint + apiPath);
 
@@ -1999,6 +2059,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the names and titles of the closed value sets this app uses, without their values. Read one by name for its values.
      *
      * @throws {RevenexxException}
      * @returns {Promise<Models.ProcurementVocabularyIndex>}
@@ -2022,6 +2083,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns every value of one set with its title and badge tone, in the order a select should offer them. An unknown name answers 404.
      *
      * @param {ProcurementVocabulariesGetName} params.name - Which vocabulary to read — the part after the dot in `procurement.<name>`.
      * @throws {RevenexxException}

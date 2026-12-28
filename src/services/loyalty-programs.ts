@@ -103,6 +103,7 @@ export class LoyaltyPrograms {
     }
 
     /**
+     * Creates a programme. `labels` and `kind` are required, and a `points` programme needs a `holder`; a `turnover_bonus` programme defaults to `organization` and `calendar_year`. Without a `code` one is made from the name. The currency defaults to `EUR`, and the programme is switched off unless `active` is true. A code that is taken is refused with 409 `code_taken`, or `in_trash` when a programme in the trash holds it.
      *
      * @param {LoyaltyProgramWriteKind} params.kind - `points` (points per order, rewards) or `turnover_bonus` (a yearly bonus agreement per company). Fixed once created.
      * @param {any} params.labels - What it is called, as `{ de, en }`. A bare string is taken for both.
@@ -324,6 +325,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one programme. A programme in the trash is still returned, with `deleted_at` set. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -354,6 +356,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes the fields the body names. `kind` and `holder` cannot change (400 `kind_fixed`), and `member_count` is ignored. Switching the programme on runs the same checks as the start operation and is refused with 422 `no_tiers` or `not_ready`. A code that is taken answers 409 `code_taken`. A record in the trash is refused with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {boolean} params.active - Switched on. A switched-off row stays for its history and is not offered.

@@ -90,6 +90,7 @@ export class LoyaltyMemberships {
     }
 
     /**
+     * Enrols a contact or a company, whichever the programme collects for; without that id the call is refused with 400 `holder_required`. A holder who is already a member gets the existing membership back with 200, whatever its status. A new membership is `active` with no points and answers 201. Of the body only `program_id`, `contact_id`, `organization_id` and `market` are used. A programme that is switched off is refused with 409 `program_inactive`, and one in the trash with 409 `in_trash`.
      *
      * @param {string} params.programId - The programme this row belongs to.
      * @param {string} params.contactId - The person, as customers knows them.
@@ -210,6 +211,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Deletes a membership for good and lowers the member count of its programme. A membership with point bookings, a bonus agreement or a referral code is refused with 409 `membership_in_use`; set its status to `ended` instead.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.idempotencyKey - Makes a retried write safe. An opaque key of 1 to 255 visible ASCII characters, made by the caller for one request (an outbox item's id, say), unique per tenant, credential and acting person.
@@ -249,6 +251,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one membership with its holder, status, tier and point balances. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -279,6 +282,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Changes `status`, `market` or `metadata`; other fields are ignored. A paused membership earns no points or turnover from orders and cannot redeem rewards. Setting `ended` records `ended_at` and is final: a later change of status is refused with 409 `membership_ended`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.contactId - The person, as customers knows them.

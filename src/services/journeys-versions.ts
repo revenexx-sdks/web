@@ -70,6 +70,7 @@ export class JourneysVersions {
     }
 
     /**
+     * Returns one version of a journey with its `state` (`draft`, `live` or `retired`), its first step and its whole graph. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

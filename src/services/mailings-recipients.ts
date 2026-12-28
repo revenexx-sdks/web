@@ -73,6 +73,7 @@ export class MailingsRecipients {
     }
 
     /**
+     * Returns one recipient row: one address of one mailing, with its `outcome`, the `reason` when it was not sent to and, where there are any, the voucher code and message id. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

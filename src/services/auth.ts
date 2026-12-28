@@ -12,6 +12,30 @@ export class Auth {
     }
 
     /**
+     * What a tenant's mobile app reads at its start, before anybody signs in: colours, start page, switches, texts, and the oldest version phones may still run. Public as a whole; needs no token. Send the ETag of the last answer as If-None-Match and 304 says that it still holds. Any client that is not the tenant's own answers 404. Rate-limited per IP.
+     *
+     * @throws {RevenexxException}
+     * @returns {Promise<{ oldest_allowed_version: string | null; revision: number; schema: number }>}
+     */
+    authGetAppConfig(): Promise<{ oldest_allowed_version: string | null; revision: number; schema: number }> {
+
+        const apiPath = '/v1/auth/app-config';
+        const apiPayload: Payload = {};
+        const uri = new URL(this.client.config.endpoint + apiPath);
+
+        const apiHeaders: { [header: string]: string } = {
+            "accept": "application/json",
+        }
+
+        return this.client.call(
+            'get',
+            uri,
+            apiHeaders,
+            apiPayload
+        );
+    }
+
+    /**
      * Registers a push device for the signed-in person's sign-in with the messaging service. The gateway adds the tenant, the client, the person and the sign-in; the client sends only the device. Ending the sign-in removes its devices. A device token that another sign-in in this tenant still holds stays there: 409 `device_held`, and nothing is moved; a token whose sign-in has ended is taken over. 503 `push_unavailable` when the messaging service cannot take it; try again later. 409 `push_not_provisioned` when push is not set up for the tenant; retrying does not help.
      *
      * @param {AuthRegisterDevicePlatform} params.platform - ios is sent through APNs, android through FCM.
@@ -239,9 +263,9 @@ export class Auth {
      *
      * @param {string} params.slug - The tenant's slug.
      * @throws {RevenexxException}
-     * @returns {Promise<{ accent_color: string | null; brand_version: string | null; code_format: 'numeric' | 'alphanumeric'; color: string | null; initial: string; logo_on_color_png_url: string | null; logo_on_color_url: string | null; logo_png_url: string | null; logo_url: string | null; methods: { magic_link?: boolean; otp?: boolean; password?: boolean }; name: string; portal_url: string | null; slug: string; symbol_png_url: string | null; symbol_url: string | null }>}
+     * @returns {Promise<{ accent_color: string | null; brand_version: string | null; code_format: 'numeric' | 'alphanumeric'; color: string | null; initial: string; logo_on_color_png_url: string | null; logo_on_color_url: string | null; logo_png_url: string | null; logo_url: string | null; methods: { magic_link?: boolean; otp?: boolean; password?: boolean }; name: string; portal_url: string | null; registration: { approval: boolean; company: boolean; person: boolean; vat_id_required: boolean } | null; slug: string; symbol_png_url: string | null; symbol_url: string | null }>}
      */
-    authGetTenant(params: { slug: string }): Promise<{ accent_color: string | null; brand_version: string | null; code_format: 'numeric' | 'alphanumeric'; color: string | null; initial: string; logo_on_color_png_url: string | null; logo_on_color_url: string | null; logo_png_url: string | null; logo_url: string | null; methods: { magic_link?: boolean; otp?: boolean; password?: boolean }; name: string; portal_url: string | null; slug: string; symbol_png_url: string | null; symbol_url: string | null }> {
+    authGetTenant(params: { slug: string }): Promise<{ accent_color: string | null; brand_version: string | null; code_format: 'numeric' | 'alphanumeric'; color: string | null; initial: string; logo_on_color_png_url: string | null; logo_on_color_url: string | null; logo_png_url: string | null; logo_url: string | null; methods: { magic_link?: boolean; otp?: boolean; password?: boolean }; name: string; portal_url: string | null; registration: { approval: boolean; company: boolean; person: boolean; vat_id_required: boolean } | null; slug: string; symbol_png_url: string | null; symbol_url: string | null }> {
         Client.onlyParams(arguments, ['slug']);
         const slug = params?.slug;
 

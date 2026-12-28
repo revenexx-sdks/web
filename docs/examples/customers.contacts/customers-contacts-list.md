@@ -54,7 +54,8 @@ const result = await customersContacts.customersContactsList({
     trashed: Trashed.Exclude, // optional
     limit: 1, // optional
     offset: 1, // optional
-    order: 'created_at.desc' // optional
+    order: 'created_at.desc', // optional
+    deletionRequestedAt: '2026-01-01T12:00:00Z' // optional
 });
 
 console.log(result);

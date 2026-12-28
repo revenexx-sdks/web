@@ -187,6 +187,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Takes one contact out of a static audience. The contact itself is not deleted. The removal is recorded in the join and leave history with reason `manual`, the member counts are updated and a removal event is sent. An active audience is refused with 409 `active_audience`, and an audience in the trash with 409 `in_trash`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.contactId - The contact to take out.
@@ -318,6 +319,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns the record of one import into a static audience: how many rows it carried, how many were accepted and rejected, and each rejected row with its reason. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -401,6 +403,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one entry of the join and leave history: which contact joined or left which audience, when, from which source and, for a leave, why. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -496,6 +499,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one membership row: the audience, the contact, how and when the contact joined, and the email, locale and market copied from it. The `id` is that of the row, not of the contact. The row is deleted when the contact leaves, and the call then answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

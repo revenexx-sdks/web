@@ -155,6 +155,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Creates a draft journey from a shipped flow, with its trigger, goal and steps as version 1. The journey is named after `name`, or else after the German name of the flow. Nothing is published and nobody is enrolled. An unknown code answers 404, and a `campaign_ref` that is not an id is refused with 400.
      *
      * @param {string} params.code - e.g. cart_recovery
      * @param {string} params.campaignRef - The campaign the copy belongs to, when a campaign creates it.
@@ -205,6 +206,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Returns one shipped flow with its names and descriptions, its trigger, goal and steps, and its `availability`. To copy it, pass its `code`, not this id, to the copy operation. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}

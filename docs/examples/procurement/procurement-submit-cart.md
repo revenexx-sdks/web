@@ -10,10 +10,14 @@ const client = new Client()
 const procurement = new Procurement(client);
 
 const result = await procurement.procurementSubmitCart({
-    cartId: '',
+    cartId: '', // optional
     costCenterId: '', // optional
     customerOrderNumber: '', // optional
-    idempotencyKey: '' // optional
+    idempotencyKey: '', // optional
+    calculationId: '', // optional
+    metadata: {}, // optional
+    placedByRep: '', // optional
+    userData: {} // optional
 });
 
 console.log(result);

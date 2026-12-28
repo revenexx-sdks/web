@@ -32,11 +32,13 @@ export class AdsConversions {
      * @param {string} params.attempts - Keep only rows whose `attempts` equals this.
      * @param {string} params.externalRef - Keep only rows whose `external_ref` equals this.
      * @param {string} params.lastError - Keep only rows whose `last_error` equals this.
+     * @param {string} params.pageUrl - Keep only rows whose `page_url` equals this.
+     * @param {string} params.clientUserAgent - Keep only rows whose `client_user_agent` equals this.
      * @throws {RevenexxException}
      * @returns {Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }>}
      */
-    adsConversionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string }): Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
-        Client.onlyParams(arguments, ['limit', 'offset', 'order', 'id', 'ruleId', 'adAccountId', 'eventKey', 'event', 'platform', 'sourceRef', 'orderId', 'clickId', 'clickIdKind', 'hashedEmail', 'currency', 'state', 'attempts', 'externalRef', 'lastError']);
+    adsConversionsList(params?: { limit?: number, offset?: number, order?: string, id?: string, ruleId?: string, adAccountId?: string, eventKey?: string, event?: string, platform?: string, sourceRef?: string, orderId?: string, clickId?: string, clickIdKind?: string, hashedEmail?: string, currency?: string, state?: string, attempts?: string, externalRef?: string, lastError?: string, pageUrl?: string, clientUserAgent?: string }): Promise<{ items?: Models.Conversion[]; page?: { hasMore?: boolean; limit?: number; offset?: number; returned?: number; total?: number } }> {
+        Client.onlyParams(arguments, ['limit', 'offset', 'order', 'id', 'ruleId', 'adAccountId', 'eventKey', 'event', 'platform', 'sourceRef', 'orderId', 'clickId', 'clickIdKind', 'hashedEmail', 'currency', 'state', 'attempts', 'externalRef', 'lastError', 'pageUrl', 'clientUserAgent']);
         const limit = params?.limit;
         const offset = params?.offset;
         const order = params?.order;
@@ -56,6 +58,8 @@ export class AdsConversions {
         const attempts = params?.attempts;
         const externalRef = params?.externalRef;
         const lastError = params?.lastError;
+        const pageUrl = params?.pageUrl;
+        const clientUserAgent = params?.clientUserAgent;
 
 
         const apiPath = '/v1/ads/conversions';
@@ -75,6 +79,8 @@ export class AdsConversions {
         Client.appendQuery(uri, "click_id", clickId);
         Client.appendQuery(uri, "click_id_kind", clickIdKind);
         Client.appendQuery(uri, "hashed_email", hashedEmail);
+        Client.appendQuery(uri, "page_url", pageUrl);
+        Client.appendQuery(uri, "client_user_agent", clientUserAgent);
         Client.appendQuery(uri, "currency", currency);
         Client.appendQuery(uri, "state", state);
         Client.appendQuery(uri, "attempts", attempts);
@@ -94,6 +100,7 @@ export class AdsConversions {
     }
 
     /**
+     * Returns one recorded conversion with its state, value and send attempts. The click id and the hashed e-mail address are kept only when the visitor consented. An unknown id answers 404.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @throws {RevenexxException}
@@ -124,6 +131,7 @@ export class AdsConversions {
     }
 
     /**
+     * Records the outcome of a send, as reported by the connector workflow. With `ok: false` or an `error` the conversion becomes `failed`, otherwise `sent`; both count as an attempt. A conversion already `sent` is answered unchanged. One recorded without consent is refused with 409 `not_sendable`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {string} params.error - 
@@ -179,6 +187,7 @@ Answers are kept 24 hours from the first call, for `2xx` and `4xx` only and up t
     }
 
     /**
+     * Sets a `failed` conversion back to `ready` and announces it again for the connector workflow. Nothing is announced while the ad account is in the trash. A conversion in any other state is refused with 409 `not_failed`.
      *
      * @param {string} params.id - The row id, as it came back from the list.
      * @param {object} params.data - Request body
